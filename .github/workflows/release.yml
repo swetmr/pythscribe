@@ -238,7 +238,7 @@ jobs:
           f="$(ls "$d"/pyths-*.*)"
           case "$f" in
             *.tar.gz) tar xzf "$f" -C "$d" ;;
-            *.zip)    unzip -o "$f" -d "$d" ;;
+            *.zip)    python -m zipfile -e "$f" "$d" ;;
           esac
           mkdir -p pythscribe/_bin
           cp "$d/${{ matrix.binary }}" "pythscribe/_bin/${{ matrix.binary }}"

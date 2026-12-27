@@ -264,7 +264,7 @@ PINNED_CIBW_RUN = "pipx run cibuildwheel==4.2.1 --output-dir wheelhouse"
 GITHUB_ENV_WRITE_RE = re.compile(r"\$?\{?GITHUB_(ENV|PATH)\}?")
 PINNED_WHEEL_GITHUB_ENV_WRITER = (
     'set -eux d="artifacts/pyths-${{ matrix.target }}" f="$(ls "$d"/pyths-*.*)" case "$f" in *.tar.gz) tar xzf "$f" -C "$d" ;; '
-    '*.zip) unzip -o "$f" -d "$d" ;; esac mkdir -p pythscribe/_bin cp "$d/${{ matrix.binary }}" "pythscribe/_bin/${{ matrix.binary }}" '
+    '*.zip) python -m zipfile -e "$f" "$d" ;; esac mkdir -p pythscribe/_bin cp "$d/${{ matrix.binary }}" "pythscribe/_bin/${{ matrix.binary }}" '
     'chmod +x "pythscribe/_bin/${{ matrix.binary }}" || true python - <<\'EOF\' >> "$GITHUB_ENV" import hashlib, os '
     'p = "artifacts/pyths-${{ matrix.target }}/${{ matrix.binary }}" '
     'print("PYTHSCRIBE_RELEASE_BINARY_SHA256=" + hashlib.sha256(open(p, "rb").read()).hexdigest()) EOF'
@@ -407,7 +407,7 @@ PINNED_WHEEL_STEPS: list[dict] = [{'uses': 'actions/checkout@11d5960a326750d5838
   'with': {'name': 'pyths-${{ matrix.target }}', 'path': 'artifacts/pyths-${{ matrix.target }}'}},
  {'name': 'Stage B_t at pythscribe/_bin/ (byte-for-byte; the identity the passthrough re-checks)',
   'run': 'set -eux d="artifacts/pyths-${{ matrix.target }}" f="$(ls "$d"/pyths-*.*)" case "$f" in *.tar.gz) tar xzf '
-         '"$f" -C "$d" ;; *.zip) unzip -o "$f" -d "$d" ;; esac mkdir -p pythscribe/_bin cp "$d/${{ matrix.binary }}" '
+         '"$f" -C "$d" ;; *.zip) python -m zipfile -e "$f" "$d" ;; esac mkdir -p pythscribe/_bin cp "$d/${{ matrix.binary }}" '
          '"pythscribe/_bin/${{ matrix.binary }}" chmod +x "pythscribe/_bin/${{ matrix.binary }}" || true python - '
          '<<\'EOF\' >> "$GITHUB_ENV" import hashlib, os p = "artifacts/pyths-${{ matrix.target }}/${{ matrix.binary '
          '}}" print("PYTHSCRIBE_RELEASE_BINARY_SHA256=" + hashlib.sha256(open(p, "rb").read()).hexdigest()) EOF',
