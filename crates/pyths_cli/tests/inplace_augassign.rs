@@ -259,7 +259,7 @@ print(c.d is e, sorted(e))
 #[test]
 fn attribute_target_receiver_evaluated_once() {
     // A side-effecting receiver (`getobj().attr += v`) must be evaluated
-    // exactly once — the hoisted `__aug_o{n}` const, same as subscripts.
+    // exactly once — the hoisted `$aug_o{n}` const, same as subscripts.
     let out = run_ps(
         "attr_once",
         r#"

@@ -12,7 +12,7 @@
 //! the Runtime + Hybrid-runtime shim paths): when the method is reached via
 //! optional chaining, temp-bind the emitted receiver once and short-circuit
 //! the whole helper call:
-//!   `((__optrecv0) => __optrecv0 == null ? undefined : pyRemove(__optrecv0, "x"))(el?.classList)`.
+//!   `(($optrecv0) => $optrecv0 == null ? undefined : pyRemove($optrecv0, "x"))(el?.classList)`.
 //!
 //! Structural tests assert the guard; behavioral tests run under node
 //! (skipped when node is unavailable, same policy as import_rebind_443.rs).
@@ -56,7 +56,7 @@ fn optchain_remove_helper_is_guarded() {
         ".remove must still lower to the pyRemove shim:\n{js}"
     );
     assert!(
-        js.contains("== null ? undefined : pyRemove("),
+        js.contains("== null ? undefined : pyRemove$1("),
         "helper-lowered `?.` method must short-circuit-guard the whole call:\n{js}"
     );
     // The guard temp-binds the emitted receiver (which itself carries `?.`).
@@ -72,23 +72,22 @@ fn optchain_pop_helper_is_guarded() {
     // one lowering site, not a per-method patch.
     let js = compile_inline("el = None\nel?.data.pop()\n");
     assert!(
-        js.contains("== null ? undefined : pyPop("),
+        js.contains("== null ? undefined : pyPop$0("),
         "pyPop under `?.` must also be guarded:\n{js}"
     );
 }
 
 #[test]
 fn optchain_native_add_still_short_circuits() {
-    // `.add` is a native Rename (not a helper) — it must keep the native
-    // `?.` short-circuit and gain NO helper guard.
+    // #490s R-B: `.add` ALWAYS takes its runtime twin pySetAdd (a Set-typed
+    // or untyped receiver may be a frozenset, which the native rename
+    // silently mutated); pySetAdd forwards a foreign receiver's own add
+    // (DOMTokenList.add) with the exact arguments. The `?.` short-circuit is
+    // kept by the ONE helper guard (emit_runtime_method).
     let js = compile_inline("el = None\nel?.classList.add(\"foo\")\n");
     assert!(
-        js.contains("el?.classList.add("),
-        "native `?.add` must stay native and short-circuit:\n{js}"
-    );
-    assert!(
-        !js.contains("== null ? undefined :"),
-        "native method must NOT get a helper guard:\n{js}"
+        js.contains("== null ? undefined : pySetAdd$1(") && js.contains("(el?.classList)"),
+        "`?.add` must short-circuit through the guarded twin:\n{js}"
     );
 }
 
@@ -97,7 +96,7 @@ fn non_optional_remove_helper_unchanged() {
     // No `?.` anywhere → the plain helper call form is unchanged (no guard).
     let js = compile_inline("el = get_el()\nel.classList.remove(\"foo\")\n");
     assert!(
-        js.contains("pyRemove(") && js.contains("classList"),
+        js.contains("pyRemove$1(") && js.contains("classList"),
         ".remove must lower to pyRemove:\n{js}"
     );
     assert!(
@@ -173,11 +172,13 @@ fn method_level_optional_list_helper() {
 
 #[test]
 fn method_level_optional_rename_str() {
-    // Rename path: `s?.upper()` keeps the `?.` on the renamed method.
-    let js = compile_inline("s = None\nprint(s?.upper())\n");
+    // A.4-U R-U-L4: `upper` is no longer a rename (the host casing is not
+    // value-identical on a non-ASCII receiver), so `s?.upper()` takes the
+    // guarded runtime twin; the `?.` short-circuit stays (behavior pinned below).
+    let js = compile_inline("s = \"ab\"\nprint(s?.upper())\n");
     assert!(
-        js.contains("s?.toUpperCase()"),
-        "rename lowering must keep the `?.`:\n{js}"
+        js.contains("== null ? undefined : pyStrUpper$0("),
+        "optional call must guard the runtime twin:\n{js}"
     );
     assert_behaves2(
         "s = None\nprint(s?.upper())\nt = \"ab\"\nprint(t?.upper())\n",
@@ -250,7 +251,7 @@ fn plain_method_calls_unchanged() {
         "s = \" a \"\nprint(s.strip())\nxs = [3, 1]\nxs.append(2)\nd = {\"k\": 1}\nprint(d.get(\"k\"))\n",
     );
     assert!(
-        !js.contains("__optrecv"),
+        !js.contains("$optrecv"),
         "plain calls must not gain guards:\n{js}"
     );
 }

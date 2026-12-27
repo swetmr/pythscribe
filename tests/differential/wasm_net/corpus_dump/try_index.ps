@@ -1,0 +1,6 @@
+def try_index(xs: list[int], i: int) -> int:
+    try:
+        v = xs[i]
+    except IndexError:
+        v = -1
+    return v

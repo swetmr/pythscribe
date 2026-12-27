@@ -1,7 +1,7 @@
 {
  "_note": "array_net standing ratchet -- see array_net.py",
- "rows": 36,
- "calls": 22,
+ "rows": 39,
+ "calls": 24,
  "state": {
   "arr_i32::__determinism": {
    "arms": {
@@ -415,6 +415,47 @@
     }
    }
   },
+  "arr_wrap::u8avg": {
+   "arms": {
+    "direct": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    }
+   }
+  },
+  "arr_refuse_r::__determinism": {
+   "arms": {
+    "compile": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0
+    }
+   }
+  },
+  "arr_refuse_r::add1_i64_r": {
+   "arms": {
+    "direct": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    }
+   }
+  },
   "arr_refuse::__determinism": {
    "arms": {
     "compile": {
@@ -452,7 +493,7 @@
     }
    }
   },
-  "arr_refuse::u8avg": {
+  "arr_refuse::truthy": {
    "arms": {
     "direct": {
      "status": "refused(expected)",

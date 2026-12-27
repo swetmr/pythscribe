@@ -1,5 +1,6 @@
 // PythScribe web module: storage
 // Provides Pythonic wrappers around localStorage and sessionStorage
+import { __pyExcHost, __pyFnCall } from "../runtime.js"; // THE Python-call authority
 
 class Storage {
     constructor(backend) {
@@ -120,7 +121,7 @@ function _cookiePath(path) {
 
 function _cookieSameSite(value) {
     const s = String(value);
-    const match = _SAME_SITE.find((v) => v.toLowerCase() === s.toLowerCase());
+    const match = _SAME_SITE.find((v) => __pyFnCall(__pyExcHost(v.toLowerCase), v) === s.toLowerCase());
     if (!match) {
         throw _valueError(
             `invalid cookie same_site ${JSON.stringify(s)}: expected one of ${_SAME_SITE.join(", ")}`,
@@ -169,7 +170,7 @@ export const cookies = {
     },
 
     has(name) {
-        return this.get(name) !== null;
+        return __pyFnCall(__pyExcHost(this.get), this, name) !== null;
     }
 };
 

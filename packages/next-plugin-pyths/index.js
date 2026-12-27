@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { resolvePythsCommand } from "./pyths-safe.js";
+import { prescanBuildFacts, resolvePythsCommand } from "./pyths-safe.js";
 
 /**
  * Next.js plugin for PythScribe (.ps and .psc files).
@@ -22,6 +22,10 @@ import { resolvePythsCommand } from "./pyths-safe.js";
  *       `"auto"` (default): on in `next dev`, off in `next build`.
  *       `true`: always on. `false`: always off (HMR falls back to
  *       webpack's default module-reload).
+ *   - target: `"auto"` (default): the compiler routes numeric kernels to
+ *       WebAssembly and each kernel module's `.wasm` + glue travel through the
+ *       bundler as modules of the `.ps` file (`?pyths-glue`, `?pyths-wasm`: an
+ *       emitted, fingerprinted asset). `"js"`: JavaScript only.
  *
  * @param {object} nextConfig
  * @param {object} pluginOptions
@@ -38,15 +42,60 @@ export default function withPyths(nextConfig = {}, pluginOptions = {}) {
         pythsBin: pluginOptions.pythsBin,
     });
     const reactRefresh = pluginOptions.reactRefresh ?? "auto";
+    const target = pluginOptions.target ?? "auto";
+    if (target !== "auto" && target !== "js") {
+        throw new Error(`next-plugin-pyths: option \`target\` must be "auto" or "js", got ${JSON.stringify(target)}`);
+    }
     const loaderPath = resolve(import.meta.dirname || process.cwd(), "loader.js");
     // P7: propagate emitDts so `withPyths({}, { emitDts: false })` actually
     // suppresses the `.d.ps.ts` write (the loader defaults it to true otherwise).
+    // 609c D5: THE build facts of this build — every `.ps` module of the project, pre-scanned
+    // ONCE here (build start and dev-server start: Next evaluates the config once per process)
+    // before the first module is loaded, and handed to every loader call. A fact flipped by an
+    // edit during `next dev` is caught loudly by the runtime's load-time registry (I7′:
+    // `cross-build:builtin-subclass`, "recompile <module> in the same build" = restart dev).
+    const buildFacts = prescanBuildFacts({ command, prefixArgs }, pluginOptions.projectRoot || process.cwd());
     const loaderOptions = {
         pythsBin: command,
         pythsPrefixArgs: prefixArgs,
         reactRefresh,
-        emitDts: pluginOptions.emitDts,
+        // The loader's own default (`options.emitDts ?? true`), made explicit: Turbopack refuses a loader
+        // whose options do not survive a JSON round-trip, and an `undefined` value does not.
+        emitDts: pluginOptions.emitDts ?? true,
+        buildFacts,
+        target,
     };
+    // #444: a kernel module's sidecars are modules of the same file, selected by
+    // resource query; the loader is told which part to return by its options.
+    // A server (or edge) compile has no file URL for an asset (its asset URLs are the client's), so
+    // the server's glue carries the bytes inline; the client's glue references the emitted `.wasm`.
+    const glueOptions = { ...loaderOptions, sidecar: "glue" };
+    const serverGlueOptions = { ...loaderOptions, sidecar: "glue", inlineWasm: true };
+    const wasmOptions = { ...loaderOptions, sidecar: "wasm" };
+    const SIDECAR_QUERY = /[?&]pyths-(glue|wasm)(&|$)/;
+    const turbopackRule = [
+        {
+            condition: { not: { query: SIDECAR_QUERY } },
+            loaders: [{ loader: loaderPath, options: loaderOptions }],
+            as: "*.js",
+        },
+        {
+            condition: { all: [{ query: /[?&]pyths-glue(&|$)/ }, "browser"] },
+            loaders: [{ loader: loaderPath, options: glueOptions }],
+            as: "*.js",
+        },
+        {
+            condition: { all: [{ query: /[?&]pyths-glue(&|$)/ }, { not: "browser" }] },
+            loaders: [{ loader: loaderPath, options: serverGlueOptions }],
+            as: "*.js",
+        },
+        {
+            condition: { query: /[?&]pyths-wasm(&|$)/ },
+            loaders: [{ loader: loaderPath, options: wasmOptions }],
+            as: "*.wasm",
+            type: "asset",
+        },
+    ];
 
     return {
         ...nextConfig,
@@ -74,14 +123,8 @@ export default function withPyths(nextConfig = {}, pluginOptions = {}) {
             ],
             rules: {
                 ...((nextConfig.turbopack && nextConfig.turbopack.rules) || {}),
-                "*.ps": {
-                    loaders: [{ loader: loaderPath, options: loaderOptions }],
-                    as: "*.js",
-                },
-                "*.psc": {
-                    loaders: [{ loader: loaderPath, options: loaderOptions }],
-                    as: "*.js",
-                },
+                "*.ps": turbopackRule,
+                "*.psc": turbopackRule,
             },
         },
 
@@ -92,15 +135,27 @@ export default function withPyths(nextConfig = {}, pluginOptions = {}) {
             config.resolve.extensions.push(".psc", ".ps");
 
             // Add webpack loader for .ps and .psc files
-            config.module.rules.push({
-                test: /\.psc?$/,
-                use: [
-                    {
-                        loader: loaderPath,
-                        options: loaderOptions,
-                    },
-                ],
-            });
+            config.module.rules.push(
+                {
+                    test: /\.psc?$/,
+                    resourceQuery: { not: [SIDECAR_QUERY] },
+                    use: [{ loader: loaderPath, options: loaderOptions }],
+                },
+                // #444: the glue (JavaScript) and the bytes (an emitted, fingerprinted asset)
+                {
+                    test: /\.psc?$/,
+                    resourceQuery: /[?&]pyths-glue(&|$)/,
+                    type: "javascript/auto",
+                    use: [{ loader: loaderPath, options: options && options.isServer ? serverGlueOptions : glueOptions }],
+                },
+                {
+                    test: /\.psc?$/,
+                    resourceQuery: /[?&]pyths-wasm(&|$)/,
+                    type: "asset/resource",
+                    generator: { filename: "static/media/[name].[contenthash:8].wasm" },
+                    use: [{ loader: loaderPath, options: wasmOptions }],
+                },
+            );
 
             // Chain with existing webpack config if provided
             if (typeof nextConfig.webpack === "function") {

@@ -1,0 +1,82 @@
+[
+ {
+  "id": "cs566_y_poszero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(1.0, 0.0)"
+ },
+ {
+  "id": "cs566_y_negzero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(1.0, -0.0)"
+ },
+ {
+  "id": "cs566_y_negzero_var",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(1.0, nz)"
+ },
+ {
+  "id": "cs566_y_nan",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(3.0, nan)"
+ },
+ {
+  "id": "cs566_y_negnan",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(3.0, -nan)"
+ },
+ {
+  "id": "cs566_y_negnan_chain",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(1.0, ny)"
+ },
+ {
+  "id": "cs566_int_args",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(2, -3)"
+ },
+ {
+  "id": "cs566_int_y_zero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(5, 0)"
+ },
+ {
+  "id": "cs566_y_inf",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(-2.5, inf)"
+ },
+ {
+  "id": "cs566_x_inf",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(inf, -1.0)"
+ },
+ {
+  "id": "cs566_x_zero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(0.0, -1.0)"
+ },
+ {
+  "id": "cs566_x_negzero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(-0.0, 1.0)"
+ },
+ {
+  "id": "cs566_zero_zero",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "(math.copysign(0.0, -0.0), math.copysign(-0.0, 0.0))"
+ },
+ {
+  "id": "cs566_y_neginf",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "math.copysign(7.5, -inf)"
+ },
+ {
+  "id": "cs566_nan_mag",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "(math.isnan(math.copysign(nan, -1.0)), math.copysign(1.0, math.copysign(nan, -1.0)))"
+ },
+ {
+  "id": "cs566_int_result_box",
+  "_setup": "import math\nnan = float(\"nan\")\ninf = float(\"inf\")\nnz = -0.0\nny = math.copysign(nan, -1.0)",
+  "expr": "[repr(math.copysign(k, -1)) for k in (0, 1, 2)]"
+ }
+]

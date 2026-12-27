@@ -1,5 +1,6 @@
 R*
 A*
+from pyths.asyncio import ensure_future
 T+
 
 @d
@@ -335,7 +336,7 @@ def CustomerList(on_open, on_create):
         set_total(result.total)
         set_loading(False)
 
-    ue(lambda: load(), [filter_state, page])
+    ue(lambda: ensure_future(load()), [filter_state, page])
 
     total_pages = max(1, (total + page_size - 1) // page_size)
 
@@ -401,7 +402,7 @@ def CustomerDetail(customer_id, on_back, on_edit, on_delete):
         set_activities(a)
         set_loading(False)
 
-    ue(lambda: load(), [customer_id])
+    ue(lambda: ensure_future(load()), [customer_id])
 
     if loading or customer is None:
         return div(st={$pad: "32px", $ta: "center"})("Loading...")
@@ -468,7 +469,7 @@ def CustomerForm(customer_id, on_back, on_saved):
             set_monthly_value(c.monthly_value)
             set_notes(c.notes)
 
-    ue(lambda: load(), [customer_id])
+    ue(lambda: ensure_future(load()), [customer_id])
 
     async def save():
         draft = CustomerDraft(
@@ -488,7 +489,7 @@ def CustomerForm(customer_id, on_back, on_saved):
         Toolbar()(
             Button(label="â† Back", oc=on_back, kind="default"),
             span(st={"flex": 1})(""),
-            Button(label="Save" if not saving else "Saving...", oc=lambda: save(), kind="primary"),
+            Button(label="Save" if not saving else "Saving...", oc=lambda: ensure_future(save()), kind="primary"),
         ),
         Card()(
             h2(st={$mar: "0 0 16px 0"})("New Customer" if is_create else "Edit Customer"),
@@ -552,7 +553,7 @@ def App():
             customer_id=cid,
             on_back=lambda: navigate_to("list", None),
             on_edit=lambda c: navigate_to("edit", c),
-            on_delete=lambda c: delete_customer(c),
+            on_delete=lambda c: ensure_future(delete_customer(c)),
         )
     elif name == "create":
         body = CustomerForm(

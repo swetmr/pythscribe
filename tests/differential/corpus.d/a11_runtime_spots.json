@@ -1,0 +1,219 @@
+[
+ {
+  "id": "r1_class_attr_reserved_word",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    var = 132\n    new = 5\n    def __init__(self):\n        self.var2 = 34\n    def meth(self, i):\n        return 42 + i\na = A()\n",
+  "expr": "(a.var, A.new, hasattr(a, 'var'), getattr(a, 'new'), hasattr(a, 'var2'), hasattr(a, 'meth'), hasattr(a, 'nope'), hasattr(A, 'meth'), hasattr(5, 'real'), hasattr(list, 'foo'), hasattr(list, 'append'))"
+ },
+ {
+  "id": "r1_getattr_dunder_every_missing_name",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def __getattr__(self, attr):\n        if attr == 'exists':\n            return attr\n        elif attr == 'raise':\n            raise Exception(123)\n        raise AttributeError\nc = C()\nclass D:\n    def __init__(self, d):\n        self.d = d\n    def __getattr__(self, attr):\n        return self.d[attr]\ndd = D({'a': 1, 'b': 2})\n",
+  "expr": "(hasattr(c, 'exists'), hasattr(c, 'doesnt_exist'), _k(lambda: hasattr(c, 'raise')), c.exists, getattr(c, 'nope', 7), dd.a, dd.b, _k(lambda: dd.zz))"
+ },
+ {
+  "id": "r1_attribute_name_must_be_str",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    pass\na = A()\n",
+  "expr": "(_k(lambda: hasattr(1, 123)), _k(lambda: hasattr(1, b'123')), _k(lambda: getattr(a, 1)), _k(lambda: setattr(a, b'var3', 1)), _k(lambda: delattr(a, 1)))"
+ },
+ {
+  "id": "r1_del_attr_then_read",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def f(self):\n        pass\nc = C()\nc.x = 1\ndef del_cx():\n    del c.x\ndef del_Cf():\n    del C.f\nr = []\nr.append(c.x)\ndel_cx()\nr.append(_k(lambda: c.x))\nr.append(_k(del_cx))\nr.append(_k(lambda: C.x))\ndel_Cf()\nr.append(_k(del_Cf))\nr.append(_k(lambda: C.f))\n",
+  "expr": "r"
+ },
+ {
+  "id": "r1_delattr_builtin_twice",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    pass\na = A()\na.x = 1\nr = [a.x]\ndelattr(a, 'x')\nr.append(_k(lambda: a.x))\nr.append(_k(lambda: delattr(a, 'x')))\n",
+  "expr": "r"
+ },
+ {
+  "id": "r1_type_objects_are_immutable",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n",
+  "expr": "(_k(lambda: setattr(int, 'to_bytes', 1)), _k(lambda: delattr(int, 'to_bytes')), _k(lambda: bool.foo), _k(lambda: getattr(int, 'nope')))"
+ },
+ {
+  "id": "r3_close_fresh_running_finished",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef gen1():\n    yield 1\n    yield 2\nr = []\ng = gen1()\nr.append(g.close())\nr.append(_k(lambda: next(g)))\ng = gen1()\nr.append(next(g))\nr.append(g.close())\nr.append(_k(lambda: next(g)))\ng = gen1()\nr.append(list(g))\nr.append(g.close())\n",
+  "expr": "r"
+ },
+ {
+  "id": "r3_close_throws_generatorexit_into_generator",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef gen2():\n    try:\n        yield 1\n        yield 2\n    except GeneratorExit:\n        log.append('raising GeneratorExit')\n        raise GeneratorExit\ndef gen3():\n    try:\n        yield 1\n    except:\n        raise ValueError('other')\ndef gen7():\n    try:\n        yield 123\n    except GeneratorExit:\n        yield 456\ndef gen8():\n    try:\n        yield 1\n    except GeneratorExit:\n        log.append('cleanup')\n        return 'done'\ng = gen2(); next(g); r = [g.close()]\ng = gen3(); next(g); r.append(_k(g.close))\ng = gen7(); next(g); r.append(_k(g.close))\ng = gen8(); next(g); r.append(g.close())\n",
+  "expr": "(r, log)"
+ },
+ {
+  "id": "r3_yield_from_forwards_close",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef gen3():\n    yield 1\n    try:\n        yield 2\n    except GeneratorExit:\n        log.append('leaf caught GeneratorExit and swallowed it')\n        return\n    yield 3\ndef gen4():\n    yield -1\n    try:\n        log.append((yield from gen3()))\n    except GeneratorExit as e:\n        log.append('delegating caught GeneratorExit')\n        raise e\n    yield 10\ndef gen5():\n    try:\n        yield 2\n    except GeneratorExit:\n        log.append('leaf reraised')\n        raise GeneratorExit(123)\ndef gen6():\n    try:\n        log.append((yield from gen5()))\n    except GeneratorExit as e:\n        log.append(('delegating', e.args))\n        raise e\nclass Iter:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        return 1\n    def close(self):\n        log.append('close')\ndef gen9():\n    yield from Iter()\ndef gen10():\n    yield from range(2)\ng = gen4(); r = [next(g), next(g), next(g), g.close(), _k(lambda: next(g))]\ng = gen6(); r += [next(g), g.close()]\ng = gen9(); r += [next(g), g.close()]\ng = gen10(); r += [next(g), g.close()]\n",
+  "expr": "(r, log)"
+ },
+ {
+  "id": "r3_send_just_started_and_after",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef f():\n    n = 0\n    while True:\n        n = yield n + 1\n        log.append(n)\ndef f2():\n    for i in range(2):\n        yield\ng = f()\nr = [_k(lambda: g.send(1)), g.send(None), g.send(100), g.send(200)]\ng = f2()\nr += [g.send(None), g.send(1), _k(lambda: g.send(1)), _k(lambda: g.send(1))]\nclass M:\n    def gen(self):\n        x = yield 1\n        yield x\ng = M().gen()\nr += [_k(lambda: g.send(5)), next(g), g.send(7)]\n",
+  "expr": "(r, log)"
+ },
+ {
+  "id": "r3_yield_from_ducktyped_send_and_value",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass MyGen:\n    def __init__(self):\n        self.v = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        self.v += 1\n        if self.v > 5:\n            raise StopIteration\n        return self.v\ndef gen():\n    yield from MyGen()\ndef gen2():\n    yield from gen()\nclass Incrementer:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        return self.send(None)\n    def send(self, val):\n        if val is None:\n            return 'Incrementer initialized'\n        return val + 1\ndef gen3():\n    yield from Incrementer()\nclass MyIter:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        raise StopIteration(42)\nret = None\ndef gen4():\n    global ret\n    ret = yield from MyIter()\n    1 // 0\ng = gen3()\nr = [list(gen()), list(gen2()), next(g), g.send(5), g.send(100), _k(lambda: list(gen4()))]\n",
+  "expr": "(r, ret)"
+ },
+ {
+  "id": "r4_throw_class_instantiated_args",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef gen():\n    try:\n        yield 1\n    except ValueError as e:\n        log.append(repr(e.args))\n    yield 'str1'\n    raise TypeError\ndef gen2():\n    log.append((yield from gen()))\ng = gen2()\nr = [next(g), g.throw(ValueError), _k(lambda: next(g))]\ng = gen2()\nr += [next(g), g.throw(ValueError, None)]\ng = gen2()\nr += [next(g), g.throw(ValueError, ValueError(123))]\n",
+  "expr": "(r, log, ValueError().args, ValueError(1, 2).args)"
+ },
+ {
+  "id": "r5_str_bytes_codecs",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nba = bytearray(b'the quick')\ns = str(ba, 'utf-8')\nba[0] = ord('T')\nr = [s, str(b'hello', 'utf-8'), str(b'caf\\xc3\\xa9', 'utf-8'), bytes('hello', 'utf-8'), bytes('caf\\xe9', 'latin-1'), b'caf\\xc3\\xa9'.decode(), b'abc'.decode('ascii')]\nr += [_k(lambda: str(b'ni\\xe5\\xa5\\xbd', 'ascii')), _k(lambda: str(b'\\xff\\xee\\xff', 'ascii')), _k(lambda: bytes('caf\\xe9', 'ascii')), _k(lambda: bytes('x')), _k(lambda: str(b'ab', 1)), _k(lambda: str(1, 'utf-8')), _k(lambda: b'\\xff'.decode()), b'\\xff'.decode('ascii', 'ignore'), b'\\xffa'.decode('utf-8', 'replace')]\n",
+  "expr": "r"
+ },
+ {
+  "id": "r6_partition_argument_validation",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n",
+  "expr": "(_k(lambda: 'asdf'.partition(1)), _k(lambda: 'asdf'.rpartition(1)), _k(lambda: 'asdf'.partition('')), _k(lambda: 'asdf'.rpartition('')), 'asdf'.partition('s'), 'asdf'.rpartition('s'))"
+ },
+ {
+  "id": "r7_percent_format_mapping",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n",
+  "expr": "('%s' % {}, '%s' % ({},), 'foo' % {}, '%s %(foo)s %(foo)s' % {'foo': 1}, _k(lambda: '%(foo)s %s %(foo)s' % {'foo': 1}), _k(lambda: '%(foo)s' % 1), _k(lambda: '%(foo)s' % ({},)), _k(lambda: '%(foo)s' % {}), '%(foo)s' % {'foo': 'bar', 'baz': False})"
+ },
+ {
+  "id": "r8_len_validates_result",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    def __len__(self):\n        return 3\nclass B:\n    def __len__(self):\n        return None\nclass C:\n    def __len__(self):\n        return ''\nclass N:\n    def __len__(self):\n        return -1\nclass T:\n    def __len__(self):\n        return True\n",
+  "expr": "(len(A()), _k(lambda: len(B())), _k(lambda: len(C())), _k(lambda: len(N())), len(T()))"
+ },
+ {
+  "id": "r9_issubclass_validation",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    pass\nclass B(A):\n    pass\n",
+  "expr": "(issubclass(A, A), issubclass(B, (A,)), issubclass(B, object), _k(lambda: issubclass(A, 1)), _k(lambda: issubclass('a', 1)), _k(lambda: issubclass(A, 'zzz')))"
+ },
+ {
+  "id": "r10_type_validation_and_new",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    def m(self):\n        return 'm'\nX = type('X', (A,), {'a': 1, 'f': lambda self: self.a + 1})\nx = X()\n",
+  "expr": "(_k(lambda: type()), _k(lambda: type(1, 2)), _k(lambda: type('abc', None, None)), _k(lambda: type('abc', (), None)), _k(lambda: type('abc', (1,), {})), X.__name__, x.a, x.f(), x.m(), isinstance(x, A), type(x) is X)"
+ },
+ {
+  "id": "r11_subscript_errors",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    pass\na = A()\ndef seta():\n    a[1] = 2\ndef dela():\n    del a[1]\nd = {}\nd[:] = {}\n",
+  "expr": "(_k(lambda: a[1]), _k(seta), _k(dela), b'123'[-1], b'123'[0], bytearray(b'12')[-1], _k(lambda: b'123'[5]), _k(lambda: b'123'['a']), _k(lambda: 'abc'[2**63]), _k(lambda: [1][-(2**63)-1]), _k(lambda: [1][-(2**63)]), _k(lambda: [1][2**63-1]), len(d), _k(lambda: {}[:]))"
+ },
+ {
+  "id": "r12_init_returns_non_none",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C1:\n    def __init__(self):\n        self.x = 1\nclass C3:\n    def __init__(self):\n        return 10\n",
+  "expr": "(C1().x, _k(lambda: C3()))"
+ },
+ {
+  "id": "r13_callable_type_level",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def __init__(self):\n        self.__call__ = lambda self: 1\n    def f(self):\n        pass\nclass D:\n    def __call__(self):\n        return 'd'\nclass D1(D):\n    pass\nclass E:\n    __call__ = 1\n",
+  "expr": "(callable(1), callable(len), callable(int), callable(C), callable(C()), callable(C().f), callable(D()), callable(D1()), callable(E()))"
+ },
+ {
+  "id": "r14_bytes_constructor",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    pass\n",
+  "expr": "(bytes((1, 2)), bytes([1, 2]), bytes(3), bytes(), _k(lambda: bytes(C())), _k(lambda: bytes([-1])), _k(lambda: bytes([256])), _k(lambda: bytes([1, 2, 3], 1)), _k(lambda: bytes([1.5])))"
+ },
+ {
+  "id": "r15_function_names",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef Fun():\n    pass\nclass A:\n    def Fun(self):\n        pass\n    def gen(self):\n        yield\ndef outer():\n    x = 1\n    def inner():\n        return x\n    return inner\n",
+  "expr": "(Fun.__name__, A.Fun.__name__, A().Fun.__name__, A().gen.__name__, outer.__name__, outer().__name__)"
+ },
+ {
+  "id": "r16_property_setter_deleter",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\nclass Container:\n    def __init__(self, value):\n        self._value = value\n    @property\n    def value(self):\n        log.append('get')\n        return self._value\n    @value.setter\n    def value(self, val):\n        log.append('set')\n        self._value = val\n    @value.deleter\n    def value(self):\n        log.append('del')\n        self._value = None\nclass ReadOnly:\n    def __init__(self):\n        self._data = 'secret'\n    @property\n    def data(self):\n        return self._data\ndef setro():\n    ro.data = 'hacked'\ndef delro():\n    del ro.data\nc = Container(42)\nr = [c.value]\nc.value = 100\nr.append(c.value)\ndel c.value\nr.append(c.value)\nro = ReadOnly()\nr += [ro.data, _k(setro), _k(delro), ro.data]\n",
+  "expr": "(r, log)"
+ },
+ {
+  "id": "r17_slice_values",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    def __getitem__(self, idx):\n        return (idx.start, idx.stop, idx.step, type(idx) is slice)\nclass B:\n    def __getitem__(self, idx):\n        try:\n            idx.start = 0\n        except AttributeError as e:\n            return str(e)\n        return 'no error'\ns = slice(1, 2, 3)\n",
+  "expr": "(A()[1:2:3], A()[:], B()[:], s.start, s.stop, s.step, type(s) is slice, s == slice(1, 2, 3), slice(None).indices(5), slice(-1, None, -2).indices(4), _k(lambda: slice(None).indices(None)), _k(lambda: slice(None).indices(-1)), repr(slice), type(s).__name__)"
+ },
+ {
+  "id": "r18_builtin_reprs",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict\nimport sys\ndef f(n):\n    for i in range(n):\n        yield i\n",
+  "expr": "(repr(object())[:7], type(object()) is object, repr(f(0))[0:17], type(f(0)).__name__, str({1: 2}.keys()), repr({1: 2}.values()), repr({1: 2}.items()), 1 in {1: 2}.keys(), list({1: 2}.keys()), type(OrderedDict.fromkeys('ab')).__name__, OrderedDict.fromkeys('ab', 0), 'TextIOWrapper' in str(sys.stdout), 'TextIOWrapper' in str(type(sys.stderr)), 'TextIOWrapper' in str(sys.stdin))"
+ },
+ {
+  "id": "r20_collections_fidelity",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, deque, namedtuple\nx = OrderedDict(); x['a'] = 1; x['b'] = 2\ny = OrderedDict(); y['b'] = 2; y['a'] = 1\nz = OrderedDict(); z['a'] = 1; z['b'] = 2\nd = deque((), 10)\nd.append(1); d.append(2); d.append(3)\ndef dset():\n    d[0:1] = (-1, -2)\ndef ddel():\n    del d[0:1]\nT = namedtuple('Tup', ['foo', 'bar'])\nt = T(1, 2)\ndef tset():\n    t.bar = 200\ndef tsetitem():\n    t[0] = 200\ndq = deque([0, 1, 2]); dq.append(1); dq.appendleft(3)\n",
+  "expr": "(x == y, x == z, x == {'a': 1, 'b': 2}, _k(lambda: d[0:1]), _k(dset), _k(ddel), _k(lambda: d['a']), d[-1], dq == deque([3, 0, 1, 2, 1]), dq <= deque([4]), dq != deque(), deque([1, 2, 3], 4) * 2 == deque([3, 1, 2, 3]), deque([1, 2]) < deque([1, 3]), _k(tset), _k(tsetitem), _k(lambda: namedtuple('T', 1)), _t(lambda: T(1)), _t(lambda: T(1, 2, 3)), _t(lambda: T(1, baz=3)))"
+ },
+ {
+  "id": "r21_dir",
+  "_xfail": "LOUD, LINC refusal LINC:B:builtins.dir#call: dir() of this receiver is outside the inclusion table (admission/inclusion.json), where CPython lists the names; remedy: admit dir() for it; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport sys\nclass Foo:\n    def __init__(self):\n        self.x = 1\nclass A:\n    def a(self):\n        pass\nclass B(A):\n    def b(self):\n        pass\nclass C(A):\n    def c(self):\n        pass\nclass D(B, C):\n    def d(self):\n        pass\nfoo = Foo()\ndb = dir(B())\ndd = dir(D())\n",
+  "expr": "('__name__' in dir(), 'version' in dir(sys), 'append' in dir(list), 'upper' in dir(str), 'nope' in dir(list), '__init__' in dir(foo), 'x' in dir(foo), db.count('a'), db.count('b'), dd.count('a'), dd.count('b'), dd.count('c'), dd.count('d'))"
+ },
+ {
+  "id": "r22_sys_surface",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport sys\n",
+  "expr": "(sys.__name__, type(sys.path).__name__, type(sys.argv).__name__, sys.byteorder in ('little', 'big'), sys.maxsize > 100, sys.maxsize == 2**63 - 1, sys.intern('micropython') == 'micropython', _k(lambda: sys.intern(0)), hasattr(sys.implementation, '_mpy'), type(sys.implementation.name).__name__)"
+ },
+ {
+  "id": "r26_super_validation",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A:\n    def m(self):\n        return 'A'\nclass B(A):\n    def m(self):\n        return 'B' + super(B, self).m()\n",
+  "expr": "(B().m(), _k(lambda: super(str, 0).upper()), _k(lambda: super(str, int).upper()), _k(lambda: super(0, int).m()), _k(lambda: super(A, 0).m()))"
+ },
+ {
+  "id": "b1_except_exception_yield_from_break",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef inner():\n    for i in range(5):\n        try:\n            yield i\n        except Exception:\n            log.append('caught')\ndef outer():\n    yield from inner()\ndef run():\n    for x in outer():\n        break\n    return (x, list(log))\n",
+  "expr": "run()"
+ },
+ {
+  "id": "b1_except_exception_records_pipeline",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef records(rows):\n    for r in rows:\n        try:\n            yield int(r)\n        except Exception:\n            pass\ndef feed():\n    yield from records(['1', '2', '3', '4'])\ndef run():\n    out = []\n    for v in feed():\n        out.append(v)\n        if v == 3:\n            break\n    return out\n",
+  "expr": "(run(), True)"
+ },
+ {
+  "id": "b1_except_exception_explicit_close",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nlog = []\ndef g2():\n    try:\n        yield 1\n        yield 2\n    except Exception as e:\n        log.append(type(e).__name__)\n        raise\ng = g2()\nfirst = next(g)\nr = g.close()\n",
+  "expr": "(first, log, r)"
+ },
+ {
+  "id": "b1_except_exception_reraise_no_side_effect",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nseen = []\ndef gen():\n    try:\n        yield 1\n        yield 2\n    except Exception as e:\n        seen.append('caught ' + type(e).__name__)\n        raise\ndef outer():\n    yield from gen()\nfor x in outer():\n    break\nseen.append('done')\n",
+  "expr": "seen"
+ },
+ {
+  "id": "b1_except_exception_vs_baseexception_arms",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass MyExit(BaseException):\n    pass\ndef f(kind):\n    try:\n        if kind == 'exit':\n            raise MyExit('x')\n        if kind == 'gen':\n            raise GeneratorExit('g')\n        raise ValueError('v')\n    except (Exception, KeyError) as e:\n        return 'exc:' + type(e).__name__\ndef g(kind):\n    try:\n        return f(kind)\n    except BaseException as e:\n        return 'base:' + type(e).__name__\ndef h():\n    try:\n        raise GeneratorExit('g')\n    except:\n        return 'bare'\ndef n():\n    try:\n        return None + 1\n    except Exception as e:\n        return 'caught:' + type(e).__name__\ndef m():\n    try:\n        return {}['k']\n    except Exception as e:\n        return 'caught:' + type(e).__name__\ndef p():\n    try:\n        raise MyExit('p')\n    except Exception as e:\n        return 'wrong:' + type(e).__name__\ndef q():\n    try:\n        return None + 1\n    except (Exception, KeyError) as e:\n        return 'caught:' + type(e).__name__\n",
+  "expr": "(g('val'), g('exit'), g('gen'), h(), n(), m(), _k(lambda: f('exit')), _k(lambda: f('gen')), _k(p), q())"
+ },
+ {
+  "id": "b2_yield_from_iteration_protocol_not_user_next",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass Job:\n    def __init__(self, n):\n        self.value = n * 100\nclass Queue:\n    def __init__(self, ids):\n        self.ids = ids\n    def __iter__(self):\n        return iter(self.ids)\n    def next(self):\n        return Job(len(self.ids))\ndef ids(q):\n    yield from q\nclass Pager:\n    def __init__(self, items):\n        self.items = items\n        self.i = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.i >= len(self.items):\n            raise StopIteration\n        v = self.items[self.i]\n        self.i += 1\n        return v * 10\n    def next(self):\n        return 'user-next'\ndef pages(p):\n    yield from p\nclass NoIter:\n    def __next__(self):\n        return 1\ndef bad():\n    yield from NoIter()\ndef yl():\n    r = yield from [1, 2, 3]\n    return r\ndef sendit():\n    g = yl()\n    next(g)\n    return g.send(5)\n",
+  "expr": "(list(ids(Queue([1, 2, 3]))), list(pages(Pager([1, 2, 3]))), _k(lambda: list(bad())), list(yl()), _k(sendit), list(yl()))"
+ },
+ {
+  "id": "b3_decode_bom_kept_utf8_sig_strips_one",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n",
+  "expr": "(b'id,name\\n1,\\xef\\xbb\\xbfAnn\\n'.decode('utf-8'), len(b'id,name\\n1,\\xef\\xbb\\xbfAnn\\n'.decode('utf-8')), b'x\\xef\\xbb\\xbfy'.decode(), 'a\\ufeffb'.encode().decode(), str(b'\\xef\\xbb\\xbfx', 'utf-8'), bytearray(b'\\xef\\xbb\\xbfx').decode(), b'\\xef\\xbb\\xbfx\\xef\\xbb\\xbfy'.decode('utf-8-sig'), b'x'.decode('utf_8_sig'), 'a\\ufeffb'.encode('utf-8-sig'), _k(lambda: b'x'.decode('utf8-sig')))"
+ },
+ {
+  "id": "b6_slice_keys_hash_by_value",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nd = {}\nd[1:2] = 5\nd[1:2] = 6\nd[2:3] = 7\ne = {}\ne[0:1] = 'x'\ns = {slice(1, 2), slice(1, 2), slice(3, 4)}\nt = {(slice(0, 1), 9): 'tk'}\ndef bad():\n    z = {}\n    z[slice([1], 2)] = 0\n",
+  "expr": "(len(d), d[1:2], d[2:3], list(d.keys()), e[0:1], len(s), slice(1, 2) in s, slice(1, 3) in s, t[(slice(0, 1), 9)], _k(lambda: d[5:6]), _t(bad))"
+ },
+ {
+  "id": "s1_sys_version_is_the_oracle_language_level",
+  "_xfail": "LOUD, LINC refusal LINC:A:sys.version: `sys.version` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport sys\n",
+  "expr": "(sys.version_info[:2], sys.version_info >= (3, 13), sys.version_info[0] == 3, sys.version[:4])"
+ },
+ {
+  "id": "s3_io_and_collections_type_names",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport sys\nfrom collections import defaultdict, Counter, OrderedDict, deque\n",
+  "expr": "(type(sys.stdout).__name__, type(sys.stdout).__module__, type(defaultdict(int)).__name__, type(Counter()).__name__, type(deque()).__name__, type(OrderedDict()).__name__, repr(type(sys.stdout)), repr(type(defaultdict(int))), repr(type(deque())))"
+ },
+ {
+  "id": "m_r2_rich_comparison_protocol",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass E:\n    def __eq__(self, o):\n        return 123\nclass N:\n    def __eq__(self, o):\n        return NotImplemented\nclass Cnt:\n    n = 0\n    def __eq__(self, o):\n        Cnt.n += 1\n        return True\nclass Con:\n    def __contains__(self, k):\n        return k\nclass L:\n    def __mul__(self, o):\n        return NotImplemented\nclass R:\n    def __rmul__(self, o):\n        return 'rmul'\nc = Cnt()\ndef _cmp():\n    r = (c == c, [c] == [c], c in [c], Cnt.n)\n    return r\n",
+  "expr": "(E() == 1, 1 == E(), E() != 1, N() == N(), N() != N(), [E()] == [E()], 0 in Con(), 7 in Con(), L() * R(), _cmp(), _k(lambda: bool(NotImplemented)))"
+ },
+ {
+  "id": "m_r19_range_value",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nr = range(1, 10, 3)\n",
+  "expr": "(repr(r), type(r) is range, isinstance(r, range), isinstance(r, list), r[1:], r[::-1], r == [1, 4, 7], r == range(1, 8, 3), list(r), len(r), 7 in r, _k(lambda: r[9]), _k(lambda: r + [1]), _k(lambda: r * 2))"
+ },
+ {
+  "id": "m_c11_gen_throw_raw",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _t(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass It:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        return 1\n    def throw(self, x):\n        return ('got', x)\ndef gen():\n    yield from It()\ndef gen2():\n    yield 1\ndef _thr(g, x):\n    next(g)\n    return g.throw(x)\n",
+  "expr": "(_thr(gen(), 123), _thr(gen(), KeyError), _k(lambda: _thr(gen2(), 123)))"
+ }
+]

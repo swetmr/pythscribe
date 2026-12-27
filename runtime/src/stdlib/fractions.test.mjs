@@ -11,13 +11,17 @@ import assert from "node:assert/strict";
 
 import { Fraction } from "./fractions.js";
 
+// numerator / denominator are Python ints in their canonical form (a safe value is a Number, a larger one a BigInt).
 test("construct from two ints, normalized (gcd-reduced, sign on numerator)", () => {
     const f = new Fraction(2, 4);
-    assert.equal(f.numerator, 1n);
-    assert.equal(f.denominator, 2n);
+    assert.equal(f.numerator, 1);
+    assert.equal(f.denominator, 2);
     const g = new Fraction(1, -2);
-    assert.equal(g.numerator, -1n);
-    assert.equal(g.denominator, 2n);
+    assert.equal(g.numerator, -1);
+    assert.equal(g.denominator, 2);
+    const z = new Fraction(0, -5);
+    assert.ok(Object.is(z.numerator, 0)); // never -0
+    assert.equal(z.denominator, 1);
 });
 
 test("construct from string: fraction form, decimal form, whole int", () => {
@@ -28,11 +32,11 @@ test("construct from string: fraction form, decimal form, whole int", () => {
 
 test("construct from float is the exact binary expansion (matches CPython)", () => {
     const half = new Fraction(0.5);
-    assert.equal(half.numerator, 1n);
-    assert.equal(half.denominator, 2n);
+    assert.equal(half.numerator, 1);
+    assert.equal(half.denominator, 2);
     const tenth = new Fraction(0.1);
-    assert.equal(tenth.numerator, 3602879701896397n);
-    assert.equal(tenth.denominator, 36028797018963968n);
+    assert.equal(tenth.numerator, 3602879701896397); // safe: a Number
+    assert.equal(tenth.denominator, 36028797018963968n); // 2**55: past the safe range, a BigInt
 });
 
 test("zero denominator raises ZeroDivisionError", () => {
@@ -59,10 +63,11 @@ test("arithmetic against a float falls back to plain float (matches CPython)", (
     assert.equal(r, 0.75);
 });
 
-test("** only supports an integer exponent (documented subset)", () => {
+test("** with an integer exponent stays exact; a non-number exponent declines (Lib/fractions.py __pow__)", () => {
     assert.equal(String(new Fraction(2, 3).__pow__(2)), "4/9");
     assert.equal(String(new Fraction(2, 3).__pow__(-1)), "3/2");
-    assert.throws(() => new Fraction(2, 3).__pow__(0.5), TypeError);
+    // (a float exponent is float(a) ** b: the generated differential covers it through a compiled program)
+    assert.equal(new Fraction(2, 3).__pow__("x").__repr__(), "NotImplemented");
 });
 
 test("neg / abs", () => {

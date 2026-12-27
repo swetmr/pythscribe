@@ -5,7 +5,7 @@
 //! iteration's value (`[1,2,3]`, not `[3,3,3]`); `lambda x=x` must capture the
 //! OUTER `x` (no `(x=x)=>` self-reference TDZ). Root fix: wrap the arrow in a
 //! def-time IIFE that captures each default once —
-//! `((__ld0) => (p = __ld0) => …)(expr)`.
+//! `(($ld0) => (p = $ld0) => …)(expr)`.
 //!
 //! Structural tests assert the IIFE; behavioral tests run under node (skipped
 //! when node is unavailable, same policy as optchain_helper_wb9.rs).
@@ -43,7 +43,7 @@ fn lambda_default_hoists_to_deftime_iife() {
     let js = compile_inline("def f(tmp):\n    return lambda _t=tmp: _t\n");
     // The default is captured once via an outer IIFE, referenced by a const.
     assert!(
-        js.contains("(__ld$") && js.contains(") => (_t = __ld$"),
+        js.contains("($ld") && js.contains(") => __pyFnMeta((_t = $ld"),
         "lambda default must be hoisted into a def-time IIFE:\n{js}"
     );
     // The call-time re-evaluation form `(_t = tmp) =>` must NOT be emitted.
@@ -63,7 +63,7 @@ fn lambda_self_reference_default_breaks_tdz() {
         "`lambda x=x` must NOT emit a self-referencing `(x = x) =>`:\n{js}"
     );
     assert!(
-        js.contains("(__ld$") && js.contains(") => (x = __ld$"),
+        js.contains("($ld") && js.contains(") => __pyFnMeta((x = $ld"),
         "`lambda x=x` must read the outer x via the def-time IIFE:\n{js}"
     );
 }
@@ -72,7 +72,7 @@ fn lambda_self_reference_default_breaks_tdz() {
 fn lambda_without_default_unchanged() {
     let js = compile_inline("def f():\n    return lambda a: a + 1\n");
     assert!(
-        js.contains("(a) =>") && !js.contains("__ld$"),
+        js.contains("(a) =>") && !js.contains("$ld"),
         "a lambda with no default must be a plain arrow (no IIFE):\n{js}"
     );
 }

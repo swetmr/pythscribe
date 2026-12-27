@@ -1,0 +1,2774 @@
+{
+ "hn.assign.a1.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a1.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_bsc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_bsc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.a_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab_sc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.ab_sc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.abc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.abc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.d_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.lab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.lab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.o_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sa_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sa_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sb_d.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sb_d.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sd_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.assign.sd_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a1.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a1.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_bsc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_bsc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.a_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab_sc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.ab_sc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.abc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.abc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.lab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.lab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.sa_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.for.sa_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a1.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a1.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_bsc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_bsc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.a_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab_sc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.ab_sc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.abc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.abc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.lab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.lab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.sa_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.genexp.sa_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a1.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a1.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_bsc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_bsc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.a_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab_sc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.ab_sc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.abc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.abc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.lab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.lab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.sa_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.listcomp.sa_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a1.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a1.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_bc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_bc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_bsc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_bsc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_sb.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_sb.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_sb_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.a_sb_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab_c.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab_c.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab_sc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.ab_sc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.abc.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.abc.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.lab.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.lab.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.sa_b.fit.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ },
+ "hn.nested_comp.sa_b.long.tuple.push": {
+  "compile": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  },
+  "run": {
+   "obs": {
+    "args": "('o.push is not a function',)|deep={\"e\":[{\"r\":\"'o.push is not a function'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "o.push is not a function",
+    "type": "builtins.TypeError"
+   },
+   "reason": "Pre-existing and loud: constructing a tuple subclass whose class body binds `push` to a non-function raises `TypeError: o.push is not a function` (the tuple-subclass constructor appends through the instance's `push`); the item never reaches the unpack"
+  }
+ }
+}

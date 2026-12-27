@@ -83,11 +83,15 @@ test("JS artifact keeps DOM and string functions inline", () => {
 test("JS artifact imports + re-exports WASM functions from glue", () => {
     const js = readFileSync(FIXTURE_JS, "utf8");
     // Both the local import (so component code can reference the WASM
-    // function) and the public re-export must appear.
-    assert.ok(js.includes("import { fibonacci, prime_count } from"),
-        `local import from glue missing: ${js}`);
+    // function) and the export must appear. B1/B2: the import binds the glue's
+    // EXACT-repr entry `__pyx$<name>`, and the module exports THAT local binding
+    // (never `export ... from` the glue's public host-float entry).
+    assert.ok(js.includes("import { __pyx$fibonacci as fibonacci, __pyx$prime_count as prime_count } from"),
+        `local import of the exact glue entries missing: ${js}`);
     assert.ok(js.includes("export { fibonacci, prime_count };"),
-        `public re-export missing: ${js}`);
+        `export of the local binding missing: ${js}`);
+    assert.ok(!/export \{[^}]*\} from "[^"]*\.glue\.js"/.test(js),
+        `the module must not re-export the glue's public entry: ${js}`);
     assert.ok(js.includes(".glue.js"),
         `import should reference glue file: ${js}`);
 });

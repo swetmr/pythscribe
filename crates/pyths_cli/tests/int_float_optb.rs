@@ -174,7 +174,7 @@ fn lane2_int_interop_stays_native() {
     // past 2**53. This is the lane the reverted Option A broke.
     let out = run_ps(
         "lane2",
-        r#"xs = [10, 20, 30, 40]
+        r#"xs = Array.of(10, 20, 30, 40)
 n = 2
 print(xs.slice(0, n))
 d = Date(0)
@@ -182,7 +182,7 @@ print(d.getTime())
 opts = {"maximumAge": 0, "timeout": 5000}
 print(JSON.stringify(opts))
 arr = Array(n)
-print(arr.length)
+print(len(arr))
 i = 1
 print(xs[i], xs[i + 1])
 big = 2**53 + 1
@@ -207,12 +207,12 @@ fn lane3_float_interop_crosses_native_sinks() {
 print(math.sin(3.14))
 print(math.sqrt(16))
 print(Math.max(1.0, 2.0))
-x = 3.14159
+x = Number(3.14159)
 print(x.toFixed(2))
-y = 8.0
+y = Number(8.0)
 print(y.toFixed(2))
 arr = Array(3.0)
-print(arr.length)
+print(len(arr))
 print(JSON.stringify({"a": 2.0}))
 import json
 print(json.dumps({"a": 2.0, "b": 3.14, "c": 5}))

@@ -1,0 +1,325 @@
+{
+  "accepted_for": {
+    "complete_path": [
+      "STATIC_FINDING"
+    ],
+    "counterexample": [
+      "FORMAL_PROOF"
+    ],
+    "external": [
+      "FORMAL_PROOF",
+      "EXHAUSTIVE_FINITE_CHECK",
+      "STATIC_FINDING",
+      "DIFFERENTIAL_TEST",
+      "STATISTICAL_ESTIMATE",
+      "UNKNOWN"
+    ],
+    "failed_case": [
+      "EXHAUSTIVE_FINITE_CHECK"
+    ],
+    "reproducer": [
+      "DIFFERENTIAL_TEST"
+    ]
+  },
+  "relation": {
+    "audit": {
+      "bindings": [
+        "tree"
+      ],
+      "kinds": [
+        "UNKNOWN"
+      ],
+      "label": "trusted",
+      "oracles": "any",
+      "verdicts": {
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "bounded-model-check": {
+      "bindings": [
+        "tree"
+      ],
+      "kinds": [
+        "UNKNOWN"
+      ],
+      "label": "bounded-model-checked",
+      "oracles": [
+        "kani"
+      ],
+      "verdicts": {
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "differential": {
+      "bindings": [
+        "binary",
+        "third-party"
+      ],
+      "kinds": [
+        "DIFFERENTIAL_TEST",
+        "UNKNOWN"
+      ],
+      "label": "tested",
+      "oracles": "any-unreserved",
+      "verdicts": {
+        "DIFFERENTIAL_TEST": [
+          "diverges",
+          "inconclusive",
+          "match",
+          "refused"
+        ],
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "exhaustive-check": {
+      "bindings": [
+        "binary",
+        "tree"
+      ],
+      "kinds": [
+        "EXHAUSTIVE_FINITE_CHECK",
+        "UNKNOWN"
+      ],
+      "label": "tested",
+      "oracles": "any-unreserved",
+      "verdicts": {
+        "EXHAUSTIVE_FINITE_CHECK": [
+          "diverges",
+          "inconclusive",
+          "match"
+        ],
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "kernel-replay": {
+      "bindings": [
+        "tree"
+      ],
+      "kinds": [
+        "FORMAL_PROOF",
+        "UNKNOWN"
+      ],
+      "label": "machine-checked",
+      "oracles": [
+        "lean4-kernel"
+      ],
+      "verdicts": {
+        "FORMAL_PROOF": [
+          "diverges",
+          "inconclusive",
+          "match"
+        ],
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "static-analysis": {
+      "bindings": [
+        "tree"
+      ],
+      "kinds": [
+        "STATIC_FINDING",
+        "UNKNOWN"
+      ],
+      "label": "trusted",
+      "oracles": [
+        "pyths-static-analyser"
+      ],
+      "verdicts": {
+        "STATIC_FINDING": [
+          "diverges",
+          "inconclusive",
+          "match"
+        ],
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "statistical": {
+      "bindings": [
+        "binary"
+      ],
+      "kinds": [
+        "STATISTICAL_ESTIMATE",
+        "UNKNOWN"
+      ],
+      "label": "tested",
+      "oracles": "any-unreserved",
+      "verdicts": {
+        "STATISTICAL_ESTIMATE": [
+          "diverges",
+          "inconclusive",
+          "match"
+        ],
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    },
+    "translation-validation": {
+      "bindings": [
+        "binary"
+      ],
+      "kinds": [
+        "UNKNOWN"
+      ],
+      "label": "credible-compilation",
+      "oracles": [],
+      "verdicts": {
+        "UNKNOWN": [
+          "inconclusive"
+        ]
+      }
+    }
+  },
+  "scope_table": {
+    "assumptions": [
+      "req",
+      "req",
+      "req",
+      "req",
+      "req",
+      "req"
+    ],
+    "constructs": [
+      "req",
+      "req",
+      "req",
+      "na",
+      "na",
+      "req"
+    ],
+    "external": [
+      "req",
+      "req",
+      "req",
+      "req",
+      "req",
+      "req"
+    ],
+    "inputs": [
+      "na",
+      "na",
+      "na",
+      "req",
+      "req",
+      "req"
+    ],
+    "model": [
+      "req",
+      "na",
+      "na",
+      "na",
+      "na",
+      "req"
+    ],
+    "oracle_statement": [
+      "na",
+      "na",
+      "na",
+      "req",
+      "req",
+      "na"
+    ],
+    "platform": [
+      "req",
+      "req",
+      "req",
+      "req",
+      "req",
+      "req"
+    ],
+    "sample": [
+      "na",
+      "na",
+      "na",
+      "na",
+      "req",
+      "na"
+    ],
+    "space": [
+      "na",
+      "req",
+      "na",
+      "na",
+      "na",
+      "req"
+    ],
+    "subjects": [
+      "req",
+      "req",
+      "req",
+      "req",
+      "req",
+      "req"
+    ],
+    "versions": [
+      "req",
+      "req",
+      "req",
+      "req",
+      "req",
+      "req"
+    ]
+  },
+  "statement_map": {
+    "analysis": [
+      "binding_strength",
+      "claim",
+      "counts",
+      "divergence",
+      "establishing",
+      "evidence_kind",
+      "findings",
+      "scope",
+      "verdict"
+    ],
+    "guarantee": [
+      "guarantee"
+    ],
+    "identity": [
+      "authorship",
+      "derivation",
+      "establishes",
+      "failure_class",
+      "independence",
+      "migrates",
+      "operation",
+      "oracle",
+      "path",
+      "prev_hash",
+      "producer",
+      "producer_version",
+      "record_hash",
+      "record_id",
+      "record_kind",
+      "repro",
+      "revision_class",
+      "schema_version",
+      "waiver"
+    ],
+    "observation": [
+      "class",
+      "date",
+      "detail",
+      "external",
+      "origin",
+      "provenance",
+      "raw_ref",
+      "subject"
+    ],
+    "policy": [
+      "severity"
+    ]
+  }
+}

@@ -1,0 +1,2281 @@
+{
+  "comment": "Committed by `cargo test --release -p pyths_cli --test crm_load_gate -- --ignored write_import_lists`: per runtime-copy layout, every module's import specifiers and its link table (routine -> registering module#function) when loaded alone. Reviewed like any allow-list; crm_load_gate.rs holds every copy to it.",
+  "sections": {
+    "bundle demos/streamlit_slider_demo/__pythscribe__/response/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/gradio-image-preprocess/__pythscribe__/box_scale/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/gradio-image-preprocess/__pythscribe__/downscale_box/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/gradio-image-preprocess/__pythscribe__/downscale_nn/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/gradio-wasm/__pythscribe__/rms_gain/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm/_load.js": {
+          "imports": [
+            "../refused.js"
+          ],
+          "links": {}
+        },
+        "crm/pow.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "pow": "crm/pow.js#crm_pow"
+          }
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/streamlit-callback/__pythscribe__/response/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/streamlit-wasm/__pythscribe__/rms_gain/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm/_load.js": {
+          "imports": [
+            "../refused.js"
+          ],
+          "links": {}
+        },
+        "crm/pow.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "pow": "crm/pow.js#crm_pow"
+          }
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/count_above/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/count_vowels/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/dtw_distance/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/edit_distance/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/is_vowel/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/luhn_ok/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/mask_digit_runs/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/monthly_payment/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/pii_scan/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/sobel/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/spin/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/sum_squares/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/threshold_lum/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "bundle examples/wasm-use-cases/__pythscribe__/viterbi/pyths-runtime": {
+      "external_roots": [],
+      "link_table": "crm_link.js",
+      "modules": {
+        "classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "package": {
+      "external_roots": [],
+      "link_table": "src/crm_link.js",
+      "modules": {
+        "asyncio.js": {
+          "imports": [
+            "./src/runtime.js"
+          ],
+          "links": {}
+        },
+        "src/classes.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/core.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "src/crm/_load.js": {
+          "imports": [
+            "../refused.js"
+          ],
+          "links": {}
+        },
+        "src/crm/acos.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "acos": "src/crm/acos.js#crm_acos"
+          }
+        },
+        "src/crm/asin.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "asin": "src/crm/asin.js#crm_asin"
+          }
+        },
+        "src/crm/atan.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "atan": "src/crm/atan.js#crm_atan"
+          }
+        },
+        "src/crm/atan2.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "atan2": "src/crm/atan2.js#crm_atan2"
+          }
+        },
+        "src/crm/cos.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "cos": "src/crm/cos.js#crm_cos"
+          }
+        },
+        "src/crm/exp.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "exp": "src/crm/exp.js#crm_exp"
+          }
+        },
+        "src/crm/log.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "log": "src/crm/log.js#crm_log"
+          }
+        },
+        "src/crm/log10.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "log10": "src/crm/log10.js#crm_log10"
+          }
+        },
+        "src/crm/log2.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "log2": "src/crm/log2.js#crm_log2"
+          }
+        },
+        "src/crm/pow.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "pow": "src/crm/pow.js#crm_pow"
+          }
+        },
+        "src/crm/sin.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "sin": "src/crm/sin.js#crm_sin"
+          }
+        },
+        "src/crm/tan.js": {
+          "imports": [
+            "../crm_link.js",
+            "./_load.js"
+          ],
+          "links": {
+            "tan": "src/crm/tan.js#crm_tan"
+          }
+        },
+        "src/crm_link.js": {
+          "imports": [],
+          "links": {}
+        },
+        "src/dom.js": {
+          "imports": [],
+          "links": {}
+        },
+        "src/index.js": {
+          "imports": [
+            "./classes.js",
+            "./operators.js",
+            "./react.js",
+            "./runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "src/linc_table.js": {
+          "imports": [
+            "./refused.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/operators.js": {
+          "imports": [
+            "./crm_link.js",
+            "./linc_table.js",
+            "./refused.js",
+            "./runtime.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "src/react.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/refused.js": {
+          "imports": [],
+          "links": {}
+        },
+        "src/runtime.js": {
+          "imports": [
+            "./linc_table.js",
+            "./operators.js",
+            "./refused.js",
+            "./types.js",
+            "./ucd.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/bisect.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./bisect.facade.js",
+            "./bisect.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/bisect.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "./bisect.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/cmath.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./cmath.facade.js",
+            "./cmath.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/cmath.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "./cmath.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/collections.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./collections.facade.js",
+            "./collections.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/collections.js": {
+          "imports": [
+            "../linc_table.js",
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "./collections.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/copy.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./copy.facade.js",
+            "./copy.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/copy.js": {
+          "imports": [
+            "../runtime.js",
+            "./copy.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/datetime.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./datetime.facade.js",
+            "./datetime.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/datetime.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../ucd.js",
+            "./datetime.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/decimal.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./decimal.facade.js",
+            "./decimal.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/decimal.js": {
+          "imports": [
+            "../classes.js",
+            "../operators.js",
+            "../runtime.js",
+            "../ucd.js",
+            "./decimal.js",
+            "./fractions.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/fractions.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./fractions.facade.js",
+            "./fractions.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/fractions.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "../ucd.js",
+            "./fractions.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/functools.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./functools.facade.js",
+            "./functools.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/functools.js": {
+          "imports": [
+            "../linc_table.js",
+            "../runtime.js",
+            "./collections.js",
+            "./functools.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/heapq.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./heapq.facade.js",
+            "./heapq.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/heapq.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "./heapq.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/index.js": {
+          "imports": [
+            "./bisect.js",
+            "./collections.js",
+            "./copy.js",
+            "./datetime.js",
+            "./decimal.js",
+            "./fractions.js",
+            "./functools.js",
+            "./heapq.js",
+            "./itertools.js",
+            "./json.js",
+            "./math.js",
+            "./random.js",
+            "./re.js",
+            "./string.js",
+            "./sys.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/itertools.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./itertools.facade.js",
+            "./itertools.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/itertools.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "./itertools.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/json.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./json.facade.js",
+            "./json.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/json.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../ucd.js",
+            "./json.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/math.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./math.facade.js",
+            "./math.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/math.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "./math.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/operator.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./operator.facade.js",
+            "./operator.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/operator.js": {
+          "imports": [
+            "../linc_table.js",
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "./operator.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/random.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./random.facade.js",
+            "./random.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/random.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "../types.js",
+            "./random.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/re.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./re.facade.js",
+            "./re.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/re.js": {
+          "imports": [
+            "../operators.js",
+            "../refused.js",
+            "../runtime.js",
+            "./re.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/string.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./string.facade.js",
+            "./string.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/string.js": {
+          "imports": [
+            "../runtime.js",
+            "./string.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/sys.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./sys.facade.js",
+            "./sys.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/sys.js": {
+          "imports": [
+            "../operators.js",
+            "../runtime.js",
+            "./sys.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/types.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./types.facade.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/types.js": {
+          "imports": [
+            "../runtime.js",
+            "./types.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/unicodedata.facade.js": {
+          "imports": [
+            "../linc_table.js",
+            "./unicodedata.facade.js",
+            "./unicodedata.js"
+          ],
+          "links": {}
+        },
+        "src/stdlib/unicodedata.js": {
+          "imports": [
+            "../runtime.js",
+            "../ucd_norm.js",
+            "./unicodedata.js"
+          ],
+          "links": {}
+        },
+        "src/types.js": {
+          "imports": [
+            "./linc_table.js",
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/ucd.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/ucd_norm.js": {
+          "imports": [
+            "./runtime.js"
+          ],
+          "links": {}
+        },
+        "src/utils/tenacity.js": {
+          "imports": [
+            "../runtime.js"
+          ],
+          "links": {}
+        },
+        "src/web.js": {
+          "imports": [],
+          "links": {}
+        },
+        "src/web/fetch.js": {
+          "imports": [],
+          "links": {}
+        },
+        "src/web/index.js": {
+          "imports": [
+            "./fetch.js",
+            "./router.js",
+            "./storage.js"
+          ],
+          "links": {}
+        },
+        "src/web/router.js": {
+          "imports": [
+            "../runtime.js"
+          ],
+          "links": {}
+        },
+        "src/web/storage.js": {
+          "imports": [
+            "../runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    },
+    "shims": {
+      "external_roots": [
+        "../../../runtime/src"
+      ],
+      "link_table": "../../../runtime/src/crm_link.js",
+      "modules": {
+        "operators.js": {
+          "imports": [
+            "../../../runtime/src/operators.js"
+          ],
+          "links": {}
+        },
+        "runtime.js": {
+          "imports": [
+            "../../../runtime/src/runtime.js"
+          ],
+          "links": {}
+        }
+      }
+    }
+  }
+}

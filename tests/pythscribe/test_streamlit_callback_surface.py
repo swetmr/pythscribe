@@ -72,7 +72,7 @@ def _run_self_without_artifact(extra_env: dict[str, str]) -> subprocess.Complete
     (`PYTHSCRIBE_DISABLE_ARTIFACTS=1` -> `binding_of(...).artifact is None`)."""
     import os
     import sys
-    env = {**os.environ, "PYTHSCRIBE_DISABLE_ARTIFACTS": "1"}
+    env = os.environ | {"PYTHSCRIBE_DISABLE_ARTIFACTS": "1"}
     env.pop("PYTHSCRIBE_REQUIRE_ORACLE", None)
     env.update(extra_env)
     return subprocess.run(
@@ -362,12 +362,8 @@ def test_m1_negative_control_mutant_twin_returns_sentinel(raising_wasm):
     """PAIRED CONTROL: a mutant copy of the TWIN with the `__err_code` check deleted RETURNS the
     sentinel (0.0), proving the real check is load-bearing (the throw is not vacuous)."""
     twin = _STREAMLIT_SHIM.read_text(encoding="utf-8")
-    mutated = re.sub(
-        r"\n    if \(ex\.__err_code && ex\.__err_code\.value\) \{\n(?:.*\n)*?      throw e;\n    \}\n",
-        "\n",
-        twin,
-        count=1,
-    )
+    # spine M1: the status is settled by the ONE settleCall body; drop its step-4 raise
+    mutated = twin.replace("  if (status !== 0) __check_err(ex);\n", "", 1)
     assert mutated != twin, "the __err_code check block must be present to remove (else vacuous)"
     real = _run_through(twin, raising_wasm, [{"fn": "response", "param_types": ["float"], "return_type": "float", "args": [-1.0]}])
     mut = _run_through(mutated, raising_wasm, [{"fn": "response", "param_types": ["float"], "return_type": "float", "args": [-1.0]}])

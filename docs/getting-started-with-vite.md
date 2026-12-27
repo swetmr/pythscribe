@@ -138,6 +138,6 @@ The output JS is byte-identical to compiling the canonical `.ps` form. See [`doc
 
 ## What's next
 
-- **WASM auto-routing**: switch `pyths()` to invoke `pyths compile --target js+wasm` for fixtures that have pure-numeric functions. Vite + WASM works via the standard `?init` query suffix or the `vite-plugin-wasm` plugin.
+- **WASM auto-routing**: on by default. A module whose numeric kernels the compiler routes to WebAssembly ships its `.wasm` as a Vite asset (served as `application/wasm` in dev); `pyths({ target: "js" })` keeps every module JavaScript-only.
 - **`@psx` helpers**: write JSX-returning utility functions outside `@component` — see `getting-started-with-psx.md` (TBD) or the `@psx` example in `examples/`.
 - **Type checking**: run `pyths check src/**/*.ps` in your CI to catch type errors before bundling.

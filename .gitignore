@@ -95,3 +95,8 @@ tests/differential/match_501_502/.scratch/
 # pip-suite gate isolated venv (scripts/pip_suite_gate.sh)
 .pipgate-venv/
 .pipgate-venv-*/
+
+# LLVM profile dumps of the instrumented (prod-exec-cov) pyths; never committed
+*.profraw
+# branded_gate.sh: cached pre-R4 compiler for the V4 control
+/target-prefix/

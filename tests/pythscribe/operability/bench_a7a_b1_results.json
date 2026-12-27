@@ -1,0 +1,64 @@
+{
+  "base": "98df95a7",
+  "head": "75a168724942a5f91f029b2144cd5e94f90a3fcf",
+  "worktree_dirty": false,
+  "python": "3.12.7",
+  "rounds": 15,
+  "calls": 50000,
+  "lanes": {
+    "fallback": {
+      "base_us_median": 2.357,
+      "head_us_median": 2.372,
+      "base_us_min": 1.769,
+      "head_us_min": 1.879,
+      "ratio_median_of_paired_rounds": 1.031,
+      "ratio_of_mins": 1.062,
+      "paired_round_ratios": [
+        1.061,
+        1.062,
+        1.188,
+        0.989,
+        1.168,
+        0.971,
+        1.031,
+        0.829,
+        0.887,
+        1.069,
+        0.949,
+        1.081,
+        1.107,
+        0.959,
+        0.922
+      ],
+      "base_py_calls_per_call": 4.0,
+      "head_py_calls_per_call": 4.0
+    },
+    "wasm-floor": {
+      "base_us_median": 55.967,
+      "head_us_median": 56.602,
+      "base_us_min": 44.865,
+      "head_us_min": 48.813,
+      "ratio_median_of_paired_rounds": 1.014,
+      "ratio_of_mins": 1.088,
+      "paired_round_ratios": [
+        0.939,
+        0.988,
+        1.147,
+        1.014,
+        0.948,
+        0.945,
+        1.031,
+        1.088,
+        0.926,
+        1.032,
+        1.021,
+        1.018,
+        1.008,
+        1.054,
+        0.962
+      ],
+      "base_py_calls_per_call": 52.0,
+      "head_py_calls_per_call": 52.0
+    }
+  }
+}

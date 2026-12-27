@@ -159,6 +159,51 @@ impl std::fmt::Display for Type {
     }
 }
 
+impl Type {
+    /// Spine 2.7a (§1.4): THE canonical descriptor spelling of a type — the ONE function that
+    /// spells a type for a host (the `pyths.abi` `exports` rows' `params`/`returns`). PEP 585 /
+    /// PEP 604 forms only: `list[int]`, `int | None`, `Array[float64, 1]` (ndim always written),
+    /// `str`; both `Void` and `NoneType` spell `None`. The alias forms `Display` prints
+    /// (`List[int]`, `Optional[int]`, `void`) are accepted on input and NEVER echoed here; `Display`
+    /// stays the diagnostics spelling. Bound to the pip descriptor parser by the committed table
+    /// `tests/fixtures/spine_2_7a/canonical_spellings.json` (read by BOTH the Rust test and
+    /// `tests/pythscribe/test_spine_2_7a_canonical_spelling.py`).
+    pub fn canonical_spelling(&self) -> String {
+        fn join(ts: &[Type], sep: &str) -> String {
+            ts.iter()
+                .map(Type::canonical_spelling)
+                .collect::<Vec<_>>()
+                .join(sep)
+        }
+        match self {
+            Type::Int => "int".into(),
+            Type::Float => "float".into(),
+            Type::Str => "str".into(),
+            Type::Bool => "bool".into(),
+            Type::NoneType | Type::Void => "None".into(),
+            Type::List(inner) => format!("list[{}]", inner.canonical_spelling()),
+            Type::Dict(k, v) => format!(
+                "dict[{}, {}]",
+                k.canonical_spelling(),
+                v.canonical_spelling()
+            ),
+            Type::Optional(inner) => format!("{} | None", inner.canonical_spelling()),
+            Type::Tuple(elts) => format!("tuple[{}]", join(elts, ", ")),
+            Type::Set(inner) => format!("set[{}]", inner.canonical_spelling()),
+            Type::Union(elts) => join(elts, " | "),
+            Type::Named(name) => name.clone(),
+            Type::Callable(params, ret) => format!(
+                "Callable[[{}], {}]",
+                join(params, ", "),
+                ret.canonical_spelling()
+            ),
+            Type::Array(dtype, ndim) => format!("Array[{}, {}]", dtype.spelling(), ndim),
+            Type::TypeVar(name) => name.clone(),
+            Type::Any => "Any".into(),
+        }
+    }
+}
+
 /// Resolve a Python type annotation Expr to an internal Type.
 pub fn resolve_type(annotation: &Expr) -> Type {
     match &annotation.kind {
@@ -379,7 +424,7 @@ pub fn is_assignable(target: &Type, source: &Type) -> bool {
 /// Infer the type of a literal expression.
 pub fn infer_literal_type(expr: &Expr) -> Option<Type> {
     match &expr.kind {
-        ExprKind::IntLiteral(_) => Some(Type::Int),
+        ExprKind::IntLiteral(_) | ExprKind::BigIntLiteral(_) => Some(Type::Int),
         ExprKind::FloatLiteral(_) => Some(Type::Float),
         ExprKind::StringLiteral(_) => Some(Type::Str),
         ExprKind::FString { .. } => Some(Type::Str),

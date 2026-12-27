@@ -50,10 +50,23 @@ MIT_TEXT = "pythscribe/LICENSE"
 FSL_TEXT = "LICENSE.md"
 RUNTIME_TEXT = "pythscribe/_runtime/pyths-runtime/LICENSE"
 MAP_DOC = "pythscribe/LICENSES-MAP.md"
+ROOT_DIR = Path(__file__).resolve().parents[1]
 INVENTORY = "third_party/inventory.json"
 NOTICES_MD = "third_party/THIRD_PARTY_NOTICES.md"
 NOTICES_DIR = "third_party/notices/"
 REQUIRED_FILES = (MIT_TEXT, FSL_TEXT, RUNTIME_TEXT, MAP_DOC, INVENTORY, NOTICES_MD)
+# User decision 2026-10-29 (plan/v0.2.10_plan.md §9, "Ship notices only"): the licence tree carries licence TEXTS,
+# never vendored SOURCE code. The C trees under third_party/ (core-math, musl, compiler-rt) stay in the repo and
+# the sdist (MANIFEST.in `graft third_party`); their copyright lines and licence texts are reproduced in
+# notices/9NN_<component>.txt (crm_notice_problems below). THE "is this vendored source" rule (lower-cased
+# suffix), shared with tests/pythscribe/test_wheel_m5.py.
+SOURCE_SUFFIXES = (".c", ".h", ".s", ".inc", ".cc", ".cpp", ".rs")
+
+
+def is_vendored_source(rel: str) -> bool:
+    """`rel` is a path relative to the project root (= relative to <dist-info>/licenses/)."""
+    return rel.startswith("third_party/") and rel.lower().endswith(SOURCE_SUFFIXES)
+
 PACKAGE_RUNTIME_LICENSE = "pythscribe/_runtime/pyths-runtime/LICENSE"  # the payload copy INSIDE the package
 BINARY_NAMES = ("pythscribe/_bin/pyths", "pythscribe/_bin/pyths.exe")
 _WHEEL = re.compile(r"^(?P<name>[^-]+)-(?P<ver>[^-]+)-(?P<py>[^-]+)-(?P<abi>[^-]+)-(?P<plat>[^-]+)\.whl$")
@@ -134,6 +147,49 @@ def targets_for_tag(tag: str) -> list[str] | None:
 # ----------------------------------------------------------------------------- the per-wheel gate
 
 
+def crm_notice_problems(text_of, where: str = "") -> list[str]:
+    """#534 (requirements §4.7, W-C7 / NC-C3 / NC-C3b): the CORE-MATH blob's notices in the shipped licence tree.
+
+    The expectation is derived from the BLOB (its symbols, attributed through the ONE authority
+    third_party/vendored.json by scripts/crm/crm_notices.py), never from vendored.json alone: every vendored
+    file's verbatim copyright line must appear in THIRD_PARTY_NOTICES.md AND in its component's notice
+    file, and each component's licence text must appear byte-exact in its notice file. `text_of(rel)`
+    reads a file of the licence tree (rel to `third_party/`'s parent), or None when absent."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "crm"))
+    import crm_notices  # noqa: E402
+
+    P: list[str] = []
+    try:
+        comps = crm_notices.owed_components()  # the ONE "who ships a notice" authority (RED, never a skip)
+    except SystemExit as e:  # an unattributed blob symbol (NC-C3) or a present third-party component without its notice
+        return [f"{where}{e}"]
+    inv_text = text_of(INVENTORY)
+    md = text_of(NOTICES_MD) or ""
+    try:
+        rows = {r["component"]: r for r in (json.loads(inv_text or "{}").get("vendored_blob") or [])}
+    except ValueError:
+        rows = {}
+    for c in comps:
+        r = rows.get(c["name"])
+        if r is None:
+            P.append(f"{where}the inventory has no vendored_blob row for blob component `{c['name']}`")
+            continue
+        notice = text_of(NOTICES_DIR + r["notice"]) if r.get("notice") else None
+        if notice is None:
+            P.append(f"{where}blob component `{c['name']}`: its notice licenses/{NOTICES_DIR}{r.get('notice')} is missing")
+            continue
+        licence_text = (crm_notices.ROOT / c["notice_files"][0]).read_text(encoding="utf-8")
+        if licence_text not in notice:
+            P.append(f"{where}blob component `{c['name']}`: the licence text is not byte-exact in {r['notice']}")
+        if c.get("notice_required_in_object_form"):
+            for ln in crm_notices.component_copyright_lines(c):
+                if ln not in notice:
+                    P.append(f"{where}blob component `{c['name']}`: copyright line {ln!r} missing from {r['notice']}")
+                if f"- {ln}" not in md:
+                    P.append(f"{where}blob component `{c['name']}`: copyright line {ln!r} missing from {NOTICES_MD}")
+    return P
+
+
 def verify_wheel(path: Path, *, cargo_lock_sha: str | None = None, check_closure: bool = False) -> list[str]:
     """RED lines for ONE wheel (empty == GREEN)."""
     P: list[str] = []
@@ -174,6 +230,9 @@ def verify_wheel(path: Path, *, cargo_lock_sha: str | None = None, check_closure
     for req in REQUIRED_FILES:
         if req not in present:
             P.append(f"{w}: required notice licenses/{req} is missing")
+    for f in sorted(present):
+        if is_vendored_source(f):
+            P.append(f"{w}: licenses/{f} is vendored SOURCE, not a licence text (pyproject `license-files` ships notices only)")
 
     def text_of(rel: str) -> str | None:
         b = blobs.get(prefix + rel)
@@ -260,6 +319,8 @@ def verify_wheel(path: Path, *, cargo_lock_sha: str | None = None, check_closure
                     P.append(f"{w}: {triple}: {key} is absent from licenses/{NOTICES_MD}")
         if check_closure and targets:
             P.extend(_closure_diff(w, inv, targets))
+    # 6. #534: the CORE-MATH blob notices (expectation from the blob's own symbols)
+    P.extend(crm_notice_problems(text_of, f"{w}: "))
     return P
 
 

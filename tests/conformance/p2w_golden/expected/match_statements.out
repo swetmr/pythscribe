@@ -1,0 +1,27 @@
+zero
+one
+two
+many
+True
+False
+zero
+got 42
+negative
+zero
+positive
+empty
+single: 1
+pair: 1, 2
+first two: 1, 2, rest: [3, 4, 5]
+origin
+on y-axis at 5
+on x-axis at 3
+point at (3, 4)
+quitting
+moving to (10, 20)
+unknown action: jump
+invalid command
+(255, 0, 0)
+(0, 255, 0)
+(0, 0, 0)
+match tests done

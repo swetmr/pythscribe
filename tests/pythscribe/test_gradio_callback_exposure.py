@@ -7,7 +7,7 @@ is a property of the host's serialization/registration, not of any compiled kern
   #505  `_attach_transport` must route an EMBEDDED `CallbackSpec` OBJECT (not its `.to_payload()`
         dict) through the ONE trust authority, so its raw `wasm_path` (the server cache-dir path) is
         NEVER serialized on the wire. Paired negative control: revert `_attach_transport` to the
-        scalar pass-through -> the dataclass survives, orjson emits `wasm_path` -> RED.
+        scalar pass-through -> the dataclass survives, Gradio's serializer emits `wasm_path` -> RED.
   #506  `_served_wasm_url` must register the `.wasm` FILE, not `rp.parent` (which also holds the
         kernel SOURCE `*.ps`, `manifest.json`, the `*.js`/`*.glue.js` glue). Paired negative control:
         revert to `set_static_paths([rp.parent])` -> the `.ps` source becomes network-readable -> RED.
@@ -21,9 +21,9 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import orjson
+from conftest import gate, gradio_serializer
 
-from conftest import gate
+gjson = gradio_serializer()  # the serializer Gradio's ORJSONResponse calls (gradio.routes)
 
 REPO = Path(__file__).resolve().parents[2]
 BACKEND = REPO / "pythscribe" / "gradio" / "wasm_function" / "backend"
@@ -102,7 +102,7 @@ def _load_mutant(tmp_path: Path, old: str, new: str, tag: str):
 def test_505_embedded_object_strips_wasm_path_at_any_depth(tmp_path):
     """FIXED behavior: a raw handler dict that embeds a `CallbackSpec` OBJECT (not its payload dict)
     -- at the top, as a bare list element, and nested deep -- is walked so the serialized wire
-    payload (orjson, as Gradio's ORJSONResponse would emit) carries NO `wasm_path` anywhere and a
+    payload (Gradio's own serializer, as its ORJSONResponse emits it) carries NO `wasm_path` anywhere and a
     resolved trusted `wasm` URL. The plain CLIENT-dict twin (a dict carrying `wasm_path`) still
     yields `wasm: None` + no `wasm_path` (untrusted)."""
     wf = _wf()
@@ -120,7 +120,7 @@ def test_505_embedded_object_strips_wasm_path_at_any_depth(tmp_path):
         }
         out = wf._attach_transport(raw)
 
-        wire = orjson.dumps(out)  # what Gradio's ORJSONResponse serializes onto the wire
+        wire = gjson.dumps(out)  # what Gradio's ORJSONResponse serializes onto the wire
         # The leak is the `wasm_path` FIELD surviving (raw cache-dir path with `wasm: null`); the
         # RESOLVED served `wasm` URL legitimately contains the path (Gradio's file route -- intended).
         assert b"wasm_path" not in wire, f"#505: wasm_path leaked on the wire: {wire!r}"
@@ -142,7 +142,7 @@ def test_505_embedded_object_strips_wasm_path_at_any_depth(tmp_path):
 
 def test_505_negative_control_passthrough_mutant_leaks_wasm_path(tmp_path):
     """PAIRED NEGATIVE CONTROL (anti-vacuity): a mutant that reverts `_attach_transport`'s object
-    branch to the scalar pass-through lets the embedded dataclass survive the walk; orjson then emits
+    branch to the scalar pass-through lets the embedded dataclass survive the walk; Gradio's serializer then emits
     its raw `wasm_path` on the wire -> RED. Proves the object branch is load-bearing."""
     _wf()  # gate on gradio
     _, wasm = _artifact_dir(tmp_path)
@@ -158,13 +158,13 @@ def test_505_negative_control_passthrough_mutant_leaks_wasm_path(tmp_path):
     try:
         raw = {"nodes": [{"id": "k", "type": "compute", "kernel": spec}]}
         out = mut._attach_transport(raw)
-        wire = orjson.dumps(out)
-        # the pass-through mutant leaves the dataclass in place; orjson serializes it with `wasm: null`
+        wire = gjson.dumps(out)
+        # the pass-through mutant leaves the dataclass in place; Gradio's serializer serializes it with `wasm: null`
         # AND the raw `wasm_path` cache-dir path -> the field leaks on the wire.
         assert b"wasm_path" in wire, "the pass-through MUTANT must leak wasm_path (else the control is vacuous)"
         assert b'"wasm":null' in wire, f"the MUTANT must emit the un-transported wasm: null: {wire!r}"
         # and the fixed module does NOT leak the same input (positive/negative discrimination)
-        assert b"wasm_path" not in orjson.dumps(_wf()._attach_transport(raw))
+        assert b"wasm_path" not in gjson.dumps(_wf()._attach_transport(raw))
     finally:
         paths[:] = before
         sys.modules.pop(name, None)

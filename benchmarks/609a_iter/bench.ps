@@ -1,0 +1,146 @@
+# 609a perf cells (plans/PLAN_609a.md §4): the iterator-object and random paths 609a changes,
+# timed in one node process with performance.now(). Every cell compiles on dev main too (the
+# lifted-only constructs -- seeded random, the new bytes methods -- are reported as absolute cost by
+# run.py, never ratioed against a main that refuses them). Run: python benchmarks/609a_iter/run.py
+import random
+
+N = 16000
+xs = list(range(500))
+words = [str(i) for i in range(200)]
+_sink = 0
+
+
+def c_enumerate_loop():
+    s = 0
+    for _ in range(N // 20):
+        for i, x in enumerate(xs):
+            s += i
+    return s
+
+
+def c_zip_loop():
+    s = 0
+    for _ in range(N // 20):
+        for a, b in zip(xs, xs):
+            s += a
+    return s
+
+
+def c_map_list():
+    s = 0
+    for _ in range(N // 20):
+        s += len(list(map(abs, xs)))
+    return s
+
+
+def c_map_sum():
+    s = 0
+    for _ in range(N // 20):
+        s += sum(map(abs, xs))
+    return s
+
+
+def c_reversed_loop():
+    s = 0
+    for _ in range(N // 20):
+        for x in reversed(xs):
+            s += x
+    return s
+
+
+def c_enumerate_comprehension():
+    s = 0
+    for _ in range(N // 20):
+        s += len([x * i for i, x in enumerate(xs)])
+    return s
+
+
+def c_reversed_comprehension():
+    s = 0
+    for _ in range(N // 20):
+        s += len([x for x in reversed(xs)])
+    return s
+
+
+def c_filter_list():
+    s = 0
+    for _ in range(N // 20):
+        s += len(list(filter(None, xs)))
+    return s
+
+
+def c_join_map_str():
+    s = 0
+    for _ in range(N // 4):
+        s += len(",".join(map(str, words)))
+    return s
+
+
+def c_iter_next():
+    s = 0
+    for _ in range(N // 20):
+        it = iter(xs)
+        for _ in range(400):
+            s += next(it)
+    return s
+
+
+def c_unpack_map():
+    s = 0
+    for _ in range(N * 10):
+        a, b = map(int, ("4", "5"))
+        s += a + b
+    return s
+
+
+def c_random_random():
+    s = 0.0
+    for _ in range(N * 50):
+        s += random.random()
+    return s
+
+
+def c_random_randint():
+    s = 0
+    for _ in range(N * 20):
+        s += random.randint(1, 100)
+    return s
+
+
+def c_random_shuffle():
+    ys = list(range(100))
+    for _ in range(N // 4):
+        random.shuffle(ys)
+    return ys[0]
+
+
+def c_plain_for():
+    s = 0
+    for _ in range(N // 20):
+        for x in xs:
+            s += x
+    return s
+
+
+def c_plain_comprehension():
+    s = 0
+    for _ in range(N // 20):
+        s += len([x + 1 for x in xs])
+    return s
+
+
+CELLS = [
+    ("enumerate_loop", c_enumerate_loop), ("zip_loop", c_zip_loop), ("map_list", c_map_list),
+    ("map_sum", c_map_sum), ("reversed_loop", c_reversed_loop),
+    ("enumerate_comprehension", c_enumerate_comprehension),
+    ("reversed_comprehension", c_reversed_comprehension), ("filter_list", c_filter_list),
+    ("join_map_str", c_join_map_str), ("iter_next", c_iter_next), ("unpack_map", c_unpack_map),
+    ("random_random", c_random_random), ("random_randint", c_random_randint),
+    ("random_shuffle", c_random_shuffle), ("plain_for", c_plain_for),
+    ("plain_comprehension", c_plain_comprehension),
+]
+for name, f in CELLS:
+    f()  # warm
+    t0 = performance.now()
+    _sink = f()
+    print("CELL", name, performance.now() - t0)

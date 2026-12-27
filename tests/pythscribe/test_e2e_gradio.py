@@ -86,8 +86,12 @@ def test_e1_e2_app_launches_and_runs_kernel_in_browser(browser, demo_artifact, d
     assert r["wasm_fetched"] == "1", text
     wasm_hits = [(u, s) for u, s in responses if u.endswith("rms_gain.wasm")]
     assert wasm_hits and all(s == 200 for _, s in wasm_hits), (wasm_hits, responses[-10:])
-    js_hits = [(u, s) for u, s in responses if u.endswith("rms_gain.js") or u.endswith("rms_gain.glue.js")]
-    assert len(js_hits) >= 2 and all(s == 200 for _, s in js_hits), js_hits
+    # B2 (user decision 2026-10-09): the browser is a JS HOST -- it imports the GLUE's public entry
+    # (the host-float rule), never the compiled module (whose export is the exact Python version).
+    glue_hits = [(u, s) for u, s in responses if u.endswith("rms_gain.glue.js")]
+    assert glue_hits and all(s == 200 for _, s in glue_hits), glue_hits
+    module_hits = [u for u, _ in responses if u.endswith("/rms_gain.js")]
+    assert module_hits == [], module_hits
     assert status.startswith("done (browser-wasm)"), status
     # and the value is the D1 oracle for this input, bit-for-bit
     oracle = python_oracle(demo_kernels, [1.0, 2.0, 3.0, 4.0], 0.5)

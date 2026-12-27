@@ -1,0 +1,13 @@
+[package]
+name = "err_channel_scan"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Every write to the error channel of an EMITTED WASM module, as facts for scripts/err_channel_gate.py (#565)"
+
+# standalone: not a member of the compiler workspace (a validation tool, never shipped)
+[workspace]
+
+[dependencies]
+# the version the compiler workspace already locks (crates/pyths_codegen_wasm): the module is read by the same parser
+wasmparser = { version = "=0.225.0", default-features = false, features = ["std", "validate", "features"] }

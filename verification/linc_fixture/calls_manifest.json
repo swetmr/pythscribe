@@ -1,0 +1,23 @@
+{
+ "schema": "linc-call-manifest-fixture/1",
+ "_note": "The call cells the FIXTURE owes (verification/linc_fixture/calls.json), committed apart from the cells: a cell deleted from the fixture stays owed.",
+ "cells": [
+  "A:functools:lru_cache:C1.0",
+  "A:functools:lru_cache:CT.1",
+  "A:heapq:heappop:C1.0",
+  "A:heapq:heappop:C1.1",
+  "A:heapq:heappop:CA.dyn.hi",
+  "A:heapq:heappop:CA.static.0",
+  "A:heapq:merge:C0",
+  "A:heapq:merge:C1.0",
+  "A:math:sqrt:C0",
+  "A:math:sqrt:C1.0",
+  "A:math:sqrt:C1.1",
+  "A:math:sqrt:C1.2",
+  "A:math:sqrt:C1.3",
+  "A:re:compile:C1.0",
+  "A:re:compile:C1.1",
+  "B:builtins:len:C0",
+  "B:builtins:len:C1.0"
+ ]
+}

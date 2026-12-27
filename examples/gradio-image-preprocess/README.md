@@ -57,8 +57,9 @@ python app.py                            # http://127.0.0.1:7860
 ```
 
 The artifacts under `__pythscribe__/` are committed (built by `python -m pythscribe.build kernels.py`; byte-verified against
-the kernel source + compiler pin at import). Without them the app still works: the client panel uploads the original and the
-**same** kernel runs in Python on the server (`path=python-fallback`, `python_calls=1`).
+the kernel source + compiler pin at import). Without them the kernel is compiled on its first call. With no compiler, or with
+that turned off (`PYTHSCRIBE_NO_JIT=1`), the app still works: the client panel uploads the original and the **same** kernel
+runs in Python on the server (`path=python-fallback`, `python_calls=1`).
 
 ## Reproduce the metrics
 

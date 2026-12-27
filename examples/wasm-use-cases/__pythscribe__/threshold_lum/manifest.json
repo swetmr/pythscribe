@@ -1,25 +1,30 @@
 {
   "compiler": {
-    "commit": "e1b3b94baf49c110292ca259b6e9778ac288cb0b",
+    "commit": "a650711c40760e9e70c3c096a0e1c76f7667de79",
+    "crm_blob": "ad02695355913fb2a7b501cf1d69ac3ff8ae13723f68d7ed45f78256418b6567",
     "name": "pyths",
-    "version": "0.2.9"
+    "version": "0.2.10"
   },
   "entry": "threshold_lum.js",
   "files": {
-    "pyths-runtime/classes.js": "c8b1b2afa3ceccd04e3d594cffae84bd671b90717f6d7c8ec1b8a9ce8df05d28",
+    "pyths-runtime/classes.js": "528f39599e0646f6566eb36ae083f2126327493c2156bf57118b6f8b09bbf2c8",
+    "pyths-runtime/crm_link.js": "a72775689cc103d3a942e3fdfa0e3f434910c46c7c97789d97933b134d6b3531",
     "pyths-runtime/index.js": "edb69930116d6587730b7938272ab4c3a49da409d85c42ed8b961bb1603a49da",
-    "pyths-runtime/operators.js": "7ac2973ed1dc2047c77630584b813e169103625130d74fadf99c7868295f3ce3",
-    "pyths-runtime/react.js": "79c85d9599d3a6b7c813d83d538ab225ac0fd8776857f7fdba1512096099df47",
-    "pyths-runtime/runtime.js": "21a474e1f6aa2f959a2101a46be393190a923576fb67e3e78edba39c7ddd0b78",
-    "pyths-runtime/types.js": "b5af591c394a1984715054cd5c8c100ffdc2ea1c6b85e01bf3ae33e2cf1b265b",
-    "threshold_lum.glue.js": "6205680ceb955d25c5652e1139a9425dd90f48e4f7537659544f79d3dae019ef",
-    "threshold_lum.js": "8c8aa8355924f8a84fb049e743847497bc428c5abc8b23667e5ede03f420bb7d",
-    "threshold_lum.ps": "8f0a38069717e249dc74b242d2dd23c4b433a6d312dd68392e3ded4c2e2c691f",
-    "threshold_lum.wasm": "120387f3f7b8f9ee212a82912ece1a3d854e2bcb8c3553fecf6e2e18671532f4"
+    "pyths-runtime/linc_table.js": "c82c615e57ca7dc123eba7f37532b18fc8b14c91a91b05341a63232dd5bb491a",
+    "pyths-runtime/operators.js": "c89f116187d703f27ea802e2eeabf9930e4c5a419cec9659a9d2051475b1ad27",
+    "pyths-runtime/react.js": "393f85300a2895a27c58b8c0d11612e07e06e203bc783cc1ae8cc37921180e05",
+    "pyths-runtime/refused.js": "e129e18d00d67ed3041c8e39a2ecba9ac484a43df1d5c44de5549663d5a96cfc",
+    "pyths-runtime/runtime.js": "a9e28910c58b6407b53827974ddbd655c7454dd60259276c43f146654f92948b",
+    "pyths-runtime/types.js": "d49c960c6f4cee21e1ba2c0c11822c868f98973bd95bd0f003cb804f094bbd55",
+    "pyths-runtime/ucd.js": "035103f49ebc14125360f0923669bc3deed08065c5e6b65506011deaf871d178",
+    "threshold_lum.glue.js": "bb5ce27e64bc559a1212c227bfdbb61e763439a92bf014b17488f8657677eb91",
+    "threshold_lum.js": "0fe48b39089ef0a133df8fa1c97982943006a2b8591aef39d3b586303b1a3efd",
+    "threshold_lum.ps": "38401ae68e552f117af5bf6d79b8efeeb2ed6c53c86a66973bc1945b9fc0711f",
+    "threshold_lum.wasm": "31c46d3b44f4500cdaff051161a4373bb122153adc897a60950ecdbb74c74d49"
   },
   "function": "threshold_lum",
   "glue": "threshold_lum.glue.js",
-  "manifest_sha256": "dae667ebb40d3dd74b3a0cff84a989ca00380d743a6630e4b083ee2ce9f174e1",
+  "manifest_sha256": "f09166c98094a6b1531b9c68acddc030b455658c051f705c6e0f24e5f4e00342",
   "optimizer": {
     "applied": false,
     "error": null,
@@ -29,7 +34,7 @@
   "runtime_dir": "pyths-runtime",
   "schema": 1,
   "source_file": "kernels.py",
-  "source_sha256": "8f0a38069717e249dc74b242d2dd23c4b433a6d312dd68392e3ded4c2e2c691f",
+  "source_sha256": "38401ae68e552f117af5bf6d79b8efeeb2ed6c53c86a66973bc1945b9fc0711f",
   "target": "js+wasm",
   "wasm": "threshold_lum.wasm"
 }

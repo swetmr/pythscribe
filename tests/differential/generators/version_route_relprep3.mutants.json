@@ -1,0 +1,529 @@
+{
+ "mutants": [
+  {
+   "id": "refusal-cap-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if any(lo <= v and (below is None or v < below) for lo, below in ranges):",
+   "replacement": "    if any(lo <= v for lo, below in ranges):",
+   "reason": "version_refusal: the upper bound is not read (pandas 3.1 runs compiled)"
+  },
+  {
+   "id": "refusal-floor-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if any(lo <= v and (below is None or v < below) for lo, below in ranges):",
+   "replacement": "    if any(below is None or v < below for lo, below in ranges):",
+   "reason": "version_refusal: the lower bound is not read (pandas 2.x / polars 1.19 run compiled)"
+  },
+  {
+   "id": "refusal-wrong-reason",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    reason = f\"unsupported-{lib}-version\"",
+   "replacement": "    reason = \"kernel-not-compilable\"",
+   "reason": "version_refusal: the refusal carries a compile reason, not a version reason"
+  },
+  {
+   "id": "refusal-bounds-swapped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return {\"pandas\": PANDAS_RANGES, \"polars\": POLARS_RANGES, \"pyarrow\": PYARROW_RANGES}[lib]",
+   "replacement": "    return {\"pandas\": POLARS_RANGES, \"polars\": PANDAS_RANGES, \"pyarrow\": PYARROW_RANGES}[lib]",
+   "reason": "supported_ranges (read by version_refusal): each library is checked against the other's ranges"
+  },
+  {
+   "id": "route-gate-not-read",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    e = version_refusal(name, lib.__version__)\n    if e is None and name == \"pandas\"",
+   "replacement": "    e = None\n    if e is None and name == \"pandas\"",
+   "reason": "_route_version: the gate is not read (the library's own verdict; pandas' pyarrow row is still asked)"
+  },
+  {
+   "id": "route-wrong-phase",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if offer_fallback(udf, e, entry, COMPILE, inexact=inexact):\n        return True\n    raise e",
+   "replacement": "    if offer_fallback(udf, e, entry, DATA, inexact=inexact):\n        return True\n    raise e",
+   "reason": "_route_version: the refusal is offered in the DATA phase (never admitted: it raises)"
+  },
+  {
+   "id": "route-admitted-but-not-taken",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if offer_fallback(udf, e, entry, COMPILE, inexact=inexact):\n        return True\n    raise e",
+   "replacement": "    if offer_fallback(udf, e, entry, COMPILE, inexact=inexact):\n        return False\n    raise e",
+   "reason": "_route_version: the admitted fallback is not taken (warned and counted, then the engine runs compiled)"
+  },
+  {
+   "id": "route-inexact-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if offer_fallback(udf, e, entry, COMPILE, inexact=inexact):\n        return True\n    raise e",
+   "replacement": "    if offer_fallback(udf, e, entry, COMPILE, inexact='forced'):\n        return True\n    raise e",
+   "reason": "_route_version: every call is treated as not provably exact (the refusal stands)"
+  },
+  {
+   "id": "authority-version-not-admitted",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        allowed = allowed | VERSION_REASONS  # RELPREP1",
+   "replacement": "        allowed = allowed  # RELPREP1",
+   "reason": "offer_fallback: a version reason is not an admitted reason"
+  },
+  {
+   "id": "authority-warning-skipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    _warn_fallback(udf, e, entry, reason)\n    _record_fallback(",
+   "replacement": "    _record_fallback(",
+   "reason": "offer_fallback: the fallback is not warned"
+  },
+  {
+   "id": "authority-not-logged",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    _log_fallback(udf, entry, reason)\n    return True",
+   "replacement": "    return True",
+   "reason": "offer_fallback: the admitted fallback leaves no record"
+  },
+  {
+   "id": "series-oracle-in-handler",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "replacement": "    try:\n        if _route_version(udf, entry, pd, inexact):\n            raise _FallBack()\n        _fell = False\n    except _FallBack:\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "reason": "map_series: the version route raises the internal signal and runs the oracle inside its handler (M1)"
+  },
+  {
+   "id": "series-skip-flipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "replacement": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=not skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "reason": "map_series: the wrapper oracle gets the opposite na_action"
+  },
+  {
+   "id": "series-constants-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "replacement": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, (), {}, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "reason": "map_series: the wrapper oracle drops the constants"
+  },
+  {
+   "id": "series-branches-swapped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "replacement": "    if _route_version(udf, entry, pd, inexact):\n        if not wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "reason": "map_series: the wrapper and the engine entry take each other's oracle"
+  },
+  {
+   "id": "series-gate-skipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if _route_version(udf, entry, pd, inexact):\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "replacement": "    if False:\n        if wrapper:\n            return FALLBACK_ORACLE[entry](udf, s, args, kwargs, skip=skip)\n        return FALLBACK_ORACLE[entry](udf, call)\n    if len(s) == 0:",
+   "reason": "map_series: the version gate is not asked"
+  },
+  {
+   "id": "polars-oracle-in-handler",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "replacement": "    try:\n        if _route_version(udf, \"udf.polars\", pl):\n            raise _FallBack()\n        return _map_polars(udf, s, args, kwargs)\n    except _FallBack:\n        return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "reason": "map_polars: the reviewed head's shape (the oracle inside `except _FallBack`, M1)"
+  },
+  {
+   "id": "polars-skip-flipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "replacement": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=not udf.skip_nulls)",
+   "reason": "map_polars: the oracle gets the opposite skip_nulls"
+  },
+  {
+   "id": "polars-constants-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "replacement": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, (), {}, skip=udf.skip_nulls)",
+   "reason": "map_polars: the oracle drops the constants"
+  },
+  {
+   "id": "polars-gate-skipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, \"udf.polars\", pl):\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "replacement": "    if True:\n        try:\n            return _map_polars(udf, s, args, kwargs)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    return FALLBACK_ORACLE[\"udf.polars\"](udf, s, args, kwargs, skip=udf.skip_nulls)",
+   "reason": "map_polars: the version gate is not asked"
+  },
+  {
+   "id": "apply-oracle-in-handler",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if pd is not None and _route_version(u, APPLY_ENTRY, pd, call.why):\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "replacement": "    try:\n        if pd is not None and _route_version(u, APPLY_ENTRY, pd, call.why):\n            raise _FallBack()\n    except _FallBack:\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "reason": "pandas_apply: the version route raises the internal signal and runs the oracle inside its handler (M1)"
+  },
+  {
+   "id": "apply-gate-skipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if pd is not None and _route_version(u, APPLY_ENTRY, pd, call.why):\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "replacement": "    if False:\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "reason": "pandas_apply: the version gate is not asked first (axis=0 / raw=True fall back for their own reason)"
+  },
+  {
+   "id": "apply-inexact-forced",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if pd is not None and _route_version(u, APPLY_ENTRY, pd, call.why):\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "replacement": "    if pd is not None and _route_version(u, APPLY_ENTRY, pd, 'forced'):\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "reason": "pandas_apply: every engine call is treated as not provably exact"
+  },
+  {
+   "id": "apply-wrong-entry",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if pd is not None and _route_version(u, APPLY_ENTRY, pd, call.why):\n        return FALLBACK_ORACLE[APPLY_ENTRY](u, call)\n    axis_rows = axis in (1, \"columns\")",
+   "replacement": "    if pd is not None and _route_version(u, 'udf.scalar', pd, call.why):\n        return FALLBACK_ORACLE['Series.map'](u, None)\n    axis_rows = axis in (1, \"columns\")",
+   "reason": "pandas_apply: the route takes another entry's oracle"
+  },
+  {
+   "id": "rows-oracle-in-handler",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "replacement": "    try:\n        if _route_version(udf, FRAME_ENTRY, pd, inexact):\n            raise _FallBack()\n        return _apply_rows(udf, df, args, kwargs, inexact)\n    except _FallBack:\n        if call is not None:\n            return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n        return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "reason": "apply_rows: the reviewed head's shape (the oracle inside `except _FallBack`, M1; Codex's witness)"
+  },
+  {
+   "id": "rows-branches-swapped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "replacement": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "reason": "apply_rows: the wrapper and the engine entry take each other's oracle"
+  },
+  {
+   "id": "rows-constants-dropped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "replacement": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, (), {})",
+   "reason": "apply_rows: the wrapper oracle drops the constants"
+  },
+  {
+   "id": "rows-gate-skipped",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    if not _route_version(udf, FRAME_ENTRY, pd, inexact):\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "replacement": "    if True:\n        try:\n            return _apply_rows(udf, df, args, kwargs, inexact)\n        except _FallBack:\n            pass  # nanprop r10 (RCA R10 M10-2): the oracle runs AFTER the handler: no `__context__`\n    if call is not None:\n        return FALLBACK_ORACLE[APPLY_ENTRY](udf, call)\n    return FALLBACK_ORACLE[FRAME_ENTRY](udf, df, args, kwargs)",
+   "reason": "apply_rows: the version gate is not asked (`wasm(g)(df)` runs compiled)"
+  },
+  {
+   "id": "rows-inexact-forced",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    inexact = None if call is None else call.why\n    # relprep3",
+   "replacement": "    inexact = 'forced'\n    # relprep3",
+   "reason": "apply_rows: every call is treated as not provably exact"
+  },
+  {
+   "id": "judge-zero-sign-series-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "replacement": "    g0 = g  # (both arms: the function itself, or the forwarding lambda)\n    g = (lambda x: (lambda v: 0.0 if isinstance(v, float) and str(v) == '-0.0' else v)(g0(x)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "reason": "_oracle_series (`wasm(f)(s)`, `s.pipe`): -0.0 becomes 0.0 (numerically equal; every other value is passed through untouched)"
+  },
+  {
+   "id": "judge-zero-sign-polars-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: (lambda v: 0.0 if isinstance(v, float) and str(v) == '-0.0' else v)(udf.python_fn(x, *args, **kwargs)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series)`, `map_batches`): -0.0 becomes 0.0 (numerically equal; every other value is passed through untouched)"
+  },
+  {
+   "id": "judge-zero-sign-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: (lambda v: 0.0 if isinstance(v, float) and str(v) == '-0.0' else v)(f(r, *args, **kwargs))",
+   "reason": "_row_oracle (`wasm(g)(df)`): -0.0 becomes 0.0 (numerically equal; every other value is passed through untouched)"
+  },
+  {
+   "id": "judge-zero-sign-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw['func'] = (lambda _g: lambda *a, **k: (lambda v: 0.0 if isinstance(v, float) and str(v) == '-0.0' else v)(_g(*a, **k)))(kw['func'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(.., engine=wasm)`, `df.apply(.., engine=wasm)`): -0.0 becomes 0.0 (numerically equal; every other value is passed through untouched)"
+  },
+  {
+   "id": "judge-nan-sign-series-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "replacement": "    g0 = g  # (both arms: the function itself, or the forwarding lambda)\n    g = (lambda x: (lambda v: abs(v) if isinstance(v, float) and v != v else v)(g0(x)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "reason": "_oracle_series (`wasm(f)(s)`, `s.pipe`): a negative NaN becomes positive (the payload kept)"
+  },
+  {
+   "id": "judge-nan-sign-polars-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: (lambda v: abs(v) if isinstance(v, float) and v != v else v)(udf.python_fn(x, *args, **kwargs)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series)`, `map_batches`): a negative NaN becomes positive (the payload kept)"
+  },
+  {
+   "id": "judge-nan-sign-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: (lambda v: abs(v) if isinstance(v, float) and v != v else v)(f(r, *args, **kwargs))",
+   "reason": "_row_oracle (`wasm(g)(df)`): a negative NaN becomes positive (the payload kept)"
+  },
+  {
+   "id": "judge-nan-sign-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw['func'] = (lambda _g: lambda *a, **k: (lambda v: abs(v) if isinstance(v, float) and v != v else v)(_g(*a, **k)))(kw['func'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(.., engine=wasm)`, `df.apply(.., engine=wasm)`): a negative NaN becomes positive (the payload kept)"
+  },
+  {
+   "id": "judge-nan-payload-series-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "replacement": "    g0 = g  # (both arms: the function itself, or the forwarding lambda)\n    g = (lambda x: (lambda v: float('nan') if isinstance(v, float) and v != v else v)(g0(x)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "reason": "_oracle_series (`wasm(f)(s)`, `s.pipe`): every NaN becomes the canonical quiet +NaN"
+  },
+  {
+   "id": "judge-nan-payload-polars-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: (lambda v: float('nan') if isinstance(v, float) and v != v else v)(udf.python_fn(x, *args, **kwargs)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series)`, `map_batches`): every NaN becomes the canonical quiet +NaN"
+  },
+  {
+   "id": "judge-nan-payload-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: (lambda v: float('nan') if isinstance(v, float) and v != v else v)(f(r, *args, **kwargs))",
+   "reason": "_row_oracle (`wasm(g)(df)`): every NaN becomes the canonical quiet +NaN"
+  },
+  {
+   "id": "judge-nan-payload-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw['func'] = (lambda _g: lambda *a, **k: (lambda v: float('nan') if isinstance(v, float) and v != v else v)(_g(*a, **k)))(kw['func'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(.., engine=wasm)`, `df.apply(.., engine=wasm)`): every NaN becomes the canonical quiet +NaN"
+  },
+  {
+   "id": "judge-missing-kind-series-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "replacement": "    g0 = g  # (both arms: the function itself, or the forwarding lambda)\n    g = (lambda x: (lambda v: None if isinstance(v, float) and v != v else v)(g0(x)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "reason": "_oracle_series (`wasm(f)(s)`, `s.pipe`): a NaN becomes None"
+  },
+  {
+   "id": "judge-missing-kind-polars-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: (lambda v: None if isinstance(v, float) and v != v else v)(udf.python_fn(x, *args, **kwargs)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series)`, `map_batches`): a NaN becomes None"
+  },
+  {
+   "id": "judge-missing-kind-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: (lambda v: None if isinstance(v, float) and v != v else v)(f(r, *args, **kwargs))",
+   "reason": "_row_oracle (`wasm(g)(df)`): a NaN becomes None"
+  },
+  {
+   "id": "judge-missing-kind-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw['func'] = (lambda _g: lambda *a, **k: (lambda v: None if isinstance(v, float) and v != v else v)(_g(*a, **k)))(kw['func'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(.., engine=wasm)`, `df.apply(.., engine=wasm)`): a NaN becomes None"
+  },
+  {
+   "id": "judge-subclass-series-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "replacement": "    g0 = g  # (both arms: the function itself, or the forwarding lambda)\n    g = (lambda x: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(g0(x)))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g), {\"na_action\": ",
+   "reason": "_oracle_series (`wasm(f)(s)`, `s.pipe`): a builtin-subclass instance the callback returns (an int / float / str / bytes / list / dict subclass ELEMENT of the column) is coerced to its base type (an equal value of another type, another object); every other value is passed through untouched"
+  },
+  {
+   "id": "judge-subclass-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(f(r, *args, **kwargs))",
+   "reason": "_row_oracle (`wasm(g)(df)`): a builtin-subclass instance the callback returns (an int / float / str / bytes / list / dict subclass ELEMENT of the column) is coerced to its base type (an equal value of another type, another object); every other value is passed through untouched"
+  },
+  {
+   "id": "judge-subclass-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw['func'] = (lambda _g: lambda *a, **k: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(_g(*a, **k)))(kw['func'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(.., engine=wasm)`, `df.apply(.., engine=wasm)`): a builtin-subclass instance the callback returns (an int / float / str / bytes / list / dict subclass ELEMENT of the column) is coerced to its base type (an equal value of another type, another object); every other value is passed through untouched"
+  },
+  {
+   "id": "const-kw-zero-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    kwargs = {n: (0.0 if isinstance(v, float) and str(v) == '-0.0' else v) for n, v in kwargs.items()}\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`; the r3 review's mutant): on the keyword path a -0.0 constant becomes 0.0; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-nansign-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    args = tuple((float('nan') if isinstance(v, float) and v != v and __import__('math').copysign(1.0, v) < 0 else v) for v in args)\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the positional path a negative-NaN constant becomes a positive NaN; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-ident-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    kwargs = {n: (list(v) if type(v) is list else v) for n, v in kwargs.items()}\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the keyword path a list constant is copied (an equal value, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-zero-oracle-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        g = (lambda x: f(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "replacement": "        g = (lambda x: f(x, *[(0.0 if isinstance(v, float) and str(v) == '-0.0' else v) for v in args], **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "reason": "_oracle_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the positional path a -0.0 constant becomes 0.0; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-kind-oracle-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        g = (lambda x: f(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "replacement": "        g = (lambda x: f(x, *args, **{n: (None if isinstance(v, float) and v != v else v) for n, v in kwargs.items()}))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "reason": "_oracle_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the keyword path a NaN constant becomes None; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-ident-oracle-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        g = (lambda x: f(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "replacement": "        g = (lambda x: f(x, *[(list(v) if type(v) is list else v) for v in args], **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "reason": "_oracle_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the positional path a list constant is copied (an equal value, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-zero-oracle-polars",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **{n: (0.0 if isinstance(v, float) and str(v) == '-0.0' else v) for n, v in kwargs.items()}))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series, ..)`): on the keyword path a -0.0 constant becomes 0.0; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-nansign-oracle-polars",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **{n: (float('nan') if isinstance(v, float) and v != v and __import__('math').copysign(1.0, v) < 0 else v) for n, v in kwargs.items()}))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series, ..)`): on the keyword path a negative-NaN constant becomes a positive NaN; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-kind-oracle-polars",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *[(None if isinstance(v, float) and v != v else v) for v in args], **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series, ..)`): on the positional path a NaN constant becomes None; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-zero-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: f(r, *args, **{n: (0.0 if isinstance(v, float) and str(v) == '-0.0' else v) for n, v in kwargs.items()})",
+   "reason": "_row_oracle (`wasm(g)(df, ..)`): on the keyword path a -0.0 constant becomes 0.0; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-nansign-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: f(r, *[(float('nan') if isinstance(v, float) and v != v and __import__('math').copysign(1.0, v) < 0 else v) for v in args], **kwargs)",
+   "reason": "_row_oracle (`wasm(g)(df, ..)`): on the positional path a negative-NaN constant becomes a positive NaN; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-ident-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: f(r, *[(list(v) if type(v) is list else v) for v in args], **kwargs)",
+   "reason": "_row_oracle (`wasm(g)(df, ..)`): on the positional path a list constant is copied (an equal value, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-zero-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw = {n: (0.0 if isinstance(v, float) and str(v) == '-0.0' else v) for n, v in kw.items()}\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the keyword path a -0.0 constant becomes 0.0; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-nansign-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            if 'args' in kw:\n                kw['args'] = tuple((float('nan') if isinstance(v, float) and v != v and __import__('math').copysign(1.0, v) < 0 else v) for v in kw['args'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the positional path a negative-NaN constant becomes a positive NaN; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-kind-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            if 'args' in kw:\n                kw['args'] = tuple((None if isinstance(v, float) and v != v else v) for v in kw['args'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the positional path a NaN constant becomes None; every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-ident-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw = {n: (list(v) if type(v) is list else v) for n, v in kw.items()}\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the keyword path a list constant is copied (an equal value, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-bytes-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    kwargs = {n: (bytes(v) if isinstance(v, bytes) else v) for n, v in kwargs.items()}\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`; the r4 review's mutant, verbatim): `bytes(v)` applied to bytes-valued keyword constants, so a bytes SUBCLASS constant becomes plain bytes, another object (an exact bytes object is returned as itself); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-sub-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    kwargs = {n: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for n, v in kwargs.items()}\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the keyword path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-sub-map-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "replacement": "    args = tuple((lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for v in args)\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    na_action = \"ignore\" if skip else None\n",
+   "reason": "map_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the positional path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-sub-oracle-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        g = (lambda x: f(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "replacement": "        g = (lambda x: f(x, *args, **{n: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for n, v in kwargs.items()}))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "reason": "_oracle_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the keyword path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-sub-oracle-series",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "        g = (lambda x: f(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "replacement": "        g = (lambda x: f(x, *[(lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for v in args], **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pd.Series.map, (s, g)",
+   "reason": "_oracle_series (`wasm(f)(s, ..)`, `s.pipe(wasm(f), ..)`): on the positional path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-sub-oracle-polars",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **{n: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for n, v in kwargs.items()}))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series, ..)`): on the keyword path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-sub-oracle-polars",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *args, **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "replacement": "    import polars as pl\n\n    g = (lambda x: udf.python_fn(x, *[(lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for v in args], **kwargs))\n    with _fallback_scope():\n        return _errors().run_body(_open_run(udf), pl.Series.map_elements, (s, g),",
+   "reason": "_oracle_polars (`wasm(f)(pl.Series, ..)`): on the positional path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-sub-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: f(r, *args, **{n: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for n, v in kwargs.items()})",
+   "reason": "_row_oracle (`wasm(g)(df, ..)`): on the keyword path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-sub-row-oracle",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "    return lambda r: f(r, *args, **kwargs)",
+   "replacement": "    return lambda r: f(r, *[(lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for v in args], **kwargs)",
+   "reason": "_row_oracle (`wasm(g)(df, ..)`): on the positional path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-kw-sub-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            kw = {n: (lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for n, v in kw.items()}\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the keyword path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  },
+  {
+   "id": "const-pos-sub-replay",
+   "file": "pythscribe/data/engine.py",
+   "anchor": "            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "replacement": "            if 'args' in kw:\n                kw['args'] = tuple((lambda v: next((b(v) for b in (int, float, str, bytes, list, dict) if isinstance(v, b) and type(v) is not b and type(v) is not bool), v))(v) for v in kw['args'])\n            return _errors().run_body(_open_run(udf), self.fn, (self.obj,), {**kw, \"engine\": None})",
+   "reason": "_PandasCall.replay (`s.map(f, engine=wasm, **kw)`, `df.apply(f, args=.., engine=wasm, **kw)`): on the positional path a builtin-subclass constant (int / float / str / bytes / list / dict subclass) is coerced to its base type (an equal value of another type, another object); every other value and the column data are untouched"
+  }
+ ]
+}

@@ -30,7 +30,7 @@ def count_above(xs: list[float], thr: float) -> float:
 def main() -> None:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
     count_above([0.1, 0.9], 0.5)
-    entry = binding_of(count_above).artifact.entry
+    entry = binding_of(count_above).artifact.host_entry
     adir = entry.parent
     rng = random.Random(7)
     data = [rng.random() for _ in range(n)]

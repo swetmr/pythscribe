@@ -217,9 +217,11 @@ test("right-hand strict subclass reflected method dispatches first (CPython)", (
     assert.equal(pyLe(new A(), new Bc()), "B.ge");
     assert.equal(pyGt(new A(), new Bc()), "B.lt");
     assert.equal(pyGe(new A(), new Bc()), "B.le");
-    // subclass that does NOT override keeps the normal left-first order
+    // n639: a subclass that does NOT override is asked FIRST too (object.c:do_richcompare has no
+    // override test, unlike binary_op1): `A() < C()` calls the inherited `A.__gt__(c, a)`.
+    // CPython 3.14.7: class A: __lt__/__gt__ return tags; class C(A): pass; A() < C() == 'A.gt'
     class C extends A {}
-    assert.equal(pyLt(new A(), new C()), "A.lt");
+    assert.equal(pyLt(new A(), new C()), "A.gt");
     // unrelated classes: left-first order unchanged
     class D { __gt__(o) { return "D.gt"; } }
     assert.equal(pyLt(new A(), new D()), "A.lt");

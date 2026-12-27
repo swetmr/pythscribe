@@ -18,6 +18,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pyRound, OverflowError } from "./runtime.js";
 import { __pyF, pyRepr } from "./operators.js";
+// A.11 R2 (#541): special methods are looked up on the TYPE (CPython), so a protocol
+// object is an instance of a class carrying them -- a plain object literal is a dict.
+const inst = (m) => { class P {} Object.assign(P.prototype, m); return new P(); };
 
 // [input (native number | __pyF-boxed), ndigits (null = 1-arg), CPython repr]
 const GOLDEN = [
@@ -159,13 +162,13 @@ test("F6-r2: ndigits rejects non-__index__ types like CPython", () => {
         "'str' object cannot be interpreted as an integer");
     raisesTE(() => pyRound(2n ** 60n, 1.5), // bigint receiver validates too
         "'float' object cannot be interpreted as an integer");
-    raisesTE(() => pyRound(1.25, { __index__: () => "x" }),
+    raisesTE(() => pyRound(1.25, inst({ __index__: () => "x" })),
         "__index__ returned non-int (type str)");
 });
 
 test("F6-r2: ndigits via __index__/bool accepted; valid forms preserved", () => {
     const V = (r) => (r != null && r.__pyfloat__ === true ? r.valueOf() : r);
-    assert.equal(V(pyRound(1.567, { __index__: () => 2 })), 1.57);
+    assert.equal(V(pyRound(1.567, inst({ __index__: () => 2 }))), 1.57);
     assert.equal(V(pyRound(1.25, true)), 1.2);   // ndigits=True → 1, half-even
     assert.equal(V(pyRound(1.25, 1)), 1.2);
     assert.equal(pyRound(150, -2), 200);

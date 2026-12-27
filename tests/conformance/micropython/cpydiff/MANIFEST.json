@@ -1,0 +1,157 @@
+{
+  "upstream": {
+    "repo": "https://github.com/micropython/micropython",
+    "commit": "09f5bb447504a058376c62fe991b3613531837e6",
+    "path": "tests/cpydiff/",
+    "license": "MIT"
+  },
+  "note": "sha256 of each LF-normalised file as fetched from upstream at the pinned commit; the harness verifies every vendored program is UNMODIFIED; upstream_selected = the include-glob count at the pin == len(programs) + len(excluded)",
+  "upstream_selected": 82,
+  "pinned": {
+    "LICENSE": "80d3459978572b5bbb1dd274a98b01a625aeff467588ad69cefdf7eb607c1306"
+  },
+  "pinned_provenance": {
+    "LICENSE": "LICENSE"
+  },
+  "programs": {
+    "core_class_delnotimpl.py": "193f7b9eb76ed7666458883214eb4ed6b85fe237d557632ea9f0aab131252537",
+    "core_class_dir.py": "55ae8ffe92bcfbb85833046c01049c9223b8e2157e0951f4cfbfe1a8679e5576",
+    "core_class_initsubclass.py": "6adf3803972c98b2f6090a9e12a3ab1fe797d063ff87486c9fe98faf162dc07d",
+    "core_class_initsubclass_autoclassmethod.py": "9774059b8bfd08f9e604cbd09f8992b1e039211dd4c10f14eb7698bc091dafb2",
+    "core_class_initsubclass_kwargs.py": "5f403453e49c8b8bb406326659d95e02b246f6bd2128d31b0a7704db43b83a29",
+    "core_class_initsubclass_super.py": "01181cf2d269318a6b65456ece7e69c094f3e4e67ba2fdf1c61efb779b2edfc7",
+    "core_class_mro.py": "4335b2ca1f6ed47b2918c3606b69dbd5fd51378daf460c14416c0b8acedb4294",
+    "core_class_name_mangling.py": "958f7d3b7a922174af19947db68f171bd31b707836755274071e6715b5cce56a",
+    "core_class_strrettype.py": "22f0c07170dd3a1654fb27ec6b92b33400740b6120eb1f8c39d3cc72562f2632",
+    "core_class_subclassret.py": "0fd0f94dbfc3c83d3db7dd209799a2932d7d3ebc9c2d2821d60e8c1e40bdc599",
+    "core_class_super_init.py": "2c7059b15cf7b8f6354c3ca5cc2e265dc6cc541290b0261eadff86e64a105d88",
+    "core_class_supermultiple.py": "cecf3607a74314d4eb7a0e188efd63da09737ed6d9158dadc4a06f9b8fcf5f08",
+    "core_class_superproperty.py": "a43aa235850201e6806d68c8b2a30e1cbf5fe0ca7406551686a3407d58d31e0d",
+    "core_exception_construction.py": "484ea4c26b678de46e0e6731521a2d051b5ea5b381ac0b5298b2ce1a1ab2dfd1",
+    "core_fstring_concat.py": "89b6e567f9a215eec88db57e0351364f027aa946f0788b662c5f2684a34ebdbf",
+    "core_fstring_parser.py": "e2506870422b541e293589410261ed427a092efa5945bcb362d75eb13835f002",
+    "core_fstring_repr.py": "176a330506673e0e16ea14d1791eda93bf1cfe5e104514330ec0c8b4071f3dac",
+    "core_function_argcount.py": "cac982bb1f377018c8d6ac75d2d5f826214d2c1b6b0c35f05c937a7acbd190f6",
+    "core_function_moduleattr.py": "d3ee448462a913875ed748eadb571b7938e7613b2ef50fe9f429076eeda34007",
+    "core_function_star.py": "d79a7550dd69705be81aefac00b70afb29b6f668ad8c559c4000793429035c5d",
+    "core_function_userattr.py": "0d8125b5a6e9b2a1479a5fc1dbf1f55a24e9020be348bddd6988beb1f71e086c",
+    "core_generator_noexit.py": "5403fa40b8bbfd5df5e7d3a6352a7ede1a0a412524ccc616923084dc9a33454c",
+    "core_locals.py": "ecfb0cb7134e4d4e2d7fd2d9c1bfb509e21c8ab7391ea31a9d5e7d67cb5aa5f0",
+    "core_locals_eval.py": "a1436501d5caa029d2637b007bf852d0395f9f0726b232da68de7d9189966528",
+    "module_array_comparison.py": "c74afe9cc824cc7878975ef3077f0999e2b0772be6bb6db087f526ac961e5305",
+    "module_array_constructor.py": "f5200cd4a9217f432dd2184b215c3a7575005acae76a534b39e93852878a9c08",
+    "modules_array_containment.py": "27d1528d99a6a4806008513d5d4ab91faac03409a6f66446b5f89621bf374f35",
+    "modules_array_deletion.py": "3ce252f57a028abd91e8eac32c050d756cfc88ee46ab1ea420928322031c4882",
+    "modules_array_subscrstep.py": "c39d5822f290ce758b5525d2d7382564bb9128ca7174780de9dec086687fd397",
+    "modules_errno_enotsup.py": "2b709d3f605b0b24cc13aa4cd88df75c7b8ebff22d5371d948ebea586d68deec",
+    "modules_json_nonserializable.py": "4ced54c17ea325ff84eae67859131e0f2cddcc2fd7f79e077b29f7119ab3b638",
+    "modules_os_environ.py": "b28eb47f7009792822b8b7a27a13cbd58a13dd84d7c50ef14ae1947d113101cf",
+    "modules_os_getenv.py": "9f805d89d414d4abf3c041a140cba8730663b90f0d11fcf19d934f63455bfce3",
+    "modules_random_randint.py": "b5088dd2a108f3824a02f3ba981aaec8a12481e824c7f57554e266eae0886d54",
+    "modules_struct_fewargs.py": "45916c6ac0d011da23558febccef41a7fbcdca08fc01fddb6fa45abb5dc55ba2",
+    "modules_struct_manyargs.py": "9a90fc98bbbaf331dcb5125fa5a02ccb3acc88650d966e01ac50986e88e22706",
+    "modules_struct_whitespace_in_format.py": "299b6357c42f085799b269301c122acd67c01f4f9fa5d6d0259604c387bb7875",
+    "modules_sys_stdassign.py": "2080ae27bf14b580f7df6c4c29ce61141bfe87d0f7250fc9fa706a0908b77746",
+    "syntax_annotation_expression.py": "6d92a42fd3bef74a844e34ce16a116704d6af8ed413aa7fc3fbd8e5b5eaeae01",
+    "syntax_arg_unpacking.py": "75b0de71da97c1addf703235852118cb82d38388fa446a99502bb93e4b08733c",
+    "syntax_literal_underscore.py": "fe63c90579793685a488fed41ca739e6b699bfd3081d046a14b1e51f782689bf",
+    "syntax_spaces.py": "38e39ef6da8617f5f463468dea49b2036faba408138dfb3520288d2b3ab89d9f",
+    "syntax_unicode_nameesc.py": "f5f1bed836acb11110d4f108ecaba8135f12d738d11d871ffa0e596803aee57e",
+    "types_bytearray_sliceassign.py": "ed7f51f97d99fa5353575067d404f4033180724c8b2c4b25b095646a6ca39ceb",
+    "types_bytes_decode_encoding.py": "37604dc6b2d71b9017830fa703cb552ca8c177861d026d29b129cfd4337fb500",
+    "types_bytes_decode_kwargs.py": "9d2abbb9ec48ae1ee1c29ef29711763c99966d32ae914911cedaea4824065ba9",
+    "types_bytes_encoding.py": "33d270e6045a144d14847a3439dd1ad0d1e7cd14d79d48ddf01e986a6d34b15f",
+    "types_bytes_format.py": "e29acaaca788f7996ea25aaebe17175d04dd41ec1b48a24a0b71e8802b3d3163",
+    "types_bytes_keywords.py": "3790ecfc7ca5fae79276ab42879a1d3a1c48288f3f70153b16b7067007bfd282",
+    "types_bytes_subscrstep.py": "e55eca1d1a218ebdbddc762889a87b233e95e6b99915aed1e8df08e1c822c6ee",
+    "types_complex_parser.py": "8a4d9d88cdbb58ef8d5da474c0dd1592dc8c36480e06a6c25b9a4f8f01890ca6",
+    "types_dict_keys_set.py": "f15e90386e725e14e4ea6b87d6d71c3f5cafa5118811dd83723cd30e1a54c813",
+    "types_exception_attrs.py": "4985f2d80be61913370c2ac08e7b306c4f1a5d4d520f888fc20af2d7f97a6324",
+    "types_exception_chaining.py": "76c3af8507d2f7c94ba6664d308c444188f7ae821345cde953dd088f5d1b3c00",
+    "types_exception_instancevar.py": "ed6e3b41ce3703f9e34c282177f3ddf9d72e9d7e01741b48133db77c660d29b0",
+    "types_exception_loops.py": "dbce89117d81708ea94575c71d8711a760f06f65bae3943ccdaeaff38627daad",
+    "types_exception_subclassinit.py": "0bdc8a1b911db0b2a0ca8c4cfffe20a1bae03f5ce212f6d878c11e9a66c79288",
+    "types_float_implicit_conversion.py": "0ca83c2784f144973a3e07e3f6296f2ab17286559cb2fec28a235e6a919c77a0",
+    "types_int_bit_length.py": "7191ddaedb6c41deede392315961715c24a9a95a4c5cedd5c496bcec77d22fb5",
+    "types_int_subclassconv.py": "f11d43d87a7afc1eebce5a3453843f9b9f89d22fd99949be80204b32ee10ec9b",
+    "types_list_delete_subscrstep.py": "d8cb4264bfd19d513983852854ccc76f2857eaf77919abb92504a2f6583a0dda",
+    "types_list_store_noniter.py": "8f847e9acf33b79899b7a384271f8054abd6d9ad8a1362386583712c39a704b6",
+    "types_list_store_subscrstep.py": "850562b6ddd289e21379ad0cad9abec9b8b53f6f44dc8b3273fc0a3b431d3c30",
+    "types_memoryview_invalid.py": "c1d0cd27b8cea78571ecd4ae0e7f49ac35b41393d6724c4a4e4be8be3b67d9ca",
+    "types_oserror_errnomap.py": "235a20f31109ae42016bad8d18efa14c8aeb34d7cc5d2025bd9efaec132e8b7b",
+    "types_range_limits.py": "4250593398fe3fc5d34d9b71a6268d9be6878c1e68ba054c776ed217c5b9a436",
+    "types_str_encode_encoding.py": "09c1ec83f0881039ca3e72c7710209d727c8fed3aba185c37b7a59cadbce34ae",
+    "types_str_encode_errors.py": "c4995489cfd458a18363aaebeb6f594c92a2087aaf2d9fd5afc046ab8bd68adc",
+    "types_str_encoding.py": "2533f7c260ba5a8a60cccd7736403019d233c631ee2cae738bc3159f9b1380f5",
+    "types_str_formatsep.py": "5fb7880613db7fd67b5fa0a8199cda3465eba6e5faa1a31db413828426e1ecdd",
+    "types_str_formatsep_float.py": "8a579b156b7d2af2bcc8a82bea7d9a2edbf093b6d0c6edb755efa3fbd5e6d8aa",
+    "types_str_formatsubscr.py": "ddef3b495164a1b2d11856209b95eb401a22ecdc5a5bc94d4020e646757511ef",
+    "types_str_keywords.py": "f3878b4636243c8191615f35bee63c915e88311a3ce0d7667401fe1d674e23ba",
+    "types_str_ljust_rjust.py": "618e13d968a550653b10023de754fadeea51650c3d1c0938fb49114efd21861a",
+    "types_str_repr_nonprintable.py": "51c6b7c0a611b55cd2e6299d258206fa633119fedb9ff0e18cb30e669b24f720",
+    "types_str_rsplitnone.py": "0c02c1f0e7d9b3f0ca2262b1ed45988c8f00a5491f05a633d466efd8e957c491",
+    "types_str_subscrstep.py": "75174d2d912586d6bcfaf4439640a3a33a5d439c882123e311d6955b9e7a2755",
+    "types_tuple_subscrstep.py": "18a37564fc9fae795bfcc1ed8aeda87017a933dc1bfa7e8de2e20e258fc5fa10"
+  },
+  "excluded": {
+    "core_import_path.py": {
+      "code": "oracle_pre_execution",
+      "evidence": {
+        "rc": [
+          1,
+          1
+        ],
+        "stdout_sha256": [
+          "e3b0c44298fc1c14",
+          "e3b0c44298fc1c14"
+        ],
+        "stderr_last": "ModuleNotFoundError: No module named 'modules'"
+      }
+    },
+    "core_import_split_ns_pkgs.py": {
+      "code": "oracle_pre_execution",
+      "evidence": {
+        "rc": [
+          1,
+          1
+        ],
+        "stdout_sha256": [
+          "e3b0c44298fc1c14",
+          "e3b0c44298fc1c14"
+        ],
+        "stderr_last": "ModuleNotFoundError: No module named 'subpkg'"
+      }
+    },
+    "modules_random_getrandbits.py": {
+      "code": "oracle_nondeterministic",
+      "evidence": {
+        "rc": [
+          0,
+          0
+        ],
+        "stdout_sha256": [
+          "1fcdb646edb8b93d",
+          "029a59fad6f6fdfc"
+        ],
+        "stderr_last": ""
+      }
+    },
+    "syntax_assign_expr.py": {
+      "code": "oracle_pre_execution",
+      "evidence": {
+        "rc": [
+          1,
+          1
+        ],
+        "stdout_sha256": [
+          "e3b0c44298fc1c14",
+          "e3b0c44298fc1c14"
+        ],
+        "stderr_last": "SyntaxError: assignment expression cannot rebind comprehension iteration variable 'j'"
+      }
+    }
+  },
+  "oracle_stderr_nontraceback": [
+    "syntax_spaces.py"
+  ]
+}

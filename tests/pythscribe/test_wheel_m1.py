@@ -33,13 +33,14 @@ ships its PAIRED NEGATIVE CONTROL (the anti-vacuity paired-control convention).
       and never runs `auditwheel repair` / `delocate-wheel` (the emit-nothing / real-repair controls
       as a workflow-lint fixture).
 Needs a `pyths` built from THIS checkout at target/release (ci.yml builds it; the venv tests build
-a wheel with that binary staged at pythscribe/_bin/ -- gitignored). Under PYTHSCRIBE_SKIP_PACKAGING=1
+a wheel with that binary staged at pythscribe/_bin/ -- gitignored). Under the packaging switch (_packaging_switch.py)
 the wheel/venv gates are skipped (same switch as test_packaging.py).
 """
 from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 import re
 import shutil
@@ -82,7 +83,7 @@ VERSION = wset.pyproject_version()
 BIN_NAME = "pyths.exe" if os.name == "nt" else "pyths"
 DEV_BINARY = REPO / "target" / "release" / BIN_NAME
 STAGED = REPO / "pythscribe" / "_bin" / BIN_NAME
-SKIP_PACKAGING = os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1"
+from _packaging_switch import skip_packaging_if_requested  # noqa: E402  (#518: the ONE reader of the switch)
 SYSTEM_PATH = "C:\\Windows\\System32" if os.name == "nt" else ""
 
 
@@ -132,16 +133,17 @@ def staged(dev_binary: Path) -> Path:
 
 
 @pytest.fixture(scope="module")
-def dist(tmp_path_factory, staged: Path) -> dict[str, Path]:
-    """wheel (with the staged binary, host-tagged) + sdist built from this checkout."""
-    if SKIP_PACKAGING:
-        pytest.skip("packaging gate skipped by env")
+def dist(tmp_path_factory, staged: Path, clean_source_tree: Path) -> dict[str, Path]:
+    """wheel (with the staged binary, host-tagged) built from this checkout + the sdist built from the CLEAN
+    tracked tree (#602: a dev checkout's ignored `pythscribe/_bin/pyths.exe` -- which `staged` itself plants --
+    can never reach the "binary-less" source install; conftest.export_clean_source_tree)."""
+    skip_packaging_if_requested()
     tag = host_wheel_tag()
     gate(tag is not None, "this host is not a release wheel target")
     out = tmp_path_factory.mktemp("dist")
-    env = {**os.environ, "PYTHSCRIBE_WHEEL_PLATFORM": tag}
-    for what in ("--wheel", "--sdist"):
-        p = _run([sys.executable, "-m", "build", what, "--outdir", str(out), str(REPO)], timeout=600, cwd=str(REPO), env=env)
+    env = os.environ | {"PYTHSCRIBE_WHEEL_PLATFORM": tag}
+    for what, src in (("--wheel", REPO), ("--sdist", clean_source_tree)):
+        p = _run([sys.executable, "-m", "build", what, "--outdir", str(out), str(src)], timeout=600, cwd=str(src), env=env)
         gate(p.returncode == 0, f"python -m build {what} failed: {p.stderr[-2000:]}")
     [whl] = out.glob("*.whl")
     [sdist] = out.glob("*.tar.gz")
@@ -171,7 +173,7 @@ def sdist_venv(tmp_path_factory, dist) -> dict:
 
 
 def _env_with_path(*dirs: Path | str, base: dict | None = None) -> dict:
-    env = dict(base or os.environ)
+    env = (os.environ if base is None else base).copy()
     env["PATH"] = os.pathsep.join(str(d) for d in dirs if str(d))
     env.pop("PYTHSCRIBE_PYTHS", None)
     return env
@@ -180,15 +182,151 @@ def _env_with_path(*dirs: Path | str, base: dict | None = None) -> dict:
 # ----------------------------------------------------------------------------- the M1 exit (shipped-path SPOT)
 
 
-def test_exit_spots_in_the_installed_venv(wheel_venv, tmp_path):
+def _record(record_property, **case) -> None:
+    """One observed control outcome, as a pytest property (inert outside a `--junitxml` run, where each property becomes
+    a per-case record). Written BEFORE the assertion, so a RED run is recorded too."""
+    record_property("control_case", json.dumps(case, sort_keys=True))
+
+
+def _spots_verdict(p: subprocess.CompletedProcess) -> str:
+    last = (p.stdout.strip().splitlines() or [""])[-1]
+    if p.returncode == 0 and '"spots": "GREEN"' in last:
+        return "GREEN"
+    return "RED" if p.returncode != 0 else "OTHER"
+
+
+@pytest.fixture(scope="module")
+def spots_clean(wheel_venv, tmp_path_factory) -> subprocess.CompletedProcess:
+    """The CLEAN run of the pairing: the real script on a fresh install of the built wheel (no defect planted). Every
+    planted-defect control below requests it, so no plant is judged unless this same fixture shape was GREEN."""
+    cwd = tmp_path_factory.mktemp("spots_clean")
+    return _run([wheel_venv["python"], SCRIPTS / "wheel_m1_spots.py", REPO], timeout=600, cwd=str(cwd),
+                env=_env_with_path(wheel_venv["scripts"], SYSTEM_PATH))
+
+
+def test_exit_spots_in_the_installed_venv(wheel_venv, spots_clean, record_property):
     """The SAME script cibuildwheel runs as CIBW_TEST_COMMAND on every leg (scripts/wheel_m1_spots.py):
     origins under site-packages, find_pyths() == the bundled _bin, --version == pin, `pyths build
     hello.py` -> a self-verifying artifact, compile --stdout / --quiet / --help / init forward."""
-    p = _run([wheel_venv["python"], SCRIPTS / "wheel_m1_spots.py", REPO], timeout=600, cwd=str(tmp_path),
-             env=_env_with_path(wheel_venv["scripts"], SYSTEM_PATH))
+    p = spots_clean
+    _record(record_property, gate="wheel-m1-spots", case="clean:fresh-install", kind="clean", expect="GREEN",
+            observed=_spots_verdict(p), rc=p.returncode, platform=os.name)
     assert p.returncode == 0, (p.stdout[-2000:], p.stderr[-3000:])
     assert '"spots": "GREEN"' in p.stdout.strip().splitlines()[-1], p.stdout
     assert str(wheel_venv["bin"]).lower() in p.stdout.lower().replace("\\\\", "\\"), (p.stdout, wheel_venv["bin"])
+
+
+# GTT3 (#518): the exit spots' paired negative control. Each mutant is a WHEEL DEFECT planted into a fresh install of
+# the SAME wheel (one venv per mutant), after the clean fresh install above ran GREEN; the SAME script then runs
+# exactly as above and must go RED at the pinned spot: the failing frame of scripts/wheel_m1_spots.py is read from
+# the traceback, so a crash elsewhere (or a different spot) is a wrong-reason RED, never a kill. `checkout-shadow` is
+# not planted in the wheel but in the environment (the checkout shadows the install), the defect the first spot
+# exists for. Every plant is platform-neutral (files inside the install, `BIN_NAME` with the platform suffix, and the
+# argv plant on the line BOTH launcher branches read -- POSIX execv and the Windows child process), so the table runs
+# on every release host; test_exit_spot_argv_plant_reaches_both_forward_branches checks the last claim on any host.
+def _spot_line(stderr: str) -> str | None:
+    """The source line of the innermost wheel_m1_spots.py frame in a traceback (None: it never failed there)."""
+    lines = stderr.splitlines()
+    hit = None
+    for i, ln in enumerate(lines):
+        if re.search(r'File ".*wheel_m1_spots\.py", line \d+, in main', ln) and i + 1 < len(lines):
+            hit = lines[i + 1].strip()
+    return hit
+
+
+def _plant_text(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1, (path, old)
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def _site_pkg(venv: dict) -> Path:
+    return venv["site"] / "pythscribe"
+
+
+# The argv plant: the one line of `_launcher.forward` that builds the forwarded argv, upstream of both branches.
+ARGV_ANCHOR = "cmd = [str(binary), *args]"
+ARGV_PLANT = "cmd = [str(binary), *args[:-1]]"
+
+# (name, plant(venv) -> extra env, the spot the RED must come from: a substring of that assert's source line)
+EXIT_SPOT_MUTANTS = (
+    ("checkout-shadow", lambda v: {"PYTHONPATH": str(REPO)}, '"site-packages" in str(site)'),
+    ("console-script-removed", lambda v: (Path(v["pyths"]).unlink(), {})[1], "Path(pyths).resolve().parent == scripts"),
+    ("bundled-binary-removed", lambda v: ((_site_pkg(v) / "_bin" / BIN_NAME).unlink(), {})[1], "got = find_pyths()"),
+    ("bundled-binary-not-native", lambda v: ((_site_pkg(v) / "_bin" / BIN_NAME).write_text("#!/bin/sh\nexit 0\n"), {})[1],
+     "got = find_pyths()"),
+    ("pin-skew", lambda v: (_plant_text(_site_pkg(v) / "_pin.py", f'COMPILER_VERSION = "{COMPILER_VERSION}"',
+                                        'COMPILER_VERSION = "0.0.0-planted"'), {})[1], 'p.stdout.strip() == f"pyths {COMPILER_VERSION}"'),
+    ("launcher-help-section-dropped", lambda v: (_plant_text(_site_pkg(v) / "_launcher.py", "pythscribe launcher commands",
+                                                             "pythscribe extra commands"), {})[1], '"pythscribe launcher commands" in p.stdout'),
+    ("forwarded-argv-truncated", lambda v: (_plant_text(_site_pkg(v) / "_launcher.py", ARGV_ANCHOR, ARGV_PLANT), {})[1],
+     'p.stdout.strip() == f"pyths {COMPILER_VERSION}"'),
+    ("runtime-payload-removed", lambda v: (shutil.rmtree(_site_pkg(v) / "_runtime"), {})[1],
+     "assert p.returncode == 0, (p.returncode, p.stdout, p.stderr)"),     # `pyths build hello.py` exits non-zero
+)
+
+
+@pytest.mark.parametrize("name,plant,spot", EXIT_SPOT_MUTANTS, ids=[m[0] for m in EXIT_SPOT_MUTANTS])
+def test_exit_spots_red_on_each_planted_wheel_defect(dist, spots_clean, tmp_path, name, plant, spot, record_property):
+    _record(record_property, gate="wheel-m1-spots", case=f"clean:fresh-install(before {name})", kind="clean",
+            expect="GREEN", observed=_spots_verdict(spots_clean), rc=spots_clean.returncode, platform=os.name)
+    assert _spots_verdict(spots_clean) == "GREEN", ("the clean fresh install is not GREEN: no plant can be judged",
+                                                    spots_clean.stdout[-1500:], spots_clean.stderr[-1500:])
+    py, scripts, site = _make_venv(tmp_path, "venv")
+    p = _run([py, "-m", "pip", "install", "--no-index", "--no-deps", str(dist["wheel"])], timeout=300)
+    assert p.returncode == 0, p.stderr[-2000:]
+    venv = {"python": py, "scripts": scripts, "site": site, "pyths": shutil.which("pyths", path=str(scripts))}
+    extra = plant(venv)
+    env = {**_env_with_path(scripts, SYSTEM_PATH), **extra}
+    work = tmp_path / "cwd"
+    work.mkdir()
+    r = _run([py, SCRIPTS / "wheel_m1_spots.py", REPO], timeout=600, cwd=str(work), env=env)
+    failed_at = _spot_line(r.stderr)
+    at_spot = failed_at is not None and spot in failed_at
+    _record(record_property, gate="wheel-m1-spots", case=f"plant:{name}", kind="plant", expect="RED",
+            observed=_spots_verdict(r) if (_spots_verdict(r) != "RED" or at_spot) else "RED-wrong-reason",
+            rc=r.returncode, reason=failed_at, platform=os.name)
+    assert r.returncode != 0 and '"spots": "GREEN"' not in r.stdout, (name, r.stdout[-1500:], r.stderr[-1500:])
+    assert at_spot, (name, failed_at, r.stderr[-2500:])
+
+
+def test_exit_spot_mutants_cover_distinct_spots():
+    """The mutant table is bound to the script: every pinned spot is a live line of wheel_m1_spots.py's main(), and
+    the table reaches at least six distinct spots (the identity, resolution, version, build/verify and help arms)."""
+    src = (SCRIPTS / "wheel_m1_spots.py").read_text(encoding="utf-8")
+    spots = {m[2] for m in EXIT_SPOT_MUTANTS}
+    for s in spots:
+        assert sum(1 for ln in src.splitlines() if s in ln) == 1, s
+    assert len(spots) >= 6 and len(EXIT_SPOT_MUTANTS) >= 8, spots
+
+
+@pytest.mark.parametrize("platform_name", ["posix", "nt"])
+def test_exit_spot_argv_plant_reaches_both_forward_branches(platform_name, record_property):
+    """Host-independent: the argv plant sits upstream of BOTH `forward` branches. The launcher source (unplanted, then
+    planted) runs with `os.name` set to each platform and its two exits (`os.execv` / `subprocess.run`) replaced by
+    recorders: unplanted, the binary receives the full argv; planted, the last argument is gone -- on either branch."""
+    import types
+
+    import pythscribe._launcher as launcher
+
+    src = Path(launcher.__file__).read_text(encoding="utf-8")
+    assert src.count(ARGV_ANCHOR) == 1, "the argv anchor moved -- re-aim the plant"
+    got = {}
+    for label, text in (("clean", src), ("plant", src.replace(ARGV_ANCHOR, ARGV_PLANT))):
+        ns: dict = {"__name__": f"gtt3_launcher_{label}", "__file__": launcher.__file__}
+        exec(compile(text, launcher.__file__, "exec"), ns)
+        seen: list = []
+        ns["os"] = types.SimpleNamespace(name=platform_name, execv=lambda path, cmd: seen.append(list(cmd)))
+        ns["subprocess"] = types.SimpleNamespace(run=lambda cmd, check: (seen.append(list(cmd)),
+                                                                         types.SimpleNamespace(returncode=0))[1])
+        ns["forward"](Path("pyths-native"), ["--version"])
+        got[label] = seen
+    clean_ok, plant_ok = got["clean"] == [["pyths-native", "--version"]], got["plant"] == [["pyths-native"]]
+    _record(record_property, gate="wheel-m1-spots", case=f"clean:forward-branch-{platform_name}", kind="clean",
+            expect="GREEN", observed="GREEN" if clean_ok else "OTHER", rc=0, platform=os.name)
+    _record(record_property, gate="wheel-m1-spots", case=f"plant:forwarded-argv-truncated-branch-{platform_name}",
+            kind="plant", expect="RED", observed="RED" if plant_ok else "OTHER", rc=0, platform=os.name)
+    assert clean_ok and plant_ok, got
 
 
 # ----------------------------------------------------------------------------- B0 forwarding
@@ -247,7 +385,7 @@ def test_b0_control_unknown_subcommand_is_forwarded_not_swallowed(wheel_venv):
 def test_launcher_probe_protocol_answers_without_forwarding():
     """find_pyths()'s probe: a launcher run with PYTHSCRIBE_LAUNCHER_PROBE=1 prints the reply and exits
     3 -- it never resolves a compiler, so the probe can never recurse."""
-    r = _run([sys.executable, "-m", "pythscribe._launcher", "--version"], env={**os.environ, LAUNCHER_PROBE_ENV: "1"}, timeout=20, cwd=str(REPO))
+    r = _run([sys.executable, "-m", "pythscribe._launcher", "--version"], env=os.environ | {LAUNCHER_PROBE_ENV: "1"}, timeout=20, cwd=str(REPO))
     assert r.returncode == 3 and r.stdout.strip() == LAUNCHER_PROBE_REPLY, (r.returncode, r.stdout, r.stderr)
 
 
@@ -386,9 +524,24 @@ def test_b3_control_run_with_node_executes(wheel_venv, tmp_path):
 # ----------------------------------------------------------------------------- B4 source-install policy
 
 
+def test_b4_sdist_source_is_the_clean_tracked_tree(staged, clean_source_tree):
+    """#602: the sdist's source is the TRACKED tree. Non-vacuous twin: the dev checkout really carries the ignored
+    staged binary (the leak this guards against), and the export carries a tracked source file but not it."""
+    from conftest import export_clean_source_tree  # noqa: F401  (the ONE authority both packaging modules use)
+    rel = STAGED.relative_to(REPO)
+    assert STAGED.is_file(), "the dev artifact must be PRESENT in the checkout, or this check proves nothing"
+    assert not (clean_source_tree / rel).exists() and not (clean_source_tree / rel.parent).exists(), \
+        "an ignored dev artifact leaked into the clean source tree"
+    assert (clean_source_tree / "pythscribe" / "build" / "__init__.py").is_file()
+    assert (clean_source_tree / "setup.py").read_bytes().replace(b"\r\n", b"\n") == \
+        (REPO / "setup.py").read_bytes().replace(b"\r\n", b"\n")  # the tree AS ON DISK (dirty edits included)
+    assert not (clean_source_tree / "target").exists()  # (a build then writes egg-info/build/ INTO it: harmless, tracked-only)
+
+
 def test_b4_sdist_has_no_binary_and_setup_refuses_one(dist, tmp_path):
     members = tarfile.open(dist["sdist"]).getnames()
-    assert not any("_bin" in m for m in members), [m for m in members if "_bin" in m]
+    staged = [m for m in members if "_bin" in m.split("/")]  # (the directory, not a name such as `_binding_proof.py`)
+    assert not staged, staged
     assert any(m.endswith("/setup.py") for m in members) and any(m.endswith("/MANIFEST.in") for m in members)
     assert dist["sdist"].stat().st_size < 5_000_000
     # the hook's own control: an sdist tarball carrying _bin is refused (setup.py is importable as a

@@ -1,0 +1,30 @@
+{
+  "_doc": "#493a A-M3b (plan 4.1b, NC34): the ONE witness fixture of the loud-predicate family. Each row: the kind, the A3 op token, the INPUT values, CPython's REAL outcome, and whether the kind's predicate holds. Read by tests/pythscribe/loud_pred.py's test, the Rust copy (numrepr_table::loud_pred, numrepr_controls_m3b) and, at A-M5, the Lean #guards (L8). >= 1 positive and >= 1 negative row per kind. Values: {\"int\": \"<decimal>\"} | {\"float\": \"<repr>\"} | {\"bool\": true|false} | {\"complex\": true}; an outcome is {\"ok\": <value>} or {\"err\": \"<class>\"}.",
+  "rows": [
+    {"kind": "oI64", "op": "add", "args": [{"int": "9223372036854775807"}, {"int": "1"}], "outcome": {"ok": {"int": "9223372036854775808"}}, "holds": true},
+    {"kind": "oI64", "op": "int", "args": [{"float": "1e+30"}], "outcome": {"ok": {"int": "1000000000000000019884624838656"}}, "holds": true},
+    {"kind": "oI64", "op": "floordiv", "args": [{"int": "-9223372036854775808"}, {"int": "-1"}], "outcome": {"ok": {"int": "9223372036854775808"}}, "holds": true},
+    {"kind": "oI64", "op": "add", "args": [{"int": "2"}, {"int": "3"}], "outcome": {"ok": {"int": "5"}}, "holds": false},
+    {"kind": "oI64", "op": "neg", "args": [{"int": "-9223372036854775807"}], "outcome": {"ok": {"int": "9223372036854775807"}}, "holds": false},
+    {"kind": "oDiv2p53", "op": "truediv", "args": [{"int": "9007199254740993"}, {"int": "3"}], "outcome": {"ok": {"float": "3002399751580331.0"}}, "holds": true},
+    {"kind": "oDiv2p53", "op": "truediv", "args": [{"int": "1"}, {"int": "9007199254740993"}], "outcome": {"ok": {"float": "1.1102230246251564e-16"}}, "holds": true},
+    {"kind": "oDiv2p53", "op": "truediv", "args": [{"int": "3"}, {"int": "2"}], "outcome": {"ok": {"float": "1.5"}}, "holds": false},
+    {"kind": "oDiv2p53", "op": "truediv", "args": [{"int": "9007199254740992"}, {"int": "3"}], "outcome": {"ok": {"float": "3002399751580330.5"}}, "holds": false},
+    {"kind": "oDiv2p53", "op": "add", "args": [{"int": "9007199254740993"}, {"int": "3"}], "outcome": {"ok": {"int": "9007199254740996"}}, "holds": false},
+    {"kind": "oDiv2p53", "op": "truediv", "args": [{"int": "9007199254740993"}, {"int": "0"}], "outcome": {"err": "ZeroDivisionError"}, "holds": false},
+    {"kind": "oIntNegPow", "op": "pow", "args": [{"int": "3"}, {"int": "-6"}], "outcome": {"ok": {"float": "0.0013717421124828531"}}, "holds": true},
+    {"kind": "oIntNegPow", "op": "pow", "args": [{"bool": true}, {"int": "-1"}], "outcome": {"ok": {"float": "1.0"}}, "holds": true},
+    {"kind": "oIntNegPow", "op": "pow", "args": [{"int": "0"}, {"int": "-1"}], "outcome": {"err": "ZeroDivisionError"}, "holds": false},
+    {"kind": "oIntNegPow", "op": "pow", "args": [{"int": "2"}, {"int": "3"}], "outcome": {"ok": {"int": "8"}}, "holds": false},
+    {"kind": "oIntNegPow", "op": "pow", "args": [{"float": "2.0"}, {"int": "-1"}], "outcome": {"ok": {"float": "0.5"}}, "holds": false},
+    {"kind": "complexResult", "op": "pow", "args": [{"float": "-8.0"}, {"float": "0.3333333333333333"}], "outcome": {"ok": {"complex": true}}, "holds": true},
+    {"kind": "complexResult", "op": "pow", "args": [{"float": "-1e+308"}, {"float": "1.5"}], "outcome": {"err": "OverflowError"}, "holds": false},
+    {"kind": "complexResult", "op": "pow", "args": [{"float": "-8.0"}, {"float": "2.0"}], "outcome": {"ok": {"float": "64.0"}}, "holds": false},
+    {"kind": "tNewC", "op": "floordiv", "args": [{"int": "7"}, {"int": "0"}], "outcome": {"err": "ZeroDivisionError"}, "holds": true},
+    {"kind": "tNewC", "op": "mod", "args": [{"bool": true}, {"bool": false}], "outcome": {"err": "ZeroDivisionError"}, "holds": true},
+    {"kind": "tNewC", "op": "subscript", "args": [{"int": "5"}], "outcome": {"err": "IndexError"}, "holds": true},
+    {"kind": "tNewC", "op": "floordiv", "args": [{"float": "7.0"}, {"float": "0.0"}], "outcome": {"err": "ZeroDivisionError"}, "holds": false},
+    {"kind": "tNewC", "op": "truediv", "args": [{"int": "7"}, {"int": "0"}], "outcome": {"err": "ZeroDivisionError"}, "holds": false},
+    {"kind": "tNewC", "op": "subscript", "args": [{"int": "0"}], "outcome": {"ok": {"int": "1"}}, "holds": false}
+  ]
+}

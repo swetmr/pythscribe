@@ -4,3 +4,11 @@
 # (auto-included) carries the tag hook and VERIFIES the produced tarball has no binary -- a
 # removed prune line here is RED there, not silently a 7 MB "source" tarball.
 prune pythscribe/_bin
+# The vendored third-party SOURCE trees (core-math, musl, compiler-rt) and every licence text stay in the
+# sdist. pyproject `license-files` ships only the licence texts into the wheel (user decision 2026-10-29,
+# plan §9 "Ship notices only"), so the sdist must not depend on it for the sources; test_wheel_m5.py builds
+# an sdist and is RED if any file under third_party/ is missing from it.
+graft third_party
+# RELPREP2 R3: the TEST-build marker (pythscribe/runtime/status.py TEST_BUILD_MARKER) never ships: without it the
+# package ignores PYTHSCRIBE_TEST_FAULT. setup.py re-checks the produced sdist and wheel.
+exclude pythscribe/_test_faults.marker

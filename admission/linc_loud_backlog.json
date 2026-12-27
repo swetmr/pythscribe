@@ -1,0 +1,5 @@
+{
+ "cells": {
+  "B:builtins:TypeError:C1.13": "TypeError(b'a'): the builtin name TypeError is the JS global (#545 residual, compile tier): its constructor stringifies a bytes argument through Uint8Array.prototype.toString -> PyBytes.join and raises `TypeError: can only join an iterable` (loud). Port owed: lower `TypeError(...)` to the runtime's Python TypeError class."
+ }
+}

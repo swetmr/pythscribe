@@ -1,0 +1,312 @@
+[
+ {
+  "id": "fstr_class_field_object_none_none",
+  "_setup": "class A:\n    pass\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_none_str",
+  "_setup": "class A:\n    pass\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_none_repr",
+  "_setup": "class A:\n    pass\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_none_format",
+  "_setup": "class A:\n    pass\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_str_none",
+  "_setup": "class A:\n    def __str__(self):\n        return 'S'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_str_str",
+  "_setup": "class A:\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_str_repr",
+  "_setup": "class A:\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_str_format",
+  "_setup": "class A:\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_repr_none",
+  "_setup": "class A:\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_repr_str",
+  "_setup": "class A:\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_repr_repr",
+  "_setup": "class A:\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_repr_format",
+  "_setup": "class A:\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_format_none",
+  "_setup": "class A:\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_format_str",
+  "_setup": "class A:\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_format_repr",
+  "_setup": "class A:\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_object_format_format",
+  "_setup": "class A:\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_none_none",
+  "_setup": "class A(Exception):\n    pass\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_none_str",
+  "_setup": "class A(Exception):\n    pass\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_none_repr",
+  "_setup": "class A(Exception):\n    pass\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_none_format",
+  "_setup": "class A(Exception):\n    pass\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_str_none",
+  "_setup": "class A(Exception):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_str_str",
+  "_setup": "class A(Exception):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_str_repr",
+  "_setup": "class A(Exception):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_str_format",
+  "_setup": "class A(Exception):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_repr_none",
+  "_setup": "class A(Exception):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_repr_str",
+  "_setup": "class A(Exception):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_repr_repr",
+  "_setup": "class A(Exception):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_repr_format",
+  "_setup": "class A(Exception):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_format_none",
+  "_setup": "class A(Exception):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_format_str",
+  "_setup": "class A(Exception):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_format_repr",
+  "_setup": "class A(Exception):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_Exception_format_format",
+  "_setup": "class A(Exception):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_none_none",
+  "_setup": "class A(dict):\n    pass\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_none_str",
+  "_setup": "class A(dict):\n    pass\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_none_repr",
+  "_setup": "class A(dict):\n    pass\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_none_format",
+  "_setup": "class A(dict):\n    pass\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_str_none",
+  "_setup": "class A(dict):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_str_str",
+  "_setup": "class A(dict):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_str_repr",
+  "_setup": "class A(dict):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_str_format",
+  "_setup": "class A(dict):\n    def __str__(self):\n        return 'S'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_repr_none",
+  "_setup": "class A(dict):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_repr_str",
+  "_setup": "class A(dict):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_repr_repr",
+  "_setup": "class A(dict):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_repr_format",
+  "_setup": "class A(dict):\n    def __repr__(self):\n        return 'R'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_format_none",
+  "_setup": "class A(dict):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    pass\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_format_str",
+  "_setup": "class A(dict):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __str__(self):\n        return 'S'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_format_repr",
+  "_setup": "class A(dict):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __repr__(self):\n        return 'R'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_dict_format_format",
+  "_setup": "class A(dict):\n    def __format__(self, spec):\n        return 'F'\nclass B(A):\n    def __format__(self, spec):\n        return 'F'\nclass C(B):\n    pass\ndef f(x):\n    return f'{x}'",
+  "expr": "[f'{A}', f'{B}', f'{C}', f(B), f(C), f'{C}' == str(C) == format(C)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Clamped",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Clamped}', f'{decimal.Clamped}' == str(decimal.Clamped)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_ConversionSyntax",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.ConversionSyntax}', f'{decimal.ConversionSyntax}' == str(decimal.ConversionSyntax)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_DecimalException",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.DecimalException}', f'{decimal.DecimalException}' == str(decimal.DecimalException)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_DivisionByZero",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.DivisionByZero}', f'{decimal.DivisionByZero}' == str(decimal.DivisionByZero)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_DivisionImpossible",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.DivisionImpossible}', f'{decimal.DivisionImpossible}' == str(decimal.DivisionImpossible)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_DivisionUndefined",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.DivisionUndefined}', f'{decimal.DivisionUndefined}' == str(decimal.DivisionUndefined)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_FloatOperation",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.FloatOperation}', f'{decimal.FloatOperation}' == str(decimal.FloatOperation)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Inexact",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Inexact}', f'{decimal.Inexact}' == str(decimal.Inexact)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_InvalidContext",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.InvalidContext}', f'{decimal.InvalidContext}' == str(decimal.InvalidContext)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_InvalidOperation",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.InvalidOperation}', f'{decimal.InvalidOperation}' == str(decimal.InvalidOperation)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Overflow",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Overflow}', f'{decimal.Overflow}' == str(decimal.Overflow)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Rounded",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Rounded}', f'{decimal.Rounded}' == str(decimal.Rounded)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Subnormal",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Subnormal}', f'{decimal.Subnormal}' == str(decimal.Subnormal)]"
+ },
+ {
+  "id": "fstr_class_field_decimal_Underflow",
+  "_setup": "import decimal",
+  "expr": "[f'{decimal.Underflow}', f'{decimal.Underflow}' == str(decimal.Underflow)]"
+ }
+]

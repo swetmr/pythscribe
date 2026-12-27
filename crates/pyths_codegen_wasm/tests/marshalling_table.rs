@@ -4,6 +4,9 @@
 
 use pyths_codegen_wasm::bridge::marshalling_table;
 
+#[path = "support/fixture_drift.rs"]
+mod fixture_drift;
+
 #[test]
 fn marshalling_table_matches_committed_fixture() {
     // The same fixture is independently regenerated and compared by the Lean
@@ -15,13 +18,13 @@ fn marshalling_table_matches_committed_fixture() {
     // implementation agree again.
     let fixture = include_str!("../../../verification/marshalling-table.txt");
     let ours = marshalling_table();
-    assert_eq!(
-        fixture.replace("\r\n", "\n"),
-        ours,
-        "\nJS<->WASM marshalling rules changed — update \
-         verification/marshalling-table.txt AND the Lean MarshalTable model \
-         together (regenerate with `lake exe expanddiff --print-marshalling-table`)"
-    );
+    if let Err(e) = fixture_drift::fixture_drift(fixture, &ours) {
+        panic!(
+            "{e}\nJS<->WASM marshalling rules changed — update \
+             verification/marshalling-table.txt AND the Lean MarshalTable model \
+             together (regenerate with `lake exe expanddiff --print-marshalling-table`)"
+        );
+    }
 }
 
 #[test]
@@ -32,7 +35,9 @@ fn admitted_arg_rows_use_exact_marshallers() {
     // never a `-` (no representation). The i64 converters' exactness is the
     // guarded discipline pinned by the `fault` rows + the Lean value lemmas.
     let exact: [&str; 16] = [
-        "(typeof x === \"bigint\" ? x : BigInt(Math.trunc(x)))",
+        // #493a M2 (A4): the non-frozen int marshaller converts an EXACT int only (the marshal
+        // step refused every non-int first, `__gIsInt`), so no truncation.
+        "(typeof x === \"bigint\" ? x : BigInt(x))",
         // #38/#461/#465: f64 args are identity on a native Number, with the
         // standard int→float coercion on the hybrid BigInt form (ToNumber
         // at the WASM JS-API boundary throws on BigInt) and an OverflowError
@@ -153,15 +158,35 @@ fn every_disposition_class_is_witnessed() {
         "__tuple_to_wasm",
         "__closure_to_wasm",
         "__i64ToJs",
+        // #493a M2 (H.1): the repr-mismatch and channel-R dispositions.
+        "fault repr-mismatch twins -> reroute-twin",
+        "fault repr-mismatch notwins -> throw-type",
+        "fault refused twins -> throw-refused",
+        "fault refused notwins -> throw-refused",
     ] {
         assert!(
             table.contains(needle),
             "disposition class unwitnessed in table: {needle}"
         );
     }
-    // 66 conversion rows (33 shapes × arg/ret) + 17 write-back rows (7 list #484
-    // + 10 array: 5 dtypes × ndim {1, 2}, M2a-4/M2b) + 10 fault rows.
-    assert_eq!(table.lines().count(), 93, "table row count drifted");
+    // 68 conversion rows (34 shapes × arg/ret; A.4: + `opt<str>`) + 17 write-back rows (7 list
+    // #484 + 10 array: 5 dtypes × ndim {1, 2}, M2a-4/M2b) + 3 EXPLICIT-request rows (A.4: argE
+    // str, retE str / opt<str>) + 14 fault rows (#493a M2: + repr-mismatch, refused). #493b Mb1a:
+    // the 68 FROZEN conversion rows (#493a A5(e), argF/retF) are GONE with the frozen arm.
+    assert_eq!(table.lines().count(), 102, "table row count drifted");
+    // #493b Mb1a (G-B1): no row truncates an int any more (the frozen arm's `BigInt(Math.trunc(`
+    // marshaller left with it); the one int marshaller is the exact `BigInt(x)`.
+    assert_eq!(
+        table.matches("BigInt(Math.trunc(").count(),
+        0,
+        "a row truncates an int"
+    );
+    assert!(
+        !table
+            .lines()
+            .any(|l| l.starts_with("argF") || l.starts_with("retF")),
+        "a frozen row survives"
+    );
     // Every write-back row's shape has a matching arg row that marshals IN
     // through the SAME channel (`__list_to_wasm` for lists, `__array_to_wasm`
     // for arrays) — the symmetric-marshalling invariant, checkable from the
@@ -186,4 +211,15 @@ fn every_disposition_class_is_witnessed() {
             "write-back shape {shape} has no matching {channel} arg row (asymmetry)"
         );
     }
+}
+
+/// The paired control of `marshalling_table_matches_committed_fixture`: every mutant generated from the committed
+/// fixture's rows is judged a drift by the comparison the gate runs (`fixture_drift`).
+#[test]
+fn marshalling_table_matches_committed_fixture_control_is_red_on_every_generated_fixture_mutant() {
+    let n = fixture_drift::assert_every_generated_mutant_is_red(
+        include_str!("../../../verification/marshalling-table.txt"),
+        &marshalling_table(),
+    );
+    println!("marshalling_table_matches_committed_fixture: {n} generated fixture mutants, all RED");
 }

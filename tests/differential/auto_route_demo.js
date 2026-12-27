@@ -11,5 +11,5 @@ export function Greeting() {
     return createElement("div", null, __pyJs(createElement("h1", null, __pyJs(format_result("fib(20)", fibonacci(20))))), __pyJs(createElement("p", null, __pyJs(format_result("primes < 100", prime_count(100))))));
 }
 
-import { fibonacci, prime_count } from "./auto_route_demo.glue.js";
+import { __pyx$fibonacci as fibonacci, __pyx$prime_count as prime_count } from "./auto_route_demo.glue.js";
 export { fibonacci, prime_count };

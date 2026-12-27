@@ -20,9 +20,17 @@ pub enum WasmType {
     F32,
     /// Python `bool` → WASM i32
     I32,
-    /// Python `str` → WASM i32 pointer into linear memory.
-    /// String layout: `[i32 byte_length][UTF-8 bytes...]`
+    /// Python `str` → WASM i32 pointer to a 16-byte VIEW HEADER (A.4, requirements §4.1,
+    /// `pyths-0.2.10-str-v1`): `[u32 ptr][u32 len][i32 flag][u32 cplen]`, the bytes elsewhere.
+    /// Built only by `__strFinish` through the sealed `str_view` constructors (R-A4-2/R-A4-3).
+    /// At the scalar host boundary a `str` crosses as `[u32 len][UTF-8 bytes]` (D-A3), finished
+    /// by the export wrapper. (An opaque `Any` element of a bare collection also lowers to
+    /// `Ptr`; no admitted form reads one as a view.)
     Ptr,
+    /// A.4 R-A4-7: Python `str | None` → i32: the address 0 (None) or a finished view. The
+    /// sealed `OptStrView` of the codegen; it reaches a `str` consumer only through
+    /// `emit_narrow`. A return-only boundary type (an explicit request's `-> str | None`).
+    OptStr,
     /// Python `List[T]` → WASM i32 pointer to `[i32 length][i32 capacity][T...]`.
     PtrList(Box<WasmType>),
     /// Python `Dict[K, V]` → i32 handle to a JS-side `Map`. Key and value
@@ -55,7 +63,7 @@ impl WasmType {
             WasmType::I64 => ValType::I64,
             WasmType::F64 => ValType::F64,
             WasmType::F32 => ValType::F32,
-            WasmType::I32 | WasmType::Ptr => ValType::I32,
+            WasmType::I32 | WasmType::Ptr | WasmType::OptStr => ValType::I32,
             // All collection / closure types are i32 pointers into linear memory
             // (or i32 handles into JS-side maps, for dicts). An array is also an
             // i32 pointer into linear memory.
@@ -79,6 +87,7 @@ impl WasmType {
         matches!(
             self,
             WasmType::Ptr
+                | WasmType::OptStr
                 | WasmType::PtrList(_)
                 | WasmType::PtrDict(_, _)
                 | WasmType::PtrTuple(_)
@@ -92,7 +101,7 @@ impl WasmType {
         match self {
             WasmType::I64 | WasmType::F64 => 8,
             WasmType::F32 => 4,
-            WasmType::I32 | WasmType::Ptr => 4,
+            WasmType::I32 | WasmType::Ptr | WasmType::OptStr => 4,
             // A pointer (list/dict/tuple/closure/array handle) is 4 bytes inline.
             WasmType::PtrList(_)
             | WasmType::PtrDict(_, _)
@@ -115,6 +124,9 @@ pub fn to_wasm_type(ty: &Type) -> Option<WasmType> {
         Type::Float => Some(WasmType::F64),
         Type::Bool => Some(WasmType::I32),
         Type::Str => Some(WasmType::Ptr),
+        // A.4 (B-3): `str | None` is representable (an explicit request's return); `is_wasm_eligible`
+        // keeps it ineligible as a general boundary type, so `wasm_admission_sound` still holds.
+        Type::Optional(inner) if **inner == Type::Str => Some(WasmType::OptStr),
         // A numeric array lowers to an i32 pointer to its typed-array buffer.
         // Always representable, so `wasm_admission_sound`
         // (`is_wasm_eligible ⇒ to_wasm_type.is_some()`) holds the moment

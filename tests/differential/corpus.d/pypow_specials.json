@@ -1,0 +1,442 @@
+[
+ {
+  "id": "pp_bare_0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 0.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -0.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 1.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -1.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 2.0\ny8 = -2.0\ny9 = 3.0\ny10 = -3.0\ny11 = 1e300\ny12 = -1e300\ny13 = 9007199254740991.0\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_inf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = inf\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_inf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_inf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_inf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_minf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -inf\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_minf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_minf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_minf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -inf\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_nan",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = nan\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_nan",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = nan\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_nan",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = nan\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_nan",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = nan\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_0p25",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 0.25\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_0p25",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.25\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_0p25",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.25\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_0p25",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.25\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m0p5",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -0.5\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 2.0\ny8 = -2.0\ny9 = 3.0\ny10 = -3.0\ny11 = 1e300\ny12 = -1e300\ny13 = 9007199254740991.0\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m0p5",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.5\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m0p5",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.5\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m0p5",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.5\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_4p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 4.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_4p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 4.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_4p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 4.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_4p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 4.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m2p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -2.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 2.0\ny8 = -2.0\ny9 = 3.0\ny10 = -3.0\ny11 = 1e300\ny12 = -1e300\ny13 = 9007199254740991.0\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m2p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -2.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m2p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -2.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m2p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -2.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m3p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -3.0\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 2.0\ny8 = -2.0\ny9 = 3.0\ny10 = -3.0\ny11 = 1e300\ny12 = -1e300\ny13 = 9007199254740991.0\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m3p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -3.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m3p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -3.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m3p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -3.0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_1Em300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 1e-300\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_1Em300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e-300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_1Em300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e-300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_1Em300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e-300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 1e300\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_m1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = -1e300\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 2.0\ny8 = -2.0\ny9 = 3.0\ny10 = -3.0\ny11 = 1e300\ny12 = -1e300\ny13 = 9007199254740991.0\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_m1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_m1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_m1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1e300\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_bare_5Em324",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\n\nx = 5e-324\ny0 = 0.0\ny1 = -0.0\ny2 = 1.0\ny3 = -1.0\ny4 = inf\ny5 = -inf\ny6 = nan\ny7 = 0.5\ny8 = -0.5\ny9 = 2.0\ny10 = -2.0\ny11 = 3.0\ny12 = -3.0\ny13 = 1e300\ny14 = -1e300\ny15 = 9007199254740991.0\ny16 = 1e-300\nr = []\ntry:\n    r.append(repr(x ** y0))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y1))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y2))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y3))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y4))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y5))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y6))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y7))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y8))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y9))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y10))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y11))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y12))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y13))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y14))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y15))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))\ntry:\n    r.append(repr(x ** y16))\nexcept Exception as e:\n    r.append(type(e).__name__ + ': ' + str(e))",
+  "expr": "r"
+ },
+ {
+  "id": "pp_dyn_5Em324",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 5e-324\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: D(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_math_5Em324",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 5e-324\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[_p(lambda: math.pow(x, y)) for y in YS]"
+ },
+ {
+  "id": "pp_sinks_5Em324",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 5e-324\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: pow(x, y)), _p(lambda: pow(x, y, None)), _p(lambda: operator.pow(x, y)), _p(lambda: I(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_1",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_m1",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_4",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 4\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_m2",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -2\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_T",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = True\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_int_F",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = False\nYS = [0.0, -0.0, 1.0, -1.0, inf, -inf, nan, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1e300, -1e300, 9007199254740991.0, 1e-300]",
+  "expr": "[[_p(lambda: D(x, y)), _p(lambda: math.pow(x, y))] for y in YS]"
+ },
+ {
+  "id": "pp_iexp_0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m0p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m1p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_inf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = inf\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_minf",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -inf\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_nan",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = nan\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_0p25",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 0.25\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m0p5",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -0.5\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_4p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 4.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m2p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -2.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m3p0",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -3.0\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_1Em300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e-300\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 1e300\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_m1E300",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = -1e300\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_iexp_5Em324",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\nx = 5e-324\nES = [0, 1, -1, 2, -2, 3, -3, 1023, -1074, True, False]",
+  "expr": "[[_p(lambda: D(x, e)), _p(lambda: math.pow(x, e)), _p(lambda: pow(x, e))] for e in ES]"
+ },
+ {
+  "id": "pp_rand_weibull",
+  "_setup": "import math\nimport operator\nimport random\nnan = float('nan')\ninf = float('inf')\ndef _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef D(a, b):\n    return a ** b\ndef I(a, b):\n    a **= b\n    return a\ndef W(s):\n    random.seed(s)\n    return random.weibullvariate(1.0, 1e-300)\n",
+  "expr": "[_p(lambda: W(s)) for s in range(8)]"
+ }
+]

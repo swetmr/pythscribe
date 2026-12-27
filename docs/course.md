@@ -6,7 +6,7 @@ reference see [`../README.md`](../README.md), [`language-reference.md`](language
 [`getting-started-with-vite.md`](getting-started-with-vite.md), and
 [`getting-started-with-next.md`](getting-started-with-next.md).
 
-> This is the short course. A longer, project-based course is planned.
+> This is the short course.
 
 ## Setup
 

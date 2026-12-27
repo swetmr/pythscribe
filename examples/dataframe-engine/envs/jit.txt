@@ -1,0 +1,10 @@
+# jit_comparison.ipynb: Numba 0.61.0 (pinned) on pandas 2.2, Python 3.11 to 3.13 (run on 3.13).
+# The install line and the Jupyter kernel are in examples/dataframe-engine/README.md (demo_deps.NOTEBOOKS).
+# The Bodo arm needs a second environment (envs/jit_bodo.txt): Bodo 2026.8 requires numba >= 0.62.
+numba==0.61.0
+pandas==2.2.*
+numpy>=1.24,<2.2
+pyarrow>=16
+ipykernel
+nbclient
+nbconvert

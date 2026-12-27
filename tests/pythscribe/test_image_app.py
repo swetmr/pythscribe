@@ -80,6 +80,31 @@ def copy_app(dst: Path, *, with_artifacts: bool = True) -> Path:
     return dst
 
 
+def _bindings_of(wasm: bytes, *, replace: bytes | None = None) -> bytes:
+    """The ONE `pyths.bindings` custom section of a module (its full bytes), or -- with `replace` -- the module with
+    that section swapped for `replace` (sweep18b A53). n634 records the binding inventory there WITH the exact
+    source text, and the binding proof (pythscribe/_binding_proof.py) refuses a module whose recorded source is not
+    the kernel's: the off-by-one mutant, compiled from mutated source, would be refused (no usable artifact, the
+    tab falls back) and the control would test the fallback. The poisoned module keeps the ORIGINAL record (same
+    inventory: the mutation only changes an arithmetic constant), so only its CODE differs."""
+    from pythscribe.runtime import abi as A
+    out, i, found = bytearray(wasm[:8]), 8, []
+    while i < len(wasm):
+        size, q = A._read_leb128_u32(wasm, i + 1)
+        end = q + size
+        if wasm[i] == 0:
+            n, r = A._read_leb128_u32(wasm, q)
+            if wasm[r:r + n] == b"pyths.bindings":
+                found.append(wasm[i:end])
+                out += replace if replace is not None else b""
+                i = end
+                continue
+        out += wasm[i:end]
+        i = end
+    assert len(found) == 1, len(found)
+    return bytes(out) if replace is not None else found[0]
+
+
 def resign(adir: Path) -> None:
     """Re-sign an artifact after replacing a file (the self-hash is an integrity guard, not
     an authenticity guard -- artifacts.py); the poisoned artifact must still RESOLVE, or the
@@ -188,7 +213,10 @@ def test_a4_poisoned_wasm_changes_output_poisoned_twin_does_not(tmp_path, png):
 
     # (i) poisoned .wasm
     app_a = copy_app(tmp_path / "app_poisoned_wasm")
-    shutil.copyfile(mut_wasm, app_a / "__pythscribe__" / "downscale_box" / "downscale_box.wasm")
+    target = app_a / "__pythscribe__" / "downscale_box" / "downscale_box.wasm"
+    poisoned = _bindings_of(Path(mut_wasm).read_bytes(), replace=_bindings_of(target.read_bytes()))
+    assert poisoned != target.read_bytes()
+    target.write_bytes(poisoned)
     resign(app_a / "__pythscribe__" / "downscale_box")
     with AppUnderTest(app_a) as app, browser_session() as page:
         open_app(page, app)

@@ -1,0 +1,8 @@
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "compared": 100000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 100000, "arm": "plain pandas_udf", "compared": 100000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 100000, "arm": "plain udf", "compared": 100000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 100000, "arm": "SQL expression", "compared": 100000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "compared": 2000000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 2000000, "arm": "plain pandas_udf", "compared": 2000000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 2000000, "arm": "plain udf", "compared": 2000000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}
+{"rows": 2000000, "arm": "SQL expression", "compared": 2000000, "ids_equal": true, "unequal": 0, "first_unequal": [], "control_one_ulp_red": true}

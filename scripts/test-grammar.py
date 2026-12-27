@@ -129,6 +129,16 @@ PINNED_WITNESSES = [
     ("return-testlist", "def f(): return *a, 1,", True),
     ("raise-star", "raise *a from x", True),
     ("raise-testlist", "raise 1, 2", False),
+    # `await` operand is a primary (CPython `await_primary: AWAIT primary`, parser.rs parse_power)
+    ("await-primary-pow", "async def f():\n    return await x.y ** 2", True),
+    ("await-neg-operand", "async def f():\n    return -await x", True),
+    ("await-unary-operand", "async def f():\n    return await -x", False),
+    ("await-await", "async def f():\n    return await await x", False),
+    # PEP 701 quote reuse in a triple-quoted f-string: a nested '''...''' does not close it
+    ("fstring-triple-quote-reuse", "x = f'''{'''a'''} {f'{x\n}'}'''", True),
+    ("fstring-triple-dq-reuse", 'x = f"""{"""a"""!r:>{w}}"""', True),
+    ("fstring-triple-field-comment", "x = f'''{y # c\n}'''", True),
+    ("fstring-triple-unclosed-field", "x = f'''{'''a'''", False),
 ]
 
 # ---------------------------------------------------------------------------

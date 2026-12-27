@@ -1,0 +1,366 @@
+ok  lit b'\x7f'
+ok  lit2 b'\x7f'
+ok  name b'\x00\x04'
+err 128s OverflowError int too big to convert
+ok  -128s b'\x80'
+err -129s OverflowError int too big to convert
+err -1u OverflowError can't convert negative int to unsigned
+err -1 len0 OverflowError int too big to convert
+ok  0 len0 b''
+err 1 len0 OverflowError int too big to convert
+ok  default b'\x05'
+err 256 default OverflowError int too big to convert
+ok  kw b'\x00\x04\x00\x00'
+ok  kw2 b'\x00\x04\x00\x00'
+err neg len ValueError length argument must be non-negative
+err bad order ValueError byteorder must be either 'little' or 'big'
+err order int TypeError to_bytes() argument 'byteorder' must be str, not int
+err len float TypeError 'float' object cannot be interpreted as an integer
+err len None TypeError 'NoneType' object cannot be interpreted as an integer
+err pos signed TypeError to_bytes() takes at most 2 positional arguments (3 given)
+err dup kw TypeError argument for to_bytes() given by name ('length') and position (1)
+ok  signed obj b'\x01'
+ok  True b'\x01\x00'
+ok  big b'@\x00\x00\x00\x00\x00\x00\x00\x00'
+err big over OverflowError int too big to convert
+ok  big neg b'\xff\xc0\x00\x00\x00\x00\x00\x00\x00\x00'
+err float recv AttributeError 'float' object has no attribute 'to_bytes'
+ok  fb big 16
+ok  fb little 4096
+ok  fb signed -1
+ok  fb default 256
+ok  fb empty 0
+ok  fb list 258
+err fb list bad ValueError bytes must be in range(0, 256)
+err fb list neg ValueError bytes must be in range(0, 256)
+err fb str TypeError cannot convert 'str' object to bytes
+err fb int TypeError cannot convert 'int' object to bytes
+err fb None TypeError cannot convert 'NoneType' object to bytes
+ok  fb bytearray 513
+err fb order ValueError byteorder must be either 'little' or 'big'
+ok  fb inst 1
+ok  fb bool True
+ok  fb bool0 False
+ok  fb huge 79228162514264337593543950335
+ok  fb huge s -39614081257132168796771975168
+ok  fb gen 258
+ok  fb tuple 255
+err fb float item TypeError 'float' object cannot be interpreted as an integer
+ok  fb kw bytes 1
+err fb pos signed TypeError from_bytes() takes at most 2 positional arguments (3 given)
+ok  type 'bytes'
+err dict pos TypeError to_bytes() argument 'byteorder' must be str, not dict
+err dict pos2 TypeError 'dict' object cannot be interpreted as an integer
+ok  spread b'\x00\x04'
+ok  fb spread 513
+ok  user 'custom 3 big'
+ok  user kw 'custom 3 little'
+ok  user fb 2
+ok  user dict pos "custom {'n': 3} big"
+err 3 big True int too big to convert
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 2 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 4 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 0 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+err 10 little False can't convert negative int to unsigned
+err 6 little False can't convert negative int to unsigned
+err 8 little False can't convert negative int to unsigned
+b'\x01,' b',\x01' 1
+[1, 512] False
+1
+b'\x00\x05' b'\x00\x05' b'\x01'
+err unbound noarg TypeError unbound method int.to_bytes() needs an argument
+err unbound str TypeError descriptor 'to_bytes' for 'int' objects doesn't apply to a 'str' object
+err unbound kw only TypeError unbound method int.to_bytes() needs an argument

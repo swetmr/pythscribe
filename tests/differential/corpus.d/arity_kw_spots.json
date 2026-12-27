@@ -1,0 +1,333 @@
+[
+ {
+  "id": "argbind_bg1_mro_selected_init",
+  "expr": "D(x=5).out",
+  "_setup": "class A:\n    def __init__(self, x=1, y=2): self.out = [x, y]\nclass B(A): pass\nclass C(A):\n    def __init__(self, y=3, x=4): self.out = [x, y]\nclass D(B, C): pass\n"
+ },
+ {
+  "id": "argbind_bg1_mro_selected_init_pos",
+  "expr": "[D(7).out, D(y=8).out, B(y=9).out]",
+  "_setup": "class A:\n    def __init__(self, x=1, y=2): self.out = [x, y]\nclass B(A): pass\nclass C(A):\n    def __init__(self, y=3, x=4): self.out = [x, y]\nclass D(B, C): pass\n"
+ },
+ {
+  "id": "argbind_bg1_false_flag_not_inherited",
+  "expr": "_kind(lambda: B2(foo=2).x)",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass A2:\n    def __init__(self, **kw): self.kw = kw\nclass B2(A2):\n    def __init__(self, x=1): self.x = x\n"
+ },
+ {
+  "id": "argbind_bg1_false_flag_positive",
+  "expr": "[B2(x=3).x, A2(foo=2).kw]",
+  "_setup": "class A2:\n    def __init__(self, **kw): self.kw = kw\nclass B2(A2):\n    def __init__(self, x=1): self.x = x\n"
+ },
+ {
+  "id": "argbind_bg1_object_init_no_args",
+  "expr": "_probe(lambda: E0(x=1))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass E0: pass\n"
+ },
+ {
+  "id": "argbind_bg1_super_init_kw",
+  "expr": "Q(x=5).v",
+  "_setup": "class P:\n    def __init__(self, x=0, y=1): self.v = [x, y]\nclass Q(P):\n    def __init__(self, **kw): super().__init__(**kw)\n"
+ },
+ {
+  "id": "argbind_bg1_bound_method_kw",
+  "expr": "[m(k=1), a.meth(k=2)]",
+  "_setup": "class M:\n    def meth(self, k=0): return ['meth', k]\na = M()\nm = a.meth\n"
+ },
+ {
+  "id": "argbind_bg2_itemgetter_kw",
+  "expr": "_probe(lambda: itemgetter('x')(x=2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nfrom operator import itemgetter\n"
+ },
+ {
+  "id": "argbind_bg2_itemgetter_multi_kw",
+  "expr": "_kind(lambda: itemgetter(0, 1)(obj=[1, 2]))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom operator import itemgetter\n"
+ },
+ {
+  "id": "argbind_bg2_attrgetter_kw",
+  "expr": "_kind(lambda: attrgetter('real')(obj=1))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom operator import attrgetter\n"
+ },
+ {
+  "id": "argbind_bg2_lru_cache_forwards_gate",
+  "expr": "_kind(lambda: lru_cache()(operator.truth)(a=False))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport operator\nfrom functools import lru_cache\n"
+ },
+ {
+  "id": "argbind_bg2_positive",
+  "expr": "[itemgetter(1)([1, 2]), lru_cache()(operator.add)(1, 2), sorted([[2, 'b'], [1, 'a']], key=itemgetter(0))]",
+  "_setup": "import operator\nfrom operator import itemgetter\nfrom functools import lru_cache\n"
+ },
+ {
+  "id": "argbind_bg2_lru_cache_user_kw",
+  "expr": "[sq(n=4), sq(4)]",
+  "_setup": "from functools import lru_cache\n@lru_cache()\ndef sq(n): return n * n\n"
+ },
+ {
+  "id": "argbind_to1_numeric_bound_method",
+  "expr": "_kind(lambda: f(2))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nf = (1).conjugate\n"
+ },
+ {
+  "id": "argbind_to2_carrier_mark_stripped",
+  "expr": "_kind(lambda: f(sep=','))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef f(*a, **kw): return 'a'.split(kw)\n"
+ },
+ {
+  "id": "argbind_to3_getattr_stdlib_method_kw",
+  "expr": "getattr(re.compile('a'), 'sub')('b', 'aaa', count=1)",
+  "_setup": "import re\n"
+ },
+ {
+  "id": "argbind_to4_dict_proto_key",
+  "expr": "dict(__proto__=7)"
+ },
+ {
+  "id": "argbind_490_int3",
+  "expr": "_probe(lambda: int('5', 10, 99))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_len2",
+  "expr": "_probe(lambda: len([1], 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_abs2",
+  "expr": "_probe(lambda: abs(1, 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_float2",
+  "expr": "_probe(lambda: float(1, 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_range4",
+  "expr": "_probe(lambda: range(0, 3, 1, 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_len0",
+  "expr": "_probe(lambda: len())",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_sqrt2",
+  "expr": "_probe(lambda: math.sqrt(1, 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_pow1",
+  "expr": "_probe(lambda: math.pow(1))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport math\n"
+ },
+ {
+  "id": "argbind_490_int_base_kw_only",
+  "expr": "_probe(lambda: int(base=16))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n"
+ },
+ {
+  "id": "argbind_490_positive",
+  "expr": "[int('ff', base=16), int('5'), int(), float(), len([1, 2]), abs(-3), list(range(1, 7, 2)), math.sqrt(4.0), math.pow(2, 3)]",
+  "_setup": "import math\n"
+ },
+ {
+  "id": "argbind_483_split",
+  "expr": "_kind(lambda: 'abc'.split({'sep': 'x'}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "argbind_483_rsplit",
+  "expr": "_kind(lambda: 'abc'.rsplit({'maxsplit': 1}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "argbind_483_encode",
+  "expr": "_kind(lambda: 'a'.encode({'encoding': 'ascii'}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "argbind_483_enumerate",
+  "expr": "_kind(lambda: enumerate([1], {'start': 5}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "argbind_483_positive",
+  "expr": "['a,b'.split(sep=','), 'a b c'.rsplit(maxsplit=1), 'a,b,c'.split(',', maxsplit=1), 'a'.encode(encoding='ascii'), list(enumerate('ab', start=5))]"
+ },
+ {
+  "id": "argbind_483_heapq_key_positional",
+  "expr": "_kind(lambda: heapq.nlargest(1, ['aa', 'b'], {'key': len}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport heapq\n"
+ },
+ {
+  "id": "argbind_483_heapq_key_kw",
+  "expr": "heapq.nlargest(1, ['aa', 'b'], key=len)",
+  "_setup": "import heapq\n"
+ },
+ {
+  "id": "argbind_552_re_kw",
+  "expr": "[re.sub('a', 'b', 'aaa', count=1), re.split(',', 'a,b,c', maxsplit=1), re.subn('a', 'b', 'aaa', count=2)]",
+  "_setup": "import re\n"
+ },
+ {
+  "id": "argbind_552_pattern_kw",
+  "expr": "[re.compile('a').sub('b', 'aaa', count=1), re.compile(',').split('a,b,c', maxsplit=1)]",
+  "_setup": "import re\n"
+ },
+ {
+  "id": "argbind_552_re_unknown_kw",
+  "expr": "_kind(lambda: re.sub('a', 'b', 'aaa', cnt=1))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport re\n"
+ },
+ {
+  "id": "argbind_kw_zero_param_def",
+  "expr": "_kind(lambda: k(x=1))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef k(): return 1\n"
+ },
+ {
+  "id": "argbind_kw_lambda_binds",
+  "expr": "f(x=2)",
+  "_setup": "f = lambda x: x\n"
+ },
+ {
+  "id": "argbind_kw_kwargs_dict_unmarked",
+  "expr": "[g(a=1), 'a'.split(**{})]",
+  "_setup": "def g(**kw): return kw\n"
+ },
+ {
+  "id": "argbind_kw_dup_via_spread",
+  "expr": "_kind(lambda: h(a=1, **{'a': 2}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef h(a): return a\n"
+ },
+ {
+  "id": "review_b1_ordereddict_spread",
+  "expr": "g(**OrderedDict([('a', 1)]))",
+  "_setup": "from collections import OrderedDict\ndef g(a=0): return a\n"
+ },
+ {
+  "id": "review_b1_multichar_key_spread",
+  "expr": "f(**OrderedDict([('a', 1), ('bc', 2)]))",
+  "_setup": "from collections import OrderedDict\ndef f(a, bc): return [a, bc]\n"
+ },
+ {
+  "id": "review_b1_defaultdict_spread",
+  "expr": "g(**dd)",
+  "_setup": "from collections import defaultdict\ndef g(a=0): return a\ndd = defaultdict(int)\ndd['a'] = 7\n"
+ },
+ {
+  "id": "review_b1_counter_spread",
+  "expr": "g(**Counter('aaa'))",
+  "_setup": "from collections import Counter\ndef g(a=0): return a\n"
+ },
+ {
+  "id": "review_b1_dict_literal_spread",
+  "expr": "sorted({**OrderedDict([('a', 1), ('bc', 2)]), 'z': 3}.items())",
+  "_setup": "from collections import OrderedDict\n"
+ },
+ {
+  "id": "review_b2_decorated_init",
+  "expr": "P(1, y=3).v",
+  "_setup": "def check(fn):\n    def wrapper(self, x, y=0):\n        return fn(self, x, y)\n    return wrapper\nclass P:\n    @check\n    def __init__(self, x, y=0):\n        self.v = [x, y]\n"
+ },
+ {
+  "id": "review_b2_decorated_method",
+  "expr": "P().m(1, y=4)",
+  "_setup": "def check(fn):\n    def wrapper(self, x, y=0):\n        return fn(self, x, y)\n    return wrapper\nclass P:\n    @check\n    def m(self, x, y=0):\n        return [x, y]\n"
+ },
+ {
+  "id": "review_b2_decorated_classmethod_instance",
+  "expr": "[P.m(1, y=5), P().m(2, y=6)]",
+  "_setup": "def ccheck(fn):\n    def wrapper(cls, x, y=0):\n        return fn(cls, x, y)\n    return wrapper\nclass P:\n    @classmethod\n    @ccheck\n    def m(cls, x, y=0):\n        return [cls.__name__, x, y]\n"
+ },
+ {
+  "id": "review_b2_decorated_staticmethod_instance",
+  "expr": "[P.m(1), P().m(2)]",
+  "_setup": "def twice(fn):\n    def wrapper(x):\n        return fn(x) * 2\n    return wrapper\nclass P:\n    @staticmethod\n    @twice\n    def m(x):\n        return x + 1\n"
+ },
+ {
+  "id": "review_s2_namedtuple_defaults",
+  "expr": "[P(1).x, P(1).y]",
+  "_setup": "from collections import namedtuple\nP = namedtuple('P', 'x y', defaults=[0])\n"
+ },
+ {
+  "id": "review_s2_namedtuple_rename",
+  "expr": "list(namedtuple('Q', ['a', 'def', 'a'], rename=True)._fields)",
+  "_setup": "from collections import namedtuple\n"
+ },
+ {
+  "id": "review_s4_dup_keyword_kind",
+  "expr": "_kind(lambda: g(**{'a': 1}, **{'a': 2}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(a=0): return a\n"
+ },
+ {
+  "id": "review_483_zip_positional_dict",
+  "expr": "list(zip([1], {'strict': 1}))"
+ },
+ {
+  "id": "review_483_sum_positional_dict",
+  "expr": "_kind(lambda: sum([1], {'start': 5}))",
+  "_setup": "def _kind(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "review_483_sum_keyword_start",
+  "expr": "sum([1, 2], start=10)"
+ },
+ {
+  "id": "review_b2_plain_fn_cls_param_kw",
+  "expr": "f(1, x=2)",
+  "_setup": "def f(cls, x=0):\n    return [cls, x]\n"
+ },
+ {
+  "id": "recvfwd_user_replace_3arg",
+  "expr": "C().replace(1, 2, 3)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_startswith_2arg",
+  "expr": "C().startswith(4, 5)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_zfill_2arg",
+  "expr": "C().zfill(6, 7)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_strip_2arg",
+  "expr": "C().strip(8, 9)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_center_3arg",
+  "expr": "C().center(1, 2, 3)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_count_4arg",
+  "expr": "C().count(1, 2, 3, 4)",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_replace_kw",
+  "expr": "[C().replace(1, c=3, b=2), C().title(5, k=7)]",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\n"
+ },
+ {
+  "id": "recvfwd_user_title_kw_unknown_raises",
+  "expr": "_probe(lambda: C().title(5, q=7))",
+  "_setup": "class C:\n    def replace(self, a, b, c):\n        return ['replace', a, b, c]\n    def startswith(self, x, y):\n        return ['startswith', x, y]\n    def zfill(self, n, extra):\n        return ['zfill', n, extra]\n    def strip(self, a, b):\n        return ['strip', a, b]\n    def center(self, a, b, c):\n        return ['center', a, b, c]\n    def count(self, a, b, c, d):\n        return ['count', a, b, c, d]\n    def title(self, a, *, k=0):\n        return ['title', a, k]\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "recvfwd_dt_replace_tzinfo_kw",
+  "expr": "datetime(2020, 1, 2, 3, 4).replace(tzinfo=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, timezone\n"
+ },
+ {
+  "id": "recvfwd_dt_replace_kw_violation_raises",
+  "expr": "_raises(lambda: datetime(2020, 1, 2).replace(bogus=1))",
+  "_setup": "from datetime import datetime, timezone\ndef _raises(f):\n    try:\n        f()\n        return 'no-raise'\n    except Exception:\n        return 'raised'\n"
+ }
+]

@@ -740,13 +740,18 @@ total = sum(x ** 2 for x in range(10))
 ```python
 import math                       # → import * as math from "pyths-runtime/stdlib/math";
 import json as j                  # → import * as j from "pyths-runtime/stdlib/json";
-from os import path               # → import { path } from "os";
+from lodash import debounce       # → import { debounce } from "lodash";
 from utils import helper as h     # → import { helper as h } from "utils";
 ```
 
-Recognized Python stdlib names (`math`, `json`, `itertools`, `functools`,
-`collections`, `random`, `datetime`, `re`, `decimal`, `fractions`) route to
-the runtime's stdlib implementations. Anything else non-relative is treated
+Supported Python stdlib names (`bisect`, `cmath`, `collections`, `copy`,
+`datetime`, `decimal`, `fractions`, `functools`, `heapq`, `itertools`, `json`,
+`math`, `operator`, `random`, `re`, `string`, `sys`, `types`, `unicodedata`,
+`asyncio`) route to the runtime's stdlib implementations. Any other CPython
+standard-library name (`os`, `pathlib`, ...) is refused at compile time
+(`standard-library module 'os' is not supported yet`) rather than failing at
+load; a local module of that name must use a relative import
+(`from .os import ...`). Anything else non-relative is treated
 as an npm bare specifier, with `_` → `-` kebab-casing per path segment
 (`from framer_motion import motion` → `"framer-motion"`) — see
 [multi-file-apps.md](multi-file-apps.md) for the full resolution chain and
@@ -872,7 +877,7 @@ reference to a known CPython builtin that has no lowering — `open`, `input`,
 `eval`, `exec`, `compile`, `hash`, `id`, `globals`, `locals`, `memoryview`,
 `help`, `breakpoint`, `aiter`, `anext`, `__import__` — fails `pyths compile`
 **and** `pyths check` with a named diagnostic
-(`builtin 'open' is not supported yet (pythscribe-v3.x) …`) instead of
+(`builtin 'open' is not supported yet (see the coverage policy in docs/known-limitations.md) …`) instead of
 compiling to a bare JS identifier that crashes with `ReferenceError` at
 runtime. User bindings, imports, and star-import rebinds of these names
 shadow the builtin and compile normally.
@@ -1204,6 +1209,8 @@ Without `@psx`, `render_row` would treat `tr()` and `td()` as ordinary function 
 ### Supported HTML elements
 
 All standard HTML5 elements are recognized as PSX targets when called inside a `@component`/`@psx` function. The list (140+) covers structure (`div`, `section`, `article`, `nav`), text (`p`, `h1`-`h6`, `span`, `a`, `code`, `pre`), forms (`form`, `input`, `button`, `select`, `textarea`, `label`), tables (`table`, `tr`, `td`, `th`, `thead`, `tbody`, `tfoot`), media (`img`, `video`, `audio`, `canvas`), and SVG (`svg`, `path`, `circle`, `rect`, `g`, `text`, etc.). The full list is the source of truth at `crates/pyths_codegen_js/src/react.rs::is_html_element`.
+
+**Naming rule (keys `PSX:not-an-element`, `PSX:element-collision`).** Inside `@component` / `@psx`, a lower-case call becomes an element only when its name is on that list (129 names). A lower-case call of a name that is not on the list and that your program does not define or import (`replace(...)`, `foo(...)`, a misspelt `dvi(...)`) is a compile error (`PSX:not-an-element`); before v0.2.10 it silently became `createElement("<name>")`. A call of a list name that your program binds in a scope visible at the call (a `def`, a class, an import, a parameter, a local or module variable, a loop, comprehension, `with` / `except` `as` name) is a compile error (`PSX:element-collision`): rename the binding, or make it a Capitalized component. Reading such a variable without calling it (`title = "Report"; h1(title)`) is not a collision. Names imported from a React module keep precedence (below).
 
 ### Component-name vs HTML-name collision
 

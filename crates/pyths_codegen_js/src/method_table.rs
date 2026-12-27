@@ -66,6 +66,10 @@ pub struct Entry {
 }
 
 impl Entry {
+    // A.4-U R-U-L4: no table row is a Rename today (lower/upper were the last;
+    // VALUE_IDENTICAL_RENAMES is empty). The constructor stays for the
+    // pinned-identical-rename mechanism (`renames_are_value_identical`).
+    #[allow(dead_code)]
     const fn r(name: &'static str, receiver: ReceiverKind, js: &'static str) -> Self {
         Self {
             name,
@@ -127,14 +131,10 @@ pub static TABLE: &[Entry] = &[
     Entry::rt("format_map", ReceiverKind::Str, "pyStrFormatMap"),
     Entry::rt("index", ReceiverKind::Multi, "pyIndex"), // shared with list/tuple
     Entry::rt("isalnum", ReceiverKind::Str, "pyStrIsalnum"),
-    // E3: Hybrid — inline regex only for provably-str receivers; bytes/user
-    // receivers (own .isalpha etc.) dispatch through the runtime twin.
-    Entry::h(
-        "isalpha",
-        ReceiverKind::Str,
-        InlineSpec::Isalpha,
-        "pyStrIsalpha",
-    ),
+    // A.4-U R-U-L4: isalpha/isspace are Runtime-only (ONE copy): the inline
+    // `\p{L}` / whitespace-class mirrors read the HOST's Unicode data (D-S8)
+    // and duplicated the runtime's table; the runtime reads the pinned tables.
+    Entry::rt("isalpha", ReceiverKind::Str, "pyStrIsalpha"),
     Entry::h(
         "isascii",
         ReceiverKind::Str,
@@ -149,17 +149,16 @@ pub static TABLE: &[Entry] = &[
     Entry::rt("islower", ReceiverKind::Str, "pyStrIslower"),
     Entry::rt("isnumeric", ReceiverKind::Str, "pyStrIsnumeric"),
     Entry::rt("isprintable", ReceiverKind::Str, "pyStrIsprintable"),
-    Entry::h(
-        "isspace",
-        ReceiverKind::Str,
-        InlineSpec::Isspace,
-        "pyStrIsspace",
-    ),
+    Entry::rt("isspace", ReceiverKind::Str, "pyStrIsspace"),
     Entry::rt("istitle", ReceiverKind::Str, "pyStrIstitle"),
     Entry::rt("isupper", ReceiverKind::Str, "pyStrIsupper"),
     Entry::rt("join", ReceiverKind::Str, "pyStrJoin"),
     Entry::rt("ljust", ReceiverKind::Str, "pyStrLjust"),
-    Entry::r("lower", ReceiverKind::Str, "toLowerCase"),
+    // A.4-U R-U-L4: lower/upper are Runtime (pyStrLower/pyStrUpper on the pinned
+    // tables; an all-ASCII receiver takes the guarded host fast path inside).
+    // The `toLowerCase` rename is NOT value-identical on a non-ASCII receiver:
+    // the host's case tables are its own Unicode version (D-S8).
+    Entry::rt("lower", ReceiverKind::Str, "pyStrLower"),
     // E3: strip family — the inline JS-\s mirrors drifted from Python's
     // whitespace set; runtime only (ONE copy).
     Entry::rt("lstrip", ReceiverKind::Str, "pyStrLstrip"),
@@ -193,7 +192,7 @@ pub static TABLE: &[Entry] = &[
     Entry::rt("swapcase", ReceiverKind::Str, "pyStrSwapcase"),
     Entry::rt("title", ReceiverKind::Str, "pyStrTitle"),
     Entry::rt("translate", ReceiverKind::Str, "pyStrTranslate"),
-    Entry::r("upper", ReceiverKind::Str, "toUpperCase"),
+    Entry::rt("upper", ReceiverKind::Str, "pyStrUpper"),
     Entry::rt("zfill", ReceiverKind::Str, "pyStrZfill"),
     // ============================================================
     // list methods (11) — docs.python.org/3/tutorial/datastructures.html
@@ -236,7 +235,10 @@ pub static TABLE: &[Entry] = &[
     ),
     Entry::rt("pop", ReceiverKind::Multi, "pyPop"), // shared with dict/set
     Entry::rt("remove", ReceiverKind::Multi, "pyRemove"), // shared with set
-    Entry::r("reverse", ReceiverKind::List, "reverse"),
+    // #490s r1: NOT a rename — JS `Array.prototype.reverse` RETURNS the array
+    // (`print(xs.reverse())` printed the list; CPython prints None). The
+    // method authority's twin returns None and binds exactly.
+    Entry::rt("reverse", ReceiverKind::List, "pyListReverse"),
     Entry::rt("sort", ReceiverKind::List, "pyListSort"),
     // ============================================================
     // generator methods (3) — round-4 pythonic sweep
@@ -283,7 +285,9 @@ pub static TABLE: &[Entry] = &[
     // ============================================================
     // set methods (17) — docs.python.org/3/library/stdtypes.html#set-types-set-frozenset
     // ============================================================
-    Entry::r("add", ReceiverKind::Set, "add"),
+    // #490s r1: NOT a rename — JS `Set.prototype.add` returns the Set (CPython
+    // None) and a Set-typed receiver may be a frozenset (no add in CPython).
+    Entry::rt("add", ReceiverKind::Set, "pySetAdd"),
     // clear, copy, pop, remove — shared above.
     Entry::rt("difference", ReceiverKind::Set, "pySetDifference"),
     Entry::rt(
@@ -329,6 +333,15 @@ pub static TABLE: &[Entry] = &[
     // has no fractional part. Number()-coerces so bigint-backed ints
     // (always integral) report True.
     Entry::i("is_integer", ReceiverKind::Num, InlineSpec::IsInteger),
+    // #529: int.to_bytes(length=1, byteorder='big', *, signed=False) and the
+    // classmethod int.from_bytes(bytes, byteorder='big', *, signed=False) —
+    // full CPython 3.14 spec in the runtime (OverflowError / ValueError /
+    // TypeError surface). Multi: the helper sniffs the receiver — an int /
+    // bool (or, for from_bytes, the `int`/`bool` type object) gets the
+    // builtin; any other receiver that defines the method (a user class)
+    // gets ITS method, with keyword binding; otherwise AttributeError.
+    Entry::rt("to_bytes", ReceiverKind::Multi, "pyIntToBytes"),
+    Entry::rt("from_bytes", ReceiverKind::Multi, "pyIntFromBytes"),
 ];
 
 /// Valid POSITIONAL-argument arity for the Python container method of a
@@ -420,6 +433,148 @@ pub fn container_method_arity(name: &str) -> Option<ContainerArity> {
     })
 }
 
+/// #490s R-B / r1: the runtime TWIN of each `Rename` fast path. A rename
+/// (`s.upper()` → `s.toUpperCase()`) fires ONLY for the canonical call shape
+/// (exactly `argc` positional args, no keyword, no `*`/`**`) on a receiver
+/// provably of `receiver` kind; every other shape or receiver goes to
+/// `helper` — a method twin built by the runtime's builtin-method authority
+/// (`__pyMethTwin`), which binds a builtin receiver exactly and forwards the
+/// EXACT arguments to any other receiver's own method.
+///
+/// A name may be a `Rename` ONLY when the JS member is VALUE-IDENTICAL to
+/// the CPython method on the provable receiver — same result, same return
+/// value, no mutation difference ([`VALUE_IDENTICAL_RENAMES`]). `reverse`
+/// (JS returns the array; CPython None) and `add` (JS returns the Set;
+/// frozenset has no add) are therefore plain `Runtime` twins.
+#[derive(Debug, Clone, Copy)]
+pub struct RenameTwin {
+    pub helper: &'static str,
+    pub argc: usize,
+    pub receiver: ReceiverKind,
+}
+
+/// The only method names whose JS rename is value-identical to CPython on a
+/// provably-matching receiver. Pinned by `renames_are_value_identical`.
+/// A.4-U (R-U-L4): EMPTY. `lower`/`upper` were the last two; the host's
+/// `toLowerCase`/`toUpperCase` read the engine's own Unicode version (D-S8),
+/// so they are Runtime twins on the pinned tables now.
+pub const VALUE_IDENTICAL_RENAMES: &[&str] = &[];
+
+pub fn rename_twin(name: &str) -> Option<RenameTwin> {
+    const fn t(helper: &'static str, argc: usize, receiver: ReceiverKind) -> RenameTwin {
+        RenameTwin {
+            helper,
+            argc,
+            receiver,
+        }
+    }
+    // A.4-U (R-U-L4): no value-identical rename remains (VALUE_IDENTICAL_RENAMES).
+    let _ = (name, t);
+    None
+}
+
+/// #490s r1: the runtime twin helper a value-position read `recv.<name>`
+/// may bind to (`pyBoundMethod` resolves a builtin receiver's method through
+/// the runtime's twin registry; the inline runtime must carry that twin).
+pub fn twin_helper(name: &str) -> Option<&'static str> {
+    if let Some(t) = rename_twin(name) {
+        return Some(t.helper);
+    }
+    match lookup(name)?.strategy {
+        Strategy::Runtime(h) => Some(h),
+        Strategy::Hybrid { runtime, .. } => Some(runtime),
+        _ => None,
+    }
+}
+
+/// #490s R-B: method names whose JS namesake on a BUILTIN container
+/// (`Array.prototype.reverse/pop`, `Set.prototype.add/clear`, the Map-backed
+/// dict's `get/keys/values/clear`) silently IGNORES extra arguments. When
+/// the F2 arity backstop sends such a call verbatim (arity impossible for the
+/// Python method), the codegen emits `__pyMethArity(recv, name, [args])`:
+/// a builtin container receiver raises CPython's TypeError through the ONE
+/// binder; any other receiver's own method runs with the exact arguments.
+/// (`sort` is NOT here: a positional `xs.sort(cmp)` keeps the WB-3 verbatim
+/// Array.sort comparator divert -- a non-function argument raises the
+/// engine's TypeError, loud.)
+/// jsc1 R1: since the #572 wording sweep EVERY impossible-arity site takes the `__pyMethArity`
+/// arm (the emitter no longer consults this list); it stays as the documented set of names whose
+/// JS namesake silently ignored extras before #490s R-B.
+pub const NATIVE_ARG_IGNORING: &[&str] =
+    &["reverse", "pop", "add", "clear", "get", "keys", "values"];
+
+/// Spec 29-09-26-lib-js-branded-repr R3: the check-once FAST ENTRY for a
+/// runtime twin `helper` called with `argc` plain positional arguments (a
+/// CANONICAL shape — the caller checks: no keyword, no `*`/`**`). Returns
+/// `helper$argc` (or the variadic `helper$v`) when the generated table
+/// (`fast_entries.rs`, built FROM the runtime authority) lists it; `None`
+/// means the generic twin.
+pub fn fast_entry(helper: &str, argc: usize) -> Option<String> {
+    let (_, arities, variadic) = crate::fast_entries::FAST_ENTRIES
+        .iter()
+        .find(|(h, _, _)| *h == helper)?;
+    if arities.iter().any(|&a| a as usize == argc) {
+        Some(fast_entry_name(helper, argc))
+    } else if *variadic {
+        Some(variadic_entry_name(helper))
+    } else {
+        None
+    }
+}
+
+/// THE spelling of a twin's positional fast entry `helper$k` (shared by [`fast_entry`] and
+/// [`entry_symbols`], so the emitter and the import manifest cannot disagree).
+fn fast_entry_name(helper: &str, argc: usize) -> String {
+    format!("{helper}${argc}")
+}
+
+/// THE spelling of a twin's variadic fast entry `helper$v`.
+fn variadic_entry_name(helper: &str) -> String {
+    format!("{helper}$v")
+}
+
+/// THE spelling of a twin's keyword entry `helper$K`.
+fn kw_entry_name(helper: &str) -> String {
+    format!("{helper}$K")
+}
+
+/// RELPREP2 (item 5): EVERY entry name the emitter can import from the generated tables
+/// (`fast_entries.rs`, generated FROM the runtime by `runtime/scripts/gen_fast_entries.mjs`): `helper$k` for each
+/// listed arity, `helper$v` for a variadic twin, `helper$K` for a keyword entry. DERIVED, never hand-listed: the
+/// runtime-import manifest check (`emit::is_emittable_runtime_symbol`) reads it, and the node export-surface test
+/// binds it to BOTH package entry points. Sorted, deduplicated, computed once.
+pub fn entry_symbols() -> &'static [&'static str] {
+    static NAMES: std::sync::OnceLock<Vec<&'static str>> = std::sync::OnceLock::new();
+    NAMES.get_or_init(|| {
+        let mut set = std::collections::BTreeSet::new();
+        for (h, arities, variadic) in crate::fast_entries::FAST_ENTRIES {
+            for &a in *arities {
+                set.insert(fast_entry_name(h, a as usize));
+            }
+            if *variadic {
+                set.insert(variadic_entry_name(h));
+            }
+        }
+        for h in crate::fast_entries::KW_ENTRIES {
+            set.insert(kw_entry_name(h));
+        }
+        set.into_iter()
+            .map(|n| &*Box::leak(n.into_boxed_str()))
+            .collect()
+    })
+}
+
+/// V5 (keyword-shaped calls): the twin's `helper$K` entry, when the generated
+/// table lists one. The caller checks the shape: plain `name=value` keywords
+/// only, no `*`/`**`; the entry binds through the runtime's ONE binder (a
+/// plan computed once per shape), so every binding error stays CPython's.
+pub fn kw_entry(helper: &str) -> Option<String> {
+    crate::fast_entries::KW_ENTRIES
+        .iter()
+        .find(|h| **h == helper)
+        .map(|h| kw_entry_name(h))
+}
+
 /// Look up an entry by Python method name. O(N) linear scan over a small
 /// static table — N ≈ 80, fast enough that hashing isn't worth the
 /// dependency or constant-time overhead of a perfect hash.
@@ -436,4 +591,141 @@ pub fn lookup(name: &str) -> Option<&'static Entry> {
 /// Iterate the catalog. Used by tests + diagnostic tooling.
 pub fn iter() -> impl Iterator<Item = &'static Entry> {
     TABLE.iter()
+}
+
+#[cfg(test)]
+mod twin_authority_tests {
+    use super::*;
+
+    /// RELPREP2 (item 5): every LITERAL `need_runtime("...")` in this crate's source is an emittable runtime
+    /// symbol -- a STRUCTURAL check that runs in a release build too (the `need_runtime` debug assert only
+    /// fires in a debug build, on the paths a test happens to drive; `__pyNewDict`, `__pyDictBrandScan` and
+    /// `__pyDictBrandKeys` were emitted without a manifest row, and only the debug suite saw it). PAIRED CONTROL:
+    /// a name outside the manifest is reported, and the scan finds the literals (non-vacuous).
+    #[test]
+    fn every_literal_need_runtime_is_an_emittable_symbol() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut lits: Vec<(String, String)> = Vec::new();
+        for e in std::fs::read_dir(&src).unwrap() {
+            let p = e.unwrap().path();
+            if p.extension().and_then(|x| x.to_str()) != Some("rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&p).unwrap();
+            lits.extend(
+                literal_need_runtime_names(&text)
+                    .into_iter()
+                    .map(|n| (p.display().to_string(), n)),
+            );
+        }
+        assert!(
+            lits.len() > 100,
+            "the scan found only {} literals (anchor missing)",
+            lits.len()
+        );
+        let missing: Vec<_> = lits
+            .iter()
+            .filter(|(_, n)| !crate::emit::is_emittable_runtime_symbol(n))
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "need_runtime literals outside EMITTABLE_RUNTIME_SYMBOLS: {missing:?}"
+        );
+        let planted = literal_need_runtime_names("self.need_runtime(\"__pyNotARealHelper\");");
+        assert_eq!(planted, vec!["__pyNotARealHelper".to_string()]);
+        assert!(
+            !crate::emit::is_emittable_runtime_symbol(&planted[0]),
+            "control vacuous"
+        );
+    }
+
+    /// The string literals passed straight to `need_runtime(...)` in a source text (whitespace allowed).
+    fn literal_need_runtime_names(text: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut rest = text;
+        while let Some(i) = rest.find("need_runtime(") {
+            rest = &rest[i + "need_runtime(".len()..];
+            let t = rest.trim_start();
+            if let Some(body) = t.strip_prefix('"') {
+                if let Some(j) = body.find('"') {
+                    let n = &body[..j];
+                    // a JS identifier only (skips this scanner's own text: `"..."`, a format fragment)
+                    let ident = !n.is_empty()
+                        && !n.starts_with(|c: char| c.is_ascii_digit())
+                        && n.chars()
+                            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$');
+                    if ident {
+                        out.push(n.to_string());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// RELPREP2 (item 5): every entry name the emitter can build from the generated tables is an emittable
+    /// runtime symbol, through the DERIVED set. PAIRED CONTROL: the hand-kept manifest alone (the pre-fix
+    /// `need_runtime` check) rejects `pyListSort$0`, the symbol the debug suite panicked on; an arity the table
+    /// does not list is rejected by both.
+    #[test]
+    fn derived_entry_symbols_cover_every_entry_the_emitter_builds() {
+        let mut n = 0;
+        for (h, arities, variadic) in crate::fast_entries::FAST_ENTRIES {
+            for &a in *arities {
+                let name = fast_entry(h, a as usize).expect("listed arity");
+                assert!(crate::emit::is_emittable_runtime_symbol(&name), "{name}");
+                n += 1;
+            }
+            if *variadic {
+                let name = fast_entry(h, 99).expect("variadic");
+                assert!(crate::emit::is_emittable_runtime_symbol(&name), "{name}");
+                n += 1;
+            }
+        }
+        for h in crate::fast_entries::KW_ENTRIES {
+            let name = kw_entry(h).expect("kw entry");
+            assert!(crate::emit::is_emittable_runtime_symbol(&name), "{name}");
+            n += 1;
+        }
+        assert_eq!(
+            n,
+            entry_symbols().len(),
+            "the derived set is exactly the entries the emitter builds"
+        );
+        assert!(
+            !crate::emit::EMITTABLE_RUNTIME_SYMBOLS.contains(&"pyListSort$0"),
+            "control vacuous"
+        );
+        assert!(crate::emit::is_emittable_runtime_symbol("pyListSort$0"));
+        assert!(!crate::emit::is_emittable_runtime_symbol("pyListSort$9"));
+    }
+
+    /// #490s r1: a `Rename` is emitted only where the JS member is
+    /// value-identical to CPython, and every rename has a runtime twin for
+    /// non-canonical shapes / receivers. NEGATIVE CONTROL: re-adding
+    /// `Entry::r("reverse", …)` (the pre-r1 row) turns this RED.
+    #[test]
+    fn renames_are_value_identical() {
+        for e in iter() {
+            if let Strategy::Rename(_) = e.strategy {
+                assert!(
+                    VALUE_IDENTICAL_RENAMES.contains(&e.name),
+                    "`{}` is a Rename but its JS member is not value-identical to CPython \
+                     (return value / mutation) — lower it to its runtime twin instead",
+                    e.name
+                );
+                assert!(
+                    rename_twin(e.name).is_some(),
+                    "rename `{}` has no runtime twin",
+                    e.name
+                );
+            }
+        }
+        for n in VALUE_IDENTICAL_RENAMES {
+            assert!(
+                matches!(lookup(n).map(|e| e.strategy), Some(Strategy::Rename(_))),
+                "VALUE_IDENTICAL_RENAMES lists `{n}` but the table does not rename it"
+            );
+        }
+    }
 }

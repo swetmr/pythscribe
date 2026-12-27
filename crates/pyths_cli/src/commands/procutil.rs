@@ -22,6 +22,35 @@
 
 use std::path::{Path, PathBuf};
 
+/// #858: the `__name__` of a module that `pyths run` / `pyths test` starts itself: it is the program. (Under the
+/// `js_modname_starter_asks_host` test fault the output asks Node instead, as a compiled file does.)
+pub fn started_module_name(stem: &str) -> pyths_codegen_js::ModuleName {
+    if pyths_codegen_js::starter_asks_host_fault() {
+        return pyths_codegen_js::ModuleName::Host {
+            name: stem.to_string(),
+            file: None,
+        };
+    }
+    pyths_codegen_js::ModuleName::Program
+}
+
+/// #858: the name a module has when it is not the program: the stem of its source file, and never `"__main__"`. CPython
+/// imports `pkg/__main__.py` as `pkg.__main__`; the bare name is the program's alone. So a `__main__` source is named
+/// after the file it is written to (`written`), and where that is `__main__` too, or not known, `<directory>.__main__`.
+pub fn own_module_name(source: &Path, written: Option<&str>) -> String {
+    const MAIN: &str = "__main__";
+    let stem = source.file_stem().unwrap_or_default().to_string_lossy();
+    if stem != MAIN || pyths_codegen_js::test_faults::is_active("js_modname_main_stem") {
+        return stem.into_owned();
+    }
+    if let Some(w) = written.filter(|w| *w != MAIN) {
+        return w.to_string();
+    }
+    let real = std::fs::canonicalize(source).unwrap_or_else(|_| source.to_path_buf());
+    let dir = real.parent().and_then(Path::file_name).unwrap_or_default();
+    format!("{}.{MAIN}", dir.to_string_lossy())
+}
+
 /// Create a fresh, unique, private temporary directory for this invocation.
 ///
 /// Returns the `TempDir` HANDLE, not a bare path (round-5 fix): cleanup is

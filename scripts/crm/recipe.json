@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "about": "#534 CORE-MATH blob: the ONE recipe authority. build_crm_blob.py, every C1 gate and every build-defined negative control read the flags from THIS file (never a second copy). Changing any value changes blob bytes: regenerate the blobs, layout.json and SHA256SUMS in the same commit (crm-blob-reproducible).",
+  "toolchain": {
+    "name": "wasi-sdk-34",
+    "env": "PYTHS_CRM_WASI_SDK",
+    "default_root_windows": "~/tools/wasi-sdk-34.0-x86_64-windows",
+    "tarball_sha256": {
+      "wasi-sdk-34.0-x86_64-windows.tar.gz": "cccb5c323a9b34f0349a9b09e8804a0a7632c68c3310f4b5f437ed57d7e71d8f"
+    },
+    "clang_version_line": "clang version 23.1.0-rc3 (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
+    "tools": ["clang", "wasm-ld", "llvm-objcopy", "llvm-nm", "llvm-ar"]
+  },
+  "cflags": [
+    "--target=wasm32-unknown-unknown", "-O2", "-ffp-contract=off", "-fno-fast-math", "-mcpu=mvp",
+    "-mno-nontrapping-fptoint", "-mno-sign-ext", "-mno-bulk-memory", "-mno-bulk-memory-opt",
+    "-mno-call-indirect-overlong", "-mno-multivalue", "-mno-reference-types", "-mno-simd128",
+    "-ffunction-sections", "-fdata-sections"
+  ],
+  "sanitizer_cflags": ["-fsanitize=float-cast-overflow", "-fsanitize-trap=float-cast-overflow"],
+  "helper_cflags": ["-fno-builtin"],
+  "lto_cflags": ["-flto", "-fmerge-all-constants"],
+  "rust_toolchain": {
+    "about": "MU2 2.3 (spec 25-09-26-lib-full-unicode-strings, R-U-W2): the pinned Rust for `kind: rust` units. The version and LLVM lines must match, and the target rlibs that the blob links (core is LTO'd in, compiler_builtins is linked) must hash to these sha256; anything else ERRORS.",
+    "env": "PYTHS_CRM_RUSTC",
+    "default": "rustc",
+    "version_line": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+    "llvm_version": "21.1.8",
+    "target": "wasm32-unknown-unknown",
+    "target_rlib_sha256": {
+      "libcore-81f825b0e1e441bc.rlib": "62cfa2f1043700e3c3486794bede4f381e5681329448ea5f8a47bae4a78d667e",
+      "libcompiler_builtins-56d862e42ec08c67.rlib": "86f2179e585a9d4ffb8d9af102c871a67db84e73e7ecf1c2b4ab287ee1ecfff9"
+    }
+  },
+  "rustflags": [
+    "--edition=2021", "--target=wasm32-unknown-unknown", "-Copt-level=2", "-Cpanic=abort", "-Ccodegen-units=1",
+    "-Cdebuginfo=0", "-Ctarget-cpu=mvp",
+    "-Ctarget-feature=-sign-ext,-multivalue,-reference-types,-bulk-memory,-bulk-memory-opt,-nontrapping-fptoint,-call-indirect-overlong,-simd128"
+  ],
+  "rust_rlib_flags": ["-Cembed-bitcode=yes"],
+  "rust_lto_flags": ["-Clto=fat"],
+  "wasm_opt": {
+    "about": "Spec 25-09-26-lib-regex requirements 5, remedy (c), user decision 2026-10-30: the pinned binaryen over a unit's linked module (a `detached_unit`; the map's units are untouched). A test-time tool: its output is committed and sha-pinned, and --check re-derives it. A different version ERRORS. --mvp-features keeps the S4 feature set (binaryen's default also admits sign-ext).",
+    "env": "PYTHS_WASM_OPT",
+    "default_root": "~/tools/binaryen-version_123",
+    "version_line": "wasm-opt version 123 (version_123)",
+    "flags": ["-Oz", "--mvp-features"]
+  },
+  "shim_include": "scripts/crm/shim",
+  "ldflags": ["--gc-sections", "--no-entry", "--import-memory", "--stack-first"],
+  "strip_sections": ["producers", "target_features"],
+  "strip_debug": true,
+  "stack_margin": 4096,
+  "data_align": 16,
+  "helpers": [
+    {"src": "third_party/musl/src/math/fma.c", "include": ["third_party/musl/shim"], "component": "musl"},
+    {"src": "third_party/musl/src/math/scalbn.c", "component": "musl"},
+    {"src": "third_party/musl/src/math/round.c", "component": "musl"},
+    {"src": "third_party/musl/src/math/roundf.c", "component": "musl"},
+    {"src": "third_party/musl/src/math/fmax.c", "component": "musl"},
+    {"src": "third_party/musl/src/math/fmin.c", "component": "musl"},
+    {"src": "third_party/compiler-rt/lib/builtins/multi3.c", "include": ["third_party/compiler-rt/lib/builtins"], "component": "compiler-rt"},
+    {"src": "third_party/compiler-rt/lib/builtins/ashlti3.c", "include": ["third_party/compiler-rt/lib/builtins"], "component": "compiler-rt"},
+    {"src": "third_party/compiler-rt/lib/builtins/lshrti3.c", "include": ["third_party/compiler-rt/lib/builtins"], "component": "compiler-rt"},
+    {"src": "scripts/crm/crm_diag_stub.c", "component": "pythscribe-crm-shim"}
+  ],
+  "consumers": ["CRM", "UCD", "SRE", "NUM"],
+  "units": [
+    {"name": "exp",   "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/exp/exp.c"], "entries": {"exp": 1}},
+    {"name": "log",   "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/log/log.c"], "entries": {"log": 1}},
+    {"name": "log2",  "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/log2/log2.c"], "entries": {"log2": 1}},
+    {"name": "log10", "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/log10/log10.c"], "entries": {"log10": 1}},
+    {"name": "trig",  "consumer": "CRM", "kind": "c", "lto": true,
+     "about": "sin, cos and tan carry six byte-identical tables (C0 crm-cost.md §2.2). User decision Q2 (2026-10-09/2026-10-20): dedupe them. An absolute-address table cannot be deduplicated at splice time without relocations (S2), so the three TUs are LTO-linked as ONE unit: LLVM ConstantMerge keeps one copy of each identical table, and the unit's data is one range (finding F-DEDUPE).",
+     "sources": ["third_party/core-math/src/binary64/sin/sin.c", "third_party/core-math/src/binary64/cos/cos.c", "third_party/core-math/src/binary64/tan/tan.c"],
+     "entries": {"sin": 1, "cos": 1, "tan": 1}},
+    {"name": "asin",  "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/asin/asin.c"], "entries": {"asin": 1}},
+    {"name": "acos",  "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/acos/acos.c"], "entries": {"acos": 1}},
+    {"name": "atan",  "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/atan/atan.c"], "entries": {"atan": 1}},
+    {"name": "atan2", "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/atan2/atan2.c"], "entries": {"atan2": 2}},
+    {"name": "pow",   "consumer": "CRM", "kind": "c", "sources": ["third_party/core-math/src/binary64/pow/pow.c"], "entries": {"pow": 2}},
+    {"name": "powf",  "consumer": "CRM", "kind": "c", "f32": true, "sources": ["third_party/core-math/src/binary32/pow/powf.c"], "entries": {"powf": 2}},
+    {"name": "ucd", "consumer": "UCD", "kind": "rust", "type": "i32", "symbol_prefix": "ucd_",
+     "about": "MU2 2.3: the pyths_ucd helpers (Unicode 16.0.0 / CPython 3.14.7 str semantics) and the pinned table blob, one unit; its exports are the ABI of crates/pyths_ucd/wasm/abi.rs, each entry its arity.",
+     "crate": {"name": "pyths_ucd", "src": "crates/pyths_ucd/src/lib.rs"},
+     "root": {"name": "pyths_ucd_wasm", "src": "crates/pyths_ucd/wasm/abi.rs"},
+     "attribution": [["pyths_ucd", "pyths-ucd"], ["pyths_ucd_wasm", "pyths-ucd"], ["core", "rust-core"], ["compiler_builtins", "rust-compiler-builtins"]],
+     "member_attribution": {"compiler_builtins-": "rust-compiler-builtins"},
+     "entries": {
+       "props": 1, "decimal": 1, "ccc": 1, "case_full": 4, "decomp": 3,
+       "lower_first": 1, "upper_first": 1, "is_cased": 1, "casefix": 3, "is_decimal": 1, "is_alnum": 1, "is_space": 1, "is_linebreak": 1,
+       "isalpha": 2, "isdecimal": 2, "isdigit": 2, "isnumeric": 2, "isalnum": 2, "isspace": 2, "isupper": 2, "islower": 2,
+       "istitle": 2, "isprintable": 2, "isidentifier": 2, "isascii": 2, "ascii_flag": 2, "utf8_valid_up_to": 2,
+       "case_len": 3, "case_into": 5, "tnum_len": 2, "tnum_into": 4,
+       "strip": 4, "split_count": 2, "split_into": 4, "lines_count": 2, "lines_into": 4,
+       "nf_scratch_len": 3, "nf_cps": 5, "cps_len_utf8": 2, "put_cps": 4, "is_normalized": 5,
+       "cmp": 4
+     }},
+    {"name": "num", "consumer": "NUM", "kind": "rust", "type": "i32", "symbol_prefix": "num_",
+     "about": "A.4 A4-F (decision Q2, XA4-2): the pyths_numtext number<->text codec (CPython format()/str()/repr() of int/bool/float/None/str; the ASCII float()/int() parse for MU3), one unit; its exports are the ABI of crates/pyths_numtext/wasm/abi.rs, each entry its arity.",
+     "crate": {"name": "pyths_numtext", "src": "crates/pyths_numtext/src/lib.rs"},
+     "root": {"name": "pyths_numtext_wasm", "src": "crates/pyths_numtext/wasm/abi.rs"},
+     "attribution": [["pyths_numtext::flt2dec", "rust-core"], ["pyths_numtext", "pyths-numtext"], ["pyths_numtext_wasm", "pyths-numtext"], ["core", "rust-core"], ["compiler_builtins", "rust-compiler-builtins"]],
+     "member_attribution": {"compiler_builtins-": "rust-compiler-builtins"},
+     "entries": {"format": 3, "parse_float": 4, "parse_int": 4}}
+  ],
+  "detached_units": [
+    {"name": "sre", "consumer": "SRE", "kind": "rust", "out_dir": "crates/pyths_sre/blob", "type": "i32", "symbol_prefix": "sre_",
+     "about": "DETACHED: built and --check-ed by this script, but NOT in `units`, so it moves no map base and no kernel byte; it joins `units` (and SRE_reserve joins STACK_TOP) when R2d lands. Linked in the standalone shape of requirements 4.7.7 L7: stack first, stack size reserve + margin, data above it. Regex R2c (spec 25-09-26-lib-regex): the pyths_sre engine, a port of CPython 3.14.7's sre; every export is op(in_ptr) -> out_ptr, crates/pyths_sre/wasm/abi.rs. Unlike every other unit it has function imports (imports_file: pyths_ucd.* and sre_host.*, resolved by the cross-unit linker, R2d) and bounded recursion (recursion_depth = SRE_MAX_DEPTH, so its need is the reserve depth x C_max + M, requirements 4.2.5). The JS module's shape (requirements 5, user decision 2026-10-30): no dump/dis (the unit sre_debug), no u8 monomorphisation, opt-level z (the unit's rustflags; the fallback if R5's speed gate fails is opt-level s), then wasm_opt.",
+     "crate": {"name": "pyths_sre", "src": "crates/pyths_sre/src/lib.rs"},
+     "root": {"name": "pyths_sre_wasm", "src": "crates/pyths_sre/wasm/abi.rs"},
+     "imports_file": "crates/pyths_sre/imports.txt",
+     "keep_prestrip": true,
+     "recursion_depth": 300,
+     "min_code_bytes": 60000,
+     "rustflags": ["-Copt-level=z"],
+     "attribution": [["pyths_sre", "pyths-sre"], ["pyths_sre_wasm", "pyths-sre"], ["core", "rust-core"], ["compiler_builtins", "rust-compiler-builtins"]],
+     "member_attribution": {"compiler_builtins-": "rust-compiler-builtins"},
+     "entries": {"compile": 1, "template": 1, "match": 1, "fullmatch": 1, "search": 1, "step": 1, "findall": 1, "split": 1, "sub": 1, "escape": 1}},
+    {"name": "sre_debug", "consumer": "SRE", "kind": "rust", "out_dir": "crates/pyths_sre/blob_debug", "type": "i32", "symbol_prefix": "sre_",
+     "about": "DETACHED: the second, lazily loaded module of the JS path (requirements 5, remedy (a)): sre_dump and sre_dis, which only re.DEBUG calls. Its own instance, memory and stack; the same crate, flags and wasm_opt as the unit sre.",
+     "crate": {"name": "pyths_sre", "src": "crates/pyths_sre/src/lib.rs"},
+     "root": {"name": "pyths_sre_debug_wasm", "src": "crates/pyths_sre/wasm/debug.rs"},
+     "imports_file": "crates/pyths_sre/imports.txt",
+     "keep_prestrip": true,
+     "recursion_depth": 300,
+     "min_code_bytes": 30000,
+     "rustflags": ["-Copt-level=z"],
+     "attribution": [["pyths_sre", "pyths-sre"], ["pyths_sre_debug_wasm", "pyths-sre"], ["core", "rust-core"], ["compiler_builtins", "rust-compiler-builtins"]],
+     "member_attribution": {"compiler_builtins-": "rust-compiler-builtins"},
+     "entries": {"dump": 1, "dis": 1}}
+  ],
+  "fault_blobs": {
+    "about": "M-2 / M-3 (spec 25-09-26-lib-regex validation 3.0): the committed mutant blobs, each the unit's own recipe plus one fault feature. --fault-blobs rebuilds them.",
+    "unit": "sre",
+    "out_dir": "crates/pyths_sre/faults",
+    "faults": ["c1-digit-ascii", "c10-match-as-search", "c17-groupref-empty", "c18-reset-marks", "c19-assert-no-back", "c2-at-end", "c3-literal-rule", "c34-no-must-advance", "c4-range-uni-ignore", "c5-es-empty-iteration", "c6-advance-one", "c7-split-drops-groups"]
+  },
+  "size_rule": {
+    "per_routine_bytes": 65536,
+    "exceptions": {"pow": {"bytes": 98304, "why": "user decision 2026-10-20 (plan §9): pow accepted at 87.8 KB; the per-routine limit is raised to 96 KiB for pow ONLY"}},
+    "heaviest_kernel_bytes": 262144
+  }
+}

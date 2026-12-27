@@ -53,7 +53,8 @@ fn read_err_code(store: &mut wasmi::Store<()>, instance: &wasmi::Instance) -> i3
     }
 }
 
-const IDX_ERR: i32 = 3;
+// #565: a list LOAD out of range is the generated `list_index` raise (`list_item`: "list index out of range")
+const IDX_ERR: i32 = pyths_hir::GenRaise::ListIndex.code();
 
 // ── F1: `a[i] = v` store had NO bounds check — OOB wrote into a neighbour ──
 

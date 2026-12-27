@@ -1,0 +1,481 @@
+{
+ "schema": "linc-manifest/1",
+ "lanes": [
+  "js",
+  "wasm",
+  "py"
+ ],
+ "cells": [
+  {
+   "id": "M:-.math|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "math"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.sqrt|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:4.0",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:-1.0",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:nan",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.sqrt|object|js|repr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "object"
+  },
+  {
+   "id": "A:math.pi|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.pi|object|js|type+repr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "object"
+  },
+  {
+   "id": "A:math.floor|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "floor"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.floor|call|js|pos:1.5",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "floor"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "M:-.re|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "re"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:re.compile|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:re.compile|call|js|pos:'a+'",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:re.compile#bytes|call|js|pos:b'a+'",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile",
+    "domain": "bytes"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "B:builtins.len|read|js|name",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "B:builtins.len|call|js|pos:[1,2]",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "B:builtins.len|call|js|pos:5",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "B:builtins.len|object|js|repr",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "object"
+  },
+  {
+   "id": "T:list.append|read|js|getattr",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "append"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "T:list.append|call|js|pos:1",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "append"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "K:-.object|base|js|class C(object)",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "object"
+   },
+   "kind": "base"
+  },
+  {
+   "id": "K:-.object|call|js|()",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "object"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "D:-.__init__|define|js|def __init__",
+   "lane": "js",
+   "name": {
+    "axis": "D",
+    "owner": "-",
+    "name": "__init__"
+   },
+   "kind": "define"
+  },
+  {
+   "id": "X:-.for-in-dict-keys|construct|js|for k in d.keys()",
+   "lane": "js",
+   "name": {
+    "axis": "X",
+    "owner": "-",
+    "name": "for-in-dict-keys"
+   },
+   "kind": "construct"
+  },
+  {
+   "id": "M:-.pprint|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "pprint"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "M:-.sys|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "sys"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.fsum|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.fsum|read|js|getattr-computed",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.fsum|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.fsum|presence|js|hasattr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "presence"
+  },
+  {
+   "id": "A:sys.getsizeof|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "sys",
+    "name": "getsizeof"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "B:builtins.vars|call|js|pos:obj",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "vars"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "T:list.__class_getitem__|read|js|getattr",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "__class_getitem__"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "K:-.Counter|base|js|type(name,(Counter,),{})",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "Counter"
+   },
+   "kind": "base"
+  },
+  {
+   "id": "D:-.__prepare__|define|js|def __prepare__",
+   "lane": "js",
+   "name": {
+    "axis": "D",
+    "owner": "-",
+    "name": "__prepare__"
+   },
+   "kind": "define"
+  },
+  {
+   "id": "A:math.entries|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.entries|presence|js|hasattr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "presence"
+  },
+  {
+   "id": "T:list.push|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "push"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.sqrt|call|wasm|kernel:4.0",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.fsum|call|wasm|kernel",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.entries|call|wasm|kernel",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "M:-.math|read|py|import",
+   "lane": "py",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "math"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.sqrt|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.sqrt|call|py|pos:4.0",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call"
+  },
+  {
+   "id": "A:math.pi|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.fsum|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read"
+  },
+  {
+   "id": "A:math.entries|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "read"
+  }
+ ]
+}

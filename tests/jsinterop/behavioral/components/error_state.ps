@@ -29,7 +29,7 @@ def ErrorState():
             except Exception as e:
                 set_error(str(e))
                 set_status("error")
-        go()
+        asyncio.ensure_future(go())
 
     use_effect(load, [])
 

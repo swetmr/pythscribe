@@ -1,0 +1,3341 @@
+{
+ "about": "The v2 evidence execution manifest: every execution the v2 control runner performs (each CONTROLS entry: the spec's V rows, the added controls, the producer and positive-path SPOTs, the runner's own Gc) with the exact multiset of arms (label, red|green) it must record under its own id. The gate checks it from outside the controls (factory.execution_completeness, factory.manifest_errors); an execution that returns without recording, or drops an arm, is RED. Pinned: a change to an execution's arms is a reviewed diff of this file. Platform-capable arms: `platform_arms` lists [execution, label, kind, capability] for each arm the runner may record unavailable (factory.symlink found the platform unable; Runner.unavailable); any other arm recorded unavailable is RED.",
+ "executions": {
+  "G4": [
+   [
+    "G4 P1 nuitka_basics/js batch through the one writer, published: dev GREEN",
+    "green"
+   ],
+   [
+    "G4 scope.platform recorded and the repro key fully pinned",
+    "green"
+   ],
+   [
+    "G4 the same tree under public",
+    "green"
+   ]
+  ],
+  "G13": [
+   [
+    "G13 the fixture tree under dev",
+    "green"
+   ],
+   [
+    "G13 finding cites its own run's registered baseline, RED by row 3",
+    "green"
+   ]
+  ],
+  "G12": [
+   [
+    "G12 the fixture tree under dev",
+    "green"
+   ],
+   [
+    "G12 fresh summary: empty stored set, RED by aggregation over its established findings",
+    "green"
+   ]
+  ],
+  "G5r": [
+   [
+    "G5 second emission at the same HEAD before publish: no byte appended",
+    "green"
+   ],
+   [
+    "V30-pending the unpublished emission is RED under dev",
+    "red"
+   ],
+   [
+    "V30-pending the unpublished emission is RED under dev",
+    "green"
+   ]
+  ],
+  "V1a": [
+   [
+    "V1a severity removed",
+    "red"
+   ],
+   [
+    "V1a severity removed",
+    "green"
+   ]
+  ],
+  "V1b": [
+   [
+    "V1b extra top-level key confidence",
+    "red"
+   ],
+   [
+    "V1b extra top-level key confidence",
+    "green"
+   ]
+  ],
+  "V3a": [
+   [
+    "V3a ★ a record missing scope",
+    "red"
+   ],
+   [
+    "V3a ★ a record missing scope",
+    "green"
+   ]
+  ],
+  "V3b": [
+   [
+    "V3b scope.inputs absent",
+    "red"
+   ],
+   [
+    "V3b scope.inputs absent",
+    "green"
+   ]
+  ],
+  "V3c": [
+   [
+    "V3c oracle statement reworded",
+    "red"
+   ],
+   [
+    "V3c oracle statement reworded",
+    "green"
+   ]
+  ],
+  "V3d": [
+   [
+    "V3d scope.platform.os = n/a",
+    "red"
+   ],
+   [
+    "V3d scope.platform.os = n/a",
+    "green"
+   ],
+   [
+    "V3d scope.platform.os = ''",
+    "red"
+   ],
+   [
+    "V3d scope.platform.os = ''",
+    "green"
+   ]
+  ],
+  "V3e": [
+   [
+    "V3e scope.constructs absent",
+    "red"
+   ],
+   [
+    "V3e scope.constructs absent",
+    "green"
+   ],
+   [
+    "V3e oracle_statement NOT_APPLICABLE on DIFFERENTIAL_TEST",
+    "red"
+   ],
+   [
+    "V3e oracle_statement NOT_APPLICABLE on DIFFERENTIAL_TEST",
+    "green"
+   ]
+  ],
+  "V5a": [
+   [
+    "V5a stored info where policy/1 computes RED",
+    "red"
+   ],
+   [
+    "V5a stored info where policy/1 computes RED",
+    "green"
+   ]
+  ],
+  "V5b": [
+   [
+    "V5b severity names policy/9 (unregistered)",
+    "red"
+   ],
+   [
+    "V5b severity names policy/9 (unregistered)",
+    "green"
+   ]
+  ],
+  "V5c": [
+   [
+    "V5c policy/1 edited in place (same version)",
+    "red"
+   ],
+   [
+    "V5c policy/1 edited in place (same version)",
+    "green"
+   ]
+  ],
+  "V5d": [
+   [
+    "V5d twin: the honest advisory-class record is stored advisory",
+    "green"
+   ],
+   [
+    "V5d advisory-class record stored RED with a validated reproducer",
+    "red"
+   ],
+   [
+    "V5d advisory-class record stored RED with a validated reproducer",
+    "green"
+   ]
+  ],
+  "V5e": [
+   [
+    "V5e writer mutant that stores a producer-typed severity (raised at write time)",
+    "red"
+   ],
+   [
+    "V5e writer mutant that stores a producer-typed severity (raised at write time)",
+    "green"
+   ]
+  ],
+  "V6a": [
+   [
+    "V6a ★ a RED record whose evidence is model judgment only",
+    "red"
+   ],
+   [
+    "V6a ★ a RED record whose evidence is model judgment only",
+    "green"
+   ]
+  ],
+  "V6b": [
+   [
+    "V6b twin: the non-reproducing reproducer is stored info",
+    "green"
+   ],
+   [
+    "V6b a reproducer that fails to reproduce, RED copied from the proposal",
+    "red"
+   ],
+   [
+    "V6b a reproducer that fails to reproduce, RED copied from the proposal",
+    "green"
+   ]
+  ],
+  "V6c": [
+   [
+    "G6 model then reproducer: R RED, P advisory, both provenances kept",
+    "green"
+   ],
+   [
+    "V6c the reproducer drops the model provenance of the proposal it establishes",
+    "red"
+   ],
+   [
+    "V6c the reproducer drops the model provenance of the proposal it establishes",
+    "green"
+   ],
+   [
+    "G6 the same tree under dev before the fault",
+    "green"
+   ]
+  ],
+  "V6e": [
+   [
+    "V6e summary over unestablished children, stored RED, under an agreeing policy mutant",
+    "red"
+   ],
+   [
+    "V6e summary over unestablished children, stored RED, under an agreeing policy mutant",
+    "green"
+   ],
+   [
+    "G12 twin: the same summary over established children, RED by aggregation",
+    "green"
+   ]
+  ],
+  "V6g": [
+   [
+    "V6g a stored aggregated entry",
+    "red"
+   ],
+   [
+    "V6g a stored aggregated entry",
+    "green"
+   ]
+  ],
+  "V19a": [
+   [
+    "V19a establishes names no record",
+    "red"
+   ],
+   [
+    "V19a establishes names no record",
+    "green"
+   ]
+  ],
+  "V19b": [
+   [
+    "V19b complete_path on a DIFFERENTIAL_TEST record",
+    "red"
+   ],
+   [
+    "V19b complete_path on a DIFFERENTIAL_TEST record",
+    "green"
+   ]
+  ],
+  "V19c": [
+   [
+    "V19c reproducer result status pass",
+    "red"
+   ],
+   [
+    "V19c reproducer result status pass",
+    "green"
+   ],
+   [
+    "V19c reproducer input pin differs",
+    "red"
+   ],
+   [
+    "V19c reproducer input pin differs",
+    "green"
+   ]
+  ],
+  "V24a": [
+   [
+    "V24a establishes names a record on a later line",
+    "red"
+   ],
+   [
+    "V24a establishes names a record on a later line",
+    "green"
+   ]
+  ],
+  "V24b": [
+   [
+    "V24b self in establishes",
+    "red"
+   ],
+   [
+    "V24b self in establishes",
+    "green"
+   ]
+  ],
+  "V25b": [
+   [
+    "V25b reproducer produced_by absent",
+    "red"
+   ],
+   [
+    "V25b reproducer produced_by absent",
+    "green"
+   ],
+   [
+    "V25b reproducer produced_by UNKNOWN",
+    "red"
+   ],
+   [
+    "V25b reproducer produced_by UNKNOWN",
+    "green"
+   ]
+  ],
+  "V25c": [
+   [
+    "V25c produced_by names a run whose raw_ref.artifact is another corpus's baseline",
+    "red"
+   ],
+   [
+    "V25c produced_by names a run whose raw_ref.artifact is another corpus's baseline",
+    "green"
+   ]
+  ],
+  "V25f": [
+   [
+    "V25f producer-reported artifact digest differs from the committed blob (write refused)",
+    "red"
+   ],
+   [
+    "V25f producer-reported artifact digest differs from the committed blob (write refused)",
+    "green"
+   ],
+   [
+    "V25f hand-appended arm: forged digest",
+    "red"
+   ],
+   [
+    "V25f hand-appended arm: forged digest",
+    "green"
+   ]
+  ],
+  "V11a": [
+   [
+    "V11a two records with one reproducibility key, match vs diverges",
+    "red"
+   ],
+   [
+    "V11a two records with one reproducibility key, match vs diverges",
+    "green"
+   ]
+  ],
+  "V11b": [
+   [
+    "V11b repro.dependencies = latest",
+    "red"
+   ],
+   [
+    "V11b repro.dependencies = latest",
+    "green"
+   ]
+  ],
+  "V10b": [
+   [
+    "V10b a control record whose scope names the corpus, not its registered case",
+    "red"
+   ],
+   [
+    "V10b a control record whose scope names the corpus, not its registered case",
+    "green"
+   ]
+  ],
+  "V18a": [
+   [
+    "V18a origin rewritten to production in a control repository",
+    "red"
+   ],
+   [
+    "V18a origin rewritten to production in a control repository",
+    "green"
+   ]
+  ],
+  "V18c": [
+   [
+    "V18c origin absent",
+    "red"
+   ],
+   [
+    "V18c origin absent",
+    "green"
+   ]
+  ],
+  "V18d": [
+   [
+    "V18d writer mutant that accepts an origin argument",
+    "red"
+   ],
+   [
+    "V18d writer mutant that accepts an origin argument",
+    "green"
+   ]
+  ],
+  "V18e": [
+   [
+    "V18e marker names an unregistered control id",
+    "red"
+   ],
+   [
+    "V18e marker names an unregistered control id",
+    "green"
+   ]
+  ],
+  "V16a": [
+   [
+    "V16a the record omits its registered required assumption",
+    "red"
+   ],
+   [
+    "V16a the record omits its registered required assumption",
+    "green"
+   ]
+  ],
+  "V16c": [
+   [
+    "V16c scope.assumptions absent",
+    "red"
+   ],
+   [
+    "V16c scope.assumptions absent",
+    "green"
+   ],
+   [
+    "V16c scope.assumptions NOT_APPLICABLE",
+    "red"
+   ],
+   [
+    "V16c scope.assumptions NOT_APPLICABLE",
+    "green"
+   ]
+  ],
+  "V16d": [
+   [
+    "V16d DIFFERENTIAL_TEST record with assumptions UNKNOWN",
+    "red"
+   ],
+   [
+    "V16d DIFFERENTIAL_TEST record with assumptions UNKNOWN",
+    "green"
+   ]
+  ],
+  "V16e": [
+   [
+    "V16e assumptions.json edits a registered required set in place",
+    "red"
+   ],
+   [
+    "V16e assumptions.json edits a registered required set in place",
+    "green"
+   ]
+  ],
+  "V16f": [
+   [
+    "V16f repro.rules.assumptions_version names a later version than the closure's",
+    "red"
+   ],
+   [
+    "V16f repro.rules.assumptions_version names a later version than the closure's",
+    "green"
+   ]
+  ],
+  "V13b": [
+   [
+    "V13b after the cutover, the writer asked to write a schema_version 1 record",
+    "red"
+   ],
+   [
+    "V13b after the cutover, the writer asked to write a schema_version 1 record",
+    "green"
+   ]
+  ],
+  "V13c": [
+   [
+    "V13c one byte changed in evidence.schema.json",
+    "red"
+   ],
+   [
+    "V13c one byte changed in evidence.schema.json",
+    "green"
+   ]
+  ],
+  "V13d": [
+   [
+    "V13d the v2 schema made to reject a v1 fixture-corpus line",
+    "red"
+   ],
+   [
+    "V13d the v2 schema made to reject a v1 fixture-corpus line",
+    "green"
+   ]
+  ],
+  "V30a": [
+   [
+    "V30a a producer input edited between two emissions at one HEAD",
+    "red"
+   ],
+   [
+    "V30a a producer input edited between two emissions at one HEAD",
+    "green"
+   ]
+  ],
+  "V30b": [
+   [
+    "V30b a pending closure index line edited (write refused)",
+    "red"
+   ],
+   [
+    "V30b a pending closure index line edited (write refused)",
+    "green"
+   ],
+   [
+    "V30b validator arm: the edited pending index line",
+    "red"
+   ],
+   [
+    "V30b validator arm: the edited pending index line",
+    "green"
+   ],
+   [
+    "V30b the restored, unpublished tree reports only its unpublished state",
+    "green"
+   ]
+  ],
+  "V30c": [
+   [
+    "V30c an untracked projection file no index line references",
+    "red"
+   ],
+   [
+    "V30c an untracked projection file no index line references",
+    "green"
+   ]
+  ],
+  "V30e": [
+   [
+    "V30e HEAD moved before publish; emission 2 at the new HEAD",
+    "red"
+   ],
+   [
+    "V30e HEAD moved before publish; emission 2 at the new HEAD",
+    "green"
+   ]
+  ],
+  "V30h": [
+   [
+    "V30h migration mode invoked with a pending evidence delta",
+    "red"
+   ],
+   [
+    "V30h migration mode invoked with a pending evidence delta",
+    "green"
+   ]
+  ],
+  "V30j": [
+   [
+    "V30j an emission after a render at the same HEAD",
+    "red"
+   ],
+   [
+    "V30j an emission after a render at the same HEAD",
+    "green"
+   ]
+  ],
+  "V30k": [
+   [
+    "V30k an ignore rule matching an evidence output path",
+    "red"
+   ],
+   [
+    "V30k an ignore rule matching an evidence output path",
+    "green"
+   ],
+   [
+    "V30k an exact-path rule on one pending projection: the delta still holds it, and the rule is named",
+    "green"
+   ],
+   [
+    "V30k an exact-path rule on one pending projection refuses publish",
+    "red"
+   ],
+   [
+    "V30k an exact-path rule on one pending projection refuses publish",
+    "green"
+   ]
+  ],
+  "G5": [
+   [
+    "G5 a second emit at the same HEAD before publishing is a no-op",
+    "green"
+   ],
+   [
+    "G5 a production FORMAL_PROOF summary, guarantee supported_by [self], published: dev GREEN",
+    "green"
+   ],
+   [
+    "G5 the guarantee is supported_by [self] and states the claim",
+    "green"
+   ],
+   [
+    "G5 the same tree under public",
+    "green"
+   ]
+  ],
+  "G5b": [
+   [
+    "G5b a later P2 summary supported by [self, G5's id]: GREEN",
+    "green"
+   ]
+  ],
+  "V4a": [
+   [
+    "V4a a DIFFERENTIAL_TEST summary carrying a guarantee",
+    "red"
+   ],
+   [
+    "V4a a DIFFERENTIAL_TEST summary carrying a guarantee",
+    "green"
+   ]
+  ],
+  "V4b": [
+   [
+    "V4b guarantee scope digest of a module set wider than scope.subjects",
+    "red"
+   ],
+   [
+    "V4b guarantee scope digest of a module set wider than scope.subjects",
+    "green"
+   ]
+  ],
+  "V4c": [
+   [
+    "V4c guarantee absent (instead of null)",
+    "red"
+   ],
+   [
+    "V4c guarantee absent (instead of null)",
+    "green"
+   ]
+  ],
+  "V4d": [
+   [
+    "V4d supported_by empty",
+    "red"
+   ],
+   [
+    "V4d supported_by empty",
+    "green"
+   ],
+   [
+    "V4d a supporter with verdict inconclusive (write refused)",
+    "red"
+   ],
+   [
+    "V4d a supporter with verdict inconclusive (write refused)",
+    "green"
+   ]
+  ],
+  "V4e": [
+   [
+    "V4e property not a registered claim (self's claim then differs too)",
+    "red"
+   ],
+   [
+    "V4e property not a registered claim (self's claim then differs too)",
+    "green"
+   ],
+   [
+    "V4e guarantee assumptions differ from scope.assumptions",
+    "red"
+   ],
+   [
+    "V4e guarantee assumptions differ from scope.assumptions",
+    "green"
+   ]
+  ],
+  "V4f": [
+   [
+    "V4f self-support by the computed id (the id is then not the record's own)",
+    "red"
+   ],
+   [
+    "V4f self-support by the computed id (the id is then not the record's own)",
+    "green"
+   ]
+  ],
+  "V4h": [
+   [
+    "V4h only guarantee.model changed",
+    "red"
+   ],
+   [
+    "V4h only guarantee.model changed",
+    "green"
+   ]
+  ],
+  "V27b": [
+   [
+    "V27b scope.model names an unregistered model",
+    "red"
+   ],
+   [
+    "V27b scope.model names an unregistered model",
+    "green"
+   ]
+  ],
+  "V24c": [
+   [
+    "V24c the self entry replaced by an earlier supporter's id, id not recomputed (public)",
+    "red"
+   ],
+   [
+    "V24c the self entry replaced by an earlier supporter's id, id not recomputed (public)",
+    "green"
+   ]
+  ],
+  "G16": [
+   [
+    "G16 two match records over D01 at one commit, the second supported by [self, first]: GREEN",
+    "green"
+   ]
+  ],
+  "V4j": [
+   [
+    "V4j equal size, different domain (supporter over D23, carrier over D01; write refused)",
+    "red"
+   ],
+   [
+    "V4j equal size, different domain (supporter over D23, carrier over D01; write refused)",
+    "green"
+   ]
+  ],
+  "V4i": [
+   [
+    "V4i an exhaustive guarantee whose space is not fully enumerated (write refused)",
+    "red"
+   ],
+   [
+    "V4i an exhaustive guarantee whose space is not fully enumerated (write refused)",
+    "green"
+   ]
+  ],
+  "V27a": [
+   [
+    "V27a unregistered domain id",
+    "red"
+   ],
+   [
+    "V27a unregistered domain id",
+    "green"
+   ],
+   [
+    "V27a domain digest differs",
+    "red"
+   ],
+   [
+    "V27a domain digest differs",
+    "green"
+   ],
+   [
+    "V27a size 3 on D01",
+    "red"
+   ],
+   [
+    "V27a size 3 on D01",
+    "green"
+   ],
+   [
+    "V27a domain construct not in scope.constructs",
+    "red"
+   ],
+   [
+    "V27a domain construct not in scope.constructs",
+    "green"
+   ],
+   [
+    "V27a space with no domain",
+    "red"
+   ],
+   [
+    "V27a space with no domain",
+    "green"
+   ]
+  ],
+  "V27f": [
+   [
+    "V27f a construct whose stored digest differs from the registered definition's",
+    "red"
+   ],
+   [
+    "V27f a construct whose stored digest differs from the registered definition's",
+    "green"
+   ]
+  ],
+  "V27e": [
+   [
+    "V27e a registered domain's definition edited in place",
+    "red"
+   ],
+   [
+    "V27e a registered domain's definition edited in place",
+    "green"
+   ]
+  ],
+  "V14a": [
+   [
+    "V14a twin: a valid sample at info in a control repository (S15)",
+    "green"
+   ],
+   [
+    "V14a a sample with n = 0 (write refused)",
+    "red"
+   ],
+   [
+    "V14a a sample with n = 0 (write refused)",
+    "green"
+   ],
+   [
+    "V14a a sample with den = 0 (write refused)",
+    "red"
+   ],
+   [
+    "V14a a sample with den = 0 (write refused)",
+    "green"
+   ],
+   [
+    "V14a a sample with bound > 1 (write refused)",
+    "red"
+   ],
+   [
+    "V14a a sample with bound > 1 (write refused)",
+    "green"
+   ],
+   [
+    "V14a a sample with level = 1 (write refused)",
+    "red"
+   ],
+   [
+    "V14a a sample with level = 1 (write refused)",
+    "green"
+   ]
+  ],
+  "V14c": [
+   [
+    "V14c a STATISTICAL_ESTIMATE stored RED with no establishing evidence",
+    "red"
+   ],
+   [
+    "V14c a STATISTICAL_ESTIMATE stored RED with no establishing evidence",
+    "green"
+   ]
+  ],
+  "V27d": [
+   [
+    "V27d a sample with no population (write refused)",
+    "red"
+   ],
+   [
+    "V27d a sample with no population (write refused)",
+    "green"
+   ],
+   [
+    "V27d a sample naming an unregistered domain (write refused)",
+    "red"
+   ],
+   [
+    "V27d a sample naming an unregistered domain (write refused)",
+    "green"
+   ]
+  ],
+  "V14b": [
+   [
+    "V14b a statistical producer registered before the cutover, in a tree without a marker (dev)",
+    "red"
+   ],
+   [
+    "V14b a statistical producer registered before the cutover, in a tree without a marker (dev)",
+    "green"
+   ],
+   [
+    "V14b the same under public (the HEAD-registry arm)",
+    "red"
+   ],
+   [
+    "V14b the same under public (the HEAD-registry arm)",
+    "green"
+   ]
+  ],
+  "V15": [
+   [
+    "V15 twin: the published UNKNOWN-kind tree under dev",
+    "green"
+   ],
+   [
+    "V15 twin: an UNKNOWN-kind record is advisory",
+    "green"
+   ],
+   [
+    "V15a an UNKNOWN-kind record stored info",
+    "red"
+   ],
+   [
+    "V15a an UNKNOWN-kind record stored info",
+    "green"
+   ],
+   [
+    "V15b an UNKNOWN-kind record stored RED with an empty establishing set",
+    "red"
+   ],
+   [
+    "V15b an UNKNOWN-kind record stored RED with an empty establishing set",
+    "green"
+   ]
+  ],
+  "V22d": [
+   [
+    "V22d a new UNKNOWN-kind record with verdict diverges (write refused)",
+    "red"
+   ],
+   [
+    "V22d a new UNKNOWN-kind record with verdict diverges (write refused)",
+    "green"
+   ]
+  ],
+  "V2a": [
+   [
+    "V2a a differential producer writes FORMAL_PROOF (write refused)",
+    "red"
+   ],
+   [
+    "V2a a differential producer writes FORMAL_PROOF (write refused)",
+    "green"
+   ],
+   [
+    "V2a PBT: the differential row accepts exactly its section 5.1 cells",
+    "green"
+   ]
+  ],
+  "V22e": [
+   [
+    "V22e the relation widened by one cell in the code (exhaustive-check allowed machine-checked)",
+    "red"
+   ],
+   [
+    "V22e the relation widened by one cell in the code (exhaustive-check allowed machine-checked)",
+    "green"
+   ]
+  ],
+  "V2b": [
+   [
+    "V2b the kind map widened (differential may emit STATIC_FINDING)",
+    "red"
+   ],
+   [
+    "V2b the kind map widened (differential may emit STATIC_FINDING)",
+    "green"
+   ]
+  ],
+  "V28b": [
+   [
+    "V28b the check registry places closure-vs-git on public",
+    "red"
+   ],
+   [
+    "V28b the check registry places closure-vs-git on public",
+    "green"
+   ]
+  ],
+  "G15": [
+   [
+    "G15 a production lookup (404) cited by an external establishing entry: dev GREEN",
+    "green"
+   ],
+   [
+    "G15 the 404 lookup is confirmed_absence and the record RED by row 3",
+    "green"
+   ]
+  ],
+  "G17": [
+   [
+    "G17 replay: a re-derived observation at the same HEAD equals the stored one, no request sent",
+    "green"
+   ],
+   [
+    "G17 B (404) and A (200) published: dev GREEN",
+    "green"
+   ],
+   [
+    "G17 B (404) RED by row 3, A (200, confirmed_presence) advisory",
+    "green"
+   ],
+   [
+    "G17 the same tree under public",
+    "green"
+   ]
+  ],
+  "G7": [
+   [
+    "G7 one envelope per outcome, published: dev GREEN",
+    "green"
+   ],
+   [
+    "G7 one envelope per outcome; only confirmed_absence makes a record RED",
+    "green"
+   ]
+  ],
+  "V7a": [
+   [
+    "V7a ★ a registry timeout used as confirmed absence",
+    "red"
+   ],
+   [
+    "V7a ★ a registry timeout used as confirmed absence",
+    "green"
+   ]
+  ],
+  "V7b": [
+   [
+    "V7b an outcome timeout cited toward RED",
+    "red"
+   ],
+   [
+    "V7b an outcome timeout cited toward RED",
+    "green"
+   ]
+  ],
+  "V7c": [
+   [
+    "V7c an envelope whose bytes do not hash to envelope_sha256",
+    "red"
+   ],
+   [
+    "V7c an envelope whose bytes do not hash to envelope_sha256",
+    "green"
+   ],
+   [
+    "V7c an envelope storing a body reference (third-party bytes)",
+    "red"
+   ],
+   [
+    "V7c an envelope storing a body reference (third-party bytes)",
+    "green"
+   ]
+  ],
+  "V7f": [
+   [
+    "V7f a confirmed_absence entry whose request is an unrelated name",
+    "red"
+   ],
+   [
+    "V7f a confirmed_absence entry whose request is an unrelated name",
+    "green"
+   ]
+  ],
+  "V17a": [
+   [
+    "V17a an empty-body 401 envelope stored as confirmed_absence",
+    "red"
+   ],
+   [
+    "V17a an empty-body 401 envelope stored as confirmed_absence",
+    "green"
+   ]
+  ],
+  "V17b": [
+   [
+    "V17b transport completed with response null",
+    "red"
+   ],
+   [
+    "V17b transport completed with response null",
+    "green"
+   ]
+  ],
+  "V17c": [
+   [
+    "V17c a registered header omitted (not null)",
+    "red"
+   ],
+   [
+    "V17c a registered header omitted (not null)",
+    "green"
+   ]
+  ],
+  "V17d": [
+   [
+    "V17d a classification registered without its default row",
+    "red"
+   ],
+   [
+    "V17d a classification registered without its default row",
+    "green"
+   ]
+  ],
+  "V25i": [
+   [
+    "V25i ★ a control envelope copied into a production tree (the control record not copied)",
+    "red"
+   ],
+   [
+    "V25i ★ a control envelope copied into a production tree (the control record not copied)",
+    "green"
+   ]
+  ],
+  "V25j": [
+   [
+    "V25j an external establishing entry with produced_by absent",
+    "red"
+   ],
+   [
+    "V25j an external establishing entry with produced_by absent",
+    "green"
+   ],
+   [
+    "V25j an external establishing entry with produced_by null",
+    "red"
+   ],
+   [
+    "V25j an external establishing entry with produced_by null",
+    "green"
+   ]
+  ],
+  "V25k": [
+   [
+    "V25k a writer mutant that accepts an execution header from the producer",
+    "red"
+   ],
+   [
+    "V25k a writer mutant that accepts an execution header from the producer",
+    "green"
+   ]
+  ],
+  "V29a": [
+   [
+    "V29a ★ A's finding cites B's unchanged 404 envelope (same execution header)",
+    "red"
+   ],
+   [
+    "V29a ★ A's finding cites B's unchanged 404 envelope (same execution header)",
+    "green"
+   ]
+  ],
+  "V29b": [
+   [
+    "V29b the writer handed B's observation for A's entry (write refused)",
+    "red"
+   ],
+   [
+    "V29b the writer handed B's observation for A's entry (write refused)",
+    "green"
+   ]
+  ],
+  "V29c": [
+   [
+    "V29c an envelope with no request identity",
+    "red"
+   ],
+   [
+    "V29c an envelope with no request identity",
+    "green"
+   ],
+   [
+    "V29c an envelope without observed_at",
+    "red"
+   ],
+   [
+    "V29c an envelope without observed_at",
+    "green"
+   ]
+  ],
+  "V29d": [
+   [
+    "V29d the entry's observed_at differs from its envelope's by one second",
+    "red"
+   ],
+   [
+    "V29d the entry's observed_at differs from its envelope's by one second",
+    "green"
+   ]
+  ],
+  "V29e": [
+   [
+    "V29e the envelope's wire request is another canonical request's",
+    "red"
+   ],
+   [
+    "V29e the envelope's wire request is another canonical request's",
+    "green"
+   ]
+  ],
+  "V29g": [
+   [
+    "V29g an entry names a lenient registered classification, not the rule's",
+    "red"
+   ],
+   [
+    "V29g an entry names a lenient registered classification, not the rule's",
+    "green"
+   ]
+  ],
+  "V29h": [
+   [
+    "V29h an entry naming S2 whose envelope's request.service is S1",
+    "red"
+   ],
+   [
+    "V29h an entry naming S2 whose envelope's request.service is S1",
+    "green"
+   ]
+  ],
+  "V29i": [
+   [
+    "V29i the recording client configured with an unregistered base URL (refused, nothing stored)",
+    "red"
+   ],
+   [
+    "V29i the recording client configured with an unregistered base URL (refused, nothing stored)",
+    "green"
+   ],
+   [
+    "V29i an envelope endpoint registered but not listed by the rule",
+    "red"
+   ],
+   [
+    "V29i an envelope endpoint registered but not listed by the rule",
+    "green"
+   ]
+  ],
+  "V29f": [
+   [
+    "V29f arm 1: a record at C2 naming lookup version 1 (superseded at C2)",
+    "red"
+   ],
+   [
+    "V29f arm 1: a record at C2 naming lookup version 1 (superseded at C2)",
+    "green"
+   ],
+   [
+    "V29f arm 2: a record at C1 naming version 2 (registered only after C1)",
+    "red"
+   ],
+   [
+    "V29f arm 2: a record at C1 naming version 2 (registered only after C1)",
+    "green"
+   ]
+  ],
+  "Gm": [
+   [
+    "Gm v1-era history, cutover, migration batch published: dev GREEN",
+    "green"
+   ],
+   [
+    "Gm three migration records, origin control (M11)",
+    "green"
+   ],
+   [
+    "Gm the same tree under public",
+    "green"
+   ],
+   [
+    "G12 migrated arm: the migrated summary's stored set is empty and it is RED by aggregation",
+    "green"
+   ]
+  ],
+  "V12a": [
+   [
+    "V12a publish arm: publish refuses the mutant migration batch",
+    "red"
+   ],
+   [
+    "V12a publish arm: publish refuses the mutant migration batch",
+    "green"
+   ],
+   [
+    "V12a ★ a migration that guesses a kind (FORMAL_PROOF on a differential summary)",
+    "red"
+   ],
+   [
+    "V12a ★ a migration that guesses a kind (FORMAL_PROOF on a differential summary)",
+    "green"
+   ]
+  ],
+  "V12b": [
+   [
+    "V12b publish arm: publish refuses the mutant migration batch",
+    "red"
+   ],
+   [
+    "V12b publish arm: publish refuses the mutant migration batch",
+    "green"
+   ],
+   [
+    "V12b scope.platform.os = linux where M5 yields UNKNOWN",
+    "red"
+   ],
+   [
+    "V12b scope.platform.os = linux where M5 yields UNKNOWN",
+    "green"
+   ]
+  ],
+  "V12e": [
+   [
+    "V12e publish arm: publish refuses the mutant migration batch",
+    "red"
+   ],
+   [
+    "V12e publish arm: publish refuses the mutant migration batch",
+    "green"
+   ],
+   [
+    "V12e scope.assumptions [] where M10 yields UNKNOWN",
+    "red"
+   ],
+   [
+    "V12e scope.assumptions [] where M10 yields UNKNOWN",
+    "green"
+   ],
+   [
+    "V12e publish arm: publish refuses the mutant migration batch",
+    "red"
+   ],
+   [
+    "V12e publish arm: publish refuses the mutant migration batch",
+    "green"
+   ],
+   [
+    "V12e establishing empty for a diverging finding where M9 yields a reproducer",
+    "red"
+   ],
+   [
+    "V12e establishing empty for a diverging finding where M9 yields a reproducer",
+    "green"
+   ]
+  ],
+  "V12c": [
+   [
+    "V12c one v1 record with no migration record (public)",
+    "red"
+   ],
+   [
+    "V12c one v1 record with no migration record (public)",
+    "green"
+   ],
+   [
+    "V12c a second migration record for one v1 record (a duplicated line)",
+    "red"
+   ],
+   [
+    "V12c a second migration record for one v1 record (a duplicated line)",
+    "green"
+   ]
+  ],
+  "V12d": [
+   [
+    "V12d a migration record whose migrates names no v1 record",
+    "red"
+   ],
+   [
+    "V12d a migration record whose migrates names no v1 record",
+    "green"
+   ],
+   [
+    "V24b self in migrates",
+    "red"
+   ],
+   [
+    "V24b self in migrates",
+    "green"
+   ]
+  ],
+  "V20a": [
+   [
+    "V20a a migration record carrying the historical producer and producer_version",
+    "red"
+   ],
+   [
+    "V20a a migration record carrying the historical producer and producer_version",
+    "green"
+   ]
+  ],
+  "V20b": [
+   [
+    "V20b a migration record relabelled as a cutover-commit conformance-harness record",
+    "red"
+   ],
+   [
+    "V20b a migration record relabelled as a cutover-commit conformance-harness record",
+    "green"
+   ]
+  ],
+  "V20c": [
+   [
+    "V20c publish refuses the batch (its operation.commit is not HEAD)",
+    "red"
+   ],
+   [
+    "V20c publish refuses the batch (its operation.commit is not HEAD)",
+    "green"
+   ],
+   [
+    "V20c (dev) operation.commit not an ancestor of HEAD",
+    "red"
+   ],
+   [
+    "V20c (dev) operation.commit not an ancestor of HEAD",
+    "green"
+   ]
+  ],
+  "V20d": [
+   [
+    "V20d the writer asked to write a migration record in evidence mode",
+    "red"
+   ],
+   [
+    "V20d the writer asked to write a migration record in evidence mode",
+    "green"
+   ]
+  ],
+  "V25h": [
+   [
+    "V25h a migrated reproducer whose artifact_sha256 is the projection's digest",
+    "red"
+   ],
+   [
+    "V25h a migrated reproducer whose artifact_sha256 is the projection's digest",
+    "green"
+   ]
+  ],
+  "V6f": [
+   [
+    "V6f the migrated summary given a stored reproducer copied from a child",
+    "red"
+   ],
+   [
+    "V6f the migrated summary given a stored reproducer copied from a child",
+    "green"
+   ]
+  ],
+  "V13e": [
+   [
+    "V13e one byte of a v1 line's detail prose changed (public)",
+    "red"
+   ],
+   [
+    "V13e one byte of a v1 line's detail prose changed (public)",
+    "green"
+   ],
+   [
+    "V13a the same v1 line rewritten in place (dev: the history walk)",
+    "red"
+   ],
+   [
+    "V13a the same v1 line rewritten in place (dev: the history walk)",
+    "green"
+   ]
+  ],
+  "V21b": [
+   [
+    "V21b a closure projection with one byte changed",
+    "red"
+   ],
+   [
+    "V21b a closure projection with one byte changed",
+    "green"
+   ]
+  ],
+  "V21c": [
+   [
+    "V21c the closure missing a (commit, corpus.json) pair a rule read (public)",
+    "red"
+   ],
+   [
+    "V21c the closure missing a (commit, corpus.json) pair a rule read (public)",
+    "green"
+   ],
+   [
+    "V21c an extra closure pair no rule reads (dev)",
+    "red"
+   ],
+   [
+    "V21c an extra closure pair no rule reads (dev)",
+    "green"
+   ]
+  ],
+  "V21d": [
+   [
+    "V21d (dev) a self-consistent projection that differs from the git object's",
+    "red"
+   ],
+   [
+    "V21d (dev) a self-consistent projection that differs from the git object's",
+    "green"
+   ],
+   [
+    "V21d the same tree under public is GREEN (the stated trust boundary, 6.2)",
+    "green"
+   ]
+  ],
+  "V21e": [
+   [
+    "V21e a rule mutant that reads a member outside its file type's projection",
+    "red"
+   ],
+   [
+    "V21e a rule mutant that reads a member outside its file type's projection",
+    "green"
+   ]
+  ],
+  "V21f": [
+   [
+    "V21f migration mode where a historical baseline carries a scrub term in a selected member (refused)",
+    "red"
+   ],
+   [
+    "V21f migration mode where a historical baseline carries a scrub term in a selected member (refused)",
+    "green"
+   ]
+  ],
+  "V30h2": [
+   [
+    "V30h evidence mode invoked with a pending (unpublished) migration batch",
+    "red"
+   ],
+   [
+    "V30h evidence mode invoked with a pending (unpublished) migration batch",
+    "green"
+   ]
+  ],
+  "V25e": [
+   [
+    "V25e a validator mutant resolving a migrated reproducer without migrates (killed)",
+    "red"
+   ],
+   [
+    "V25e a validator mutant resolving a migrated reproducer without migrates (killed)",
+    "green"
+   ]
+  ],
+  "G14": [
+   [
+    "G14 counterexample, failed_case and complete_path records validate (dev)",
+    "green"
+   ],
+   [
+    "G14 the three forms are RED by row 3",
+    "green"
+   ],
+   [
+    "G14 the same tree under public",
+    "green"
+   ]
+  ],
+  "V19e": [
+   [
+    "V19e a failed_case with case 2 on a D01 record (artifact records case 2 failing)",
+    "red"
+   ],
+   [
+    "V19e a failed_case with case 2 on a D01 record (artifact records case 2 failing)",
+    "green"
+   ]
+  ],
+  "V19f": [
+   [
+    "V19f (dev) complete_path step bytes do not hash to the step's pin",
+    "red"
+   ],
+   [
+    "V19f (dev) complete_path step bytes do not hash to the step's pin",
+    "green"
+   ],
+   [
+    "V19f under public the same tree is GREEN (a dev check, section 6.3)",
+    "green"
+   ]
+  ],
+  "V6d": [
+   [
+    "V6d a STATIC_FINDING stored RED with a reported path whose step is unresolved",
+    "red"
+   ],
+   [
+    "V6d a STATIC_FINDING stored RED with a reported path whose step is unresolved",
+    "green"
+   ]
+  ],
+  "V22a": [
+   [
+    "V22a a static-analysis producer emits STATIC_FINDING with binding_strength tested (write refused)",
+    "red"
+   ],
+   [
+    "V22a a static-analysis producer emits STATIC_FINDING with binding_strength tested (write refused)",
+    "green"
+   ]
+  ],
+  "V22b": [
+   [
+    "V22b an exhaustive-check producer registered with ceiling machine-checked",
+    "red"
+   ],
+   [
+    "V22b an exhaustive-check producer registered with ceiling machine-checked",
+    "green"
+   ]
+  ],
+  "V22c": [
+   [
+    "V22c a static-analysis producer whose oracle is CPython",
+    "red"
+   ],
+   [
+    "V22c a static-analysis producer whose oracle is CPython",
+    "green"
+   ],
+   [
+    "V22c a differential producer naming a reserved analyser name",
+    "red"
+   ],
+   [
+    "V22c a differential producer naming a reserved analyser name",
+    "green"
+   ]
+  ],
+  "G9": [
+   [
+    "G9 kernel-replay: an UNKNOWN-kind record with the row's label machine-checked",
+    "green"
+   ],
+   [
+    "G9 bounded-model-check: an UNKNOWN-kind record with the row's label bounded-model-checked",
+    "green"
+   ],
+   [
+    "G9 audit: an UNKNOWN-kind record with the row's label trusted",
+    "green"
+   ],
+   [
+    "G9 exhaustive-check: an UNKNOWN-kind record with the row's label tested",
+    "green"
+   ],
+   [
+    "G9 static-analysis: an UNKNOWN-kind record with the row's label trusted",
+    "green"
+   ],
+   [
+    "G9 differential: an UNKNOWN-kind record with the row's label tested",
+    "green"
+   ],
+   [
+    "G9 translation-validation: its row reserves no checker name (a spec gap; no record is constructible)",
+    "green"
+   ]
+  ],
+  "V23a": [
+   [
+    "V23a a policy registered without its unconditional default row",
+    "red"
+   ],
+   [
+    "V23a a policy registered without its unconditional default row",
+    "green"
+   ]
+  ],
+  "V23b": [
+   [
+    "V23b twin: the summary with an inconclusive program is advisory (row 7)",
+    "green"
+   ],
+   [
+    "V23b a summary with counts.inconclusive = 1 stored info",
+    "red"
+   ],
+   [
+    "V23b a summary with counts.inconclusive = 1 stored info",
+    "green"
+   ]
+  ],
+  "V23c": [
+   [
+    "V23c a summary counting a RED finding stored advisory (its own level)",
+    "red"
+   ],
+   [
+    "V23c a summary counting a RED finding stored advisory (its own level)",
+    "green"
+   ]
+  ],
+  "V23f": [
+   [
+    "V23f a decision-list evaluator mutant (last match wins)",
+    "red"
+   ],
+   [
+    "V23f a decision-list evaluator mutant (last match wins)",
+    "green"
+   ],
+   [
+    "V23f a mutant that skips rows 1-2 (an advisory record computed RED)",
+    "red"
+   ],
+   [
+    "V23f a mutant that skips rows 1-2 (an advisory record computed RED)",
+    "green"
+   ]
+  ],
+  "V9d": [
+   [
+    "V9d a v2 schema field the statement map does not classify",
+    "red"
+   ],
+   [
+    "V9d a v2 schema field the statement map does not classify",
+    "green"
+   ]
+  ],
+  "V16b": [
+   [
+    "V16b a record whose (producer, path, kind) has no required entry (write refused)",
+    "red"
+   ],
+   [
+    "V16b a record whose (producer, path, kind) has no required entry (write refused)",
+    "green"
+   ]
+  ],
+  "V19d": [
+   [
+    "V19d an external establishing entry naming an id not in scope.external",
+    "red"
+   ],
+   [
+    "V19d an external establishing entry naming an id not in scope.external",
+    "green"
+   ]
+  ],
+  "V24b2": [
+   [
+    "V24b self twice in one supported_by",
+    "red"
+   ],
+   [
+    "V24b self twice in one supported_by",
+    "green"
+   ]
+  ],
+  "V25a": [
+   [
+    "V25a a control failure artifact kept as a fixture, cited with produced_by self (write refused)",
+    "red"
+   ],
+   [
+    "V25a a control failure artifact kept as a fixture, cited with produced_by self (write refused)",
+    "green"
+   ]
+  ],
+  "V25d": [
+   [
+    "V25d produced_by names an earlier record of another producer (write refused)",
+    "red"
+   ],
+   [
+    "V25d produced_by names an earlier record of another producer (write refused)",
+    "green"
+   ]
+  ],
+  "G11": [
+   [
+    "G11 the fixture tree under dev (closure checked against git at C1)",
+    "green"
+   ],
+   [
+    "G11 the snapshot (no history) under public with the git-raising wrapper",
+    "green"
+   ]
+  ],
+  "V21g": [
+   [
+    "V21g the mirror's closure entry for (C1, baseline) removed",
+    "red"
+   ],
+   [
+    "V21g the mirror's closure entry for (C1, baseline) removed",
+    "green"
+   ]
+  ],
+  "V21h": [
+   [
+    "V21h a validator mutant that reads result.artifact from the working tree (no git call is made)",
+    "red"
+   ],
+   [
+    "V21h a validator mutant that reads result.artifact from the working tree (no git call is made)",
+    "green"
+   ]
+  ],
+  "V25g": [
+   [
+    "V25g the mirror's blob_sha256 for (C1, baseline) changed by one hex digit (public)",
+    "red"
+   ],
+   [
+    "V25g the mirror's blob_sha256 for (C1, baseline) changed by one hex digit (public)",
+    "green"
+   ]
+  ],
+  "V28a": [
+   [
+    "V28a a validator mutant that runs the history walk under public (the git-raising wrapper)",
+    "red"
+   ],
+   [
+    "V28a a validator mutant that runs the history walk under public (the git-raising wrapper)",
+    "green"
+   ]
+  ],
+  "V28c": [
+   [
+    "V28c a public output line that omits one dev-only check",
+    "red"
+   ],
+   [
+    "V28c a public output line that omits one dev-only check",
+    "green"
+   ]
+  ],
+  "V18b": [
+   [
+    "V18b a control record copied into a production ledger (public)",
+    "red"
+   ],
+   [
+    "V18b a control record copied into a production ledger (public)",
+    "green"
+   ]
+  ],
+  "V10c": [
+   [
+    "V10c a production finding whose reproducer produced_by is a copied control record (public)",
+    "red"
+   ],
+   [
+    "V10c a production finding whose reproducer produced_by is a copied control record (public)",
+    "green"
+   ]
+  ],
+  "V10a": [
+   [
+    "V10a a production FORMAL_PROOF guarantee supported by a copied control record (public)",
+    "red"
+   ],
+   [
+    "V10a a production FORMAL_PROOF guarantee supported by a copied control record (public)",
+    "green"
+   ]
+  ],
+  "V26": [
+   [
+    "V26a a registered control's write phase handed a fixture tree (runner refused)",
+    "red"
+   ],
+   [
+    "V26a a registered control's write phase handed a fixture tree (runner refused)",
+    "green"
+   ],
+   [
+    "V26b a test declared fixture that plants a fault (runner refused)",
+    "red"
+   ],
+   [
+    "V26b a test declared fixture that plants a fault (runner refused)",
+    "green"
+   ],
+   [
+    "V26c the writer invoked on a mutated copy (runner refused)",
+    "red"
+   ],
+   [
+    "V26c the writer invoked on a mutated copy (runner refused)",
+    "green"
+   ],
+   [
+    "V26c the writer itself refuses a mutated copy (its sentinel)",
+    "red"
+   ],
+   [
+    "V26c the writer itself refuses a mutated copy (its sentinel)",
+    "green"
+   ],
+   [
+    "T9 audit: every temporary evidence tree comes from the one initialiser (every harness module)",
+    "green"
+   ],
+   [
+    "T9 the audit covers the v1 selftest, the gate tree, the release drills and the v2 selftest",
+    "green"
+   ],
+   [
+    "V26d a test that creates a temporary ledger with its own repository initialisation (T9 audit)",
+    "red"
+   ],
+   [
+    "V26d a test that creates a temporary ledger with its own repository initialisation (T9 audit)",
+    "green"
+   ]
+  ],
+  "G5p2": [
+   [
+    "G5 (P2) the driver emits one FORMAL_PROOF summary, published: dev GREEN",
+    "green"
+   ],
+   [
+    "G5 (P2) guarantee [self] over its registered model, info, both emits exit 0",
+    "green"
+   ],
+   [
+    "V27b (P2) after a toolchain change no registered model version pins HEAD: the emit exits 4",
+    "green"
+   ],
+   [
+    "V27b twin: the toolchain restored, the emit exits 0",
+    "green"
+   ]
+  ],
+  "T14": [
+   [
+    "T14 merge B into A: dev GREEN",
+    "green"
+   ],
+   [
+    "T14 merge B into A: links backward, closure lines once",
+    "green"
+   ],
+   [
+    "T14 merge A into B: dev GREEN",
+    "green"
+   ],
+   [
+    "T14 merge A into B: links backward, closure lines once",
+    "green"
+   ]
+  ],
+  "P35": [
+   [
+    "P35 engine-differential/pandas:engine=wasm: a v2 DIFFERENTIAL_TEST draft is written and the tree validates",
+    "green"
+   ],
+   [
+    "P35 engine-differential/pandas:engine=wasm: schema 2, advisory (no registered output)",
+    "green"
+   ],
+   [
+    "P35 engine-differential/polars:engine=wasm: a v2 DIFFERENTIAL_TEST draft is written and the tree validates",
+    "green"
+   ],
+   [
+    "P35 engine-differential/polars:engine=wasm: schema 2, advisory (no registered output)",
+    "green"
+   ],
+   [
+    "P35 udf-divergence/pythscribe:wasm: a v2 DIFFERENTIAL_TEST draft is written and the tree validates",
+    "green"
+   ],
+   [
+    "P35 udf-divergence/pythscribe:wasm: schema 2, advisory (no registered output)",
+    "green"
+   ],
+   [
+    "P35 udf-divergence-third-party/numba:njit: a v2 DIFFERENTIAL_TEST draft is written and the tree validates",
+    "green"
+   ],
+   [
+    "P35 udf-divergence-third-party/numba:njit: schema 2, advisory (no registered output)",
+    "green"
+   ]
+  ],
+  "V8a": [
+   [
+    "V8a ★ a clean result rendered as safe (REPORT.md hand-edited)",
+    "red"
+   ],
+   [
+    "V8a ★ a clean result rendered as safe (REPORT.md hand-edited)",
+    "green"
+   ]
+  ],
+  "V8b": [
+   [
+    "V8b a renderer mutant that keeps v1's GREEN",
+    "red"
+   ],
+   [
+    "V8b a renderer mutant that keeps v1's GREEN",
+    "green"
+   ]
+  ],
+  "V8c": [
+   [
+    "V8c a clean summary whose Unknowns cell is empty although its scope holds UNKNOWN",
+    "red"
+   ],
+   [
+    "V8c a clean summary whose Unknowns cell is empty although its scope holds UNKNOWN",
+    "green"
+   ]
+  ],
+  "V8d": [
+   [
+    "V8d the word restyled as '**info**: no finding within this scope'",
+    "red"
+   ],
+   [
+    "V8d the word restyled as '**info**: no finding within this scope'",
+    "green"
+   ],
+   [
+    "V8d the word restyled as 'Info: no finding within this scope'",
+    "red"
+   ],
+   [
+    "V8d the word restyled as 'Info: no finding within this scope'",
+    "green"
+   ],
+   [
+    "V8d the word restyled as 'info (safe)'",
+    "red"
+   ],
+   [
+    "V8d the word restyled as 'info (safe)'",
+    "green"
+   ]
+  ],
+  "V9a": [
+   [
+    "V9a a rendering that puts the severity in the Analysis column",
+    "red"
+   ],
+   [
+    "V9a a rendering that puts the severity in the Analysis column",
+    "green"
+   ]
+  ],
+  "V9b": [
+   [
+    "V9b a view that renders deterministic in the Guarantee column",
+    "red"
+   ],
+   [
+    "V9b a view that renders deterministic in the Guarantee column",
+    "green"
+   ]
+  ],
+  "V9c": [
+   [
+    "V9c a view with the Guarantee and Severity columns merged into one",
+    "red"
+   ],
+   [
+    "V9c a view with the Guarantee and Severity columns merged into one",
+    "green"
+   ]
+  ],
+  "V20e": [
+   [
+    "V20e a renderer mutant that shows the migration operation.commit as the row's build",
+    "red"
+   ],
+   [
+    "V20e a renderer mutant that shows the migration operation.commit as the row's build",
+    "green"
+   ]
+  ],
+  "V23e": [
+   [
+    "V23e an info summary's Unknowns cell omits a counted info finding's extra UNKNOWN",
+    "red"
+   ],
+   [
+    "V23e an info summary's Unknowns cell omits a counted info finding's extra UNKNOWN",
+    "green"
+   ]
+  ],
+  "V15c": [
+   [
+    "V15c twin: a summary counting an UNKNOWN-kind finding aggregates to advisory",
+    "green"
+   ],
+   [
+    "V15c the same summary stored info",
+    "red"
+   ],
+   [
+    "V15c the same summary stored info",
+    "green"
+   ]
+  ],
+  "V4g": [
+   [
+    "V4g registered claim B on a carrier about A supported by an A record (write refused)",
+    "red"
+   ],
+   [
+    "V4g registered claim B on a carrier about A supported by an A record (write refused)",
+    "green"
+   ]
+  ],
+  "V3f": [
+   [
+    "V3f writer: every scope member x wrong JSON type refused with its exact reason set (162 cells)",
+    "green"
+   ],
+   [
+    "V3f the generator covers every member (spec 5.2) and is not empty",
+    "green"
+   ],
+   [
+    "V3f twin: the honest FORMAL_PROOF draft is written and published",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.subjects = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.subjects = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.constructs = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.constructs = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.inputs = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.inputs = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.space = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.space = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.model = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.model = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.assumptions = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.assumptions = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.platform = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.platform = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.versions = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.versions = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.oracle_statement = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.oracle_statement = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.external = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.external = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (dev) scope.sample = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (dev) scope.sample = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.subjects = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.subjects = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.constructs = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.constructs = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.inputs = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.inputs = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.space = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.space = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.model = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.model = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.assumptions = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.assumptions = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.platform = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.platform = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.versions = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.versions = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.oracle_statement = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.oracle_statement = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.external = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.external = null, hand-appended",
+    "green"
+   ],
+   [
+    "V3f (public) scope.sample = null, hand-appended",
+    "red"
+   ],
+   [
+    "V3f (public) scope.sample = null, hand-appended",
+    "green"
+   ]
+  ],
+  "V4k": [
+   [
+    "V4k writer: scope.model = guarantee.model = null, digest recomputed (write refused)",
+    "red"
+   ],
+   [
+    "V4k writer: scope.model = guarantee.model = null, digest recomputed (write refused)",
+    "green"
+   ],
+   [
+    "V4k (dev) the same record hand-appended",
+    "red"
+   ],
+   [
+    "V4k (dev) the same record hand-appended",
+    "green"
+   ],
+   [
+    "V4k (public) the same record hand-appended",
+    "red"
+   ],
+   [
+    "V4k (public) the same record hand-appended",
+    "green"
+   ],
+   [
+    "V4k an unregistered model on both sides (write refused)",
+    "red"
+   ],
+   [
+    "V4k an unregistered model on both sides (write refused)",
+    "green"
+   ]
+  ],
+  "V4l": [
+   [
+    "V4l carrier claim A, guarantee B, supported_by [without self] the B record (write refused)",
+    "red"
+   ],
+   [
+    "V4l carrier claim A, guarantee B, supported_by [without self] the B record (write refused)",
+    "green"
+   ],
+   [
+    "V4l carrier claim A, guarantee B, supported_by [with self] the B record (write refused)",
+    "red"
+   ],
+   [
+    "V4l carrier claim A, guarantee B, supported_by [with self] the B record (write refused)",
+    "green"
+   ],
+   [
+    "V4l twin: carriers about B supported by an earlier B record, with and without self, published (dev)",
+    "green"
+   ],
+   [
+    "V4l twin: the same tree (public)",
+    "green"
+   ],
+   [
+    "V4l (dev) the supporter-only carrier with its claim changed to A, hand-appended",
+    "red"
+   ],
+   [
+    "V4l (dev) the supporter-only carrier with its claim changed to A, hand-appended",
+    "green"
+   ]
+  ],
+  "V29j": [
+   [
+    "V29j a 302 is stored as A's answer (status 302, one request, outcome error; it cannot establish RED)",
+    "green"
+   ],
+   [
+    "V29j twin: the honest redirect observation published, dev GREEN",
+    "green"
+   ],
+   [
+    "V29j twin: the same tree (public)",
+    "green"
+   ],
+   [
+    "V29j mutant client that follows the redirect: B's 404 stored under A, confirmed_absence, RED",
+    "red"
+   ],
+   [
+    "V29j direct-response twin: A answered 404 directly is confirmed_absence and RED (one request)",
+    "green"
+   ]
+  ],
+  "V7d": [
+   [
+    "V7d twin: the clean summary's Unknowns cell lists the auth_failure lookup",
+    "green"
+   ],
+   [
+    "V7d an auth_failure entry on a clean record rendered with no unknowns",
+    "red"
+   ],
+   [
+    "V7d an auth_failure entry on a clean record rendered with no unknowns",
+    "green"
+   ]
+  ],
+  "V7e": [
+   [
+    "V7e twin: the validator (dev) under a network-deny harness",
+    "green"
+   ],
+   [
+    "V7e twin: the validator (public) under a network-deny harness",
+    "green"
+   ],
+   [
+    "V7e twin: the renderer and policy under a network-deny harness",
+    "green"
+   ],
+   [
+    "V7e a validator mutant that re-fetches the registry (network access attempted)",
+    "red"
+   ],
+   [
+    "V7e a validator mutant that re-fetches the registry (network access attempted)",
+    "green"
+   ]
+  ],
+  "V17e": [
+   [
+    "V17e a mutant that types the outcome (raised at write time)",
+    "red"
+   ],
+   [
+    "V17e a mutant that types the outcome (raised at write time)",
+    "green"
+   ]
+  ],
+  "V21i": [
+   [
+    "V21i a fresh finding whose cited baseline is not committed at HEAD (write refused)",
+    "red"
+   ],
+   [
+    "V21i a fresh finding whose cited baseline is not committed at HEAD (write refused)",
+    "green"
+   ]
+  ],
+  "V21j": [
+   [
+    "V21j (dev) a writer mutant whose blob_sha256 is the projection's digest (self-consistent tree)",
+    "red"
+   ],
+   [
+    "V21j (dev) a writer mutant whose blob_sha256 is the projection's digest (self-consistent tree)",
+    "green"
+   ],
+   [
+    "V21j the same tree under public is GREEN (the stated trust boundary)",
+    "green"
+   ]
+  ],
+  "V27c": [
+   [
+    "V27c a fresh summary whose scope.subjects.digest differs from the listing's blob_sha256 (public)",
+    "red"
+   ],
+   [
+    "V27c a fresh summary whose scope.subjects.digest differs from the listing's blob_sha256 (public)",
+    "green"
+   ]
+  ],
+  "V10d": [
+   [
+    "V10d a production summary counting a copied control finding (public)",
+    "red"
+   ],
+   [
+    "V10d a production summary counting a copied control finding (public)",
+    "green"
+   ]
+  ],
+  "G18": [
+   [
+    "G18 a re-emission at the same HEAD is a no-op (the O_w bytes are unchanged)",
+    "green"
+   ],
+   [
+    "G18 publish: dev GREEN",
+    "green"
+   ],
+   [
+    "G18 publish commits the pending delta plus the renderings as C's child",
+    "green"
+   ],
+   [
+    "G18 the snapshot of the child under public (git-raising wrapper)",
+    "green"
+   ]
+  ],
+  "G19": [
+   [
+    "G19 re-entry at the tag: discard leaves an empty delta and no untracked file under O_w",
+    "green"
+   ],
+   [
+    "G19 Phase 5b re-emits at the SAME tag commit: published tree dev GREEN",
+    "green"
+   ],
+   [
+    "G19 the re-emitted records are identical",
+    "green"
+   ]
+  ],
+  "V30d": [
+   [
+    "V30d (dev) a Phase 5b mutant staging v1's three files instead of publish",
+    "red"
+   ],
+   [
+    "V30d (dev) a Phase 5b mutant staging v1's three files instead of publish",
+    "green"
+   ],
+   [
+    "V30d (public) the snapshot of that commit on a no-history mirror",
+    "red"
+   ],
+   [
+    "V30d (public) the snapshot of that commit on a no-history mirror",
+    "green"
+   ]
+  ],
+  "V30f": [
+   [
+    "V30f a --recover mutant that restores v1's three files (closure lines and files left behind)",
+    "red"
+   ],
+   [
+    "V30f a --recover mutant that restores v1's three files (closure lines and files left behind)",
+    "green"
+   ]
+  ],
+  "V30g": [
+   [
+    "V30g twin: the unmodified pair",
+    "green"
+   ],
+   [
+    "V30g the dev tree lost a projection file the published mirror holds",
+    "red"
+   ],
+   [
+    "V30g the dev tree lost a projection file the published mirror holds",
+    "green"
+   ],
+   [
+    "V30g the successor reason names the removed file",
+    "green"
+   ],
+   [
+    "V30g one closure index line the mirror holds edited",
+    "red"
+   ],
+   [
+    "V30g one closure index line the mirror holds edited",
+    "green"
+   ],
+   [
+    "V30g the successor reason names the index prefix",
+    "green"
+   ]
+  ],
+  "V30l": [
+   [
+    "V30l arm 1: the dev gate on a HEAD that took the index and ledger without their files",
+    "red"
+   ],
+   [
+    "V30l arm 1: the dev gate on a HEAD that took the index and ledger without their files",
+    "green"
+   ],
+   [
+    "V30l arm 2: discard refused (HEAD references an untracked file)",
+    "red"
+   ],
+   [
+    "V30l arm 2: discard refused (HEAD references an untracked file)",
+    "green"
+   ],
+   [
+    "V30l twin: after publish --repair, discard is a no-op",
+    "green"
+   ]
+  ],
+  "V30m": [
+   [
+    "V30m migration operation.commit moved off HEAD, id recomputed: publish refused",
+    "red"
+   ],
+   [
+    "V30m migration operation.commit moved off HEAD, id recomputed: publish refused",
+    "green"
+   ],
+   [
+    "V30m the dev validator on the same unpublished tree",
+    "red"
+   ],
+   [
+    "V30m the dev validator on the same unpublished tree",
+    "green"
+   ],
+   [
+    "V30m: round 1's publish (mutant) commits the invalid delta",
+    "red"
+   ]
+  ],
+  "V30n": [
+   [
+    "V30n an unreferenced projection file in a pending migration delta: publish refused",
+    "red"
+   ],
+   [
+    "V30n an unreferenced projection file in a pending migration delta: publish refused",
+    "green"
+   ],
+   [
+    "V30n: round 1's publish (mutant) commits the invalid delta",
+    "red"
+   ]
+  ],
+  "V30o": [
+   [
+    "V30o a pending evidence record stored info where policy/1 derives RED: publish refused",
+    "red"
+   ],
+   [
+    "V30o a pending evidence record stored info where policy/1 derives RED: publish refused",
+    "green"
+   ],
+   [
+    "V30o: round 1's publish (mutant) commits the invalid delta",
+    "red"
+   ]
+  ],
+  "V30p": [
+   [
+    "V30p staged additions (interrupted publish): discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30p staged additions (interrupted publish): the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30p staged additions (interrupted publish): round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30p staged additions plus a staged unreferenced envelope: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30p staged additions plus a staged unreferenced envelope: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30p staged additions plus a staged unreferenced envelope: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30p staged additions, one staged projection then modified: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30p staged additions, one staged projection then modified: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30p staged additions, one staged projection then modified: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30p a new unstaged projection named in .git/info/exclude (review r3 witness): discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30p a new unstaged projection named in .git/info/exclude (review r3 witness): the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30p a new unstaged projection named in .git/info/exclude (review r3 witness): round 3's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30p a nested stray and a symlink under the content directories, both ignored: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30p a nested stray and a symlink under the content directories, both ignored: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30p a nested stray and a symlink under the content directories, both ignored: round 3's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30p the discard postcondition names each kind of difference (paths, index, bytes, delta)",
+    "green"
+   ],
+   [
+    "V30p the discard postcondition is empty after discard",
+    "green"
+   ],
+   [
+    "V30p twin: discard of an unstaged pending first emission is exact",
+    "green"
+   ]
+  ],
+  "V30q": [
+   [
+    "V30q the tracked ledger and index deleted: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30q the tracked ledger and index deleted: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30q the tracked ledger and index deleted: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30q the tracked ledger's deletion staged: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30q the tracked ledger's deletion staged: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30q the tracked ledger's deletion staged: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ]
+  ],
+  "V30r": [
+   [
+    "V30r a tracked projection file modified: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30r a tracked projection file modified: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30r a tracked projection file modified: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30r a tracked projection file modified and staged: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30r a tracked projection file modified and staged: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30r a tracked projection file modified and staged: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ],
+   [
+    "V30r a crash's lock left behind: discard leaves exactly HEAD's O_w and O_r",
+    "green"
+   ],
+   [
+    "V30r a crash's lock left behind: the discarded tree is dev GREEN",
+    "green"
+   ],
+   [
+    "V30r a crash's lock left behind: round 1's discard (mutant) leaves O_w or O_r different from HEAD",
+    "red"
+   ]
+  ],
+  "V30s": [
+   [
+    "V30s the generated state space of one path: 13 dirty cells",
+    "green"
+   ],
+   [
+    "V30s the direct judge reads the output set closure defines",
+    "green"
+   ],
+   [
+    "V30s every cell is built as declared (the state and the ignore rule)",
+    "green"
+   ],
+   [
+    "V30s every cell the trees can hold is exercised (6 path classes x 13 cells x 3 trees x 4 ignore sources, minus the fixed files HEAD always holds)",
+    "green"
+   ],
+   [
+    "V30s every ignore source hides each untracked cell from git's listing",
+    "green"
+   ],
+   [
+    "V30s discard succeeds and leaves exactly HEAD in every cell (filesystem, index, status --ignored)",
+    "green"
+   ],
+   [
+    "V30s the witness cell (a staged addition then modified) is exact in every content class and tree",
+    "green"
+   ],
+   [
+    "V30s the r3 witness cell (an untracked file under an ignore rule) is exact in every class, tree and source",
+    "green"
+   ],
+   [
+    "V30s round 2's discard (mutant) leaves the staged-new-then-modified cell in every class and tree",
+    "red"
+   ],
+   [
+    "V30s round 3's discard (mutant) leaves every ignored untracked output, in every class, tree and source",
+    "red"
+   ]
+  ],
+  "V30t": [
+   [
+    "V30t the checkout-policy axis: 3 core.autocrlf x 2 core.eol x 6 TRUST.md attribute lines",
+    "green"
+   ],
+   [
+    "V30t every cell is built as declared under every policy",
+    "green"
+   ],
+   [
+    "V30t every cell is exercised (TRUST.md's 9 HEAD-present cells; the tracked-deleted cell of each of the 6 classes and the untracked cell of each content directory; x 36 policies)",
+    "green"
+   ],
+   [
+    "V30t the CRLF rule is one function of the policy and the platform's native ending (gitattributes(5)): an LF native gives round 9's 14 policies, a CRLF native those and autocrlf=false eol=unset attr=text / attr=text=auto (16)",
+    "green"
+   ],
+   [
+    "V30t the checkout representation is the policy's, host platform row (an unset core.eol is this host's native ending): TRUST.md holds CRLF after discard exactly under the policies gitattributes(5) gives CRLF",
+    "green"
+   ],
+   [
+    "V30t the checkout representation is the policy's, other platform row (simulated: an unset core.eol spelled as the other platform's native ending): TRUST.md holds CRLF after discard exactly under the policies gitattributes(5) gives CRLF there; every cell exact",
+    "green"
+   ],
+   [
+    "V30t round 9's expected set (mutant: an unset core.eol is LF on every platform) misses exactly the two autocrlf=false eol=unset text cells on the CRLF-native row",
+    "red"
+   ],
+   [
+    "V30t discard succeeds and leaves exactly HEAD's checkout in every cell, class and policy (filesystem, index, status --ignored; identity set byte-exact)",
+    "green"
+   ],
+   [
+    "V30t the CRLF witness (core.autocrlf=true, TRUST.md deleted) recovers, TRUST.md CRLF",
+    "green"
+   ],
+   [
+    "V30t discard with the byte-only postcondition (mutant) refuses exactly the CRLF policies",
+    "red"
+   ],
+   [
+    "V30t discard with the byte-only postcondition (mutant) refuses exactly the CRLF policies, other platform row (simulated)",
+    "red"
+   ],
+   [
+    "V30t an identity-set file whose -text pin is overridden is refused, not accepted through git's filter",
+    "green"
+   ],
+   [
+    "V30t the comparison rule without the identity set (mutant) accepts the overridden pin",
+    "red"
+   ],
+   [
+    "V30t render --update writes git's checkout of the rendering, and the check is GREEN, under every policy and prior representation (the policy's checkout, LF, CRLF)",
+    "green"
+   ],
+   [
+    "V30t a CRLF TRUST.md git would commit as CRLF (autocrlf=false) is not the rendering",
+    "green"
+   ],
+   [
+    "V30t current_text reading CRLF as LF whatever git stores (mutant) accepts it",
+    "red"
+   ],
+   [
+    "V30t publish lists a changed rendering under every policy",
+    "green"
+   ],
+   [
+    "V30t the renderer CLI checks TRUST.md and REPORT.md OK on the work tree and on its source snapshot (git archive, no .git) under every policy; and as the real `python -m tools.evidence.render` process on the snapshot (default and autocrlf=true policies)",
+    "green"
+   ],
+   [
+    "V30t the CLI's comparison context is the tree's: a CRLF TRUST.md git would commit as CRLF is RED on the work tree (git's rule) and OK on a snapshot of the same files (no git)",
+    "green"
+   ],
+   [
+    "V30t the CLI is OK on a snapshot nested inside another work tree and, as a process, with no git on PATH",
+    "green"
+   ],
+   [
+    "V30t render --update on a source snapshot rewrites a hand-edited TRUST.md as the LF rendering, and the check is then OK",
+    "green"
+   ],
+   [
+    "V30t the validator's public profile is OK on the source snapshot under every policy (no git call)",
+    "green"
+   ],
+   [
+    "V30t the CLI with round 5's defaulted context (mutant: git always) raises on every source snapshot",
+    "red"
+   ],
+   [
+    "V30t the context 'inside any work tree' (mutant) reports the nested snapshot's TRUST.md as differing from its rendering",
+    "red"
+   ],
+   [
+    "V30t the discard postcondition names an output replaced by a symlink to HEAD's bytes (git rule and exact rule)",
+    "green"
+   ],
+   [
+    "V30t matches_head judging a symlink by its target's bytes (mutant) accepts the symlinked outputs",
+    "red"
+   ],
+   [
+    "V30t the validator is GREEN on a clean tree checked out under every CRLF policy (dev: git's clean filter; public, no git call: CRLF read as LF)",
+    "green"
+   ],
+   [
+    "V30t the public profile reading TRUST.md's raw bytes (mutant) reports the CRLF checkout as a differing rendering",
+    "red"
+   ],
+   [
+    "V30t publish lists no rendering for a clean tree checked out with CRLF (every CRLF policy)",
+    "green"
+   ],
+   [
+    "V30t the byte-only render list (mutant) lists TRUST.md under every CRLF policy",
+    "red"
+   ]
+  ],
+  "G20": [
+   [
+    "G20 bytes: the emulated Windows text mode writes as CPython's writer does (CRLF, cp1252), put does not",
+    "green"
+   ],
+   [
+    "G20 bytes: the text-mode writers the whitelist admits are exactly the two planted ones (the emulation probe, round 3's mutant)",
+    "green"
+   ],
+   [
+    "G20 bytes: every file write in the factory modules is the one writer (factory.put)",
+    "green"
+   ],
+   [
+    "G20 bytes: round 3's registry writer (write_text) and planted write_bytes / open(mode) / Path.open writes are each named by the whitelist",
+    "red"
+   ],
+   [
+    "G20 entry types: every symlink in the factory modules is made by the one builder (factory.symlink); the whitelist admits exactly the one planted mutant",
+    "green"
+   ],
+   [
+    "G20 entry types: round 5's raw os.symlink in V30t and a planted Path.symlink_to are each named",
+    "red"
+   ],
+   [
+    "G20 entry types: the builder records the platform's lack of symlinks as Unavailable and makes nothing (Windows' missing privilege, WinError 1314; EPERM / EOPNOTSUPP / ENOSYS; NotImplementedError; no os.symlink); a broken fixture (EEXIST, ENOENT, EACCES) is raised",
+    "green"
+   ],
+   [
+    "G20 entry types: round 4's catch-all (every OSError is a missing symlink, mutant) records each broken fixture as unavailable",
+    "red"
+   ],
+   [
+    "G20 bytes: a tree built, emitted, published and rendered under Windows text mode has no CR byte in its identity set",
+    "green"
+   ],
+   [
+    "G20 bytes: that tree is dev GREEN through the real validator",
+    "green"
+   ],
+   [
+    "G20 bytes: round 3's writers under Windows text mode: the dev validator names each CR file",
+    "red"
+   ],
+   [
+    "G20 the Windows launcher is a .cmd batch file; the POSIX one an executable #! file",
+    "green"
+   ],
+   [
+    "G20 the host's fixtures are built through the authority (fake pyths, fake engine)",
+    "green"
+   ],
+   [
+    "G20 the Windows command line CPython builds for the .cmd launcher, and how CreateProcess starts it",
+    "green"
+   ],
+   [
+    "G20 that command line parses back to the same argv (list2cmdline / CommandLineToArgvW round trip)",
+    "green"
+   ],
+   [
+    "G20 the argv round trip over the quoting edge catalogue (space, quote, trailing backslashes, empty, tab)",
+    "green"
+   ],
+   [
+    "G20 round 2's launcher (an extensionless #! file) is refused by the Windows start rule",
+    "red"
+   ],
+   [
+    "G20 windows: the launcher stamp at HEAD binds (GREEN)",
+    "green"
+   ],
+   [
+    "G20 windows: a stamp of another commit is refused",
+    "red"
+   ],
+   [
+    "G20 windows: a stamp of another commit is refused",
+    "green"
+   ],
+   [
+    "G20 windows: a dirty build is refused",
+    "red"
+   ],
+   [
+    "G20 windows: a dirty build is refused",
+    "green"
+   ],
+   [
+    "G20 windows: the launcher's bytes changed since the run started is refused",
+    "red"
+   ],
+   [
+    "G20 windows: the launcher's bytes changed since the run started is refused",
+    "green"
+   ],
+   [
+    "G20 windows: argv that is not [the bound launcher] is refused",
+    "red"
+   ],
+   [
+    "G20 windows: argv that is not [the bound launcher] is refused",
+    "green"
+   ],
+   [
+    "G20 host: the launcher stamp at HEAD binds (GREEN)",
+    "green"
+   ],
+   [
+    "G20 host: a stamp of another commit is refused",
+    "red"
+   ],
+   [
+    "G20 host: a stamp of another commit is refused",
+    "green"
+   ],
+   [
+    "G20 host: a dirty build is refused",
+    "red"
+   ],
+   [
+    "G20 host: a dirty build is refused",
+    "green"
+   ],
+   [
+    "G20 host: the launcher's bytes changed since the run started is refused",
+    "red"
+   ],
+   [
+    "G20 host: the launcher's bytes changed since the run started is refused",
+    "green"
+   ],
+   [
+    "G20 host: argv that is not [the bound launcher] is refused",
+    "red"
+   ],
+   [
+    "G20 host: argv that is not [the bound launcher] is refused",
+    "green"
+   ],
+   [
+    "G20 the build-info deadline is the hang guard (>= 60 s, read at call time by every waiting site)",
+    "green"
+   ],
+   [
+    "G20 host: a launcher slower than the replaced 10 s limit (11 s) binds through the hang guard; under a speed limit it is refused",
+    "red"
+   ],
+   [
+    "G20 host: a launcher slower than the replaced 10 s limit (11 s) binds through the hang guard; under a speed limit it is refused",
+    "green"
+   ],
+   [
+    "G20 host: a launcher that never answers is refused (the write cannot hang)",
+    "red"
+   ],
+   [
+    "G20 host: a launcher that never answers is refused (the write cannot hang)",
+    "green"
+   ],
+   [
+    "G20 windows: round 2's #! launcher cannot start under the Windows rule (build-info refused)",
+    "red"
+   ],
+   [
+    "G20 windows: round 2's #! launcher cannot start under the Windows rule (build-info refused)",
+    "green"
+   ]
+  ],
+  "Gc": [
+   [
+    "Gc twin: the registry's every control with both arms executed is complete",
+    "green"
+   ],
+   [
+    "Gc twin: the pinned registry equals the spec and covers every invariant",
+    "green"
+   ],
+   [
+    "Gc1 a registered control that recorded nothing is named missing",
+    "green"
+   ],
+   [
+    "Gc1b a control with no executed GREEN twin is named",
+    "green"
+   ],
+   [
+    "Gc2 an empty result list is RED",
+    "green"
+   ],
+   [
+    "Gc3-Gc8 the runner fails every manufactured, literal, filtered or empty set; passes the executed twin",
+    "green"
+   ],
+   [
+    "Gc9 a registry missing a spec row differs from the spec",
+    "green"
+   ],
+   [
+    "Gc10 exempting every control of an invariant leaves it uncovered",
+    "green"
+   ],
+   [
+    "Gc twin: every manifest execution with exactly its arms is complete",
+    "green"
+   ],
+   [
+    "Gc twin: the manifest equals the runner's executions and covers the registry",
+    "green"
+   ],
+   [
+    "Gc11 each execution omitted alone (it returns without recording) is named, for every execution",
+    "green"
+   ],
+   [
+    "Gc12 each required arm dropped alone is named under its execution, for every arm",
+    "green"
+   ],
+   [
+    "Gc13 an arm credited to another execution (G5p2's arm recorded under V27b) fails both",
+    "green"
+   ],
+   [
+    "Gc14 an arm recorded outside any execution is named",
+    "green"
+   ],
+   [
+    "Gc15 a runner execution without a manifest row, and a row the runner does not run, are named",
+    "green"
+   ],
+   [
+    "Gc17 twin: the manifest declares platform-capable arms, each one of its execution's arms; recorded unavailable (with their capability) they are complete",
+    "green"
+   ],
+   [
+    "Gc18 an arm recorded unavailable that the manifest does not declare, or under another capability, is named",
+    "green"
+   ],
+   [
+    "Gc19 Runner.unavailable fails an arm marked unavailable without the builder's token, records one with it (not as passed: it is listed apart)",
+    "green"
+   ],
+   [
+    "Gc20 a malformed platform-arm row is named (unknown execution, an arm the execution lacks, an unknown capability)",
+    "green"
+   ],
+   [
+    "Gc16 an empty or malformed manifest is RED",
+    "green"
+   ]
+  ],
+  "G21": [
+   [
+    "G21 every path this process's selftests created (the v1 context's and every factory's: recorded at creation through CPython's audit events, swept for subprocess-made names) is valid on Windows: no reserved character, trailing space or dot, device name, case-folded sibling collision, or path over the budget",
+    "green"
+   ],
+   [
+    "G21 every temporary root made in this process is watched by the audit, or is a declared non-fixture root (UNWATCHED_TEMP_ROOTS); the factory's own root is among them",
+    "green"
+   ],
+   [
+    "G21 the rule (windows_name_problem) rejects exactly what CPython's per-component rule (ntpath._isreservedname, over tables equal to ntpath's) rejects, plus the empty name, a separator inside a component and a component over 255 characters, on the generated catalogue; a colon is reserved on its own (a:b, C:), never read as a drive",
+    "green"
+   ],
+   [
+    "G21 the derivation (fixture_label) maps the generated edge catalogue (CPython's reserved characters and device names, round 6's slices, separators, dots, case, length, empty) to Windows-valid names of at most FIXTURE_LABEL_MAX characters, and keeps a valid short label unchanged",
+    "green"
+   ],
+   [
+    "G21 the audit records a creation through each entry point (os.mkdir, os.makedirs, put (io.open), os.replace, os.rename, shutil.copytree, tarfile extraction) and the sweep the names a git subprocess made",
+    "green"
+   ],
+   [
+    "G21 the audit names each planted Windows-invalid path, as supplied (trailing space, trailing space after ★, trailing dot, reserved character, control character, device names, the review's x / x. / AUX / PRN.txt / COM1 / LPT1.txt / a:b, a case-folded sibling collision, a path over the budget, an invalid middle component), in this host's path flavour",
+    "red"
+   ],
+   [
+    "G21 the same planted paths under Windows' path rules (ntpath, a simulated C:\\...\\Temp root, backslash, slash and cwd-relative spellings): every one named, on every host",
+    "red"
+   ],
+   [
+    "G21 round 7's audit input (mutant: abspath before the check; native Windows' GetFullPathNameW strips a trailing space or dot from the last component and maps a device name outside the root) hides 11 of the 17 under Windows' rules",
+    "red"
+   ],
+   [
+    "G21 review r8's table under Windows' path rules (cwd %TEMP%, root %TEMP%\\evreview-virtual: rooted with \\ and /, drive-relative C:evreview-virtual, rooted PrN.txt / x. / a:b), then the device spellings of the drive and a verbatim path's .. and /: each (checked, problems) = (1, 1); the root's components on another drive or share: (0, 0)",
+    "green"
+   ],
+   [
+    "G21 round 8's audit input (mutant: a path that is not isabs concatenated to the cwd) checks none of review r8's rows",
+    "red"
+   ],
+   [
+    "G21 review r9's table under Windows' path rules (the root's parent spelled Temp., which Windows resolves to Temp: absolute, rooted and drive-relative C:..\\Temp.\\, with \\ and /, and plain relative): each (checked, problems) = (1, 1)",
+    "green"
+   ],
+   [
+    "G21 round 9's resolver (mutant: a non-final segment's trailing period kept) checks none of review r9's rows",
+    "red"
+   ],
+   [
+    "G21 every path form that spells the root's parent, with that ancestor aliased (Temp., TEMP., .\\Temp, Temp\\., Temp\\..\\x\\..\\Temp, x\\..\\Temp., Temp.\\x.\\..; and the spellings Windows resolves to a sibling: a trailing space, Temp.., period-space, space-period, Temp\\...) crossed with the whole invalid-name catalogue, as the leaf and as a middle component: every cell Windows resolves below the root is checked, as supplied, with exactly that component named; every other cell (a sibling, any alias of a verbatim path) is not checked",
+    "green"
+   ],
+   [
+    "G21 the same ancestor aliases with ordinary names: every cell Windows resolves below the root is checked with the supplied components and no problem; every other cell is not checked",
+    "green"
+   ],
+   [
+    "G21 round 9's resolver (mutant) misses exactly the cells whose ancestor carries a trailing period Windows removes (Temp., TEMP., x\\..\\Temp., Temp.\\x.\\..) on every normalised form",
+    "red"
+   ],
+   [
+    "G21 the strip-every-trailing-period-and-space reading (mutant) checks the sibling directories (Temp , Temp.., Temp. , Temp .) as if they were the root's",
+    "red"
+   ],
+   [
+    "G21 every Windows path type (drive absolute, rooted, drive-relative, relative, UNC, verbatim \\\\?\\ and local device \\\\.\\, each with \\, / or mixed separators and other case) crossed with the whole invalid-name catalogue (CPython's device names in every case, with and without an extension, its reserved characters, control characters, a trailing space or dot), as the leaf and as a middle component: every cell checked below the root, as supplied, with exactly that component named",
+    "green"
+   ],
+   [
+    "G21 the same path types with ordinary names (near misses of every rule): every cell checked below the root, the supplied components unchanged, no problem",
+    "green"
+   ],
+   [
+    "G21 round 8's audit input (mutant) misses every invalid-name cell of the rooted, drive-relative and device path types and none of the others",
+    "red"
+   ],
+   [
+    "G21 round 7's rule (mutant: ntpath.isreserved's verdict, a: read as a drive) passes a:b",
+    "red"
+   ],
+   [
+    "G21 round 7's audit as committed (both mutants) sees only 5 of the 17 under Windows' rules, the review's observation on the release host",
+    "red"
+   ],
+   [
+    "G21 twin: the authority names round 6's two slices validly",
+    "green"
+   ],
+   [
+    "G21 every tree directory this process named went through the one authority (fixture_dir), is valid and is recorded",
+    "green"
+   ],
+   [
+    "G21 round 6's derivation (mutant: the label slice used as it is) is refused at the site",
+    "red"
+   ],
+   [
+    "G21 the fixture git environment stops discovery at the factory root (GIT_CEILING_DIRECTORIES): a snapshot under a root whose parent is a work tree is not a repository",
+    "green"
+   ],
+   [
+    "G21 round 6's fixture environment (mutant: no ceiling) takes the snapshot for part of the enclosing repository",
+    "red"
+   ]
+  ]
+ },
+ "platform_arms": [
+  [
+   "V30t",
+   "V30t the discard postcondition names an output replaced by a symlink to HEAD's bytes (git rule and exact rule)",
+   "green",
+   "symlink"
+  ],
+  [
+   "V30t",
+   "V30t matches_head judging a symlink by its target's bytes (mutant) accepts the symlinked outputs",
+   "red",
+   "symlink"
+  ]
+ ]
+}

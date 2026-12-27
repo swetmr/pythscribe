@@ -6,15 +6,20 @@ changes -- `inventory.json` records the (LF-normalized) sha256 of the `Cargo.loc
 from and `scripts/verify_wheel_license.py` / `tests/pythscribe/test_wheel_m5.py` are RED until the
 two agree.
 
-This directory ships in EVERY `pythscribe` wheel at `.dist-info/licenses/third_party/` (pyproject
-`license-files`). The pip package itself is MIT; the bundled compiler `pythscribe/_bin/pyths[.exe]`
-is FSL-1.1-ALv2 and statically links the crates inventoried here under their own licences.
+The licence texts of this directory ship in EVERY `pythscribe` wheel at `.dist-info/licenses/third_party/`
+(pyproject `license-files`: the files below, `vendored.json` and each vendored component's LICENSE /
+COPYRIGHT / PROVENANCE file). The vendored C sources (core-math, musl, compiler-rt) stay in the repository
+and the sdist only; their licence texts and copyright lines are in `notices/9NN_<component>.txt`. The pip
+package itself is MIT; the bundled compiler `pythscribe/_bin/pyths[.exe]` is FSL-1.1-ALv2 and statically
+links the crates inventoried here under their own licences.
 
 * `inventory.json` -- per release target, every third-party crate linked into the binary (name,
   version, declared licence expression, repository) and the notice file(s) covering it; every
   notice file's sha256.
 * `notices/NNN_<licence-id>.txt` -- the licence texts, one file per DISTINCT text (an MIT text with
-  its own copyright line is its own notice).
+  its own copyright line is its own notice); `notices/9NN_<component>.txt` -- one per vendored blob
+  component (its licence is named inside the file and in the tables). The names are short IDs
+  (<= 32 chars) so the wheel's licence tree stays within the Windows MAX_PATH limit.
 * `THIRD_PARTY_NOTICES.md` -- the same inventory rendered for humans.
 
 Regenerate: `cargo install cargo-about@0.9.2 --locked --features cli && cargo fetch &&

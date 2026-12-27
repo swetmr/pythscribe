@@ -1,0 +1,127 @@
+[
+ {
+  "id": "j1r_issue_witness",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        match v:\n            case [1, cls]:\n                pass\n        return cls",
+  "expr": "C.f([1, 8])"
+ },
+ {
+  "id": "j1r_match_capture_custom_name",
+  "_setup": "class C:\n    @classmethod\n    def f(klass, v):\n        match v:\n            case {'k': klass}:\n                pass\n        return klass",
+  "expr": "C.f({'k': 3})"
+ },
+ {
+  "id": "j1r_match_star_and_guard",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        match v:\n            case [1, cls] if cls > 100:\n                pass\n            case [2, *cls]:\n                pass\n        return cls",
+  "expr": "[C.f([1, 5]), C.f([2, 6, 7]), C.f([9]).__name__]"
+ },
+ {
+  "id": "j1r_match_as_pattern",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        match v:\n            case (1 | 2) as cls:\n                pass\n        return cls",
+  "expr": "[C.f(2), C.f(5).__name__]"
+ },
+ {
+  "id": "j1r_match_no_match_keeps_class",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        match v:\n            case [1, cls]:\n                pass\n        return cls.__name__",
+  "expr": "C.f([2, 8])"
+ },
+ {
+  "id": "j1r_for_target",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        for cls in v:\n            pass\n        return cls",
+  "expr": "C.f([4, 5])"
+ },
+ {
+  "id": "j1r_walrus",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        if (cls := v):\n            pass\n        return cls",
+  "expr": "C.f(7)"
+ },
+ {
+  "id": "j1r_except_as",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        try:\n            raise ValueError(v)\n        except ValueError as cls:\n            r = str(cls)\n        return r",
+  "expr": "C.f('e')"
+ },
+ {
+  "id": "j1r_assign",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        cls = v\n        return cls",
+  "expr": "C.f(9)"
+ },
+ {
+  "id": "j1r_augassign",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        cls = 1\n        cls += v\n        return cls",
+  "expr": "C.f(13)"
+ },
+ {
+  "id": "j1r_with_as",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        class Ctx:\n            def __enter__(s):\n                return v\n            def __exit__(s, *a):\n                return False\n        with Ctx() as cls:\n            pass\n        return cls",
+  "expr": "C.f(12)"
+ },
+ {
+  "id": "j1r_nested_closure_reads_rebound",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        def inner():\n            return cls\n        cls = v\n        return inner()",
+  "expr": "C.f(11)"
+ },
+ {
+  "id": "j1r_comprehension_target_control",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        r = [cls for cls in v]\n        return [r, cls.__name__]",
+  "expr": "C.f([1, 2])"
+ },
+ {
+  "id": "j1r_tuple_unpack",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        cls, other = v\n        return [cls, other]",
+  "expr": "C.f((5, 6))"
+ },
+ {
+  "id": "j1r_rebound_then_called",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        cls = str\n        return cls(v)",
+  "expr": "C.f(42)"
+ },
+ {
+  "id": "j1r_unrebound_construct_control",
+  "_setup": "class C:\n    def __init__(self, v=0):\n        self.v = v\n    @classmethod\n    def make(cls, v):\n        return cls(v).v",
+  "expr": "C.make(4)"
+ },
+ {
+  "id": "j1r_subclass_receiver_control",
+  "_setup": "class C:\n    @classmethod\n    def f(cls, v):\n        match v:\n            case [0]:\n                pass\n        return cls.__name__\nclass D(C):\n    pass",
+  "expr": "[C.f([0]), D.f([0])]"
+ },
+ {
+  "id": "j1r_instance_self_match_control",
+  "_setup": "class C:\n    def f(self, v):\n        match v:\n            case [1, self]:\n                pass\n        return self",
+  "expr": "C().f([1, 21])"
+ },
+ {
+  "id": "j1r_instance_custom_name_control",
+  "_setup": "class C:\n    def f(me, v):\n        match v:\n            case [1, me]:\n                pass\n        return me",
+  "expr": "C().f([1, 22])"
+ },
+ {
+  "id": "j1r_staticmethod_cls_param_control",
+  "_setup": "class C:\n    @staticmethod\n    def f(cls, v):\n        match v:\n            case [1, cls]:\n                pass\n        return cls",
+  "expr": "C.f(0, [1, 31])"
+ },
+ {
+  "id": "j1r2_maybe_rebound_still_constructs",
+  "_setup": "class C:\n    @classmethod\n    def make(cls, v):\n        match v:\n            case [0, cls]:\n                pass\n        return cls()",
+  "expr": "isinstance(C.make([]), C)"
+ },
+ {
+  "id": "j1r2_maybe_rebound_both_paths",
+  "_setup": "class C:\n    def __init__(self, v=0):\n        self.v = v\n    @classmethod\n    def make(cls, v, alt):\n        if alt:\n            cls = alt\n        return cls(v)",
+  "expr": "[C.make(3, None).v, C.make('4', int), C.make(5, lambda x: [x])]"
+ },
+ {
+  "id": "j1r2_maybe_rebound_keywords",
+  "_setup": "class C:\n    def __init__(self, v=0, w=1):\n        self.v = v\n        self.w = w\n    @classmethod\n    def make(cls, v, alt):\n        if alt:\n            cls = alt\n        r = cls(v, w=9)\n        return [r.v, r.w] if isinstance(r, C) else r",
+  "expr": "[C.make(3, None), C.make(4, lambda v, w: [v, w])]"
+ },
+ {
+  "id": "j1r2_custom_receiver_name_constructs",
+  "_setup": "class C:\n    def __init__(self, v=0):\n        self.v = v\n    @classmethod\n    def make(klass, v):\n        return [klass(v).v, klass(v=v + 1).v]",
+  "expr": "C.make(6)"
+ },
+ {
+  "id": "j1r2_subclass_maybe_rebound",
+  "_setup": "class C:\n    @classmethod\n    def make(cls, v):\n        for cls in v:\n            pass\n        return type(cls()).__name__\nclass D(C):\n    pass",
+  "expr": "[C.make([]), D.make([]), C.make([int])]"
+ }
+]

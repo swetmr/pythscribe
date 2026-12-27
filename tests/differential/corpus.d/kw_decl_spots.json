@@ -1,0 +1,427 @@
+[
+ {
+  "id": "kwdecl_cmath_isclose__rel_tol",
+  "expr": "cmath.isclose(1+0j, 1.1+0j, rel_tol=0.2)",
+  "_setup": "import cmath\n",
+  "kw": "cmath.isclose:rel_tol"
+ },
+ {
+  "id": "kwdecl_cmath_isclose__abs_tol",
+  "expr": "cmath.isclose(0j, 1e-10+0j, abs_tol=1e-9)",
+  "_setup": "import cmath\n",
+  "kw": "cmath.isclose:abs_tol"
+ },
+ {
+  "id": "kwdecl_math_isclose__rel_tol",
+  "expr": "[math.isclose(1.0, 1.1, rel_tol=0.2), math.isclose(1.0, 1.1, rel_tol=0.01)]",
+  "_setup": "import math\n",
+  "kw": "math.isclose:rel_tol"
+ },
+ {
+  "id": "kwdecl_math_isclose__abs_tol",
+  "expr": "math.isclose(0.0, 1e-10, abs_tol=1e-9)",
+  "_setup": "import math\n",
+  "kw": "math.isclose:abs_tol"
+ },
+ {
+  "id": "kwdecl_math_prod__start",
+  "expr": "math.prod([2, 3], start=4)",
+  "_setup": "import math\n",
+  "kw": "math.prod:start"
+ },
+ {
+  "id": "kwdecl_collections_deque__maxlen",
+  "expr": "list(deque([1, 2, 3], maxlen=2))",
+  "_setup": "from collections import deque\n",
+  "kw": "collections.deque:maxlen"
+ },
+ {
+  "id": "kwdecl_collections_OrderedDict_move_to_end__last",
+  "expr": "(lambda od: (od.move_to_end('b', last=False), list(od))[1])(OrderedDict([('a', 1), ('b', 2)]))",
+  "_setup": "from collections import OrderedDict\n",
+  "kw": "collections.OrderedDict.move_to_end:last"
+ },
+ {
+  "id": "kwdecl_collections_OrderedDict_popitem__last",
+  "expr": "OrderedDict([('a', 1), ('b', 2)]).popitem(last=False)",
+  "_setup": "from collections import OrderedDict\n",
+  "kw": "collections.OrderedDict.popitem:last"
+ },
+ {
+  "id": "kwdecl_collections_namedtuple__rename",
+  "expr": "namedtuple('P', ['a', 'def', 'a', '_x'], rename=True)._fields",
+  "_setup": "from collections import namedtuple\n",
+  "kw": "collections.namedtuple:rename"
+ },
+ {
+  "id": "kwdecl_collections_namedtuple__defaults",
+  "expr": "[tuple(P(1)), tuple(P(1, 2)), P._field_defaults]",
+  "_setup": "from collections import namedtuple\nP = namedtuple('P', 'x y', defaults=[5])\n",
+  "kw": "collections.namedtuple:defaults"
+ },
+ {
+  "id": "kwdecl_collections_namedtuple__module",
+  "expr": "namedtuple('P', 'x', module='m').__module__",
+  "_setup": "from collections import namedtuple\n",
+  "kw": "collections.namedtuple:module"
+ },
+ {
+  "id": "kwdecl_extra",
+  "expr": "[_probe(lambda: P(y=5)), _probe(lambda: P(1, 2, 3)), _probe(lambda: P(1, x=2)), _probe(lambda: P(z=1)), _probe(lambda: P(1))]",
+  "_setup": "from collections import namedtuple\nP = namedtuple('P', 'x y')\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "kwdecl_extra_2",
+  "expr": "[tuple(P(x=1, y=2)), tuple(P(1, y=2)), tuple(P(y=2, x=1)), P(1, 2).y]",
+  "_setup": "from collections import namedtuple\nP = namedtuple('P', 'x y')\n"
+ },
+ {
+  "id": "kwdecl_extra_3",
+  "expr": "[tuple(Q(3)), tuple(Q(v=4)), len(Q(3))]",
+  "_setup": "from collections import namedtuple\nQ = namedtuple('Q', 'v')\n"
+ },
+ {
+  "id": "kwdecl_datetime_datetime__hour",
+  "expr": "datetime(2020, 1, 2, hour=3).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime:hour"
+ },
+ {
+  "id": "kwdecl_datetime_datetime__minute",
+  "expr": "datetime(2020, 1, 2, minute=4).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime:minute"
+ },
+ {
+  "id": "kwdecl_datetime_datetime__second",
+  "expr": "datetime(2020, 1, 2, second=5).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime:second"
+ },
+ {
+  "id": "kwdecl_datetime_datetime__microsecond",
+  "expr": "datetime(2020, 1, 2, microsecond=6).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime:microsecond"
+ },
+ {
+  "id": "kwdecl_datetime_datetime__tzinfo",
+  "expr": "datetime(2020, 1, 2, 3, tzinfo=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime:tzinfo"
+ },
+ {
+  "id": "kwdecl_extra_4",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, 6, tzinfo=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "kwdecl_datetime_date_replace__year",
+  "expr": "date(2020, 1, 2).replace(year=2021).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.date.replace:year"
+ },
+ {
+  "id": "kwdecl_datetime_date_replace__month",
+  "expr": "date(2020, 1, 2).replace(month=3).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.date.replace:month"
+ },
+ {
+  "id": "kwdecl_datetime_date_replace__day",
+  "expr": "date(2020, 1, 2).replace(day=9).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.date.replace:day"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__year",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(year=2021).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:year"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__month",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(month=7).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:month"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__day",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(day=9).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:day"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__hour",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(hour=0).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:hour"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__minute",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(minute=0).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:minute"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__second",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(second=0).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:second"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__microsecond",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(microsecond=7).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:microsecond"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_replace__tzinfo",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).replace(tzinfo=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.replace:tzinfo"
+ },
+ {
+  "id": "kwdecl_extra_5",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone.utc).replace(tzinfo=None).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "kwdecl_datetime_datetime_astimezone__tz",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone(timedelta(hours=2))).astimezone(tz=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.datetime.astimezone:tz"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__days",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(days=2))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:days"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__seconds",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(seconds=30))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:seconds"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__microseconds",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(microseconds=7000))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:microseconds"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__milliseconds",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(milliseconds=1500))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:milliseconds"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__minutes",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(minutes=2))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:minutes"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__hours",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(hours=-5))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:hours"
+ },
+ {
+  "id": "kwdecl_datetime_timedelta__weeks",
+  "expr": "(lambda t: (t.days, t.seconds, t.microseconds))(timedelta(weeks=1))",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "kw": "datetime.timedelta:weeks"
+ },
+ {
+  "id": "kwdecl_extra_6",
+  "expr": "[(t.days, t.seconds) for t in (timedelta(1), timedelta(0, 30), timedelta(1, hours=1))]",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "kwdecl_decimal_Decimal_quantize__rounding",
+  "expr": "str(Decimal('1.25').quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))",
+  "_setup": "from decimal import Decimal, ROUND_HALF_UP\n",
+  "kw": "decimal.Decimal.quantize:rounding"
+ },
+ {
+  "id": "kwdecl_heapq_merge__key",
+  "expr": "list(heapq.merge([3, 1], [4, 2], key=lambda x: -x))",
+  "_setup": "import heapq\n",
+  "kw": "heapq.merge:key"
+ },
+ {
+  "id": "kwdecl_heapq_merge__reverse",
+  "expr": "list(heapq.merge([3, 1], [4, 2], reverse=True))",
+  "_setup": "import heapq\n",
+  "kw": "heapq.merge:reverse"
+ },
+ {
+  "id": "kwdecl_itertools_repeat__times",
+  "expr": "list(itertools.repeat('a', times=2))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.repeat:times"
+ },
+ {
+  "id": "kwdecl_itertools_count__start",
+  "expr": "list(itertools.islice(itertools.count(start=5), 2))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.count:start"
+ },
+ {
+  "id": "kwdecl_itertools_count__step",
+  "expr": "list(itertools.islice(itertools.count(step=3), 3))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.count:step"
+ },
+ {
+  "id": "kwdecl_itertools_zip_longest__fillvalue",
+  "expr": "list(itertools.zip_longest([1, 2], [3], fillvalue=0))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.zip_longest:fillvalue"
+ },
+ {
+  "id": "kwdecl_itertools_accumulate__func",
+  "expr": "list(itertools.accumulate([1, 2, 3], func=operator.mul))",
+  "_setup": "import itertools, operator\n",
+  "kw": "itertools.accumulate:func"
+ },
+ {
+  "id": "kwdecl_itertools_accumulate__initial",
+  "expr": "list(itertools.accumulate([1, 2], initial=10))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.accumulate:initial"
+ },
+ {
+  "id": "kwdecl_itertools_product__repeat",
+  "expr": "list(itertools.product('ab', repeat=2))",
+  "_setup": "import itertools\n",
+  "kw": "itertools.product:repeat"
+ },
+ {
+  "id": "kwdecl_itertools_groupby__key",
+  "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
+  "expr": "[(k, list(g)) for k, g in itertools.groupby([1, 2, 3, 4], key=lambda x: x // 3)]",
+  "_setup": "import itertools\n",
+  "kw": "itertools.groupby:key"
+ },
+ {
+  "id": "kwdecl_json_dumps__ensure_ascii",
+  "expr": "json.dumps({'k': 'é😀', 'a': [1, 2.5, None, True], 'b': {}}, ensure_ascii=False)",
+  "_setup": "import json\n",
+  "kw": "json.dumps:ensure_ascii"
+ },
+ {
+  "id": "kwdecl_extra_7",
+  "expr": "json.dumps({'k': 'é😀', 'a': [1, 2.5, None, True], 'b': {}})",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_extra_8",
+  "expr": "json.dumps(['\\x7f\\x00\\u2028', 'tab\\there', 'q\"b\\\\'])",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_extra_9",
+  "expr": "json.dumps(['\\x7f\\x00\\u2028', 'tab\\there'], ensure_ascii=False)",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_json_dumps__indent",
+  "expr": "json.dumps({'k': 'é😀', 'a': [1, 2.5, None, True], 'b': {}}, indent=2)",
+  "_setup": "import json\n",
+  "kw": "json.dumps:indent"
+ },
+ {
+  "id": "kwdecl_extra_10",
+  "expr": "[json.dumps({'k': 'é😀', 'a': [1, 2.5, None, True], 'b': {}}, indent=0), json.dumps([], indent=0), json.dumps({}, indent=3)]",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_extra_11",
+  "expr": "[json.dumps({'k': 'é😀', 'a': [1, 2.5, None, True], 'b': {}}, indent='\\t'), json.dumps([1, [2]], indent=None), json.dumps([1, [2]], indent=-1)]",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_json_dumps__separators",
+  "expr": "[json.dumps({'a': 1, 'b': [1, 2]}, separators=(',', ':')), json.dumps({'a': 1, 'b': 2}, separators=(',', ': ')), json.dumps({'a': [1]}, separators=(';', '='))]",
+  "_setup": "import json\n",
+  "kw": "json.dumps:separators"
+ },
+ {
+  "id": "kwdecl_extra_12",
+  "expr": "json.dumps({'a': [1, 2]}, indent=1, separators=(' ,', ' : '))",
+  "_setup": "import json\n"
+ },
+ {
+  "id": "kwdecl_extra_13",
+  "expr": "[_probe(lambda: json.dumps([1], separators=(',',))), _probe(lambda: json.dumps([1], separators=(',', 1))), _probe(lambda: json.dumps([1], indent=2.0))]",
+  "_setup": "import json\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "kwdecl_json_dumps__sort_keys",
+  "expr": "json.dumps({'b': 1, 'a': {'d': 2, 'c': 3}}, sort_keys=True)",
+  "_setup": "import json\n",
+  "kw": "json.dumps:sort_keys"
+ },
+ {
+  "id": "kwdecl_json_dumps__default",
+  "expr": "json.dumps({'s': {3, 1, 2}}, default=sorted)",
+  "_setup": "import json\n",
+  "kw": "json.dumps:default"
+ },
+ {
+  "id": "kwdecl_json_dumps__cls",
+  "expr": "json.dumps({'s': {2, 1}}, cls=SetEnc)",
+  "_setup": "import json\nclass SetEnc(json.JSONEncoder):\n    def default(self, o):\n        return sorted(o)\n",
+  "kw": "json.dumps:cls"
+ },
+ {
+  "id": "kwdecl_extra_14",
+  "expr": "[json.dumps([1e-07, 1.5, 10**20, -0.0, float('inf'), float('nan')]), _probe(lambda: json.dumps({1}))]",
+  "_setup": "import json\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "kwdecl_json_JSONEncoder__ensure_ascii",
+  "expr": "json.JSONEncoder(ensure_ascii=False).encode(['é'])",
+  "_setup": "import json\n",
+  "kw": "json.JSONEncoder:ensure_ascii"
+ },
+ {
+  "id": "kwdecl_json_JSONEncoder__indent",
+  "expr": "json.JSONEncoder(indent=1).encode({'a': [1]})",
+  "_setup": "import json\n",
+  "kw": "json.JSONEncoder:indent"
+ },
+ {
+  "id": "kwdecl_json_JSONEncoder__sort_keys",
+  "expr": "json.JSONEncoder(sort_keys=True).encode({'b': 1, 'a': 2})",
+  "_setup": "import json\n",
+  "kw": "json.JSONEncoder:sort_keys"
+ },
+ {
+  "id": "kwdecl_json_JSONEncoder__separators",
+  "expr": "json.JSONEncoder(separators=(',', ':')).encode({'a': [1, 2]})",
+  "_setup": "import json\n",
+  "kw": "json.JSONEncoder:separators"
+ },
+ {
+  "id": "kwdecl_json_JSONEncoder__default",
+  "expr": "json.JSONEncoder(default=sorted).encode({'s': {2, 1}})",
+  "_setup": "import json\n",
+  "kw": "json.JSONEncoder:default"
+ },
+ {
+  "id": "kwdecl_random_choices__weights",
+  "expr": "random.choices(['x', 'y', 'z'], weights=[0, 0, 1], k=3)",
+  "_setup": "import random\n",
+  "kw": "random.choices:weights"
+ },
+ {
+  "id": "kwdecl_random_choices__k",
+  "expr": "len(random.choices([1, 2], k=4))",
+  "_setup": "import random\n",
+  "kw": "random.choices:k"
+ }
+]

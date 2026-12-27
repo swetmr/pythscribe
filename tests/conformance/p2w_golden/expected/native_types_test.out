@@ -1,0 +1,11 @@
+i32 sum: 13
+i32 diff: 7
+i32 prod: 30
+i32 quot: 3
+i32 rem: 1
+f64 sum: 13.5
+f64 diff: 7.5
+f64 prod: 31.5
+f64 quot: 3.5
+i32 loop sum: 4950
+f64 loop sum: 15.0

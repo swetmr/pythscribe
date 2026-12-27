@@ -5,6 +5,8 @@
 // JS strings; this file checks behavior).
 
 import { test } from "node:test";
+import { __pyMarkKw as __mk } from "../../../runtime/src/runtime.js";
+import { spawnSync as spawnSyncOwn } from "node:child_process";
 import assert from "node:assert/strict";
 
 import {
@@ -118,7 +120,9 @@ test("pyPop on dict with no default raises KeyError", () => {
 test("pyDictGet returns value if present, else default", () => {
     assert.equal(pyDictGet({ a: 1 }, "a", 99), 1);
     assert.equal(pyDictGet({ a: 1 }, "b", 99), 99);
-    assert.equal(pyDictGet({ a: 1 }, "b"), undefined);
+    // #490s r1 (ad13ed20): dict.get binds CPython's `get(key, default=None, /)`,
+    // so a missing key with no default is Python None, i.e. `null`, not `undefined`.
+    assert.equal(pyDictGet({ a: 1 }, "b"), null);
 });
 
 test("pyDictGet dispatches to .get() on Map/FormData/URLSearchParams (B-038)", () => {
@@ -135,8 +139,15 @@ test("pyDictGet dispatches to .get() on Map/FormData/URLSearchParams (B-038)", (
     assert.equal(pyDictGet({ get: 5 }, "get"), 5);
 });
 
-test("pyDictGet on null receiver returns default (defensive)", () => {
-    assert.equal(pyDictGet(null, "k", 0), 0);
+test("pyDictGet on a None receiver raises CPython's AttributeError", () => {
+    // #490s R-A (fd86d47f; plans/PLAN_490_silent.md "r1", (a): None → AttributeError): `None.get(k, d)` is an
+    // AttributeError in CPython; the old "defensive" default was a silent wrong
+    // value. Optional chains (`a?.get(k)`) are guarded by the codegen
+    // (`__optrecv == null ? undefined : ...`) and never reach the helper with None.
+    for (const recv of [null, undefined]) {
+        assert.throws(() => pyDictGet(recv, "k", 0),
+            (e) => e.name === "AttributeError" && e.message === "'NoneType' object has no attribute 'get'");
+    }
 });
 
 test("pyDictSetdefault sets only when missing", () => {
@@ -239,8 +250,15 @@ test("pyStrIstitle detects title case", () => {
 test("pyListSort sorts with optional key/reverse", () => {
     const xs = [3, 1, 2]; pyListSort(xs); assert.deepEqual(xs, [1, 2, 3]);
     const ys = [{ n: 3 }, { n: 1 }];
-    pyListSort(ys, { key: o => o.n });
+    // Keywords travel as the MARKED carrier (#483 R1.2, 58ca5006: the codegen
+    // always emits `__pyMarkKw({..})`); `list.sort` is keyword-only.
+    pyListSort(ys, __mk({ key: o => o.n }));
     assert.deepEqual(ys, [{ n: 1 }, { n: 3 }]);
+    pyListSort(ys, __mk({ key: o => o.n, reverse: true }));
+    assert.deepEqual(ys, [{ n: 3 }, { n: 1 }]);
+    // An UNMARKED trailing object is a positional argument, as in CPython
+    // (`[].sort(f)` is a TypeError), never sniffed as keywords by shape.
+    assert.throws(() => pyListSort(ys, { key: o => o.n }), (e) => e.name === "TypeError");
 });
 
 test("pyDictPopitem removes last-inserted", () => {
@@ -355,15 +373,15 @@ test("pyUpdate forwards a no-arg call to a custom receiver's own update", () => 
 // (positional call / `enumerate(xs, 1)`) or an options object (keyword call
 // / `enumerate(xs, start=1)`).
 test("pyEnumerate: bare positional start (positional-call shape)", () => {
-    assert.deepEqual(pyEnumerate(["a", "b"], 1), [[1, "a"], [2, "b"]]);
+    assert.deepEqual([...pyEnumerate(["a", "b"], 1)], [[1, "a"], [2, "b"]]); // 609a: a lazy enumerate object
 });
 
 test("pyEnumerate: default start is 0", () => {
-    assert.deepEqual(pyEnumerate(["a", "b"]), [[0, "a"], [1, "b"]]);
+    assert.deepEqual([...pyEnumerate(["a", "b"])], [[0, "a"], [1, "b"]]);
 });
 
 test("pyEnumerate: keyword start (options-object shape from kwarg codegen)", () => {
-    assert.deepEqual(pyEnumerate(["a", "b"], { start: 1 }), [[1, "a"], [2, "b"]]);
+    assert.deepEqual([...pyEnumerate(["a", "b"], __mk({ start: 1 }))], [[1, "a"], [2, "b"]]);
 });
 
 // ---------------------------------------------------------------------------
@@ -404,9 +422,9 @@ test("#88 pyMin/pyMax: iterable form, scalar form, key=, default=", () => {
     assert.equal(pyMax([3, 1, 2]), 3);
     assert.equal(pyMin(3, 1, 2), 1);
     assert.equal(pyMax("hello"), "o");
-    assert.equal(pyMin(["aaa", "b", "cc"], { key: (s) => s.length }), "b");
-    assert.equal(pyMax(["aaa", "b", "cc"], { key: (s) => s.length }), "aaa");
-    assert.equal(pyMin([], { default: 5 }), 5);
+    assert.equal(pyMin(["aaa", "b", "cc"], __mk({ key: (s) => s.length })), "b");
+    assert.equal(pyMax(["aaa", "b", "cc"], __mk({ key: (s) => s.length })), "aaa");
+    assert.equal(pyMin([], __mk({ default: 5 })), 5);
     assert.throws(() => pyMin([]), /min\(\) iterable argument is empty/);
 });
 
@@ -511,14 +529,22 @@ test("#83 pySetItem: shape dispatch (list index semantics / Map set / plain assi
 });
 
 test("#83 pyDictKeys/pyDictValues/pyDictItems: both shapes; items are tuples", async () => {
-    const { pyDictKeys, pyDictValues, pyDictItems, PyDict } = await import("./runtime.js");
-    assert.deepEqual(pyDictKeys({ a: 1, b: 2 }), ["a", "b"]);
-    assert.deepEqual(pyDictValues({ a: 1, b: 2 }), [1, 2]);
+    const { pyDictKeys, pyDictValues, pyDictItems, PyDict, __PY_DICTVIEW } = await import("./runtime.js");
+    // A.11 batch-2 r1 P1: a view carries its brand as an own SYMBOL property
+    // (`__PY_DICTVIEW`), which deepEqual sees — compare the ELEMENTS (spread),
+    // and pin the brand itself.
+    assert.deepEqual([...pyDictKeys({ a: 1, b: 2 })], ["a", "b"]);
+    assert.equal(pyDictKeys({ a: 1 })[__PY_DICTVIEW], "dict_keys");
+    assert.deepEqual([...pyDictValues({ a: 1, b: 2 })], [1, 2]);
+    assert.equal(pyDictValues({ a: 1 })[__PY_DICTVIEW], "dict_values");
+    assert.deepEqual(Object.keys(pyDictKeys({ a: 1, b: 2 })), ["0", "1"]); // invisible to Object.keys / for-in / JSON
+    assert.equal(JSON.stringify(pyDictKeys({ a: 1 })), '["a"]');
     const d = new PyDict([[1, "x"]]);
-    assert.deepEqual(pyDictKeys(d), [1]);
-    assert.deepEqual(pyDictValues(d), ["x"]);
+    assert.deepEqual([...pyDictKeys(d)], [1]);
+    assert.deepEqual([...pyDictValues(d)], ["x"]);
     const items = pyDictItems(d);
-    assert.deepEqual(items, [[1, "x"]]);
+    assert.equal(items[__PY_DICTVIEW], "dict_items");
+    assert.deepEqual([...items], [[1, "x"]]);
     assert.equal(items[0].__pytuple__, true); // repr(d.items()) shows (k, v)
     assert.equal(pyDictItems({ a: 1 })[0].__pytuple__, true);
 });
@@ -570,7 +596,7 @@ test("#83 pyPop/pyDictSetdefault/pyDictPopitem/pyCopy/pyUpdate: Map-backed shape
     assert.ok(cp instanceof PyDict);
     cp.set(7, "new");
     assert.equal(d.has(7), false);
-    pyUpdate(d, new PyDict([[5, "e"]]), { s: 1 });
+    pyUpdate(d, new PyDict([[5, "e"]]), __mk({ s: 1 })); // keywords = the marked carrier (#483)
     assert.deepEqual([...d.keys()], [2, 5, "s"]);
     const plainTarget = {};
     pyUpdate(plainTarget, new PyDict([["k", "v"]]));
@@ -608,12 +634,12 @@ test("pythonic-checks pyZip: one-shot; zip() empty; 3+ iterables", async () => {
 
 test("pythonic-checks pyZip: strict=True raises CPython's ValueError", async () => {
     const { pyZip } = await import("./runtime.js");
-    assert.deepEqual([...pyZip([1, 2], "ab", { strict: true })], [[1, "a"], [2, "b"]]);
-    assert.throws(() => [...pyZip([1, 2], [1], { strict: true })],
+    assert.deepEqual([...pyZip([1, 2], "ab", __mk({ strict: true }))], [[1, "a"], [2, "b"]]);
+    assert.throws(() => [...pyZip([1, 2], [1], __mk({ strict: true }))],
         (e) => e.name === "ValueError" && e.message === "zip() argument 2 is shorter than argument 1");
-    assert.throws(() => [...pyZip([1], [1, 2], { strict: true })],
+    assert.throws(() => [...pyZip([1], [1, 2], __mk({ strict: true }))],
         (e) => e.name === "ValueError" && e.message === "zip() argument 2 is longer than argument 1");
-    assert.throws(() => [...pyZip([1, 2], [1, 2], [1], { strict: true })],
+    assert.throws(() => [...pyZip([1, 2], [1, 2], [1], __mk({ strict: true }))],
         (e) => e.name === "ValueError" && e.message === "zip() argument 3 is shorter than arguments 1-2");
 });
 
@@ -677,9 +703,19 @@ test("SEC-7 pyUpdate: a JSON payload's __proto__ key cannot reparent the dict", 
     const d2 = {};
     pyUpdate(d2, new Map([["__proto__", { isAdmin: true }]]));
     assertProtoSafe(d2);
-    // normal merges still behave
+    // the keyword path (`d.update(**payload)`): the marked carrier built by
+    // __pyKw from a JSON payload, merged through the write authority
+    const { __pyKw, PyDict } = await import("./runtime.js");
+    const d4 = {};
+    pyUpdate(d4, __pyKw(attackerPayload()));
+    assertProtoSafe(d4);
+    const d5 = new PyDict();
+    pyUpdate(d5, __pyKw(attackerPayload()));
+    assert.deepEqual([...d5.keys()], ["__proto__"]);
+    assert.strictEqual(d5.isAdmin, undefined);
+    // normal merges still behave (positional + keywords, #483 marked carrier)
     const d3 = { a: 1 };
-    pyUpdate(d3, { b: 2 }, { c: 3 });
+    pyUpdate(d3, { b: 2 }, __mk({ c: 3 }));
     assert.deepEqual(d3, { a: 1, b: 2, c: 3 });
 });
 
@@ -755,13 +791,13 @@ test("SEC-11 pyRange fails fast on a length no JS array could hold", async () =>
 
 test("SEC-11 pyRange guards do not regress ordinary ranges", async () => {
     const { pyRange } = await import("./runtime.js");
-    assert.deepEqual(pyRange(5), [0, 1, 2, 3, 4]);
-    assert.deepEqual(pyRange(2, 7), [2, 3, 4, 5, 6]);
-    assert.deepEqual(pyRange(0, 10, 2), [0, 2, 4, 6, 8]);
-    assert.deepEqual(pyRange(10, 0, -2), [10, 8, 6, 4, 2]);
-    assert.deepEqual(pyRange(0), []);
-    assert.deepEqual(pyRange(true), [0]); // bool ⊆ int
-    assert.deepEqual(pyRange(5, 0), []);  // empty, not an error
+    assert.deepEqual([...pyRange(5)], [0, 1, 2, 3, 4]);
+    assert.deepEqual([...pyRange(2, 7)], [2, 3, 4, 5, 6]);
+    assert.deepEqual([...pyRange(0, 10, 2)], [0, 2, 4, 6, 8]);
+    assert.deepEqual([...pyRange(10, 0, -2)], [10, 8, 6, 4, 2]);
+    assert.deepEqual([...pyRange(0)], []);
+    assert.deepEqual([...pyRange(true)], [0]); // bool ⊆ int
+    assert.deepEqual([...pyRange(5, 0)], []);  // empty, not an error
 });
 
 // ── SEC-8 (CWE-116) cookie delimiter injection ────────────────────────────
@@ -890,27 +926,35 @@ test("F7 pyGetItem: valid indices and hashable dict keys are unaffected", async 
 // ── Round-2 review fixes (R1/R3/R4/R5/R7/R8 + __pyRangeArgs) ────────────────
 test("R1 __pyDictWrite: a coercible key whose string form is __proto__ is data", async () => {
     const { __pyDictWrite, pyUpdate } = await import("./runtime.js");
+    // A.11 K1 (r1): a plain-object dict holds str keys ONLY -- a non-str key
+    // (a boxed String, an object with Symbol.toPrimitive, an int) is REFUSED
+    // before any coercion (it used to be stringified: a silent wrong key), so
+    // it can neither store a wrong key nor reach the __proto__ setter.
+    const refused = (fn) => assert.throws(fn, (e) => e.name === "NotImplementedError");
     const o = {};
-    __pyDictWrite(o, new String("__proto__"), { isAdmin: true });
-    assert.ok(Object.prototype.hasOwnProperty.call(o, "__proto__"), "own data key created");
+    refused(() => __pyDictWrite(o, new String("__proto__"), { isAdmin: true }));
     assert.equal(o.isAdmin, undefined, "prototype NOT reparented");
-    // via pyUpdate from a Map with a boxed-String key
+    assert.equal(Object.keys(o).length, 0, "nothing stored");
     const d = {};
-    pyUpdate(d, new Map([[new String("__proto__"), { isAdmin: true }]]));
-    assert.ok(Object.prototype.hasOwnProperty.call(d, "__proto__"));
+    refused(() => pyUpdate(d, new Map([[new String("__proto__"), { isAdmin: true }]])));
     assert.equal(d.isAdmin, undefined);
-    // ordinary keys unaffected
+    // the str "__proto__" key is DATA (the SEC-7 arm)
+    const p = {};
+    __pyDictWrite(p, "__proto__", { isAdmin: true });
+    assert.ok(Object.prototype.hasOwnProperty.call(p, "__proto__"), "own data key created");
+    assert.equal(p.isAdmin, undefined, "prototype NOT reparented");
+    // ordinary str keys unaffected; an int key is refused (never "5")
     const e = {};
-    __pyDictWrite(e, "x", 1); __pyDictWrite(e, 5, 2);
-    assert.equal(e.x, 1); assert.equal(e[5], 2);
-    // R1 (delta): a Symbol.toPrimitive that returns "__proto__" only on its
-    // SECOND call must not slip through — `o[pk]` writes the already-coerced key.
+    __pyDictWrite(e, "x", 1);
+    assert.equal(e.x, 1);
+    refused(() => __pyDictWrite(e, 5, 2));
+    assert.equal(e[5], undefined);
     let n = 0;
     const k = { [Symbol.toPrimitive]() { return ++n === 1 ? "safe" : "__proto__"; } };
     const g = {};
-    __pyDictWrite(g, k, { isAdmin: true });
+    refused(() => __pyDictWrite(g, k, { isAdmin: true }));
     assert.equal(g.isAdmin, undefined, "double-coerce must not reparent the prototype");
-    assert.ok(Object.prototype.hasOwnProperty.call(g, "safe"), "the effective key is stored as data");
+    assert.equal(n, 0, "a refused key is never coerced");
 });
 
 test("R4 pyRange: coercible non-number bounds raise TypeError", async () => {
@@ -923,7 +967,7 @@ test("R4 pyRange: coercible non-number bounds raise TypeError", async () => {
 test("R3 pyRange: BigInt bounds hit the oversized-result guard", async () => {
     const { pyRange } = await import("./runtime.js");
     assert.throws(() => pyRange(10n ** 100n), (e) => e.name === "OverflowError");
-    assert.deepEqual(pyRange(3n), [0n, 1n, 2n]); // small bigint range materializes
+    assert.deepEqual([...pyRange(3n)], [0n, 1n, 2n]); // small bigint range materializes
 });
 
 test("R5 pyRange: near-2**53 Number ranges terminate (no non-progress hang)", async () => {
@@ -970,16 +1014,16 @@ test("R2 __pyRangeIter: shared lazy iterator — same guards, bool/bigint/2**53-
 
 test("pyRange guards do not regress ordinary ranges (post round-2)", async () => {
     const { pyRange } = await import("./runtime.js");
-    assert.deepEqual(pyRange(5), [0, 1, 2, 3, 4]);
-    assert.deepEqual(pyRange(2, 10, 2), [2, 4, 6, 8]);
-    assert.deepEqual(pyRange(10, 0, -1), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    assert.deepEqual(pyRange(0, -5), []);
+    assert.deepEqual([...pyRange(5)], [0, 1, 2, 3, 4]);
+    assert.deepEqual([...pyRange(2, 10, 2)], [2, 4, 6, 8]);
+    assert.deepEqual([...pyRange(10, 0, -1)], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    assert.deepEqual([...pyRange(0, -5)], []);
     assert.throws(() => pyRange(0, 10, 0), (e) => e.name === "ValueError");
     assert.throws(() => pyRange(Infinity), (e) => e.name === "TypeError");
 });
 
 // ── Round-4 delta fixes ────────────────────────────────────────────────────
-test("delta: every plain-dict op coerces the key EXACTLY ONCE", async () => {
+test("delta: no plain-dict op coerces a non-str key more than once (A.11 K1 r3: never)", async () => {
     const { pyDictGet, pyDictSetdefault, pyPop, pyContains } = await import("./runtime.js");
     const { __pyDictWrite } = await import("./runtime.js");
     // A Symbol.toPrimitive key that changes value across coercions would make a
@@ -989,17 +1033,28 @@ test("delta: every plain-dict op coerces the key EXACTLY ONCE", async () => {
         const k = { [Symbol.toPrimitive]() { c++; return "kk"; } };
         return { k, count: () => c };
     };
+    // A.11 K1 r3 (B-r2-4): THE plain-dict key authority (__pyPlainKey) never
+    // coerces -- a non-str key is ABSENT on every read (the default / False)
+    // and refused on the write (setdefault's insert) -- so the coerce-once
+    // invariant holds with ZERO coercions, and a key whose string form names a
+    // present slot ("kk") never reaches it.
+    const refusedW = (fn) => assert.throws(fn, (e) => e.name === "NotImplementedError");
     for (const [name, op] of [
-        ["pyDictGet", (o, k) => pyDictGet(o, k, null)],
-        ["pyDictSetdefault", (o, k) => pyDictSetdefault(o, k, 1)],
-        ["pyPop", (o, k) => pyPop(o, k, null)],
-        ["pyContains", (o, k) => pyContains(o, k)],
-        ["__pyDictWrite", (o, k) => __pyDictWrite(o, k, 1)],
+        ["pyDictGet", (o, k) => assert.equal(pyDictGet(o, k, null), null)],
+        ["pyDictSetdefault", (o, k) => refusedW(() => pyDictSetdefault(o, k, 1))],
+        ["pyPop", (o, k) => assert.equal(pyPop(o, k, null), null)],
+        ["pyContains", (o, k) => assert.equal(pyContains(o, k), false)],
     ]) {
         const key = makeKey();
-        op({}, key.k);
-        assert.equal(key.count(), 1, `${name} must coerce the key exactly once (got ${key.count()})`);
+        const o = { kk: 5 };
+        op(o, key.k);
+        assert.equal(key.count(), 0, `${name} must not coerce a non-str key (got ${key.count()})`);
+        assert.deepEqual(o, { kk: 5 }, `${name} must leave the dict untouched`);
     }
+    // A.11 K1 (r1): the WRITE primitive refuses a non-str key before coercing it.
+    const key = makeKey();
+    assert.throws(() => __pyDictWrite({}, key.k, 1), (e) => e.name === "NotImplementedError");
+    assert.equal(key.count(), 0, "__pyDictWrite must not coerce a refused key");
 });
 
 test("delta: setdefault with a re-coercing __proto__ key cannot pollute", async () => {
@@ -1007,9 +1062,12 @@ test("delta: setdefault with a re-coercing __proto__ key cannot pollute", async 
     let n = 0;
     const k = { [Symbol.toPrimitive]() { return ++n === 1 ? "safe" : "__proto__"; } };
     const d = {};
-    pyDictSetdefault(d, k, 7);
+    // A.11 K1 r3: a non-str key is refused by THE write primitive (no
+    // coercion at all), so nothing is stored and nothing can be polluted.
+    assert.throws(() => pyDictSetdefault(d, k, 7), (e) => e.name === "NotImplementedError");
     assert.equal(d.isAdmin, undefined, "prototype must not be reparented");
-    assert.ok(Object.prototype.hasOwnProperty.call(d, "safe"), "the single coerced key is stored as data");
+    assert.equal(n, 0, "the refused key is never coerced");
+    assert.ok(!Object.prototype.hasOwnProperty.call(d, "safe"), "nothing stored under a coerced key");
     assert.ok(!Object.prototype.hasOwnProperty.call(d, "__proto__"), "no __proto__ key");
 });
 
@@ -1027,9 +1085,9 @@ test("delta: tuple OUT-OF-RANGE message says 'tuple', not 'list'", async () => {
 
 test("delta: pyRange yields exact BigInt beyond 2**53 (no duplicates)", async () => {
     const { pyRange } = await import("./runtime.js");
-    assert.deepEqual(pyRange(9007199254740992, 9007199254740994).map(String),
+    assert.deepEqual([...pyRange(9007199254740992, 9007199254740994)].map(String),
         ["9007199254740992", "9007199254740993"]);
-    assert.deepEqual(pyRange(3), [0, 1, 2]); // small stays Number
+    assert.deepEqual([...pyRange(3)], [0, 1, 2]); // small stays Number
 });
 
 // ── delta4 fixes ────────────────────────────────────────────────────────────
@@ -1053,9 +1111,10 @@ function evilKey(first, rest) {
     return { [Symbol.toPrimitive]() { return calls++ === 0 ? first : rest; } };
 }
 
-test("delta4: pyGetItem coerces the key exactly once (read cannot hit the wrong slot)", () => {
+test("delta4: pyGetItem never coerces a non-str key (read cannot hit ANY slot; A.11 K1 r3)", () => {
     const obj = { safe: 7, other: 9 };
-    assert.equal(d4GetItem(obj, evilKey("safe", "other")), 7);
+    assert.throws(() => d4GetItem(obj, evilKey("safe", "other")), (e) => e.name === "KeyError");
+    assert.equal(d4GetItem(obj, "safe"), 7);
 });
 
 test("delta4: pyGetItem KeyError decided on the SAME coercion as the read", () => {
@@ -1066,19 +1125,24 @@ test("delta4: pyGetItem KeyError decided on the SAME coercion as the read", () =
 });
 
 test("delta4: pyDelItem coerces the key exactly once (delete cannot remove the wrong key)", () => {
+    // A.11 K1 r3: a non-str key is absent -- KeyError, nothing removed.
     const obj = { safe: 7, other: 9 };
-    d4DelItem(obj, evilKey("safe", "other"));
+    assert.throws(() => d4DelItem(obj, evilKey("safe", "other")), (e) => e.name === "KeyError");
+    assert.deepEqual(Object.keys(obj), ["safe", "other"]);
+    d4DelItem(obj, "safe");
     assert.deepEqual(Object.keys(obj), ["other"]);
-    assert.equal(obj.other, 9);
 });
 
 test("delta4: __pyPropKey passes a Symbol.toPrimitive->Symbol through (native ToPropertyKey), not throw", () => {
     const s = Symbol("k");
     const key = { [Symbol.toPrimitive]() { return s; } };
     assert.equal(d4PropKey(key), s);
-    // and it still coerces exactly once for the whole get/set path
+    // A.11 K1 r3: __pyPropKey is the PyDict -> JS sink coercion only; a plain
+    // dict's READ never coerces a Python key -- the object key is absent, the
+    // genuine Symbol key is found.
     const obj = { [s]: 42 };
-    assert.equal(d4GetItem(obj, key), 42);
+    assert.throws(() => d4GetItem(obj, key), (e) => e.name === "KeyError");
+    assert.equal(d4GetItem(obj, s), 42);
 });
 
 test("delta4: pyDictMerge preserves Symbol-keyed entries (Reflect-own-keys walk)", () => {
@@ -1116,12 +1180,12 @@ test("delta4: range with SAFE endpoints but UNSAFE interior arithmetic yields ex
 
 test("delta4: safe-span ranges still take the Number fast path", () => {
     const xs = d4Range(0, 5, 1);
-    assert.deepEqual(xs, [0, 1, 2, 3, 4]);
+    assert.deepEqual([...xs], [0, 1, 2, 3, 4]); // elements (the range brand is a symbol)
     assert.ok(xs.every((v) => typeof v === "number"));
     // endpoints near the safe boundary with a TINY span stay Numbers too
     const near = d4Range(9007199254740980, 9007199254740991, 3);
     assert.ok(near.every((v) => typeof v === "number"));
-    assert.deepEqual(near, [9007199254740980, 9007199254740983, 9007199254740986, 9007199254740989]);
+    assert.deepEqual([...near], [9007199254740980, 9007199254740983, 9007199254740986, 9007199254740989]);
 });
 
 // ── delta4 round-6: Symbol keys uniform across ALL dict ops ────────────────
@@ -1150,8 +1214,8 @@ test("r6: len/bool/keys/values/items see Symbol-keyed entries", () => {
     const d = { a: 1, [sym]: 2 };
     assert.equal(r6Len(d), 2);
     assert.equal(r6Bool({ [sym]: 1 }), true);
-    assert.deepEqual(r6Keys(d), ["a", sym]);
-    assert.deepEqual(r6Values(d), [1, 2]);
+    assert.deepEqual([...r6Keys(d)], ["a", sym]); // spread: the view brand (P1, own symbol) is not an element
+    assert.deepEqual([...r6Values(d)], [1, 2]);
     const items = r6Items(d);
     assert.deepEqual(items.map((p) => p[0]), ["a", sym]);
     assert.deepEqual(items.map((p) => p[1]), [1, 2]);
@@ -1228,9 +1292,13 @@ test("r7: **spread of a Map-backed dict with a non-string key raises TypeError",
 
 test("r7: dict(**m) with a Symbol key raises TypeError; string kwargs still work", () => {
     const sym = Symbol("s");
-    assert.throws(() => r7DictF(null, { a: 1, [sym]: 2 }),
+    // (an absent positional is `undefined`; `null` is Python None, which `dict(None, a=1)` refuses first:
+    // Objects/dictobject.c dict_update_arg -> PyObject_GetIter, sweep18b A16)
+    assert.throws(() => r7DictF(undefined, { a: 1, [sym]: 2 }),
         (e) => e.name === "TypeError" && /keywords must be strings/.test(e.message));
-    const d = r7DictF(null, { a: 1 });
+    assert.throws(() => r7DictF(null, { a: 1 }),
+        (e) => e.name === "TypeError" && /'NoneType' object is not iterable/.test(e.message));
+    const d = r7DictF(undefined, { a: 1 });
     assert.equal(d.a ?? d.get?.("a"), 1);
 });
 
@@ -1264,9 +1332,71 @@ test("pySliceOf: CPython arg forms + pyGetItem dispatch", async () => {
     assert.throws(() => pySliceOf(1, 2, 3, 4), /at most 3 arguments/);
 });
 
-test("pyGetItem: slice key on a dict is unhashable, like CPython", async () => {
+test("pyGetItem: slice key on a dict is a HASHABLE key (CPython >= 3.12) — KeyError when absent", async () => {
+    // A.11 R11: slices became hashable in CPython 3.12 (`{}[:]` → KeyError
+    // slice(None, None, None); `d[:] = {}` stores under the slice). The pinned
+    // oracle is 3.14, so the pre-3.12 `unhashable type: 'slice'` pin is retired.
     const { pySliceOf, pyGetItem } = await import("./runtime.js");
-    assert.throws(() => pyGetItem({ a: 1 }, pySliceOf(1, 3)), /unhashable type: 'slice'/);
+    assert.throws(() => pyGetItem({ a: 1 }, pySliceOf(1, 3)), (e) => e.name === "KeyError");
+});
+
+test("B6: slice keys hash by (start, stop, step) VALUE in dicts and sets (3.12+)", async () => {
+    // A.11 batch-2 r1 B6: `d[1:2] = 5; d[1:2] = 6` is ONE key (CPython len 1,
+    // d[1:2] == 6); identity-keyed slices gave len 2 and a KeyError on read.
+    const { PyDict, PySet, pySliceOf, pySetSlice, pySlice, pyLen } = await import("./runtime.js");
+    const d = new PyDict();
+    pySetSlice(d, 1, 2, null, 5);
+    pySetSlice(d, 1, 2, null, 6);
+    assert.equal(pyLen(d), 1);
+    assert.equal(pySlice(d, 1, 2, null), 6);
+    assert.equal([...d.keys()][0].__pyslice__, true); // keys() hands back the slice object
+    const s = new PySet([pySliceOf(1, 2), pySliceOf(1, 2), pySliceOf(3, 4)]);
+    assert.equal(s.size, 2);
+    assert.equal(s.has(pySliceOf(1, 2, null)), true);
+    assert.throws(() => d.set(pySliceOf([1], 2), 0), (e) => e.name === "TypeError" && /unhashable type: 'list'/.test(e.message));
+});
+
+test("B1: __pyExcIsBaseOnly — the `except Exception` predicate", async () => {
+    const { __pyExcIsBaseOnly, GeneratorExit, BaseException, Exception, KeyError, StopIteration } = await import("./runtime.js");
+    class MyExit extends BaseException { }
+    assert.equal(__pyExcIsBaseOnly(new GeneratorExit()), true);
+    assert.equal(__pyExcIsBaseOnly(new MyExit()), true);
+    assert.equal(__pyExcIsBaseOnly(new Exception("x")), false);
+    assert.equal(__pyExcIsBaseOnly(new KeyError("k")), false);
+    assert.equal(__pyExcIsBaseOnly(new StopIteration()), false);
+    assert.equal(__pyExcIsBaseOnly(new TypeError("native")), false); // native JS errors are Exceptions
+    assert.equal(__pyExcIsBaseOnly(Object.assign(new Error("tagged"), { name: "GeneratorExit" })), true); // inline name-tagged shape
+    assert.equal(__pyExcIsBaseOnly(Object.assign(new Error("tagged"), { name: "KeyError" })), false);
+});
+
+test("B2/S2: __pyYieldFrom resolves the delegate through the iteration protocol, never a user `.next`", async () => {
+    const { __pyYieldFrom } = await import("./runtime.js");
+    const { __pyClass, PyObject } = await import("../../../runtime/src/classes.js"); // the compiled-class model (no shim here)
+    class Queue extends PyObject {
+        __init__(ids) { this.ids = ids; }
+        __iter__() { return this.ids[Symbol.iterator](); }
+        next() { return "user-next"; }
+    }
+    __pyClass(Queue, [PyObject]);
+    const q = new Queue(); q.__init__([1, 2, 3]);
+    function* deleg(x) { return yield* __pyYieldFrom(x); }
+    assert.deepEqual([...deleg(q)], [1, 2, 3]);
+    assert.deepEqual([...deleg([4, 5])], [4, 5]); // S2 native fast path
+    assert.deepEqual([...deleg("ab")], ["a", "b"]);
+    const g = deleg([1, 2]); g.next();
+    assert.throws(() => g.next(7), (e) => e.name === "AttributeError" && /'list_iterator' object has no attribute 'send'/.test(e.message));
+});
+
+test("B3: __pyBytesDecode keeps every U+FEFF under utf-8; utf-8-sig strips exactly one leading BOM", async () => {
+    const { __pyBytesDecode, pyBytesOf } = await import("./operators.js");
+    const { pyStrEncode } = await import("./runtime.js");
+    const bom = [0xef, 0xbb, 0xbf];
+    assert.equal(__pyBytesDecode(pyBytesOf([0x78, ...bom, 0x79]), "utf-8"), "x﻿y");
+    assert.equal(__pyBytesDecode(pyBytesOf([...bom, 0x78]), "utf-8"), "﻿x");
+    assert.equal(__pyBytesDecode(pyBytesOf([...bom, 0x78, ...bom, 0x79]), "utf-8-sig"), "x﻿y");
+    assert.equal(__pyBytesDecode(pyBytesOf([0x78]), "utf_8_sig"), "x");
+    assert.throws(() => __pyBytesDecode(pyBytesOf([0x78]), "utf8-sig"), (e) => e.name === "LookupError");
+    assert.deepEqual([...pyStrEncode("a﻿b", "utf-8-sig")], [...bom, 0x61, ...bom, 0x62]);
 });
 
 test("pyAscii: repr with non-ASCII escaped (CPython forms)", async () => {
@@ -1311,4 +1441,466 @@ test("__pyEffect passes a real cleanup function through and keeps it callable", 
     assert.equal(typeof cleanup, "function");
     cleanup();
     assert.equal(ran, true);
+});
+
+// The creation stamp is written once (CPython `_PyObject_Init`): `own()` of a value that already carries the stamp
+// (a PyDict stamped by its constructor, a class object stamped by `__pyClassOpen`, a keyword carrier) adds nothing
+// and throws nothing. A second private-field add would throw a TypeError that `own()` caught, ~3 us per call. The
+// count is every exception thrown while the operations run, caught ones included (the inspector's pause on all
+// exceptions), in a child process per runtime so the control can install a different stamp before the runtime loads.
+// The operations are the code the compiler emits for `{**a}`, `dict(src)`, `dict(src, q=1)`, keyword calls into
+// `*, c` and `**kw`, tuple builds and a class statement.
+const OWN_STAMPED_CHILD = String.raw`
+import { Session } from "node:inspector";
+import { readFileSync } from "node:fs";
+const [rtUrl, oldOwn] = JSON.parse(process.argv[1]);
+if (oldOwn) { // the control: the stamp block of this runtime, with own() as the line given
+    const src = readFileSync(new URL("./runtime.js", rtUrl), "utf8");
+    // the block is the stamp's maker, an arrow function the install calls once
+    const block = src.match(/\(\) => \{ \/\/ <pyths-made-stamp>[\s\S]*?\}\); \/\/ <\/pyths-made-stamp>/)[0];
+    const own = block.match(/ {8}own\(o\) \{[^\n]*\n/)[0];
+    globalThis[Symbol.for("pyths.made.stamp")] = (0, eval)("(" + block.replace(own, oldOwn + "\n").replace(/\); \/\/ <\/pyths-made-stamp>$/, "") + ")()");
+}
+const R = await import(rtUrl); // the package entry the compiled module imports
+const f = function f(a, b = 1, ...$pykwrest) {
+    const $kw = R.__pyTakeKwArity($pykwrest, "f", ["a", "b"], 1, 2, arguments.length, false);
+    R.__pyNoExtraKw($kw, "f", ["c"]);
+    return R.pyAdd(R.pyAdd(a, b), R.__pyKwPop($kw, "c", "f", 2));
+};
+R.__pyOwnMade(f).__pyparams__ = ["a", "b"]; f.__pykw__ = true; f.__pyndef__ = 1; f.__pykwonly__ = ["c"];
+const h = function h(x, ...$pykwrest) { return R.pyAdd(x, R.pyLen(R.__pyTakeKwArity($pykwrest, "h", ["x"], 1, 1, arguments.length, false))); };
+R.__pyOwnMade(h).__pyparams__ = ["x"]; h.__pykw__ = true; h.__pykwvar__ = true;
+const a = new R.PyDict([["x", 1], [2, "y"]]);
+const ops = {
+    "{**a}": () => R.pyDictMerge(a, R.__pyNewMadeD({ z: 3 })),
+    "dict(src)": () => R.pyDict(a),
+    "dict(src, q=1)": () => R.pyDict(a, R.__pyMarkKw({ q: 1 })),
+    "f(i, c=3)": () => R.__pyCallKw(f, [1], { c: 3 }),
+    "h(i, b=2, c=3) into **kw": () => R.__pyCallKw(h, [1], { b: 2, c: 3 }),
+    "tuple([s, 1])": () => R.pyTupleOf(R.__pyNewMadeL([5, 1])),
+    "(1, len(a))": () => R.pyTuple(1, R.pyLen(a)),
+    "class K: pass": () => {
+        const K = { K: class extends R.PyObject {} }.K;
+        R.__pyClassOpen(K, []);
+        R.__pyOwnMade(K).__name__ = "K";
+        K.__qualname__ = "K";
+        R.__pyClassClose(K);
+        return K;
+    },
+};
+for (const op of Object.values(ops)) op(); // first calls (lazy initialisation) are not counted
+const s = new Session();
+s.connect();
+let n = 0;
+s.on("Debugger.paused", () => { n++; s.post("Debugger.resume"); });
+s.post("Debugger.enable");
+const out = {};
+for (const [name, op] of Object.entries(ops)) {
+    n = 0;
+    s.post("Debugger.setPauseOnExceptions", { state: "all" });
+    for (let i = 0; i < 10; i++) op();
+    s.post("Debugger.setPauseOnExceptions", { state: "none" });
+    out[name] = n;
+}
+console.log(JSON.stringify(out));
+`;
+const OWN_MAIN_LINE = "        own(o) { try { if (Array.isArray(o)) new A(o); else new S(o); } catch { } return o; },";
+function ownStampedThrows(oldOwn) {
+    const rtUrl = new URL("../../../runtime/src/index.js", import.meta.url).href;
+    const r = spawnSyncOwn(process.execPath, ["--input-type=module", "-e", OWN_STAMPED_CHILD, JSON.stringify([rtUrl, oldOwn])],
+        { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout.trim().split("\n").pop());
+}
+
+test("own() of a value stamped already throws nothing: {**a}, dict(src), keyword calls, tuples, class creation", () => {
+    const counts = ownStampedThrows(null);
+    assert.equal(Object.keys(counts).length, 8);
+    for (const [op, n] of Object.entries(counts)) assert.equal(n, 0, `${op}: ${n} exceptions thrown in 10 calls`);
+});
+
+test("own() stamped-value count (control): own() writing without the brand test throws on the stamped paths", () => {
+    const counts = ownStampedThrows(OWN_MAIN_LINE);
+    for (const op of ["{**a}", "dict(src)", "f(i, c=3)", "h(i, b=2, c=3) into **kw", "class K: pass"]) {
+        assert.ok(counts[op] >= 10, `${op}: ${counts[op]} exceptions; the control must see one per call at least`);
+    }
+});
+
+// `hasattr` / `getattr` with a default (Objects/object.c PyObject_GetOptionalAttr): a missing attribute is answered
+// without creating the AttributeError the lookup would discard. Every runtime AttributeError reads its class's
+// `__name__` once when it is constructed, so a counting accessor there counts the constructions.
+test("hasattr / getattr with a default construct no AttributeError for a miss", async () => {
+    const R = await import("../../../runtime/src/index.js");
+    const P = { P: class extends R.PyObject { __init__() { this.a = 1; } } }.P;
+    R.__pyClassOpen(P, []);
+    R.__pyOwnMade(P).__name__ = "P";
+    R.__pyClassClose(P);
+    const receivers = [new P(), R.__pyNewMadeL([1]), "s", 5, null, P];
+    const own = Object.getOwnPropertyDescriptor(R.AttributeError, "__name__");
+    let built = 0;
+    Object.defineProperty(R.AttributeError, "__name__", {
+        configurable: true, get() { built++; return own.value; },
+    });
+    try {
+        for (const o of receivers) {
+            for (let i = 0; i < 100; i++) {
+                assert.equal(R.pyHasattr(o, "no_such_name"), false);
+                assert.equal(R.pyGetattr(o, "no_such_name", 7), 7);
+            }
+        }
+        const missesBuilt = built;
+        // the counter sees a construction (the control: the same probe without a default raises one)
+        assert.throws(() => R.pyGetattr(receivers[0], "no_such_name"), R.AttributeError);
+        assert.equal(built > missesBuilt, true);
+        assert.equal(missesBuilt, 0);
+    } finally {
+        Object.defineProperty(R.AttributeError, "__name__", own);
+    }
+});
+
+// ---- the ownership authority's memory of unstamped objects (`__pyMade`, the stamp block's `unseen` set) ----
+import { __pyMade as __made, pyGetItem as __getItem } from "./runtime.js";
+import { __lincRegisterModule as __regModule } from "../../../runtime/src/linc_table.js";
+import { spawnSync as __spawn } from "node:child_process";
+
+// Every writer that can stamp a value code has already seen: the authority answered "not made" before the stamp
+// (twice, so the answer came from its memory the second time) and answers "made" from then on.
+test("hostread1: a value stamped after the authority saw it answers made (own, inst, mark, module registry)", () => {
+    const ST = globalThis[Symbol.for("pyths.made.stamp")];
+    class Host { constructor() { this.a = 1; } }
+    const values = () => [
+        ["plain object", { a: 1 }], ["array", [1, 2]], ["null-prototype object", Object.create(null)],
+        ["frozen object", Object.freeze({ a: 1 })], ["Proxy", new Proxy({ a: 1 }, {})], ["host class instance", new Host()],
+    ];
+    const writers = {
+        own: (o) => ST.own(o),
+        inst: (o) => ST.inst(o),
+        mark: (o) => ST.mark(o),
+        "module registry": (o) => __regModule(o, "hostread1_probe", {}),
+    };
+    for (const [w, stamp] of Object.entries(writers)) {
+        for (const [name, o] of values()) {
+            if (w === "inst" && Array.isArray(o)) continue; // (the instance family is never written on an array)
+            assert.equal(__made(o), false, `${w} / ${name}: before`);
+            assert.equal(__made(o), false, `${w} / ${name}: before, asked again`);
+            stamp(o);
+            // (`mark` writes the object family's brand, which an array's arm does not read: "not made", as on main)
+            assert.equal(__made(o), !(w === "mark" && Array.isArray(o)), `${w} / ${name}: after the stamp`);
+        }
+    }
+    // the same writers on an object the set remembers and the slot does not (asked about among others until sampled)
+    for (const [w, stamp] of Object.entries(writers)) {
+        for (const [name, o] of values()) {
+            if (w === "inst" && Array.isArray(o)) continue;
+            for (let k = 0; k < 200 && !ST.unseen.has(o); k++) { __made(o); __made({ other: k }); }
+            assert.equal(ST.unseen.has(o), true, `${w} / ${name}: sampled into the set`);
+            __made({ last: 1 });
+            assert.notEqual(ST.memo.last, o, `${w} / ${name}: not the remembered object`);
+            assert.equal(__made(o), false, `${w} / ${name}: before, from the set`);
+            __made({ last: 2 });
+            stamp(o);
+            assert.equal(__made(o), !(w === "mark" && Array.isArray(o)), `${w} / ${name}: after the stamp (set)`);
+        }
+    }
+    // and on the remembered object itself (asked about last)
+    for (const [w, stamp] of Object.entries(writers)) {
+        for (const [name, o] of values()) {
+            if (w === "inst" && Array.isArray(o)) continue;
+            assert.equal(__made(o), false);
+            assert.equal(ST.memo.last, o, `${w} / ${name}: remembered`);
+            stamp(o);
+            assert.equal(__made(o), !(w === "mark" && Array.isArray(o)), `${w} / ${name}: after the stamp (remembered)`);
+        }
+    }
+    // the spare set: a Proxy of an array marked once carries the object brand, which the array arm does not read
+    // (main answers "not made"); marked again, the second write throws and the spare set records it
+    const p = new Proxy([1], {});
+    assert.equal(__made(p), false);
+    ST.mark(p);
+    assert.equal(__made(p), false, "spare row: after the first mark, as main");
+    ST.mark(p);
+    assert.equal(__made(p), true, "spare row: after the second mark");
+});
+
+// The count of brand checks the authority runs: a counting stamp block is installed before the runtime loads (the
+// runtime takes the block already on `globalThis`), and each read path asks about the same host objects again: the
+// same object asked again runs none; objects re-read pass after pass run none once the passes have sampled them into
+// the set; fresh objects read once go into the set at about one in eight (no insertion paid on every first sight).
+// Two object kinds: a null-prototype object is read through the authority (the counts below); an object of prototype
+// Object.prototype whose `constructor` is Object is answered by pyGetItem's plain-object arm, whose answer does not
+// depend on the stamp (a stamped and an unstamped one read the same), so it asks the authority nothing.
+for (const [kind, mk, want] of [
+    ["null prototype", "Object.assign(Object.create(null), { price: p })", { same: 0, alternating: 0, "1000 distinct": 0, "fresh read twice": 1000, "fresh sampled": true }],
+    ["Object.prototype", "({ price: p })", { same: 0, alternating: 0, "1000 distinct": 0, "fresh read twice": 0, "fresh sampled": false }],
+]) test(`hostread1: a host object read again runs no brand check after its first read (${kind})`, () => {
+    const src = `
+        import { readFileSync } from "node:fs";
+        const t = readFileSync(new URL("../../../runtime/src/refused.js", import.meta.url), "utf8");
+        const tag = "pyths-made" + "-stamp"; // (spelled apart: this file carries no stamp block)
+        const i = t.indexOf("() => { // <" + tag + ">"), j = t.indexOf("}); // </" + tag + ">"); // the stamp's maker
+        const real = new Function("return (" + t.slice(i, j) + "})()")();
+        let n = 0;
+        globalThis[Symbol.for("pyths.made.stamp")] = Object.freeze({ ...real, has: (o) => { n++; return real.has(o); } });
+        const R = await import(new URL("./runtime.js", import.meta.url).href);
+        const mk = (p) => ${mk};
+        const one = mk(1), two = mk(2), many = Array.from({ length: 1000 }, (_, k) => mk(k));
+        const out = {};
+        for (const [row, seq] of [["same", [one, one, one, one]], ["alternating", [one, two, one, two]], ["1000 distinct", many]]) {
+            for (let r = 0; r < 150; r++) for (const o of seq) R.pyGetItem(o, "price");
+            n = 0;
+            for (let r = 0; r < 3; r++) for (const o of seq) R.pyGetItem(o, "price");
+            out[row] = n;
+        }
+        // fresh objects read twice in a row: the second read is answered by the remembered object (no brand check)
+        const pairs = Array.from({ length: 1000 }, (_, k) => mk(k));
+        R.pyGetItem(mk(-1), "price");
+        n = 0;
+        for (const o of pairs) { R.pyGetItem(o, "price"); R.pyGetItem(o, "price"); }
+        out["fresh read twice"] = n;
+        const fresh = Array.from({ length: 8000 }, (_, k) => mk(k));
+        for (const o of fresh) R.pyGetItem(o, "price");
+        const inSet = fresh.filter((o) => real.unseen.has(o)).length;
+        out["fresh sampled"] = inSet >= 500 && inSet <= 1500;
+        console.log(JSON.stringify(out));`;
+    const r = __spawn(process.execPath, ["--input-type=module", "-e", src], { cwd: new URL(".", import.meta.url), encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    const n = JSON.parse(r.stdout.trim().split("\n").pop());
+    assert.deepEqual(n, want);
+    // the reads still answer as host reads
+    assert.equal(__getItem({ price: 7 }, "price"), 7);
+});
+
+// The memory of unstamped objects keeps none of them alive: an object the program drops after the authority saw it
+// (read through the host path, so it is in the set) is collected.
+test("hostread1: an object the authority saw is collected once the program drops it", () => {
+    const src = `
+        const R = await import(new URL("./runtime.js", import.meta.url).href);
+        let o = { price: 1 }, a = [1, 2], p = new Proxy({ price: 1 }, {});
+        for (let k = 0; k < 3; k++) { R.pyGetItem(o, "price"); R.pyGetItem(a, 0); R.pyGetItem(p, "price"); }
+        // (each one asked about among others until the set holds it; in a function of its own, so no register of this
+        // frame, suspended at the await below, keeps the last one)
+        const sample = (xs) => {
+            const ST = globalThis[Symbol.for("pyths.made.stamp")];
+            for (const x of xs) for (let k = 0; k < 400 && !ST.unseen.has(x); k++) { R.__pyMade(x); R.__pyMade({ other: k }); }
+            return xs.every((x) => ST.unseen.has(x));
+        };
+        if (!sample([o, a, p])) throw new Error("not sampled into the set");
+        const refs = [new WeakRef(o), new WeakRef(a), new WeakRef(p)];
+        o = a = p = null;
+        R.pyGetItem({ price: 2 }, "price"); // (nothing else of the program holds them)
+        let q = { price: 3 };
+        R.pyGetItem(q, "price"); R.pyGetItem(q, "price"); // (the object the authority asked about last)
+        refs.push(new WeakRef(q));
+        q = null;
+        await new Promise((r) => setTimeout(r, 0));
+        globalThis.gc(); globalThis.gc();
+        console.log(JSON.stringify(refs.map((r) => r.deref() === undefined)));`;
+    const r = __spawn(process.execPath, ["--expose-gc", "--input-type=module", "-e", src], { cwd: new URL(".", import.meta.url), encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout.trim().split("\n").pop()), [true, true, true, true]);
+});
+
+// The creation-stamp authority recognises every float box by the box class's own brand: a box carries no stamp
+// write, and the answer is the one a stamped box had (true for every runtime box, false for a Proxy or an imitator).
+import { __pyMade } from "./runtime.js";
+import { __pyF, PyFloat, pyFloat, pyAdd, pySub, pyNeg, pyAbs } from "./operators.js";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+test("the stamp authority recognises a float box from every path, and nothing that only looks like one", () => {
+    const stamp = globalThis[Symbol.for("pyths.made.stamp")];
+    class HostSub extends PyFloat {}
+    const boxes = [__pyF(2), __pyF(-0), new PyFloat(3), pyFloat("4"), pyAdd(__pyF(1), __pyF(2)), pySub(__pyF(3), 1),
+        pyNeg(__pyF(2)), pyAbs(__pyF(-2)), __pyF(2).__neg__(), new HostSub(5), Object.freeze(__pyF(6))];
+    for (const b of boxes) {
+        assert.equal(stamp.has(b), true);
+        assert.equal(__pyMade(b), true);
+    }
+    let traps = 0;
+    const handler = { get: (t, k) => { traps++; return Reflect.get(t, k); }, getPrototypeOf: (t) => { traps++; return Reflect.getPrototypeOf(t); } };
+    const others = [new Proxy(__pyF(2), handler), Object.setPrototypeOf(new Number(2), PyFloat.prototype),
+        Object.create(PyFloat.prototype), structuredClone(__pyF(2)), new Number(2), { __pyfloat__: true }];
+    for (const o of others) {
+        assert.equal(stamp.has(o), false);
+        assert.equal(__pyMade(o), false);
+    }
+    assert.equal(traps, 0);
+});
+
+test("a float result writes no creation stamp (count of stamp writes per boxed result is 0)", () => {
+    const rt = fileURLToPath(new URL("../../../runtime/src/runtime.js", import.meta.url));
+    const ops = new URL("../../../runtime/src/operators.js", import.meta.url).href;
+    // the stamp's maker, `() => { // <pyths-made-stamp> ... }`, called once: the stamp object
+    const block = "(" + /(\(\) => \{ \/\/ <pyths-made-stamp>[\s\S]*?\})\); \/\/ <\/pyths-made-stamp>/.exec(readFileSync(rt, "utf8"))[1] + ")()";
+    // a child process installs a counting copy of the shared stamp before the runtime loads (the runtime adopts it)
+    const code = `
+        const real = (0, eval)(${JSON.stringify(block)});
+        let n = 0;
+        const counted = (f) => (o) => { n++; return f(o); };
+        globalThis[Symbol.for("pyths.made.stamp")] = Object.freeze({ ...real, fresh: counted(real.fresh),
+            own: counted(real.own), mark: counted(real.mark), list: counted(real.list), dict: counted(real.dict),
+            inst: counted(real.inst), newInst: counted(real.newInst) });
+        const H = await import(${JSON.stringify(ops)});
+        const before = n;
+        let made = 0;
+        for (let k = 0; k < 1000; k++) {
+            const r = [H.__pyF(k), new H.PyFloat(k), H.pyAdd(H.__pyF(k), H.__pyF(1)), H.pyNeg(H.__pyF(k))];
+            for (const b of r) if (real.has(b)) made++;
+        }
+        console.log(JSON.stringify({ writes: n - before, made }));`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout), { writes: 0, made: 4000 });
+});
+
+// ── Comparison without the general dispatch: exact numbers in `<` `<=` `>` `>=`, one three-way compare per sort pair.
+// The counters are deterministic: `Set[Symbol.hasInstance]` runs for every `x instanceof Set` the general comparison
+// evaluates (its first test), and `String.prototype.charCodeAt` for every unit a code-point comparison reads.
+import { pyLt as __cmpLt, pyLe as __cmpLe, pyGt as __cmpGt, pyGe as __cmpGe, __pyF as __cmpF } from "./operators.js";
+import { pySorted as __cmpSorted, pyListSort as __cmpListSort } from "./runtime.js";
+
+function __cmpSetChecks(f) {
+    let n = 0;
+    Object.defineProperty(Set, Symbol.hasInstance, {
+        value(o) { n++; return Function.prototype[Symbol.hasInstance].call(this, o); }, configurable: true,
+    });
+    try { f(); } finally { delete Set[Symbol.hasInstance]; }
+    return n;
+}
+
+test("test_cmp_exact_numbers_skip_the_general_comparison", () => {
+    const box = __cmpF(2);
+    assert.equal(__cmpSetChecks(() => {
+        assert.equal(__cmpLt(1, 2), true);
+        assert.equal(__cmpGe(2n ** 60n, 0.5), true);
+        assert.equal(__cmpLe(true, 1), true);
+        assert.equal(__cmpGt(0.5, box), false);
+        assert.equal(__cmpLt(box, 3), true);
+        assert.equal(__cmpLt(2 ** 53, 2n ** 53n + 1n), true);
+        assert.equal(__cmpLt(NaN, 1), false);
+        assert.equal(__cmpLe(-0, 0), true);
+    }), 0);
+    // the counter sees the general comparison (a list pair takes it)
+    assert.ok(__cmpSetChecks(() => __cmpLt([1], [2])) > 0);
+});
+
+test("test_cmp_sort_of_numbers_skips_the_general_comparison", () => {
+    const xs = () => [3, 1, 2, 0.5, __cmpF(2), 2n, true, -0];
+    let out;
+    assert.equal(__cmpSetChecks(() => { out = __cmpSorted(xs()); }), 0);
+    assert.deepEqual(out.map(Number), [-0, 0.5, 1, 1, 2, 2, 2, 3]);
+    assert.equal(__cmpSetChecks(() => __cmpListSort(xs())), 0);
+    assert.equal(__cmpSetChecks(() => __cmpSorted(xs(), { reverse: true })), 0);
+});
+
+test("test_cmp_sort_of_strings_scans_each_pair_once", () => {
+    const words = ["b", "a", "d", "c", "f", "e"];
+    let pairs = 0;
+    [...words].sort((a, b) => { pairs++; return a < b ? -1 : a > b ? 1 : 0; });
+    const cca = String.prototype.charCodeAt;
+    let units = 0;
+    String.prototype.charCodeAt = function (i) { units++; return cca.call(this, i); };
+    let out;
+    try { out = __cmpSorted(words); } finally { String.prototype.charCodeAt = cca; }
+    assert.deepEqual([...out], ["a", "b", "c", "d", "e", "f"]);
+    // one code-point comparison per pair: two units scanned and two decided, on one-unit strings
+    assert.equal(units, 4 * pairs);
+});
+
+test("test_cmp_float_box_test_reads_no_property", () => {
+    const box = __cmpF(2);
+    let reads = 0;
+    Object.defineProperty(box, "__pyfloat__", { get() { reads++; return true; }, configurable: true });
+    assert.equal(__cmpLt(0.5, box), true);
+    assert.equal(__cmpGe(box, 1), true);
+    assert.equal(reads, 0);
+});
+
+// ASCII text and exact values take the arm CPython takes first (`PyUnicode_IS_ASCII` in unicode_lower_impl and split,
+// an exact int in bytes_new_impl, `sq_length` in builtin_len, PyLong_FromString on ASCII digits): none of these calls
+// enters a full code-point / generic port arm (the runtime's port-entry count), and non-ASCII text still does.
+import { __PY_PORT_ENTRIES as __portEntries } from "../../../runtime/src/ucd.js";
+import {
+    pyInt as __int, pyBytesOf as __bytesOf, pyBytearrayOf as __bytearrayOf,
+} from "../../../runtime/src/operators.js";
+import {
+    pyLen as __len, pyStrLower$0 as __lower0, pyStrCapitalize$0 as __cap0,
+} from "../../../runtime/src/runtime.js";
+
+const __asciiTexts = () => {
+    const out = ["", "a", "  Word5 Alpha-3  beta GAMMA 17  ", "x".repeat(10000), " \t\n\x0b\x0c\r\x1c\x1d\x1e\x1f ab "];
+    for (let c = 0; c < 128; c++) out.push(`a${String.fromCharCode(c)}b ${String.fromCharCode(c)}`);
+    return out;
+};
+const __countOf = (f) => { const before = __portEntries.n; f(); return __portEntries.n - before; };
+
+test("port entries: ASCII text never enters the code-point arms of lower and capitalize", () => {
+    const xs = __asciiTexts();
+    assert.equal(__countOf(() => { for (const s of xs) { __lower0(s); __cap0(s); } }), 0);
+    // (live: one non-ASCII unit takes each arm)
+    for (const s of ["\u00c9", "a\u3000b", "\u0130x", "\ud83d\ude00 a"]) {
+        assert.equal(__countOf(() => __lower0(s)), 1, `lower ${JSON.stringify(s)}`);
+        assert.equal(__countOf(() => __cap0(s)), 1, `capitalize ${JSON.stringify(s)}`);
+    }
+});
+
+test("port entries: int() of a short ASCII decimal literal parses without the text port", () => {
+    const ok = ["0", "7", "-0", "+12", " 12 ", "\t-7\n", "\x0b8\x0c", "\r9\r", "00012", "9".repeat(15), "-" + "9".repeat(15)];
+    const bad = ["abc", "Word5", "1a", "a1", "+-1", "1.5", "12a", "z\x1c", "0x1f", "1e3"];
+    assert.equal(__countOf(() => { for (const s of ok) __int(s); }), 0);
+    assert.equal(__countOf(() => { for (const s of bad) assert.throws(() => __int(s), /invalid literal for int\(\) with base 10/); }), 0);
+    assert.deepEqual(ok.map((s) => __int(s)), [0, 7, 0, 12, 12, -7, 8, 9, 12, 999999999999999, -999999999999999]);
+    assert.equal(Object.is(__int("-0"), -0), false);
+    // (live: underscores, a 16th digit, Unicode digits and whitespace, a base, inf/nan, whitespace around a float)
+    for (const s of ["1_000", "9".repeat(16), "\u0661", "\u00a012", "12 \u3000"]) assert.ok(__countOf(() => __int(s)) > 0, s);
+    assert.ok(__countOf(() => __int("ff", 16)) > 0);
+    assert.equal(__int("12 \u3000"), 12);
+    // (bounded: text longer than 24 units takes the port whatever it holds, so the arm reads at most 24 units)
+    assert.equal(__int(" ".repeat(19) + "12345"), 12345);
+    for (const s of [" ".repeat(20) + "12345", "12345" + " ".repeat(20), " ".repeat(64000) + "7", "x".repeat(25)]) {
+        assert.equal(__countOf(() => { try { __int(s); } catch { /* */ } }), 1, `${s.length} units`);
+    }
+    assert.equal(__countOf(() => __int(" ".repeat(19) + "12345")), 0);
+});
+
+test("port entries: bytes(n) of an exact int and len() of an exact bytes take no generic arm", () => {
+    const b = __bytesOf(3), ba = __bytearrayOf(2);
+    assert.equal(__countOf(() => { for (let i = 0; i < 1000; i++) { __bytesOf(i & 7); __len(b); __len(ba); } }), 0);
+    assert.equal(__len(b), 3);
+    assert.equal(__len(ba), 2);
+    assert.equal(__bytesOf(5).length, 5);
+    // (live: a bool, an int past the safe range, a negative count, a float and a str still reach the authority)
+    for (const v of [true, [1, 2]]) assert.equal(__countOf(() => __bytesOf(v)), 1);
+    for (const v of [-1, 3.5]) assert.equal(__countOf(() => assert.throws(() => __bytesOf(v))), 1);
+    assert.equal(__countOf(() => __len({ length: 4 })), 1);
+});
+
+// len() of a typed array a host passes answers what the generic protocol answers (its own `length` / `__len__` /
+// iterator reads, in that order), and reads `length` as often as that protocol does; the runtime's own bytes takes the
+// exact arm only for the compiled-instance question, so its own reads are the same.
+test("port entries: len() of a host or decorated typed array answers the generic protocol, with its reads", () => {
+    const u = () => Uint8Array.of(65, 66);
+    const own = (o, k, d) => Object.defineProperty(o, k, { configurable: true, ...d });
+    assert.equal(__len(u()), 2);
+    assert.equal(__len(own(u(), "length", { value: null })), 2);
+    assert.equal(__len(own(u(), "__len__", { value: () => 5 })), 5);
+    const t = own(own(u(), "__len__", { value: () => 2 }), "length", { get() { throw new Error("length read"); } });
+    assert.equal(__len(t), 2);
+    let reads = 0;
+    assert.equal(__len(own(u(), "length", { get() { reads++; return 9; } })), 9);
+    assert.equal(reads, 2);
+    for (const mk of [() => __bytesOf(2), () => __bytearrayOf(2)]) {
+        assert.equal(__len(own(mk(), "__len__", { value: () => 5 })), 5);
+        assert.equal(__len(own(mk(), "length", { value: 7 })), 7);
+        assert.throws(() => __len(own(own(mk(), "next", { value: () => 0 }), Symbol.iterator, { value: () => 0 })), /has no len\(\)/);
+        reads = 0;
+        assert.equal(__len(own(mk(), "length", { get() { reads++; return 9; } })), 9);
+        assert.equal(reads, 2);
+    }
+    // (a Proxy of the runtime's bytes runs the generic protocol's traps, never the exact arm)
+    let traps = 0;
+    const p = new Proxy(__bytesOf(3), { get(o, k) { traps++; return Reflect.get(o, k); }, getPrototypeOf(o) { traps++; return Reflect.getPrototypeOf(o); } });
+    assert.equal(__countOf(() => assert.equal(__len(p), 3)), 1);
+    assert.ok(traps > 0);
 });

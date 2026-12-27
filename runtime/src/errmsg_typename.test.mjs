@@ -22,7 +22,7 @@ import {
     pyGenSend, pyGenClose, pyGenThrow, pyDelSlice, pyDict, pyRange,
     pyAppend, pyExtend, pyBoundMethod,
 } from "./runtime.js";
-import { pyBytesOf, pyBytearrayOf, __pyF, pyMod, pyFloorDiv, pyDivmod, pyTuple } from "./operators.js";
+import { pyBytesOf, pyBytearrayOf, __pyF, pyMod, pyFloorDiv, pyDivmod, pyTuple, pyAdd } from "./operators.js";
 import { Fraction } from "./stdlib/fractions.js";
 import { timedelta, date, datetime } from "./stdlib/datetime.js";
 
@@ -145,18 +145,20 @@ test("range() over a class instance names the class (CPython-exact)", () => {
 });
 
 test("receiver-dispatch fallbacks name the Python type (pyAppend/pyExtend)", () => {
-    // Runtime-shaped message (not CPython's AttributeError) — only the type
-    // NAME is under test here; the message shape is pre-existing.
-    throwsPy(() => pyAppend(8.5, 1), "TypeError",
-        "object of type 'float' has no append()");
-    throwsPy(() => pyExtend(8.5, []), "TypeError",
-        "object of type 'float' has no extend()");
+    // #490s r1: the method authority raises CPython's AttributeError (the
+    // old runtime-shaped "object of type 'float' has no append()" TypeError
+    // was the wrong KIND).
+    throwsPy(() => pyAppend(8.5, 1), "AttributeError",
+        "'float' object has no attribute 'append'");
+    throwsPy(() => pyExtend(8.5, []), "AttributeError",
+        "'float' object has no attribute 'extend'");
 });
 
 test("stdlib operand messages name the Python type (Fraction, timedelta)", () => {
     // CPython: Fraction(1, 2) + 'x' → unsupported operand type(s) for +:
-    // 'Fraction' and 'str' (was: ... and 'string').
-    throwsPy(() => new Fraction(1n, 2n).__add__("x"), "TypeError",
+    // 'Fraction' and 'str' (was: ... and 'string'). n639: the OPERATOR raises it -- Fraction.__add__('x') itself
+    // answers NotImplemented (Lib/fractions.py _operator_fallbacks.forward).
+    throwsPy(() => pyAdd(new Fraction(1n, 2n), "x"), "TypeError",
         "unsupported operand type(s) for +: 'Fraction' and 'str'");
     // CPython: timedelta(1) < 'x' → '<' not supported between instances of
     // 'datetime.timedelta' and 'str' (was: ... and 'string').
@@ -205,7 +207,8 @@ test("missing attribute on a primitive raises CPython's AttributeError", () => {
     // preserved for interop/props reads).
     assert.equal(pyBoundMethod(5, "real"), 5);
     assert.equal(typeof pyBoundMethod(5, "conjugate"), "function");
-    assert.equal(pyBoundMethod("ab", "length"), 2); // JS-backed member stays readable
+    // a JS member that is no attribute of CPython's `str` is CPython's miss (`'ab'.length`), not the JS value
+    throwsPy(() => pyBoundMethod("ab", "length"), "AttributeError", "'str' object has no attribute 'length'");
     assert.equal(typeof pyBoundMethod({ a: 1 }, "get"), "function");
     assert.equal(pyBoundMethod({ a: 1 }, "missing"), undefined); // object receivers keep pass-through
     // Review round 2: int/bool Rational protocol is CPython-VALID — the

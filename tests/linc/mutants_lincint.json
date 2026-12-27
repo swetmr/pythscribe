@@ -1,0 +1,802 @@
+{
+ "mutants": [
+  {
+   "id": "re_flag_letter_wrong_bit",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "const _F_OF_LETTER = { i: _F_I, m: _F_M, s: _F_S };",
+   "replacement": "const _F_OF_LETTER = { i: _F_I, m: _F_S, s: _F_M };",
+   "reason": "_flagBits: re.M and re.S constants swapped"
+  },
+  {
+   "id": "re_flags_true_is_zero",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    if (flags === true) return 1;",
+   "replacement": "    if (flags === true) return 0;",
+   "reason": "_flagBits: True is flag 1"
+  },
+  {
+   "id": "re_flags_int_dropped",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (flags >= -2147483648 && flags <= 2147483647) return flags | 0;",
+   "replacement": "        if (flags >= -2147483648 && flags <= 2147483647) return 0;",
+   "reason": "_flagBits: an int flags value is dropped (the evicting cell)"
+  },
+  {
+   "id": "re_flags_unhashable_first",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    try { pyHash(flags); } catch (e) {",
+   "replacement": "    try { } catch (e) {",
+   "reason": "_flagBits: the unhashable flags text"
+  },
+  {
+   "id": "re_locale_not_raised",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    if (bits & _F_L) throw new ValueError(\"cannot use LOCALE flag with a str pattern\");",
+   "replacement": "",
+   "reason": "_engineFlags: LOCALE on a str pattern"
+  },
+  {
+   "id": "re_ascii_unicode_not_raised",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    if ((bits & _F_A) && (bits & _F_U)) throw new ValueError(\"ASCII and UNICODE flags are incompatible\");",
+   "replacement": "",
+   "reason": "_engineFlags: ASCII with UNICODE"
+  },
+  {
+   "id": "re_engine_ignorecase_dropped",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    return (bits & _F_I ? \"i\" : \"\") + (bits & _F_M ? \"m\" : \"\") + (bits & _F_S ? \"s\" : \"\");",
+   "replacement": "    return (bits & _F_M ? \"m\" : \"\") + (bits & _F_S ? \"s\" : \"\");",
+   "reason": "_engineFlags: IGNORECASE not passed to the engine"
+  },
+  {
+   "id": "re_engine_multiline_dropped",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    return (bits & _F_I ? \"i\" : \"\") + (bits & _F_M ? \"m\" : \"\") + (bits & _F_S ? \"s\" : \"\");",
+   "replacement": "    return (bits & _F_I ? \"i\" : \"\") + (bits & _F_S ? \"s\" : \"\");",
+   "reason": "_engineFlags: MULTILINE not passed to the engine"
+  },
+  {
+   "id": "re_engine_dotall_dropped",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    return (bits & _F_I ? \"i\" : \"\") + (bits & _F_M ? \"m\" : \"\") + (bits & _F_S ? \"s\" : \"\");",
+   "replacement": "    return (bits & _F_I ? \"i\" : \"\") + (bits & _F_M ? \"m\" : \"\");",
+   "reason": "_engineFlags: DOTALL not passed to the engine"
+  },
+  {
+   "id": "re_compiled_with_flags_accepted",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (_flagBits(flags) !== 0) throw new ValueError(\"cannot process flags argument with a compiled pattern\");",
+   "replacement": "",
+   "reason": "_toRegex: a compiled pattern with flags"
+  },
+  {
+   "id": "re_pattern_flags_no_unicode",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        this.flags = bits | _F_U;",
+   "replacement": "        this.flags = bits;",
+   "reason": "Pattern: the flag word always carries UNICODE"
+  },
+  {
+   "id": "re_repr_keeps_unicode",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if ((flags & (_F_L | _F_U | _F_A)) === _F_U) flags &= ~_F_U;",
+   "replacement": "",
+   "reason": "Pattern.__repr__: UNICODE is omitted for a str pattern"
+  },
+  {
+   "id": "re_repr_no_hex_rest",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (flags) items.push(\"0x\" + (flags >>> 0).toString(16)); // (`%x` of the C int's bits)",
+   "replacement": "",
+   "reason": "Pattern.__repr__: an undefined bit prints as 0x%x"
+  },
+  {
+   "id": "re_repr_no_200_cut",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        const pat = Array.from(pyRepr(this.pattern)).slice(0, 200).join(\"\");",
+   "replacement": "        const pat = pyRepr(this.pattern);",
+   "reason": "Pattern.__repr__: %.200R"
+  },
+  {
+   "id": "re_repr_flag_order",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "const _F_NAMES = [[\"re.IGNORECASE\", _F_I], [\"re.LOCALE\", _F_L], [\"re.MULTILINE\", _F_M], [\"re.DOTALL\", _F_S],",
+   "replacement": "const _F_NAMES = [[\"re.MULTILINE\", _F_M], [\"re.IGNORECASE\", _F_I], [\"re.LOCALE\", _F_L], [\"re.DOTALL\", _F_S],",
+   "reason": "Pattern.__repr__: sre.c flag order"
+  },
+  {
+   "id": "partial_not_registered",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    return __lincRegisterResult(p, \"functools\", \"partial\");",
+   "replacement": "    return p;",
+   "reason": "partial: the result is a function again"
+  },
+  {
+   "id": "partial_noncallable_accepted",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    if (!pyCallable(func)) throw new TypeError_(\"the first argument must be callable\");",
+   "replacement": "",
+   "reason": "partial: a non-callable first argument"
+  },
+  {
+   "id": "lru_not_registered",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    return __lincRegisterResult(wrapper, \"functools\", entry);",
+   "replacement": "    return wrapper;",
+   "reason": "lru_cache / cache: the wrapper is a function again"
+  },
+  {
+   "id": "cache_registered_as_lru",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    return __lruWrap(func, null, false, \"cache\");",
+   "replacement": "    return __lruWrap(func, null, false);",
+   "reason": "cache: the result is registered under lru_cache"
+  },
+  {
+   "id": "cmp_to_key_not_registered",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    return __lincRegisterResult(__pyStamp((obj) => new K(obj), \"functools.KeyWrapper\", \"(obj)\"), \"functools\", \"cmp_to_key\");",
+   "replacement": "    return __pyStamp((obj) => new K(obj), \"functools.KeyWrapper\", \"(obj)\");",
+   "reason": "cmp_to_key: the result is a function again"
+  },
+  {
+   "id": "wraps_registered_wrong_entry",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "    }, \"functools.wraps.decorator\", \"(wrapper)\"), \"functools\", \"wraps\");",
+   "replacement": "    }, \"functools.wraps.decorator\", \"(wrapper)\"), \"functools\", \"partial\");",
+   "reason": "wraps: the result refuses with another entry key"
+  },
+  {
+   "id": "pos_identity",
+   "file": "runtime/src/stdlib/operator.js",
+   "anchor": "export function pos(a) { return pyPos(a); }",
+   "replacement": "export function pos(a) { return a; }",
+   "reason": "operator.pos returns its argument (the evicting cell)"
+  },
+  {
+   "id": "itemgetter_single_not_registered",
+   "file": "runtime/src/stdlib/operator.js",
+   "anchor": "        return __lincRegisterResult(__pyStamp((obj) => pyGetItem(obj, k), \"operator.itemgetter\", \"(obj, /)\"), \"operator\", \"itemgetter\");",
+   "replacement": "        return __pyStamp((obj) => pyGetItem(obj, k), \"operator.itemgetter\", \"(obj, /)\");",
+   "reason": "itemgetter(k): the result is a function again"
+  },
+  {
+   "id": "attrgetter_single_not_registered",
+   "file": "runtime/src/stdlib/operator.js",
+   "anchor": "        return __lincRegisterResult(__pyStamp((obj) => get(obj, n), \"operator.attrgetter\", \"(obj, /)\"), \"operator\", \"attrgetter\");",
+   "replacement": "        return __pyStamp((obj) => get(obj, n), \"operator.attrgetter\", \"(obj, /)\");",
+   "reason": "attrgetter(n): the result is a function again"
+  },
+  {
+   "id": "itemgetter_multi_wrong_entry",
+   "file": "runtime/src/stdlib/operator.js",
+   "anchor": "    return __lincRegisterResult(__pyStamp((obj) => pyTuple(...keys.map((k) => pyGetItem(obj, k))), \"operator.itemgetter\", \"(obj, /)\"), \"operator\", \"itemgetter\");",
+   "replacement": "    return __lincRegisterResult(__pyStamp((obj) => pyTuple(...keys.map((k) => pyGetItem(obj, k))), \"operator.itemgetter\", \"(obj, /)\"), \"operator\", \"attrgetter\");",
+   "reason": "itemgetter(k1, k2): the result refuses with another entry key"
+  },
+  {
+   "id": "count_host_add",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "    while (true) { const cur = n; n = pyAdd(n, step); yield cur; }",
+   "replacement": "    while (true) { const cur = n; n += step; yield cur; }",
+   "reason": "count: the host += (a float loses its brand)"
+  },
+  {
+   "id": "count_no_fast_mode",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "        n = typeof start === \"boolean\" ? (start ? 1 : 0) : __pyUnbox(start);",
+   "replacement": "        n = start;",
+   "reason": "count: fast mode yields a fresh int (count(True) is 1)"
+  },
+  {
+   "id": "count_number_check_dropped",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "    if (!__isNumber(start) || !__isNumber(step)) throw new TypeError_(\"a number is required\");",
+   "replacement": "",
+   "reason": "count: a number is required"
+  },
+  {
+   "id": "count_fast_any_step",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "    if (__isInt(start) && __isInt(step) && __pyEqBool(step, 1)) {",
+   "replacement": "    if (__isInt(start) && __isInt(step)) {",
+   "reason": "count: fast mode only for the int step 1"
+  },
+  {
+   "id": "count_isint_float",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "    if (typeof v === \"number\") return Number.isInteger(v);",
+   "replacement": "    if (typeof v === \"number\") return true;",
+   "reason": "__isInt: a float is not an int"
+  },
+  {
+   "id": "merge_sorts_first_input",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "        const it = iterables[order][Symbol.iterator]();",
+   "replacement": "        const it = [...iterables[order]].sort((a, b) => (pyLt(a, b) ? -1 : pyLt(b, a) ? 1 : 0))[Symbol.iterator]();",
+   "reason": "merge: an input is sorted (the old shim)"
+  },
+  {
+   "id": "merge_no_direction",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "    const direction = reverse ? -1 : 1;",
+   "replacement": "    const direction = 1;",
+   "reason": "merge: ties under reverse go to the earlier input"
+  },
+  {
+   "id": "merge_reverse_minheap",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "    const siftup = reverse ? _siftup_max : _siftup;",
+   "replacement": "    const siftup = _siftup;",
+   "reason": "merge: reverse uses the max heap"
+  },
+  {
+   "id": "merge_key_not_applied_on_refill",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "            if (key !== null) s[0] = key(r.value);",
+   "replacement": "",
+   "reason": "merge: the key of the refilled head"
+  },
+  {
+   "id": "merge_single_fast_case_drops_rest",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "        yield* { [Symbol.iterator]: () => s[IT] };",
+   "replacement": "",
+   "reason": "merge: the single remaining iterator is drained"
+  },
+  {
+   "id": "merge_siftup_max_cmp",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "        if (rightpos < endpos && !pyLt(heap[rightpos], heap[childpos])) childpos = rightpos;",
+   "replacement": "        if (rightpos < endpos && pyLt(heap[rightpos], heap[childpos])) childpos = rightpos;",
+   "reason": "_siftup_max: the larger child"
+  },
+  {
+   "id": "merge_reverse_truthiness",
+   "file": "runtime/src/stdlib/heapq.js",
+   "anchor": "        reverse = pyBool(last.reverse === undefined ? false : last.reverse);",
+   "replacement": "        reverse = last.reverse !== undefined;",
+   "reason": "merge: reverse=0 is False"
+  },
+  {
+   "id": "atanh_nan_host",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "export function atanh(x) { const v = __d(x); return __pyF(v !== v ? v : Math.atanh(v)); }",
+   "replacement": "export function atanh(x) { const v = __d(x); return __pyF(Math.atanh(v)); }",
+   "reason": "atanh: a NaN argument is returned as it is"
+  },
+  {
+   "id": "gcd_empty_nan",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (integers.length === 0) return 0;\n    let res = __pyAsIndexInt(integers[0]);\n    if (integers.length === 1) return pyAbs(res);\n    for (let i = 1; i < integers.length; i++) res = __gcd2",
+   "replacement": "    if (integers.length === 0) return NaN;\n    let res = __pyAsIndexInt(integers[0]);\n    if (integers.length === 1) return pyAbs(res);\n    for (let i = 1; i < integers.length; i++) res = __gcd2",
+   "reason": "gcd(): 0"
+  },
+  {
+   "id": "gcd_two_only",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    for (let i = 1; i < integers.length; i++) res = __gcd2(res, __pyAsIndexInt(integers[i]));",
+   "replacement": "    for (let i = 1; i < 2 && i < integers.length; i++) res = __gcd2(res, __pyAsIndexInt(integers[i]));",
+   "reason": "gcd: the fold over every argument"
+  },
+  {
+   "id": "gcd_one_no_abs",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (integers.length === 1) return pyAbs(res);\n    for (let i = 1; i < integers.length; i++) res = __gcd2",
+   "replacement": "    if (integers.length === 1) return res;\n    for (let i = 1; i < integers.length; i++) res = __gcd2",
+   "reason": "gcd(x): the absolute value"
+  },
+  {
+   "id": "lcm_empty_zero",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (integers.length === 0) return 1;",
+   "replacement": "    if (integers.length === 0) return 0;",
+   "reason": "lcm(): 1"
+  },
+  {
+   "id": "lcm_zero_not_absorbing",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "        res = x == 0 ? 0 : pyAbs(pyMul(pyFloorDiv(res, __gcd2(res, x)), x));",
+   "replacement": "        res = x == 0 ? res : pyAbs(pyMul(pyFloorDiv(res, __gcd2(res, x)), x));",
+   "reason": "lcm: a zero argument"
+  },
+  {
+   "id": "lcm_no_abs",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "        res = x == 0 ? 0 : pyAbs(pyMul(pyFloorDiv(res, __gcd2(res, x)), x));",
+   "replacement": "        res = x == 0 ? 0 : pyMul(pyFloorDiv(res, __gcd2(res, x)), x);",
+   "reason": "lcm: the absolute value"
+  },
+  {
+   "id": "hypot_host",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    return __pyF(__vectorNorm(vec, max, foundNan));",
+   "replacement": "    return __pyF(Math.hypot(...vec));",
+   "reason": "hypot: the host Math.hypot (the evicting cell)"
+  },
+  {
+   "id": "hypot_no_correction",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    h += x / (2.0 * h);                 // differential correction",
+   "replacement": "",
+   "reason": "vector_norm: the differential correction"
+  },
+  {
+   "id": "hypot_no_lo",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "        frac1 += lo;\n    }",
+   "replacement": "    }",
+   "reason": "vector_norm: the low part of each square"
+  },
+  {
+   "id": "hypot_inf_after_nan",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (max === Infinity) return max;\n    if (foundNan) return NaN;",
+   "replacement": "    if (foundNan) return NaN;\n    if (max === Infinity) return max;",
+   "reason": "vector_norm: an infinity wins over a NaN"
+  },
+  {
+   "id": "hypot_subnormal_branch",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (maxE < -1023) {",
+   "replacement": "    if (false) {",
+   "reason": "vector_norm: subnormal coordinates are rescaled"
+  },
+  {
+   "id": "hypot_single_arg",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "    if (max === 0.0 || n <= 1) return max;",
+   "replacement": "    if (max === 0.0) return max;",
+   "reason": "vector_norm: one coordinate is its magnitude"
+  },
+  {
+   "id": "coroutine_copies_runtime_slots",
+   "file": "runtime/src/stdlib/types.js",
+   "anchor": "    for (const k of Object.keys(func)) if (!k.startsWith(\"__py\")) wrapped[k] = func[k];",
+   "replacement": "    for (const k of Object.keys(func)) wrapped[k] = func[k];",
+   "reason": "types.coroutine: a runtime slot of the wrapped callable is copied (the evicting cell)"
+  },
+  {
+   "id": "chainmap_nondict_as_object",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "    if (!__cmIsDict(m)) return pyListOf(m); // (`dict.fromkeys(m)`: TypeError for a value that is not iterable)",
+   "replacement": "",
+   "reason": "ChainMap: a non-dict map is read as a plain object (the evicting cells)"
+  },
+  {
+   "id": "chainmap_contains_nondict",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "    if (!__cmIsDict(m)) return pyContains(m, k);",
+   "replacement": "",
+   "reason": "ChainMap.__contains__: a non-dict map"
+  },
+  {
+   "id": "chainmap_iter_lazy",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "    __iter__() { return pyIter(this.__keyDict()); }",
+   "replacement": "    __iter__() { const self = this; return (function* () { yield* self.__keyList(); })(); }",
+   "reason": "ChainMap.__iter__: the key dict is built when __iter__ is called"
+  },
+  {
+   "id": "type_meta_separate_object",
+   "file": "runtime/src/runtime.js",
+   "anchor": "const __PyTypeMeta = pyType;",
+   "replacement": "const __PyTypeMeta = new __PyTypeObj(\"type\");",
+   "reason": "T1: the metatype is a second object again"
+  },
+  {
+   "id": "istype_typeobj_false",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return v instanceof __PyTypeObj;\n}",
+   "replacement": "    return false;\n}",
+   "reason": "__pyIsTypeValue: an interned type object is a type"
+  },
+  {
+   "id": "istype_fn_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (typeof v === \"function\") return __pyFnType(v) === __PyTypeMeta;",
+   "replacement": "    if (typeof v === \"function\") return true;",
+   "reason": "__pyIsTypeValue: a plain function is not a type"
+  },
+  {
+   "id": "callable_typeobj_false",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (x instanceof __PyTypeObj) return true;",
+   "replacement": "",
+   "reason": "pyCallable: every type object is callable"
+  },
+  {
+   "id": "isinstance_type_arm_dropped",
+   "file": "runtime/src/classes.js",
+   "anchor": "    if (cls === pyType) return __pyIsTypeValue(obj);",
+   "replacement": "",
+   "reason": "__pyIsInstance: isinstance(x, type)"
+  },
+  {
+   "id": "csqrt_no_copysign",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    return re >= 0.0 ? [s, copysign(d, im)] : [d, copysign(s, im)];",
+   "replacement": "    return re >= 0.0 ? [s, d] : [d, s];",
+   "reason": "c_sqrt: the sign of the imaginary part"
+  },
+  {
+   "id": "csqrt_zero_drops_sign",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    if (re === 0.0 && im === 0.0) return [0.0, im];",
+   "replacement": "    if (re === 0.0 && im === 0.0) return [0.0, 0.0];",
+   "reason": "c_sqrt: sqrt(0 - 0j) keeps the signed zero"
+  },
+  {
+   "id": "csqrt_no_subnormal_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    if (ax < DBL_MIN && ay < DBL_MIN) {\n        // here we catch cases where hypot(ax, ay) is subnormal\n        ax = ldexp(ax, CM_SCALE_UP);",
+   "replacement": "    if (false) {\n        // here we catch cases where hypot(ax, ay) is subnormal\n        ax = ldexp(ax, CM_SCALE_UP);",
+   "reason": "c_sqrt: subnormal arguments are rescaled"
+  },
+  {
+   "id": "csqrt_table_entry",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "const sqrt_special_values = [\n    [[INF, -INF],",
+   "replacement": "const sqrt_special_values = [\n    [[INF, INF],",
+   "reason": "sqrt special values: sqrt(-inf - infj)"
+  },
+  {
+   "id": "csqrt_naive_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    return re >= 0.0 ? [s, copysign(d, im)] : [d, copysign(s, im)];",
+   "replacement": "    return [s, copysign(d, im)];",
+   "reason": "c_sqrt: the negative real half plane"
+  },
+  {
+   "id": "clog_no_log1p_band",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "        if (0.71 <= h && h <= 1.73) {",
+   "replacement": "        if (false) {",
+   "reason": "c_log: |z| near 1 uses log1p"
+  },
+  {
+   "id": "clog_zero_no_edom",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "            errno = EDOM;\n            return [-INF, Math.atan2(im, re)];",
+   "replacement": "            return [-INF, Math.atan2(im, re)];",
+   "reason": "c_log: log(0) is a math domain error"
+  },
+  {
+   "id": "clog_large_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "        r0 = Math.log(__hypot2(ax / 2.0, ay / 2.0)) + M_LN2;",
+   "replacement": "        r0 = Math.log(__hypot2(ax, ay));",
+   "reason": "c_log: large arguments do not overflow"
+  },
+  {
+   "id": "clog10_divisor",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    return [r[0] / M_LN10, r[1] / M_LN10];",
+   "replacement": "    return [r[0] / M_LN10, r[1]];",
+   "reason": "c_log10: both parts are divided"
+  },
+  {
+   "id": "ccosh_special_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "                r0 = copysign(INF, Math.cos(im));\n                r1 = -copysign(INF, Math.sin(im));",
+   "replacement": "                r0 = copysign(INF, Math.cos(im));\n                r1 = copysign(INF, Math.sin(im));",
+   "reason": "c_cosh: cosh(-inf + iy)"
+  },
+  {
+   "id": "csinh_special_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "                r0 = -copysign(INF, Math.cos(im));\n                r1 = copysign(INF, Math.sin(im));\n            }\n        } else {\n            const c = sinh_special_values",
+   "replacement": "                r0 = copysign(INF, Math.cos(im));\n                r1 = copysign(INF, Math.sin(im));\n            }\n        } else {\n            const c = sinh_special_values",
+   "reason": "c_sinh: sinh(-inf + iy)"
+  },
+  {
+   "id": "ctanh_special_real",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "            r0 = re > 0 ? 1.0 : -1.0;",
+   "replacement": "            r0 = 1.0;",
+   "reason": "c_tanh: tanh(-inf + iy)"
+  },
+  {
+   "id": "ctanh_large_branch",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "        r0 = copysign(1.0, re);\n        r1 = 4.0 * Math.sin(im) * Math.cos(im) * Math.exp(-2.0 * Math.abs(re));",
+   "replacement": "        r0 = copysign(1.0, re);\n        r1 = 0.0;",
+   "reason": "c_tanh: large |x|"
+  },
+  {
+   "id": "ccosh_overflow_not_erange",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "        r0 = Math.cos(im) * Math.cosh(re);\n        r1 = Math.sin(im) * Math.sinh(re);\n    }\n    errno = isinf_(r0) || isinf_(r1) ? ERANGE : 0;",
+   "replacement": "        r0 = Math.cos(im) * Math.cosh(re);\n        r1 = Math.sin(im) * Math.sinh(re);\n    }\n    errno = 0;",
+   "reason": "c_cosh: overflow is a math range error"
+  },
+  {
+   "id": "cisinf_nan_true",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "export function isinf(z) { z = __c(z); return isinf_(z.real) || isinf_(z.imag); }",
+   "replacement": "export function isinf(z) { z = __c(z); return !isfin(z.real) || !isfin(z.imag); }",
+   "reason": "isinf: a NaN is not infinite (the evicting cell)"
+  },
+  {
+   "id": "cpolar_host_hypot",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    const r = c_abs(z.real, z.imag); // (sets errno to ERANGE on overflow)",
+   "replacement": "    const r = Math.hypot(z.real, z.imag); errno = 0;",
+   "reason": "polar: _Py_c_abs"
+  },
+  {
+   "id": "cisclose_inf_shortcut",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "    if (isinf_(a.real) || isinf_(a.imag) || isinf_(b.real) || isinf_(b.imag)) return false;",
+   "replacement": "",
+   "reason": "isclose: an infinity is close only to itself"
+  },
+  {
+   "id": "cquot_branch_swap",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "            r0 = (a0 + a1 * ratio) / denom;\n            r1 = (a1 - a0 * ratio) / denom;",
+   "replacement": "            r0 = (a0 + a1 * ratio) / denom;\n            r1 = (a1 + a0 * ratio) / denom;",
+   "reason": "_Py_c_quot (log with a base)"
+  },
+  {
+   "id": "cspecial_type_zero_sign",
+   "file": "runtime/src/stdlib/cmath.js",
+   "anchor": "        return copysign(1.0, d) === 1.0 ? 3 : 2;",
+   "replacement": "        return 3;",
+   "reason": "special_type: -0. is its own class"
+  },
+  {
+   "id": "re_flags_wide_no_overflow",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        throw new OverflowError(\"Python int too large to convert to C int\");",
+   "replacement": "        return 0;",
+   "reason": "_flagBits: an int outside a C int"
+  },
+  {
+   "id": "re_flags_wide_locale_first",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (b & 4n) throw new ValueError(\"cannot use LOCALE flag with a str pattern\");",
+   "replacement": "",
+   "reason": "_flagBits: fix_flags runs on the unbounded int before the C int conversion"
+  },
+  {
+   "id": "re_repr_signed_hex",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "(flags >>> 0).toString(16)",
+   "replacement": "flags.toString(16)",
+   "reason": "Pattern.__repr__: %x of the C int bits (a negative word)"
+  },
+  {
+   "id": "count_add_after_yield",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "    while (true) { const cur = n; n = pyAdd(n, step); yield cur; }",
+   "replacement": "    while (true) { yield n; n = pyAdd(n, step); }",
+   "reason": "count: the next counter is computed before the current one is returned"
+  },
+  {
+   "id": "lru_maxsize_no_overflow",
+   "file": "runtime/src/stdlib/functools.js",
+   "anchor": "            throw new OverflowError(\"cannot fit 'int' into an index-sized integer\");",
+   "replacement": "            maxsize = 0n;",
+   "reason": "lru_cache: maxsize is a Py_ssize_t"
+  },
+  {
+   "id": "isinstance_typeerror_alias",
+   "file": "runtime/src/classes.js",
+   "anchor": "        cls = TypeError_;\n    }\n    try { if (obj instanceof cls) return true; } catch (_e) {}",
+   "replacement": "    }\n    try { if (obj instanceof cls) return true; } catch (_e) {}",
+   "reason": "__pyIsInstance: a runtime-raised TypeError is an instance of the builtin TypeError"
+  },
+  {
+   "id": "chainmap_iter_host_iterator",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "    [Symbol.iterator]() { return this.__iter__(); }",
+   "replacement": "    [Symbol.iterator]() { return this.__keyList()[Symbol.iterator](); }",
+   "reason": "ChainMap: iter() is a dict key iterator"
+  },
+  {
+   "id": "chainmap_getitem_keyerror_stops",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "                if (!(e instanceof KeyError)) throw e;",
+   "replacement": "                throw e;",
+   "reason": "ChainMap.__getitem__: a KeyError of one map moves on to the next"
+  },
+  {
+   "id": "chainmap_bool_always",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "        for (const m of this.maps) if (pyBool(m)) return true;\n        return false;",
+   "replacement": "        return true;",
+   "reason": "ChainMap.__bool__: any(self.maps)"
+  },
+  {
+   "id": "chainmap_get_no_contains",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "        return this.__contains__(key) ? this.__getitem__(key) : defaultValue;",
+   "replacement": "        return this.__getitem__(key);",
+   "reason": "ChainMap.get: the default for a missing key"
+  },
+  {
+   "id": "k1_c3_no_shim_tail",
+   "file": "runtime/src/classes.js",
+   "anchor": "            : (b && Array.isArray(b.__pymro__) ? [b, ...b.__pymro__.map(__pyMroNamed)] : [__pyMroObj(b)]))));",
+   "replacement": "            : [__pyMroObj(b)])));",
+   "reason": "__pyC3: a shim base contributes its CPython ancestors (the evicting cell KS2)"
+  },
+  {
+   "id": "k1_mro_named_object",
+   "file": "runtime/src/classes.js",
+   "anchor": "    if (name === \"dict\") return __pyTypeDict;",
+   "replacement": "    if (name === \"dict\") return PyObject;",
+   "reason": "__pyMroNamed: the name `dict` is the dict type object"
+  },
+  {
+   "id": "k1_c3_tail_before_base",
+   "file": "runtime/src/classes.js",
+   "anchor": "[b, ...b.__pymro__.map(__pyMroNamed)]",
+   "replacement": "[...b.__pymro__.map(__pyMroNamed), b]",
+   "reason": "__pyC3: the base precedes its ancestors"
+  },
+  {
+   "id": "k1_ordereddict_repr_base_name",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "        const name = __clsName(this, \"OrderedDict\");",
+   "replacement": "        const name = \"OrderedDict\";",
+   "reason": "OrderedDict.__repr__: type(self).__name__ (cells KI4 / KI9)"
+  },
+  {
+   "id": "k1_counter_repr_base_name",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "        const name = __clsName(this, \"Counter\");",
+   "replacement": "        const name = \"Counter\";",
+   "reason": "Counter.__repr__: type(self).__name__ (cells KI4 / KI9)"
+  },
+  {
+   "id": "k1_clsname_host_name",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "    const n = typeof C === \"function\" ? (C.__name__ !== undefined ? C.__name__ : C.name) : undefined;",
+   "replacement": "    const n = undefined;",
+   "reason": "__clsName: the class of the instance names it"
+  },
+  {
+   "id": "k1_ordereddict_no_tail",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "Object.defineProperty(OrderedDict, \"__pymro__\", { value: [\"dict\"] });",
+   "replacement": "",
+   "reason": "OrderedDict declares its CPython ancestors"
+  },
+  {
+   "id": "k1_counter_no_tail",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "Object.defineProperty(Counter, \"__pymro__\", { value: [\"dict\"] });",
+   "replacement": "",
+   "reason": "Counter declares its CPython ancestors"
+  },
+  {
+   "id": "re_match_not_sticky",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(re.source, _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(re.source, re.flags).exec(string);",
+   "reason": "match: one attempt at position 0"
+  },
+  {
+   "id": "re_match_textual_anchor",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(re.source, _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(\"^\" + re.source, re.flags).exec(string);",
+   "reason": "match: the textual `^` anchors the first branch only (the old shim)"
+  },
+  {
+   "id": "re_fullmatch_no_group",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(\"(?:\" + re.source + \")(?![\\\\s\\\\S])\", _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(re.source + \"(?![\\\\s\\\\S])\", _sticky(re.flags)).exec(string);",
+   "reason": "fullmatch: the end test binds to the whole pattern, not its last branch"
+  },
+  {
+   "id": "re_fullmatch_no_end",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(\"(?:\" + re.source + \")(?![\\\\s\\\\S])\", _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(\"(?:\" + re.source + \")\", _sticky(re.flags)).exec(string);",
+   "reason": "fullmatch: the match ends at the end of the string"
+  },
+  {
+   "id": "re_fullmatch_line_end",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(\"(?:\" + re.source + \")(?![\\\\s\\\\S])\", _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(\"(?:\" + re.source + \")$\", _sticky(re.flags)).exec(string);",
+   "reason": "fullmatch: the end of the STRING, not a line end under MULTILINE"
+  },
+  {
+   "id": "re_fullmatch_not_sticky",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    const m = new RegExp(\"(?:\" + re.source + \")(?![\\\\s\\\\S])\", _sticky(re.flags)).exec(string);",
+   "replacement": "    const m = new RegExp(\"(?:\" + re.source + \")(?![\\\\s\\\\S])\", re.flags).exec(string);",
+   "reason": "fullmatch: the match starts at position 0"
+  },
+  {
+   "id": "re_dollar_host",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (c === \"$\" && !multiline) { out += \"(?=\\\\n?(?![\\\\s\\\\S]))\"; continue; }",
+   "replacement": "        if (c === \"$\" && multiline) { out += \"(?=\\\\n?(?![\\\\s\\\\S]))\"; continue; }",
+   "reason": "R3: `$` without MULTILINE also matches before a final newline"
+  },
+  {
+   "id": "re_dollar_no_newline",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        if (c === \"$\" && !multiline) { out += \"(?=\\\\n?(?![\\\\s\\\\S]))\"; continue; }",
+   "replacement": "        if (c === \"$\" && !multiline) { out += \"(?=(?![\\\\s\\\\S]))\"; continue; }",
+   "reason": "R3: the optional final newline"
+  },
+  {
+   "id": "re_bslash_A_letter",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "            if (d === \"A\") out += \"(?<![\\\\s\\\\S])\";",
+   "replacement": "            if (d === \"A\") out += \"A\";",
+   "reason": "R3: \\A is the start of the string"
+  },
+  {
+   "id": "re_bslash_Z_line",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "            else if (d === \"Z\") out += \"(?![\\\\s\\\\S])\";",
+   "replacement": "            else if (d === \"Z\") out += \"$\";",
+   "reason": "R3: \\Z is the end of the STRING"
+  },
+  {
+   "id": "re_class_dollar_translated",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "            out += head + src.slice(from, j + 1);\n            i = j;\n            continue;",
+   "replacement": "            out += head; i = from - 1;\n            continue;",
+   "reason": "R3: a `$` inside a class is a member"
+  },
+  {
+   "id": "re_class_leading_bracket",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "            if (src[j] === \"]\") { head += \"\\\\]\"; j++; }",
+   "replacement": "            if (src[j] === \"]\") { }",
+   "reason": "R3: a `]` right after `[` is a member"
+  },
+  {
+   "id": "re_split_group_empty",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        for (let i = 1; i < m.length; i++) parts.push(m[i] !== undefined ? m[i] : null);",
+   "replacement": "        for (let i = 1; i < m.length; i++) parts.push(m[i] !== undefined ? m[i] : \"\");",
+   "reason": "R4: a group that took no part is None"
+  },
+  {
+   "id": "re_split_no_groups",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        for (let i = 1; i < m.length; i++) parts.push(m[i] !== undefined ? m[i] : null);",
+   "replacement": "        ;",
+   "reason": "R4: every group is appended"
+  },
+  {
+   "id": "re_split_limit_ignored",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    while ((maxsplit === 0 || n < maxsplit) && (m = re.exec(string)) !== null) {",
+   "replacement": "    while ((maxsplit === 0 || n >= 0) && (m = re.exec(string)) !== null) {",
+   "reason": "R4: maxsplit bounds the splits"
+  },
+  {
+   "id": "re_split_negative_all",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    while ((maxsplit === 0 || n < maxsplit) && (m = re.exec(string)) !== null) {",
+   "replacement": "    while ((maxsplit === 0 || n !== maxsplit) && (m = re.exec(string)) !== null) {",
+   "reason": "R4: a negative maxsplit splits nothing"
+  },
+  {
+   "id": "re_split_piece_from_start",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        parts.push(string.slice(last, m.index));\n        for (let i = 1;",
+   "replacement": "        parts.push(string.slice(0, m.index));\n        for (let i = 1;",
+   "reason": "R4: the piece starts at the previous match's end"
+  },
+  {
+   "id": "re_split_skip_empty_match",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    while ((maxsplit === 0 || n < maxsplit) && (m = re.exec(string)) !== null) {\n",
+   "replacement": "    while ((maxsplit === 0 || n < maxsplit) && (m = re.exec(string)) !== null) {\n        if (m[0].length === 0) { re.lastIndex++; continue; }\n",
+   "reason": "R4: an empty match splits"
+  }
+ ]
+}

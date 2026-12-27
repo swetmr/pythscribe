@@ -1,0 +1,357 @@
+# #730 r5: string literals of pyths_codegen_js that read a renamable JS global spelling but are never written into
+# the program part of a single-file module (checked by inline_sites_complete_tests). One per line, tab-separated:
+# file<TAB>site<TAB>the literal's first 48 characters (\n, \t escaped)<TAB>why it is not module text.
+builtins.rs	ReferenceError	builtin '{}' is not supported yet (see the cover	a diagnostic
+builtins.rs	eval	eval	a Python builtin name matched (unsupported-builtin table)
+crm_deps.rs	ImportError	if len('ab') == 2:\n    import math\ntry:\n    from	Python source of an import-form fixture (IMPORT_FORMS, compiled by the tests)
+crm_reach.rs	constructor	constructor	a token compared by the routine-reach scan
+decimal_refusal.rs	ArithmeticError	ArithmeticError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	AssertionError	AssertionError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	AttributeError	AttributeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	BaseException	BaseException	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	BlockingIOError	BlockingIOError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	BrokenPipeError	BrokenPipeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	BufferError	BufferError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	BytesWarning	BytesWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ChildProcessError	ChildProcessError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ConnectionAbortedError	ConnectionAbortedError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ConnectionError	ConnectionError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ConnectionRefusedError	ConnectionRefusedError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ConnectionResetError	ConnectionResetError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	DeprecationWarning	DeprecationWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	EOFError	EOFError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	EncodingWarning	EncodingWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	EnvironmentError	EnvironmentError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	Exception	Exception	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	FileExistsError	FileExistsError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	FileNotFoundError	FileNotFoundError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	FloatingPointError	FloatingPointError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	FutureWarning	FutureWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	GeneratorExit	GeneratorExit	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	IOError	IOError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ImportError	ImportError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ImportWarning	ImportWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	IndentationError	IndentationError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	IndexError	IndexError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	InterruptedError	InterruptedError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	IsADirectoryError	IsADirectoryError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	KeyError	KeyError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	KeyboardInterrupt	KeyboardInterrupt	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	LookupError	LookupError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	MemoryError	MemoryError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ModuleNotFoundError	ModuleNotFoundError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	NameError	NameError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	NotADirectoryError	NotADirectoryError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	NotImplementedError	NotImplementedError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	OSError	OSError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	OverflowError	OverflowError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	PendingDeprecationWarning	PendingDeprecationWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	PermissionError	PermissionError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ProcessLookupError	ProcessLookupError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	PythonFinalizationError	PythonFinalizationError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	RecursionError	RecursionError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ReferenceError	ReferenceError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ResourceWarning	ResourceWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	RuntimeError	RuntimeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	RuntimeWarning	RuntimeWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	StopAsyncIteration	StopAsyncIteration	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	StopIteration	StopIteration	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	SyntaxError	SyntaxError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	SyntaxWarning	SyntaxWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	SystemError	SystemError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	SystemExit	SystemExit	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	TabError	TabError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	TimeoutError	TimeoutError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	TypeError	TypeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnboundLocalError	UnboundLocalError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnicodeDecodeError	UnicodeDecodeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnicodeEncodeError	UnicodeEncodeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnicodeError	UnicodeError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnicodeTranslateError	UnicodeTranslateError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UnicodeWarning	UnicodeWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	UserWarning	UserWarning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ValueError	ValueError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	Warning	Warning	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	ZeroDivisionError	ZeroDivisionError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	_IncompleteInputError	_IncompleteInputError	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+decimal_refusal.rs	eval	eval	a Python name table the refusal analysis matches (PY_BUILTINS, CPython's dir(builtins))
+dts.rs	Promise	Promise<{}>	TypeScript declaration text (the .d.ts file, never the module)
+dts.rs	Set	Set	TypeScript declaration text (the .d.ts file, never the module)
+dts.rs	Set	Set<{}>	TypeScript declaration text (the .d.ts file, never the module)
+dts.rs	constructor(	constructor(	TypeScript declaration text (the .d.ts file, never the module)
+emit.rs	ArithmeticError	ArithmeticError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Array	Array	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	ArrayBuffer	ArrayBuffer	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	AssertionError	AssertionError	a runtime import name (need_runtime)
+emit.rs	AttributeError	AttributeError	a runtime import name (need_runtime)
+emit.rs	AttributeError	{key}: `.{attr}()` is not a method of any Python	a diagnostic
+emit.rs	BaseException	BaseException	a name compared in a Rust condition / match pattern
+emit.rs	BlockingIOError	BlockingIOError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	BrokenPipeError	BrokenPipeError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	BufferError	BufferError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	BytesWarning	BytesWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ChildProcessError	ChildProcessError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ConnectionAbortedError	ConnectionAbortedError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ConnectionError	ConnectionError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ConnectionRefusedError	ConnectionRefusedError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ConnectionResetError	ConnectionResetError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	DataView	DataView	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	DeprecationWarning	DeprecationWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	EOFError	EOFError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	EncodingWarning	EncodingWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	EnvironmentError	EnvironmentError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Error	Error	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	Exception	Exception	a name compared in a Rust condition / match pattern
+emit.rs	FileExistsError	FileExistsError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	FileNotFoundError	FileNotFoundError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Float64Array	Float64Array	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	FloatingPointError	FloatingPointError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	FormData	FormData	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	FutureWarning	FutureWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	GeneratorExit	GeneratorExit	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Headers	Headers	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	IOError	IOError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ImportError	ImportError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ImportWarning	ImportWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	IndentationError	IndentationError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	IndexError	IndexError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	InterruptedError	InterruptedError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	IsADirectoryError	IsADirectoryError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Iterator	Iterator	a typing annotation name matched
+emit.rs	JSON	runtime/package.json is JSON	an expect() message
+emit.rs	KeyError	KeyError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	KeyboardInterrupt	KeyboardInterrupt	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	LookupError	LookupError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Map	Map	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	MemoryError	MemoryError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ModuleNotFoundError	ModuleNotFoundError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	NameError	NameError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	NotADirectoryError	NotADirectoryError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	NotImplementedError	NotImplementedError	a Python AST name the lowering builds (then emitted through the Name arm)
+emit.rs	OSError	OSError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	OverflowError	OverflowError	a runtime helper name added to the inline runtime set (runtime part)
+emit.rs	PendingDeprecationWarning	PendingDeprecationWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	PermissionError	PermissionError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ProcessLookupError	ProcessLookupError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Promise	Promise	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	Proxy	Proxy	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	PythonFinalizationError	PythonFinalizationError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	RecursionError	RecursionError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ReferenceError	ReferenceError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ReferenceError	warning: `from {} import *` (star-import) binds 	a diagnostic
+emit.rs	RegExp	RegExp	a name compared in a Rust condition / match pattern
+emit.rs	ResourceWarning	ResourceWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	RuntimeError	RuntimeError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	RuntimeWarning	RuntimeWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	Set	Set	a typing annotation name matched
+emit.rs	StopAsyncIteration	StopAsyncIteration	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	StopIteration	StopIteration	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	SyntaxError	SyntaxError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	SyntaxWarning	SyntaxWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	SystemError	SystemError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	SystemExit	SystemExit	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	TabError	TabError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	TextEncoder	TextEncoder	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	TimeoutError	TimeoutError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	TypeError	TypeError	test-fault control text (js_exc_name_host_global), emitted only under that fault
+emit.rs	URL	URL	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	URLSearchParams	URLSearchParams	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	Uint16Array	Uint16Array	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	Uint32Array	Uint32Array	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	Uint8Array	Uint8Array	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	UnboundLocalError	UnboundLocalError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UnicodeDecodeError	UnicodeDecodeError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UnicodeEncodeError	UnicodeEncodeError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UnicodeError	UnicodeError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UnicodeTranslateError	UnicodeTranslateError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UnicodeWarning	UnicodeWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	UserWarning	UserWarning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	ValueError	ValueError	a runtime helper name added to the inline runtime set (runtime part)
+emit.rs	Warning	Warning	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	WeakMap	WeakMap	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	WeakSet	WeakSet	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	WebSocket	WebSocket	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	ZeroDivisionError	ZeroDivisionError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	_IncompleteInputError	_IncompleteInputError	EMITTABLE_RUNTIME_SYMBOLS: runtime import names (the manifest), never module text
+emit.rs	__proto__	__proto__	a name compared in a Rust condition / match pattern
+emit.rs	atob	atob	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	constructor	`def constructor(self, ...)` collides with the J	a diagnostic
+emit.rs	constructor	constructor	a name compared in a Rust condition / match pattern
+emit.rs	escape	escape	a Rust match pattern on a callee name (is_js_builtin_ctor)
+emit.rs	global	global	a statement-kind label in a diagnostic
+emit.rs	toString	toString	a method-name table matched
+fstring_certain.rs	eval	eval	a Python builtin name matched (NS_WRITERS: names that write a namespace), never module text
+linc.rs	Iterator	AbstractSet Annotated Any AnyStr AsyncContextMan	a name table (typing annotation forms) the admission check matches
+linc.rs	ReferenceError	ReferenceError	a name table (JS_INTEROP_GLOBALS) the admission check matches
+linc.rs	Set	AbstractSet Annotated Any AnyStr AsyncContextMan	a name table (typing annotation forms) the admission check matches
+linc.rs	SyntaxError	SyntaxError	a name table (JS_INTEROP_GLOBALS) the admission check matches
+linc.rs	TypeError	{k}: {q}() is called with {} argument(s); CPytho	a diagnostic
+linc_table.rs	ArithmeticError	ArithmeticError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ArithmeticError	type:ArithmeticError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	AssertionError	AssertionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	AssertionError	type:AssertionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	AttributeError	AttributeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	AttributeError	type:AttributeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BaseException	BaseException	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BaseException	type:BaseException	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BlockingIOError	BlockingIOError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BlockingIOError	type:BlockingIOError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BrokenPipeError	BrokenPipeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BrokenPipeError	type:BrokenPipeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BufferError	BufferError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BufferError	type:BufferError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BytesWarning	BytesWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	BytesWarning	type:BytesWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ChildProcessError	ChildProcessError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ChildProcessError	type:ChildProcessError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionAbortedError	ConnectionAbortedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionAbortedError	type:ConnectionAbortedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionError	ConnectionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionError	type:ConnectionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionRefusedError	ConnectionRefusedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionRefusedError	type:ConnectionRefusedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionResetError	ConnectionResetError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ConnectionResetError	type:ConnectionResetError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	DeprecationWarning	DeprecationWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	DeprecationWarning	type:DeprecationWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	EOFError	EOFError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	EOFError	type:EOFError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	EncodingWarning	EncodingWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	EncodingWarning	type:EncodingWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	EnvironmentError	EnvironmentError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	Error	Error	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	Exception	Exception	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	Exception	type:Exception	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FileExistsError	FileExistsError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FileExistsError	type:FileExistsError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FileNotFoundError	FileNotFoundError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FileNotFoundError	type:FileNotFoundError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FloatingPointError	FloatingPointError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FloatingPointError	type:FloatingPointError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FutureWarning	FutureWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	FutureWarning	type:FutureWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	GeneratorExit	GeneratorExit	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	GeneratorExit	type:GeneratorExit	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IOError	IOError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ImportError	ImportError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ImportError	type:ImportError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ImportWarning	ImportWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ImportWarning	type:ImportWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IndentationError	IndentationError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IndentationError	type:IndentationError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IndexError	IndexError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IndexError	type:IndexError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	InterruptedError	InterruptedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	InterruptedError	type:InterruptedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IsADirectoryError	IsADirectoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	IsADirectoryError	type:IsADirectoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	KeyError	KeyError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	KeyError	type:KeyError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	KeyboardInterrupt	KeyboardInterrupt	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	KeyboardInterrupt	type:KeyboardInterrupt	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	LookupError	LookupError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	LookupError	type:LookupError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	MemoryError	MemoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	MemoryError	type:MemoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ModuleNotFoundError	ModuleNotFoundError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ModuleNotFoundError	type:ModuleNotFoundError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NameError	NameError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NameError	type:NameError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NotADirectoryError	NotADirectoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NotADirectoryError	type:NotADirectoryError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NotImplementedError	NotImplementedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	NotImplementedError	type:NotImplementedError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	OSError	OSError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	OSError	type:OSError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	OverflowError	OverflowError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	OverflowError	type:OverflowError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PendingDeprecationWarning	PendingDeprecationWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PendingDeprecationWarning	type:PendingDeprecationWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PermissionError	PermissionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PermissionError	type:PermissionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ProcessLookupError	ProcessLookupError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ProcessLookupError	type:ProcessLookupError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PythonFinalizationError	PythonFinalizationError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	PythonFinalizationError	type:PythonFinalizationError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RecursionError	RecursionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RecursionError	type:RecursionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ReferenceError	ReferenceError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ReferenceError	type:ReferenceError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ResourceWarning	ResourceWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ResourceWarning	type:ResourceWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RuntimeError	RuntimeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RuntimeError	type:RuntimeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RuntimeWarning	RuntimeWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	RuntimeWarning	type:RuntimeWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	StopAsyncIteration	StopAsyncIteration	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	StopAsyncIteration	type:StopAsyncIteration	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	StopIteration	StopIteration	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	StopIteration	type:StopIteration	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SyntaxError	SyntaxError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SyntaxError	type:SyntaxError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SyntaxWarning	SyntaxWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SyntaxWarning	type:SyntaxWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SystemError	SystemError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SystemError	type:SystemError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SystemExit	SystemExit	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	SystemExit	type:SystemExit	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TabError	TabError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TabError	type:TabError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TimeoutError	TimeoutError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TimeoutError	type:TimeoutError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TypeError	TypeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	TypeError	type:TypeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnboundLocalError	UnboundLocalError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnboundLocalError	type:UnboundLocalError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeDecodeError	UnicodeDecodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeDecodeError	type:UnicodeDecodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeEncodeError	UnicodeEncodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeEncodeError	type:UnicodeEncodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeError	UnicodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeError	type:UnicodeError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeTranslateError	UnicodeTranslateError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeTranslateError	type:UnicodeTranslateError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeWarning	UnicodeWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UnicodeWarning	type:UnicodeWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UserWarning	UserWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	UserWarning	type:UserWarning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ValueError	ValueError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ValueError	type:ValueError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	Warning	Warning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	Warning	type:Warning	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ZeroDivisionError	ZeroDivisionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	ZeroDivisionError	type:ZeroDivisionError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	_IncompleteInputError	_IncompleteInputError	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	escape	escape	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	eval	eval	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	hasOwnProperty	hasOwnProperty	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	toString	toString	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+linc_table.rs	valueOf	valueOf	the generated admission table (scripts/gen_linc.py): Python names matched, never module text
+obj_key_sink.rs	__proto__	__proto__	a key compared / a diagnostic of the object-key sink
+react.rs	ArrayBuffer	ArrayBuffer	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	BigInt	BigInt	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Boolean	Boolean	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	DataView	DataView	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	FinalizationRegistry	FinalizationRegistry	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Float64Array	Float64Array	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	FormData	FormData	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Headers	Headers	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Map	Map	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Number	Number	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Promise	Promise	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Proxy	Proxy	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	RegExp	RegExp	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Set	Set	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	String	String	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Symbol	Symbol	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	TextEncoder	TextEncoder	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	URL	URL	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	URLSearchParams	URLSearchParams	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Uint16Array	Uint16Array	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Uint32Array	Uint32Array	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	Uint8Array	Uint8Array	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	WeakMap	WeakMap	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	WeakSet	WeakSet	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+react.rs	WebSocket	WebSocket	a Rust match pattern on a callee name (is_builtin_constructor / is_js_primitive_wrapper)
+sourcemap.rs	global	global	a Python keyword table the source map matches
+test_faults.rs	process	a JS test fault is already set for this process	a diagnostic

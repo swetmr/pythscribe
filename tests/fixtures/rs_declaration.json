@@ -1,0 +1,26 @@
+{
+ "_doc": "Spine 2.7a §1.2 (r2 B-1): the DECLARED set of kernels on which the Rust write-back analysis is deliberately STRICTER than the Python check (`py` escape-free, Rust `Err`). Written BY HAND by the author, reviewed reviewer != author, and NEVER derived from a verdict: no committed code writes this file (asserted by `rs_declaration_is_never_written_by_code`). (G-b) asserts in BOTH directions that {k | py(k) and verdict(k) is Err} == the keys below, each with its declared EscapeClass; a `pbt` kernel is keyed by its generator TAG. Every row names its hand-written SPOT test (crates/pyths_hir/tests/list_params_2_7a.rs) and carries a rationale. RS-4 (`Unanalysed`) is declared EMPTY: on the eligible domain the walk never reaches an unanalysed kind (the admitted-kind witness test). PR rule: a row is added only with its SPOT, in a PR reviewed reviewer != author (see .github/CODEOWNERS).",
+ "rows": [
+  {"key": "spot:alias_List_int", "rs": "RS-1", "class": "Alias", "spot": "rs1_alias_List_int",
+   "rationale": "RS-1 resolved-type tracking: `List[int]` resolves to Type::List, but Python's `startswith(\"list[\")` text test sees no list param, so `t = xs; t[0] = 7` is invisible to it (the write lands through the alias)."},
+  {"key": "spot:alias_bare_list", "rs": "RS-1", "class": "Alias", "spot": "rs1_alias_bare_list",
+   "rationale": "RS-1: a bare `list` annotation resolves to Type::List(Any); Python's text test needs the `list[` prefix, so the alias write is invisible to it."},
+  {"key": "spot:shadow_len", "rs": "RS-2", "class": "Shadowed", "spot": "rs2_shadow_len",
+   "rationale": "RS-2 shadowed read-only builtin: a module-level `def len` that writes `xs[0]`; Python admits `len(p)` by NAME, CPython calls the user def and p[0] changes."},
+  {"key": "spot:shadow_len_append", "rs": "RS-2", "class": "Shadowed", "spot": "rs2_shadow_len_append",
+   "rationale": "RS-2, length-changing: the user `len` appends; the kernel is refused server mode (§1.10) and the raw-API leg is the pinned `raw-writeback-header-length` ratchet row (#573)."},
+  {"key": "spot:shadow_len_local", "rs": "RS-2", "class": "Shadowed", "spot": "rs2_shadow_len_local",
+   "rationale": "RS-2, local shadow: a parameter named `len`; `len(p)` calls the caller's object, which may mutate p. Python checks the name only."},
+  {"key": "spot:capture_g", "rs": "RS-3", "class": "Capture", "spot": "rs3_capture_g",
+   "rationale": "RS-3 closure capture: a nested def referencing p; the analysis does not follow the closure, so any reference is an escape. Python admits the element read inside it."},
+  {"key": "spot:capture_lambda", "rs": "RS-3", "class": "Capture", "spot": "rs3_capture_lambda",
+   "rationale": "RS-3 closure capture through a lambda."},
+  {"key": "tag:rs1_alias", "rs": "RS-1", "class": "Alias", "spot": "rs1_alias_List_int",
+   "rationale": "PBT production: a param spelled `List[int]` aliased then written (same class as spot:alias_List_int)."},
+  {"key": "tag:rs2_shadow", "rs": "RS-2", "class": "Shadowed", "spot": "rs2_shadow_len",
+   "rationale": "PBT production: a module-level mutating `def len` and a `len(p)` call (same class as spot:shadow_len)."},
+  {"key": "tag:rs3_capture", "rs": "RS-3", "class": "Capture", "spot": "rs3_capture_g",
+   "rationale": "PBT production: a nested def reading p[0] (same class as spot:capture_g)."}
+ ],
+ "rs4_unanalysed": []
+}

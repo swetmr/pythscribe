@@ -1,0 +1,146 @@
+{
+ "H625.008": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.009": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.010": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.011": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.016": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.017": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.019": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.020": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.021": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.023": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.024": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ },
+ "H625.025": {
+  "wasm": {
+   "obs": {
+    "args": "()|deep={\"e\":[],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "",
+    "type": "builtins.MemoryError"
+   },
+   "reason": "the @wasm sandbox's default 256 MiB memory cap refuses the kernel's memory.grow: CPython's MemoryError() (empty message, no cause), the documented loud refusal of a size the sandbox cannot hold (CPython has no cap and returns the value)"
+  }
+ }
+}

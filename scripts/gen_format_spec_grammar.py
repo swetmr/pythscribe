@@ -69,6 +69,9 @@ SPECS = [
     ".,", "._f", ".,d", ".,s", ".3,_f", ".3,q", ".3,,f",
     # kitchen-sink combos
     "+#012_.3e", "*^+#020,.3f", "=^10.4f", "==10", "0=+10,.1f", " >#16_X",
+    # two and three parts a str does not allow: the first in CPython's order names the error
+    "=#", "=z", "z#", "=z#", "=+", "+z", " #", "=+z#", "= z", "=#5s", "=z5s", "z#s", "=z#s", "+#s", "=+s", "x=#7.3s",
+    "*=z#08.2s", "<z#5s", "=-z#s",
 ]
 
 

@@ -222,3 +222,69 @@ test("\g<name> template references named groups", () => {
 test("(?P=name) named backreference in pattern", () => {
     assert.equal(re.search("(?P<ch>.)(?P=ch)", "abbc").group(0), "bb");
 });
+
+// re.Pattern pos / endpos (CPython Modules/_sre/sre.c state_init): honoured, or refused with a key; never ignored.
+// Both runtime copies (this one and the wheel's vendored byte mirror) are exercised.
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const RE_COPIES = [["runtime", re]];
+{
+    const pip = new URL("../../../pythscribe/_runtime/pyths-runtime/src/stdlib/re.js", import.meta.url);
+    if (existsSync(fileURLToPath(pip))) RE_COPIES.push(["pip", await import(pip.href)]);
+}
+for (const [name, R] of RE_COPIES) {
+    test(`${name}: Pattern methods honour pos and endpos`, () => {
+        assert.equal(R.compile("a").search("ab", 1), null);
+        assert.notEqual(R.compile("a").match("ba", 1), null);
+        assert.equal(R.compile(String.raw`\d+`).match("ab12cd", 2, 3).group(0), "1");
+        assert.deepEqual([...R.compile("a").findall("aaa", 1)], ["a", "a"]);
+        assert.deepEqual([...R.compile("a").finditer("aaa", 1, 2)].map((m) => m.start()), [1]);
+        assert.equal(R.compile("a$").fullmatch("aab", 0, 2), null);
+        assert.notEqual(R.compile("a$").fullmatch("aab", 1, 2), null);
+        assert.notEqual(R.compile("a$").search("aab", 0, 2), null);
+        const m = R.compile("b").search("abc", -5, 99);
+        assert.deepEqual([m.pos, m.endpos], [0, 3]);
+        assert.equal(R.compile("^a").search("ba", 1), null);           // `^` is the real beginning only
+        assert.notEqual(R.compile("(?<=a)b").match("ab", 1), null);    // look-behind reads before pos
+        assert.equal(R.compile("a(?=b)").search("ab", 0, 1), null);    // look-ahead stops at endpos
+    });
+    test(`${name}: a pattern.match(s, pos) tokenizer advances`, () => {
+        const TOKEN = R.compile(String.raw`\s*(\d+|[-+*/()])`), s = "12 + (3*4)", out = [];
+        let pos = 0;
+        while (pos < s.length) {
+            const m = TOKEN.match(s, pos);
+            if (m === null) break;
+            out.push(m.group(1));
+            pos = m.end();
+        }
+        assert.deepEqual(out, ["12", "+", "(", "3", "*", "4", ")"]);
+    });
+    test(`${name}: pos / endpos conversion errors and keyed refusals`, () => {
+        assert.throws(() => R.compile("a").search("ab", null), /'NoneType' object cannot be interpreted as an integer/);
+        assert.throws(() => R.compile("a").search("ab", 0, 2n ** 70n), /Python int too large to convert to C ssize_t/);
+        assert.equal(R.compile("a").search("ab", true), null);
+        assert.throws(() => R.compile("").match("abc", 2, 1), /LINC:A:re\.\*#pos-past-endpos/);
+        assert.equal(R.compile("b").search("a\u{1F600}b", 1).start(), 2);
+        // (a pattern the code-point translation does not port keeps the unit engine, and its refusal)
+        assert.throws(() => R.compile(String.raw`\e|b`).search("a\u{1F600}b", 1), /LINC:A:re\.\*#astral-pos/);
+        assert.throws(() => R.compile(String.raw`a\b`).match("\u00e9a\u00df", 1), /LINC:A:re\.\*#unicode-class-pos/);
+    });
+    // #734 (CPython Modules/_sre: one SRE_CHAR per code point; offsets are code points)
+    test(`${name}: a character outside the BMP is one character`, () => {
+        const E = "\u{1F600}";
+        assert.equal(R.compile("b").search("a" + E + "b").start(), 2);
+        assert.equal(R.findall(".", "a" + E + "b").length, 3);
+        const m = R.search(String.raw`(\w+)$`, "hi " + E + " there");
+        assert.deepEqual([m.start(), m.end(), [...m.span(1)], m.endpos], [5, 10, [5, 10], 10]);
+        assert.equal(R.sub(".", "x", "a" + E + "b"), "xxx");
+        assert.deepEqual([...R.split("", "a" + E + "b")], ["", "a", E, "b", ""]);
+        assert.equal(R.sub("x*", "-", "a" + E + "b"), "-a-" + E + "-b-");
+        assert.deepEqual([...R.search(String.raw`\U0001F600`, "x" + E).span()], [1, 2]);
+        assert.deepEqual([...R.findall(String.raw`[\U0001F600-\U0001F64F]+|b{,2}`, "bbb" + E + E)], ["bb", "b", E + E, ""]);
+        assert.deepEqual([...R.findall("\u{10400}", "\u{10428}", R.I)], ["\u{10428}"]);
+        // (a subject with no character above U+00FF keeps the unit engine: no surrogate can occur in it)
+        assert.equal(R.compile(String.raw`\#.`).search("a#\u00e9").start(), 1);
+        // (`\w` stays ASCII under IGNORECASE: D-B8-re)
+        assert.deepEqual([...R.findall(String.raw`\w`, "\u017f\u212a", R.I)], []);
+    });
+}

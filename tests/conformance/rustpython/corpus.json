@@ -1,0 +1,44 @@
+{
+  "description": "RustPython extra_tests/snippets (MIT) — self-checking assert programs; any failure is a divergence",
+  "upstream": {
+    "repo": "https://github.com/RustPython/RustPython"
+  },
+  "programs_dir": "programs",
+  "globs": [
+    "*.py"
+  ],
+  "expected_count": 212,
+  "scorer": "stdout",
+  "paths": {
+    "js": "js",
+    "wasm": "js+wasm"
+  },
+  "oracle_exceptions": "error",
+  "assert_is_divergence": true,
+  "support_modules": [
+    "testutils"
+  ],
+  "timeout": 90,
+  "vendor": {
+    "repo": "https://github.com/RustPython/RustPython",
+    "commit": "afad92bf1b78e33c53b9018fef31233cefcb5225",
+    "path": "extra_tests/snippets/",
+    "license": "MIT",
+    "include": [
+      "extra_tests/snippets/*.py"
+    ],
+    "strip": "extra_tests/snippets/",
+    "exclude": {
+      "extra_tests/snippets/testutils\\.py$": "support module (vendored as a pinned extra, compiled alongside every program)"
+    },
+    "pinned": {
+      "LICENSE": "LICENSE",
+      "testutils.py": "extra_tests/snippets/testutils.py"
+    },
+    "oracle_rc0": true,
+    "nondeterministic": {
+      "extra_tests/snippets/stdlib_io_blocking_buffer\\.py$": "CPython 3.14.7 AssertionError 'the transfer finished without its peer' under parallel load (harness run 2026-09-24); passed the two sequential vendor runs",
+      "extra_tests/snippets/stdlib_subprocess\\.py$": "CPython 3.14.7 bare AssertionError (a timing assertion) under parallel load (harness run 2026-09-24); passed the two sequential vendor runs"
+    }
+  }
+}

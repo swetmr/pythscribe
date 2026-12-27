@@ -144,8 +144,11 @@ fn bundle_sourcemap_ignore_lists_glue_and_maps_user_code() {
         .find(|s| s.2 == 1 && s.3 == 3)
         .unwrap_or_else(|| panic!("no mapping to app.ps line 3: {segments:?}"));
     let gen_line_text = js.lines().nth(seg.0 as usize).unwrap();
+    // RELPREP2: the attribute call is lowered through the call protocol (`__pyApply(($cr = helper, $cm =
+    // $cr.double, ...), $cr, [21])`), so the anchor is the CALLED attribute and the user's argument on that line,
+    // not the old `double(` spelling.
     assert!(
-        gen_line_text.contains("double("),
+        gen_line_text.contains(".double") && gen_line_text.contains("21"),
         "app.ps line 3 mapped to a non-call line: {gen_line_text:?}"
     );
     // helper.ps (src 0) mappings exist too — every user module is mapped.

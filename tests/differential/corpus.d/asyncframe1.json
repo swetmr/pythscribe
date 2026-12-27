@@ -1,0 +1,722 @@
+[
+ {
+  "id": "af1_exc_info_body_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_body_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_body_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_body_after_sleep_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_body_after_sleep_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_body_after_sleep_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_finally_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_finally_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_in_finally_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_with_exit_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_with_exit_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_with_exit_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_gen_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_gen_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_async_gen_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_task_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_task_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_task_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_after_gather_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_after_gather_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_after_gather_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_args_run_code_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_args_run_code_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_callee_args_run_code_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_await_sync_wrapper_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_await_sync_wrapper_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_await_sync_wrapper_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_one_segment_creates_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_one_segment_creates_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_one_segment_creates_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_plain_fn_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_plain_fn_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exc_info_plain_fn_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exc_info()[1])\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_after_sleep_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_after_sleep_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_body_after_sleep_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_finally_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_finally_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_in_finally_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_with_exit_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_with_exit_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_with_exit_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_gen_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_gen_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_async_gen_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_task_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_task_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_task_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_after_gather_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_after_gather_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_after_gather_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_args_run_code_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_args_run_code_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_callee_args_run_code_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_await_sync_wrapper_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_await_sync_wrapper_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_await_sync_wrapper_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_one_segment_creates_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_one_segment_creates_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_one_segment_creates_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_plain_fn_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_plain_fn_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_exception_plain_fn_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    return repr(sys.exception())\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_after_sleep_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_after_sleep_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_body_after_sleep_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_finally_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_finally_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_in_finally_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_with_exit_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_with_exit_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_with_exit_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_gen_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_gen_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_async_gen_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_task_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_task_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_task_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_after_gather_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_after_gather_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_after_gather_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_args_run_code_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_args_run_code_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_callee_args_run_code_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_await_sync_wrapper_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_await_sync_wrapper_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_await_sync_wrapper_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_one_segment_creates_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_one_segment_creates_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_one_segment_creates_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_plain_fn_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_plain_fn_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_bare_raise_plain_fn_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise\n    except BaseException as e:\n        return 'raise:' + repr(e)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    log.append(('body', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_after_sleep_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_after_sleep_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_body_after_sleep_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def site(x):\n    await asyncio.sleep(0)\n    log.append(('after_sleep', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        await leaf(x)\n        log.append(('mid', look()))\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_finally_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_finally_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_in_finally_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    try:\n        try:\n            raise KeyError('mid')\n        finally:\n            await leaf(x)\n            log.append(('mid', look()))\n    except KeyError:\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_with_exit_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_with_exit_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_with_exit_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nclass CM:\n    async def __aenter__(self):\n        log.append(('enter', look()))\n        return self\n    async def __aexit__(self, t, v, tb):\n        log.append(('exit', look()))\n        return True\nasync def site(x):\n    async with CM():\n        raise KeyError('mid')\n    async with CM():\n        pass\n    log.append(('mid_out', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_gen_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_gen_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_async_gen_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def agen(x):\n    log.append(('gen0', look()))\n    yield 1\n    try:\n        raise KeyError('gen')\n    except KeyError:\n        yield 2\n        log.append(('gen2', look()))\n    log.append(('gen3', look()))\nasync def site(x):\n    async for v in agen(x):\n        log.append(('loop', v, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_task_in_except_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_task_in_except_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_task_in_except_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('task', look()))\nasync def site(x):\n    try:\n        raise KeyError('mid')\n    except KeyError:\n        t = asyncio.ensure_future(leaf(x))\n        await t\n        log.append(('mid', look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_after_gather_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_after_gather_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_after_gather_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def leaf(x):\n    log.append(('g', x, look()))\n    return x\nasync def site(x):\n    r = await asyncio.gather(leaf(1), leaf(2))\n    log.append(('after', r, look()))\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_args_run_code_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_args_run_code_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_callee_args_run_code_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\ndef make(x):\n    pending.append(other(x))\n    return x\nasync def leaf(x):\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(make(x))\n    log.append(('between', look()))\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_await_sync_wrapper_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_await_sync_wrapper_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_await_sync_wrapper_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    log.append(('leaf', look()))\ndef wrap(x):\n    pending.append(other(x))\n    log.append(('wrap', look()))\n    return leaf(x)\nasync def site(x):\n    await wrap(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_one_segment_creates_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_one_segment_creates_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_one_segment_creates_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\nasync def other(x):\n    log.append(('other', look()))\nasync def leaf(x):\n    pending.append(other(x))\n    log.append(('leaf', look()))\nasync def site(x):\n    await leaf(x)\n    await pending.pop()\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_plain_fn_except",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        raise ValueError('outer')\n    except ValueError:\n        await site(1)\n        log.append(('top', look()))\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_plain_fn_finally",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    try:\n        try:\n            raise ValueError('outer')\n        finally:\n            await site(1)\n            log.append(('top', look()))\n    except ValueError:\n        pass\n    log.append(('top_out', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ },
+ {
+  "id": "af1_context_plain_fn_neither",
+  "_setup": "import asyncio\nimport sys\nlog = []\npending = []\ndef look():\n    try:\n        raise KeyError('new')\n    except KeyError as e:\n        return 'ctx:' + repr(e.__context__)\ndef plain(x):\n    log.append(('plain', look()))\nasync def site(x):\n    plain(x)\nasync def top():\n    await site(1)\n    log.append(('top', look()))\nasyncio.run(top())\n",
+  "expr": "log"
+ }
+]

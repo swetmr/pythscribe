@@ -1,0 +1,74 @@
+{
+ "mutants": [
+  {
+   "id": "ord_value_method",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "for (const name of _UNPORTED) __pyRefusedAttr(Decimal.prototype, name, () => _refuse(`Decimal.${name}`));",
+   "replacement": "for (const name of _UNPORTED) Object.defineProperty(Decimal.prototype, name, { value: { [name]() { throw _refuse(`Decimal.${name}`); } }[name], writable: true, configurable: true });",
+   "reason": "round 2's mechanism: the unported methods are values that throw when CALLED (after the arguments)"
+  },
+  {
+   "id": "ord_slot_value_method",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "    __pyRefusedAttr(Decimal.prototype, name, () => _refuse(`Decimal.${name} (**, pow())`), _POW_SLOT[name]);",
+   "replacement": "    Object.defineProperty(Decimal.prototype, name, { value: _POW_SLOT[name], writable: true, configurable: true });",
+   "reason": "the power slots as plain methods (the explicit `__pow__` lookup does not refuse)"
+  },
+  {
+   "id": "ord_slot_table_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (s !== undefined) return s;",
+   "replacement": "",
+   "reason": "the operator reads the attribute, not the type slot (a float exponent refuses instead of CPython's TypeError)"
+  },
+  {
+   "id": "ord_getter_unregistered",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __PY_REFUSED.getters.add(get);",
+   "replacement": "",
+   "reason": "the refusing getter is not registered (hasattr runs it; the slot table is never found)"
+  },
+  {
+   "id": "ord_hasattr_runs_getter",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__pyRefusedPresent(obj, name)) return true;",
+   "replacement": "",
+   "reason": "hasattr performs the refused lookup"
+  },
+  {
+   "id": "ord_store_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        Object.defineProperty(this, name, { value: v, writable: true, enumerable: true, configurable: true });",
+   "replacement": "",
+   "reason": "a store through an instance is dropped"
+  },
+  {
+   "id": "ord_slot_own_map_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return q[__PY_REFUSED_SLOTS].get(name);",
+   "replacement": "    return Object.prototype.hasOwnProperty.call(q, __PY_REFUSED_SLOTS) ? q[__PY_REFUSED_SLOTS].get(name) : undefined;",
+   "reason": "the slot map read on the owner only (a subclass's flattened accessor copy finds no slot)"
+  },
+  {
+   "id": "ord_owner_any_descriptor",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (d !== undefined) return __PY_REFUSED.getters.has(d.get) ? q : null;",
+   "replacement": "        if (d !== undefined) return q;",
+   "reason": "any descriptor counts as the refusing accessor (a subclass override is bypassed by the slot table)"
+  },
+  {
+   "id": "ord_present_class_arm",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        && __pyRefusedOwner(obj.prototype, name) !== null;",
+   "replacement": "        && false;",
+   "reason": "hasattr of the CLASS object misses the prototype's refused attribute"
+  },
+  {
+   "id": "ord_present_any",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (d !== undefined) return __PY_REFUSED.getters.has(d.get);",
+   "replacement": "        if (d !== undefined) return true;",
+   "reason": "hasattr answers True for any descriptor found first (hasattr(R, 'nope') unaffected; own non-refused names)"
+  }
+ ]
+}

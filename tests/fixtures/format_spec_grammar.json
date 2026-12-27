@@ -8277,6 +8277,947 @@
      "err": "TypeError: unsupported format string passed to list.__format__"
     }
    }
+  },
+  {
+   "spec": "=#",
+   "parse": {
+    "align": "=",
+    "alt": true
+   },
+   "cases": {
+    "int": {
+     "ok": "4660"
+    },
+    "negint": {
+     "ok": "-42"
+    },
+    "bigint": {
+     "ok": "18446744073709551617"
+    },
+    "float": {
+     "ok": "1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "8.0"
+    },
+    "negzero": {
+     "ok": "-0.0"
+    },
+    "inf": {
+     "ok": "inf"
+    },
+    "nan": {
+     "ok": "nan"
+    },
+    "str": {
+     "err": "ValueError: Alternate form (#) not allowed in string format specifier"
+    },
+    "bool": {
+     "ok": "1"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=z",
+   "parse": {
+    "align": "=",
+    "z": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": "1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "8.0"
+    },
+    "negzero": {
+     "ok": "0.0"
+    },
+    "inf": {
+     "ok": "inf"
+    },
+    "nan": {
+     "ok": "nan"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "z#",
+   "parse": {
+    "z": true,
+    "alt": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": "1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "8.0"
+    },
+    "negzero": {
+     "ok": "0.0"
+    },
+    "inf": {
+     "ok": "inf"
+    },
+    "nan": {
+     "ok": "nan"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=z#",
+   "parse": {
+    "align": "=",
+    "z": true,
+    "alt": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": "1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "8.0"
+    },
+    "negzero": {
+     "ok": "0.0"
+    },
+    "inf": {
+     "ok": "inf"
+    },
+    "nan": {
+     "ok": "nan"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=+",
+   "parse": {
+    "align": "=",
+    "sign": "+"
+   },
+   "cases": {
+    "int": {
+     "ok": "+4660"
+    },
+    "negint": {
+     "ok": "-42"
+    },
+    "bigint": {
+     "ok": "+18446744073709551617"
+    },
+    "float": {
+     "ok": "+1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "+8.0"
+    },
+    "negzero": {
+     "ok": "-0.0"
+    },
+    "inf": {
+     "ok": "+inf"
+    },
+    "nan": {
+     "ok": "+nan"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "ok": "+1"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "+z",
+   "parse": {
+    "sign": "+",
+    "z": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": "+1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "+8.0"
+    },
+    "negzero": {
+     "ok": "+0.0"
+    },
+    "inf": {
+     "ok": "+inf"
+    },
+    "nan": {
+     "ok": "+nan"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": " #",
+   "parse": {
+    "sign": " ",
+    "alt": true
+   },
+   "cases": {
+    "int": {
+     "ok": " 4660"
+    },
+    "negint": {
+     "ok": "-42"
+    },
+    "bigint": {
+     "ok": " 18446744073709551617"
+    },
+    "float": {
+     "ok": " 1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": " 8.0"
+    },
+    "negzero": {
+     "ok": "-0.0"
+    },
+    "inf": {
+     "ok": " inf"
+    },
+    "nan": {
+     "ok": " nan"
+    },
+    "str": {
+     "err": "ValueError: Space not allowed in string format specifier"
+    },
+    "bool": {
+     "ok": " 1"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=+z#",
+   "parse": {
+    "align": "=",
+    "sign": "+",
+    "z": true,
+    "alt": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": "+1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": "+8.0"
+    },
+    "negzero": {
+     "ok": "+0.0"
+    },
+    "inf": {
+     "ok": "+inf"
+    },
+    "nan": {
+     "ok": "+nan"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "= z",
+   "parse": {
+    "align": "=",
+    "sign": " ",
+    "z": true
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "negint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "bigint": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "float": {
+     "ok": " 1234.5678"
+    },
+    "negfloat": {
+     "ok": "-0.0625"
+    },
+    "wholefloat": {
+     "ok": " 8.0"
+    },
+    "negzero": {
+     "ok": " 0.0"
+    },
+    "inf": {
+     "ok": " inf"
+    },
+    "nan": {
+     "ok": " nan"
+    },
+    "str": {
+     "err": "ValueError: Space not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in integer format specifier"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=#5s",
+   "parse": {
+    "align": "=",
+    "alt": true,
+    "width": 5,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Alternate form (#) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=z5s",
+   "parse": {
+    "align": "=",
+    "z": true,
+    "width": 5,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "z#s",
+   "parse": {
+    "z": true,
+    "alt": true,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=z#s",
+   "parse": {
+    "align": "=",
+    "z": true,
+    "alt": true,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "+#s",
+   "parse": {
+    "sign": "+",
+    "alt": true,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=+s",
+   "parse": {
+    "align": "=",
+    "sign": "+",
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "x=#7.3s",
+   "parse": {
+    "fill": "x",
+    "align": "=",
+    "alt": true,
+    "width": 7,
+    "precision": 3,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Alternate form (#) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "*=z#08.2s",
+   "parse": {
+    "fill": "*",
+    "align": "=",
+    "z": true,
+    "alt": true,
+    "zero": true,
+    "width": 8,
+    "precision": 2,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "<z#5s",
+   "parse": {
+    "align": "<",
+    "z": true,
+    "alt": true,
+    "width": 5,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Negative zero coercion (z) not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
+  },
+  {
+   "spec": "=-z#s",
+   "parse": {
+    "align": "=",
+    "sign": "-",
+    "z": true,
+    "alt": true,
+    "type": "s"
+   },
+   "cases": {
+    "int": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "negint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "bigint": {
+     "err": "ValueError: Unknown format code 's' for object of type 'int'"
+    },
+    "float": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negfloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "wholefloat": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "negzero": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "inf": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "nan": {
+     "err": "ValueError: Unknown format code 's' for object of type 'float'"
+    },
+    "str": {
+     "err": "ValueError: Sign not allowed in string format specifier"
+    },
+    "bool": {
+     "err": "ValueError: Unknown format code 's' for object of type 'bool'"
+    },
+    "none": {
+     "err": "TypeError: unsupported format string passed to NoneType.__format__"
+    },
+    "list": {
+     "err": "TypeError: unsupported format string passed to list.__format__"
+    }
+   }
   }
  ]
 }

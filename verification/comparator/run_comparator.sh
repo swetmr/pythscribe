@@ -56,9 +56,11 @@ echo "=================================================================="
 LEAN4EXPORT_BIN="${LEAN4EXPORT_BIN:-}"
 NANODA_BIN="${NANODA_BIN:-}"
 if [[ -z "$LEAN4EXPORT_BIN" || -z "$NANODA_BIN" ]]; then
-  echo "SKIP: set LEAN4EXPORT_BIN and NANODA_BIN to enable the independent re-check."
-  echo "      Layer 1 already enforced the pinned footprint from the Lean kernel."
-  exit 0
+  # FAIL CLOSED (#518): this script IS the layer-2 gate, so a run without the independent kernel has checked
+  # nothing of what it claims. It used to print SKIP and exit 0, which a gate reads as GREEN.
+  echo "RED: layer 2 is REQUIRED -- set LEAN4EXPORT_BIN and NANODA_BIN (build steps: comparator.md)." >&2
+  echo "     Layer 1 alone (the Lean kernel's own footprint) is not the independent re-check." >&2
+  exit 3
 fi
 if [[ ! -x "$LEAN4EXPORT_BIN" ]]; then echo "ERROR: LEAN4EXPORT_BIN not executable: $LEAN4EXPORT_BIN"; exit 3; fi
 if [[ ! -x "$NANODA_BIN"     ]]; then echo "ERROR: NANODA_BIN not executable: $NANODA_BIN"; exit 3; fi

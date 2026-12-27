@@ -3,5 +3,9 @@
   "supported_abi_major": 1,
   "history": [
     [1, "pyths-0.2.4-list-v1", "pyths-0.2.5-array-v2"]
+  ],
+  "_arrow_comment": "spine M3.2: the committed pin of abi.rs::ARROW_HISTORY (the arrow_layout ledger, its OWN history; ABI_HISTORY above is untouched). Rows are immutable; a new batch layout appends a row (tests/pythscribe/data_engine/test_m3_abi.py).",
+  "arrow_history": [
+    [1, "pyths-0.2.10-arrow-batch-v1"]
   ]
 }

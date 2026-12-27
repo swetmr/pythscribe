@@ -1,0 +1,161 @@
+{
+  "arguments": {
+    "live_class_body": {
+      "kwargs": 1,
+      "nokwargs": 1
+    },
+    "live_module": {
+      "kwargs": 1
+    }
+  },
+  "byte_arrays": {
+    "comment": {
+      "noopov": 2,
+      "opov": 2
+    }
+  },
+  "callable_test": {
+    "live_function": {
+      "noopov": 1,
+      "opov": 1
+    }
+  },
+  "complex_numbers": {
+    "live_function": {
+      "noopov": 1,
+      "opov": 1
+    }
+  },
+  "data_classes": {
+    "comment": {
+      "opov": 1
+    }
+  },
+  "decorators": {
+    "live_function": {
+      "kwargs": 5,
+      "nokwargs": 5,
+      "noopov": 2,
+      "opov": 2
+    }
+  },
+  "dict_comprehensions": {
+    "live_module": {
+      "iconv": 1
+    }
+  },
+  "dictionaries": {
+    "live_function": {
+      "noopov": 1,
+      "opov": 1
+    },
+    "live_module": {
+      "iconv": 1
+    }
+  },
+  "docstrings": {
+    "live_module": {
+      "docat": 1
+    }
+  },
+  "executable_comments": {
+    "comment": {
+      "ecom": 1,
+      "noecom": 1,
+      "noskip": 2,
+      "skip": 2
+    },
+    "ecom_block": {
+      "'''?": 4
+    },
+    "ecom_line": {
+      "#?": 4
+    },
+    "live_function": {
+      "ecom": 1,
+      "noecom": 1
+    },
+    "skip_comment": {
+      "#__: skip": 2
+    }
+  },
+  "extended_slices": {
+    "live_function": {
+      "opov": 1
+    }
+  },
+  "general_functions": {
+    "live_function": {
+      "endif": 1
+    }
+  },
+  "indices_and_slices": {
+    "live_function": {
+      "noopov": 1,
+      "opov": 1
+    }
+  },
+  "iterators_and_generators": {
+    "live_function": {
+      "gsend": 1
+    }
+  },
+  "metaclasses": {
+    "live_function": {
+      "jsiter": 1,
+      "nojsiter": 1
+    }
+  },
+  "method_and_class_decorators": {
+    "live_class_body": {
+      "kwargs": 1,
+      "nokwargs": 1,
+      "noopov": 1,
+      "opov": 1
+    },
+    "live_function": {
+      "kwargs": 1,
+      "nokwargs": 1
+    }
+  },
+  "module_cmath": {
+    "live_module": {
+      "opov": 1
+    }
+  },
+  "module_collections": {
+    "comment": {
+      "jsiter": 1,
+      "nojsiter": 1
+    }
+  },
+  "module_datetime": {
+    "comment": {
+      "opov": 1
+    }
+  },
+  "operator_overloading": {
+    "live_class_body": {
+      "kwargs": 1,
+      "nokwargs": 1
+    },
+    "live_function": {
+      "noopov": 4,
+      "opov": 4
+    },
+    "live_module": {
+      "kwargs": 1,
+      "nokwargs": 1
+    }
+  },
+  "proxies": {
+    "live_function": {
+      "js": 1
+    }
+  },
+  "truthyness": {
+    "live_module": {
+      "tconv": 1
+    }
+  }
+}

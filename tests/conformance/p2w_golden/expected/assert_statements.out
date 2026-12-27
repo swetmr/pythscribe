@@ -1,0 +1,24 @@
+assert True passed
+assert 1 passed
+assert 'hello' passed
+assert [1, 2, 3] passed
+assert x > 5 passed
+assert x == 10 passed
+caught AssertionError with message
+assert with unused message passed
+assert len(data) == 5 passed
+assert sum(data) == 15 passed
+assert is_positive(42) passed
+caught AssertionError (no message)
+caught AssertionError with computed message
+10
+validate(None) raised AssertionError
+assert a < b < c passed
+assert True and True passed
+assert True or False passed
+assert not False passed
+assert 2 in items passed
+assert 5 not in items passed
+assert ref is obj passed
+assert ref is not None passed
+assert_statements tests done

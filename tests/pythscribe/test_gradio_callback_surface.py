@@ -72,7 +72,7 @@ def test_v0_negative_control_class_outside_package_is_red():
 # ---- S-r3-2: vendored backend is pythscribe-free ----------------------------------------------
 
 def test_sr32_vendored_backend_imports_without_pythscribe():
-    env = {**os.environ, "PYTHONPATH": str(BACKEND).replace("\\", "/"), "PYTHONUTF8": "1"}
+    env = os.environ | {"PYTHONPATH": str(BACKEND).replace("\\", "/"), "PYTHONUTF8": "1"}
     code = (
         "import gradio_wasmfunction as g, sys;"
         "print('OK' if (hasattr(g,'FlowGraph') and hasattr(g,'WasmFunction')) else 'MISSING');"
@@ -411,7 +411,7 @@ try:
 except Exception as e:
     print("EAGER_RED", type(e).__name__)
 '''
-    env = {**os.environ, "PYTHONPATH": str(REPO).replace("\\", "/"), "PYTHONUTF8": "1"}
+    env = os.environ | {"PYTHONPATH": str(REPO).replace("\\", "/"), "PYTHONUTF8": "1"}
     env["PYTHSCRIBE_NO_JIT"] = "0"  # compile-on-first-call ON in the subprocess (the suite defaults it off)
     r = subprocess.run([sys.executable, "-c", code], cwd=tempfile.gettempdir(), env=env, capture_output=True, text=True)
     out = r.stdout.strip()

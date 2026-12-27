@@ -1,12 +1,24 @@
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve as resolvePath } from "node:path";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve as resolvePath } from "node:path";
 import {
-    makePrivateTempDir,
-    removePrivateTempDir,
+    GLUE_QUERY,
+    WASM_QUERY,
+    compileModule,
+    isRefusedOutput,
+    readDepsRecord,
     resolvePythsCommand,
-    runPyths,
+    rewriteDeclarationSpecifiers,
+    rewriteGlue,
+    rewriteGlueImport,
     writeGeneratedSibling,
 } from "./pyths-safe.js";
+
+// The compiler the loader runs, for a precompile step that must run the same one (PYTHS_BIN first).
+export { resolvePythsCommand };
+
+// The loader never reads `source` (it compiles the file by path), so it runs in
+// raw mode: the `.wasm` sidecar rule returns bytes through the same loader.
+export const raw = true;
 
 /**
  * Rewrite extensionless RELATIVE import specifiers in compiled output to
@@ -26,41 +38,81 @@ import {
  * relative and have no extension; `.psc` is preferred over `.ps` (matching
  * the deploy-compressed convention).
  *
- * A14 hardening: the regex is anchored to line starts (`^\s*(?:import|export)`
- * with the `m` flag) so it matches only real top-level import/export
- * STATEMENTS, never an `import ... from "./x"` substring living inside a user
- * string literal (which previously had its data corrupted). Line-anchoring
- * also caps match-start positions at line beginnings, so the lazy `[^\n]*?`
- * no longer rescans from every `import`/`export` occurrence — removing the
- * O(L²) blowup on a long single line of compiled output.
- *
- * NOTE (follow-up): the ideal fix is to rewrite specifiers on the COMPILER
- * side (where the AST gives real lexical context), not by regex over emitted
- * text. That is out of scope here; tracked as a codegen enhancement.
+ * Only DECLARATIONS are rewritten, and only at the spans the compiler
+ * recorded for them (`deps`, the checked `<stem>.js.deps.json` that
+ * `compileModule` returns): the plugin never reads the JavaScript, so an
+ * `import ... from "./x"` spelled inside a user string, a template literal, a
+ * comment or a regular expression is data and keeps its value.
  */
-export function rewritePsImports(code, importerPath) {
-    const dir = dirname(importerPath);
-    return code.replace(
-        /^(\s*(?:import|export)\b[^\n]*?\bfrom\s*["'])(\.[^"'\n]*?)(["'])/gm,
-        (whole, pre, spec, post) => {
-            if (/\.[a-zA-Z0-9]+$/.test(spec)) return whole; // already has an extension
-            // `.client.js` first: a PRE-COMPILED "use client" island (Turbopack's
-            // client-reference proxy can't handle custom-extension module ids, so
-            // islands are precompiled to real JS under a name the loader's own
-            // transient `X.js` output can never collide with). Then the live
-            // loader-compiled PythScribe sources, compressed first.
-            for (const ext of [".client.js", ".psc", ".ps"]) {
-                if (existsSync(resolvePath(dir, spec + ext))) {
-                    return pre + spec + ext + post;
-                }
-            }
-            return whole;
-        },
-    );
+export function rewritePsImports(code, importerPath, deps) {
+    return rewriteDeclarationSpecifiers(code, deps, psSpecifierResolver(importerPath));
 }
 
 /**
- * Webpack loader for PythScribe .ps and .psc files.
+ * For a precompile step (a "use client" island compiled ahead of time with
+ * `pyths compile <src> -o <jsPath> --emit-deps`): rewrite `jsPath` in place
+ * with `rewritePsImports`, from the record the compiler wrote beside it
+ * (`<jsPath>.deps.json`, checked against the file and, when it names one, the
+ * glue beside it), then remove the record. Returns the rewritten text.
+ */
+export function rewritePsImportsInFile(jsPath, importerPath) {
+    const depsPath = jsPath + ".deps.json";
+    if (!existsSync(depsPath)) {
+        throw new Error(`pyths: ${jsPath} has no dependency record (compile it with --emit-deps)`);
+    }
+    const json = readFileSync(depsPath, "utf-8");
+    let glueFile = null;
+    try {
+        glueFile = JSON.parse(json)?.glue?.file ?? null;
+    } catch { /* readDepsRecord reports it */ }
+    if (glueFile !== null && !/^[A-Za-z0-9_][A-Za-z0-9_.-]*\.glue\.js$/.test(String(glueFile))) {
+        throw new Error(`pyths: ${depsPath} names the glue ${JSON.stringify(glueFile)}, not a file beside the module`);
+    }
+    const code = readFileSync(jsPath, "utf-8");
+    const glue = glueFile === null ? null : readFileSync(resolvePath(dirname(jsPath), glueFile), "utf-8");
+    const out = rewritePsImports(code, importerPath, readDepsRecord(json, code, glue));
+    writeFileSync(jsPath, out);
+    unlinkSync(depsPath);
+    return out;
+}
+
+/**
+ * The specifier resolver `rewritePsImports` applies: an extensionless relative
+ * specifier becomes `spec.client.js` / `spec.psc` / `spec.ps` when that sibling
+ * exists beside the importer, else it is kept (null).
+ */
+export function psSpecifierResolver(importerPath) {
+    const dir = dirname(importerPath);
+    return (spec) => {
+        if (!spec.startsWith(".") || /\.[a-zA-Z0-9]+$/.test(spec)) return null; // not relative, or has an extension
+        // `.client.js` first: a PRE-COMPILED "use client" island (Turbopack's
+        // client-reference proxy can't handle custom-extension module ids, so
+        // islands are precompiled to real JS under a name the loader's own
+        // transient `X.js` output can never collide with). Then the live
+        // loader-compiled PythScribe sources, compressed first.
+        for (const ext of [".client.js", ".psc", ".ps"]) {
+            if (existsSync(resolvePath(dir, spec + ext))) return spec + ext;
+        }
+        return null;
+    };
+}
+
+/**
+ * A compiled module's `.js` with its declarations rewritten in ONE pass over
+ * the record's spans: the kernels' glue becomes the `?pyths-glue` module of
+ * this same file (#444), every other extensionless relative specifier goes
+ * through `psSpecifierResolver`.
+ */
+function rewriteModule(compiled, filePath) {
+    const resolveOthers = psSpecifierResolver(filePath);
+    return compiled.sidecars
+        ? rewriteGlueImport(compiled.code, compiled.deps, compiled.sidecars.stem,
+            `./${basename(filePath)}?${GLUE_QUERY}`, resolveOthers)
+        : rewriteDeclarationSpecifiers(compiled.code, compiled.deps, resolveOthers);
+}
+
+/**
+ * Webpack / Turbopack loader for PythScribe .ps and .psc files.
  * Compiles source to JavaScript using the pyths CLI.
  * `.psc` (compressed) sources are expanded by the CLI before compilation.
  * Returns source maps when available for browser DevTools debugging.
@@ -71,8 +123,15 @@ export function rewritePsImports(code, importerPath) {
  * Next.js's `react-refresh/runtime` globals and registers the module
  * with webpack HMR. Result: state-preserving Fast Refresh on `.ps`/`.psc`
  * edits, matching the experience for `.tsx`.
+ *
+ * #444: with automatic routing (the default; `target: "js"` opts out) a
+ * module whose kernels the compiler routes to WebAssembly has two sidecars,
+ * which the bundler gets as modules of the same file: `<file>?pyths-glue`
+ * (the glue, `options.sidecar === "glue"`) and `<file>?pyths-wasm` (the bytes,
+ * `options.sidecar === "wasm"`, an asset rule: the bundler fingerprints,
+ * copies and serves it). All three share one compile (`compileModule`).
  */
-export default function pythsLoader(source) {
+export default function pythsLoader() {
     const options = this.getOptions();
     // SECURITY (#1, CWE-426): `loader.js` is a PUBLIC export — a project can
     // wire it into webpack/Turbopack directly and pass any `pythsBin`, bare
@@ -87,19 +146,10 @@ export default function pythsLoader(source) {
         : resolvePythsCommand({ pythsBin: options.pythsBin });
     const refreshOpt = options.reactRefresh ?? "auto";
     const filePath = this.resourcePath;
-    // SECURITY (#6, CWE-73): compile into a PRIVATE per-invocation directory.
-    // The old code let the CLI write `<stem>.js` / `.js.map` / `<stem>.d.ts`
-    // beside the SOURCE and then unlinked them "if they exist" in `finally`,
-    // which deleted hand-written project files of the same stem. Nothing is
-    // created or deleted next to the user's source any more.
-    const workDir = makePrivateTempDir("next");
-    const jsPath = join(workDir, "mod.js");
-    const mapPath = jsPath + ".map";
     // Emit a TS declaration sibling (default on) so .ts consumers of
     // `import './Foo.ps'` get precise types instead of `any`. Opt out with
     // `emitDts: false` in the plugin options.
     const emitDts = options.emitDts ?? true;
-    const dtsTmpPath = join(workDir, "mod.d.ts");
     const declPath = filePath.endsWith(".psc")
         ? filePath.replace(/\.psc$/, ".d.psc.ts")
         : filePath.replace(/\.ps$/, ".d.ps.ts");
@@ -111,67 +161,78 @@ export default function pythsLoader(source) {
     const refreshEnabled = refreshOpt === true
         || (refreshOpt === "auto" && isDev);
 
-    // Pin `--target js`: the compiler's no-flag default is auto-routing
-    // (js+wasm) as of 0.2.2, which emits .wasm/.glue.js sidecars for
-    // numeric-kernel modules. The bundler loader does not yet manage those
-    // sidecars, so it stays explicitly JS-only. Teaching the loader to carry
-    // the WASM sidecars (keep auto-routing live in the browser build) is the
-    // 0.2.3 follow-up (spec 17-07-26 §4.7.5).
-    const compileArgs = ["compile", filePath, "-o", jsPath, "--sourcemap", "--target", "js"];
-    const stdoutArgs = ["compile", "--stdout", filePath];
-    if (refreshEnabled) {
-        compileArgs.push("--react-refresh");
-        stdoutArgs.push("--react-refresh");
+    // #444: no `--target` is automatic routing (js+wasm); `target: "js"` pins
+    // JavaScript only. SECURITY (#6, CWE-73): `compileModule` compiles into a
+    // PRIVATE per-invocation directory and removes it; nothing is created or
+    // deleted next to the user's source.
+    // Without the source map is the fallback compile (still private, still with
+    // the dependency record: nothing is ever rewritten without one).
+    const fallbackArgs = [];
+    if (options.target === "js") fallbackArgs.push("--target", "js");
+    if (refreshEnabled) fallbackArgs.push("--react-refresh");
+    // 609c D5: the build facts the plugin pre-scanned (a string spec; null = not passed).
+    if (typeof options.buildFacts === "string" && /^(none|[a-z,]+)$/.test(options.buildFacts)) {
+        fallbackArgs.push("--build-facts", options.buildFacts);
     }
+    const compileArgs = ["--sourcemap", ...fallbackArgs];
+    fallbackArgs.push("--no-dts");
     // `.d.ts` is default-ON in the compiler as of 0.2.2, so honoring
     // `emitDts: false` now requires an explicit `--no-dts` (a bare omission
     // would still emit the declaration). `--dts` when true is redundant but
     // kept for clarity / older compiler pins.
-    if (emitDts) {
-        compileArgs.push("--dts");
-    } else {
-        compileArgs.push("--no-dts");
+    compileArgs.push(emitDts ? "--dts" : "--no-dts");
+
+    if (options.sidecar === "glue" || options.sidecar === "wasm") {
+        let sidecars;
+        try {
+            ({ sidecars } = compileModule(cmd, filePath, compileArgs));
+            if (!sidecars) throw new Error("it routes no kernel to WebAssembly (no glue, no .wasm)");
+        } catch (err) {
+            this.emitError(new Error(`PythScribe: ${filePath}: no WASM ${options.sidecar}: ${err.message}`));
+            return options.sidecar === "wasm" ? Buffer.alloc(0) : "";
+        }
+        if (options.sidecar === "wasm") return sidecars.wasm;
+        // the module URL becomes the bundler's own asset reference (`new URL(<asset>, import.meta.url)`);
+        // a server compile's glue carries the bytes (`options.inlineWasm`: no file URL for an asset there)
+        const wasmRequest = `./${basename(filePath)}?${WASM_QUERY}`;
+        const expr = options.inlineWasm
+            ? `new URL(${JSON.stringify("data:application/wasm;base64," + sidecars.wasm.toString("base64"))})`
+            : `new URL(${JSON.stringify(wasmRequest)}, import.meta.url)`;
+        return rewriteGlue(sidecars.glue, sidecars.glueDeps, sidecars.stem, expr);
     }
 
-    // Deferred until after the private dir is torn down: the `.d.ps.ts`
-    // sibling is the only file we write beside the user's source.
+    // Deferred until the compile is read: the `.d.ps.ts` sibling is the only
+    // file we write beside the user's source.
     let pendingDts = null;
 
     try {
-        // Compile into the private dir with a source map
-        runPyths(cmd, compileArgs);
-
-        if (emitDts && existsSync(dtsTmpPath)) {
-            pendingDts = readFileSync(dtsTmpPath, "utf-8");
-        }
-
-        const rawCode = rewritePsImports(readFileSync(jsPath, "utf-8"), filePath);
+        const compiled = compileModule(cmd, filePath, compileArgs);
+        if (emitDts && compiled.dts !== null) pendingDts = compiled.dts;
+        const rawCode = rewriteModule(compiled, filePath);
         const jsCode = refreshEnabled
             ? wrapWithRefreshShim(rawCode, filePath)
             : rawCode;
-        let sourceMap = null;
-        if (existsSync(mapPath)) {
-            sourceMap = JSON.parse(readFileSync(mapPath, "utf-8"));
-        }
-
         // Return code + source map via callback
-        this.callback(null, jsCode, sourceMap);
+        this.callback(null, jsCode, compiled.map);
     } catch (err) {
-        // Fall back: --stdout without source map
+        if (isRefusedOutput(err)) {
+            this.emitError(new Error(`PythScribe compilation failed for ${filePath}:\n${err.message}`));
+            return "";
+        }
+        // Fall back: the same private compile without the source map
         try {
-            const rawCode = rewritePsImports(runPyths(cmd, stdoutArgs), filePath);
+            const rawCode = rewriteModule(compileModule(cmd, filePath, fallbackArgs), filePath);
             return refreshEnabled
                 ? wrapWithRefreshShim(rawCode, filePath)
                 : rawCode;
-        } catch {
+        } catch (err2) {
+            const why = isRefusedOutput(err2) ? err2 : err;
             this.emitError(
-                new Error(`PythScribe compilation failed for ${filePath}:\n${err.stderr || err.message}`)
+                new Error(`PythScribe compilation failed for ${filePath}:\n${why.stderr || why.message}`)
             );
             return "";
         }
     } finally {
-        // Only this invocation's private directory is removed (#6).
-        removePrivateTempDir(workDir);
         // SECURITY (#2, CWE-59): the declaration sibling goes through the
         // no-follow, ownership-aware writer. A refusal must not fail the build
         // — types are a nicety; the diagnostic names the file in the way.
@@ -183,6 +244,22 @@ export default function pythsLoader(source) {
             }
         }
     }
+}
+
+/**
+ * The module's leading directive prologue (`"use client";`, `"use server";`, ...: string-literal
+ * expression statements, ECMA-262 14.1.1, which comments and blank lines may precede and separate)
+ * and the code after it. A directive only counts there, so anything inserted before it (the
+ * Refresh prelude) turns a client component into a server one.
+ */
+export function splitDirectivePrologue(code) {
+    const token = /[ \t\r\n]+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?:"[^"\\\n]*"|'[^'\\\n]*')[ \t]*(?:;[ \t]*(?:\r?\n)?|\r?\n)/y;
+    let end = 0;
+    let m;
+    while ((m = token.exec(code)) !== null && m[0] !== "") {
+        if (m[0][0] === '"' || m[0][0] === "'") end = token.lastIndex;
+    }
+    return [code.slice(0, end), code.slice(end)];
 }
 
 /**
@@ -198,7 +275,7 @@ export default function pythsLoader(source) {
  * function returns it unchanged. Webpack sometimes invokes loaders
  * twice on the same source in eager-recompile cycles.
  */
-function wrapWithRefreshShim(code, id) {
+export function wrapWithRefreshShim(code, id) {
     if (code.includes("/*pyths-refresh-prelude*/")) {
         return code;
     }
@@ -235,5 +312,6 @@ if (__pyths_isBrowser && __pyths_hot) {
   RefreshRuntime.performReactRefresh();
 }
 `;
-    return prelude + code + postlude;
+    const [directives, body] = splitDirectivePrologue(code);
+    return directives + prelude + body + postlude;
 }

@@ -11,8 +11,8 @@ track file under `examples/clones/shared/` (tests excluded).*
 | KanbanBoard | 403 | 339 | 339 | 84% | 84% |
 | NetflixApp | 325 | 268 | 268 | 82% | 82% |
 | SpotifyApp | 385 | 348 | 348 | 90% | 90% |
-| TwitterApp | 328 | 281 | 281 | 86% | 86% |
+| TwitterApp | 328 | 282 | 282 | 86% | 86% |
 | YouTubeApp | 315 | 258 | 258 | 82% | 82% |
-| **total (3-track components)** | **2113** | **1838** | **1838** | | |
+| **total (3-track components)** | **2113** | **1839** | **1839** | | |
 
-All-file totals: .tsx 2113, .ps 1838, .psc 1838 — .ps is 87% of the React source, .psc 87%.
+All-file totals: .tsx 2113, .ps 1839, .psc 1839 — .ps is 87% of the React source, .psc 87%.

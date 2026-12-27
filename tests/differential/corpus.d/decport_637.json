@@ -1,0 +1,52 @@
+[
+ {
+  "id": "dp637_w1_half_eq_float",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "Decimal('0.5') == 0.5"
+ },
+ {
+  "id": "dp637_w2_float_ctor_eq_float",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "Decimal(0.1) == 0.1"
+ },
+ {
+  "id": "dp637_w3_hash_eq_int",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "hash(Decimal('2')) == hash(2)"
+ },
+ {
+  "id": "dp637_w4_set_len",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "len({Decimal('2'), Decimal('2.0'), 2})"
+ },
+ {
+  "id": "dp637_w5_negzero_add",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "str(Decimal('-0') + Decimal('-0'))"
+ },
+ {
+  "id": "dp637_w6_negzero_sub",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "str(Decimal('-0') - Decimal('0'))"
+ },
+ {
+  "id": "dp637_w7_overflow",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "_r(lambda: Decimal('1E+999999') * 10)"
+ },
+ {
+  "id": "dp637_w8_underflow",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "str(Decimal('1E-999999') * Decimal('1E-30'))"
+ },
+ {
+  "id": "dp637_w9_fstring_tie",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "f\"{Decimal('2.675'):.2f}\""
+ },
+ {
+  "id": "dp637_w10_fstring_wide",
+  "_setup": "from decimal import Decimal\ndef _r(f):\n    try:\n        return repr(f())\n    except Exception as e:\n        return type(e).__name__ + ' ' + repr(e.args)\n",
+  "expr": "f\"{Decimal('12345678901234567890.125'):.2f}\""
+ }
+]

@@ -35,6 +35,7 @@ from hypothesis import strategies as st
 from conftest import REPO, gate, gate_import, gate_node, import_module_from, soft_perf
 from pythscribe import binding_of
 from pythscribe.build import build_module
+from pythscribe import decorators as dec
 from pythscribe.decorators import ModeError
 
 runtime = gate_import("pythscribe.runtime")
@@ -45,6 +46,7 @@ from pythscribe.runtime import (  # noqa: E402
     HOST_FUNCTIONS,
     LAYOUT_VERSION,
     FuelExhausted,
+    ReprMismatch,
     Sandbox,
     SandboxViolation,
     ServerFfiError,
@@ -83,7 +85,15 @@ def test_r1_layout_constants_pin_the_shim():
     assert f"HEADER_BYTES = {HEADER_BYTES}" in shim
     for t, n in ELEM_BYTES.items():
         assert f'"{t}": {n}' in shim
-    assert "(HEADER_BYTES + n * ELEM_BYTES[paramTypes[i]] + 7) & ~7" in shim  # the 8-byte rounding both sides do
+    # the 8-byte rule both sides apply (W1 #509/#504: the ONE aligned-allocation rule, `__pyAlloc8` / `_alloc8`)
+    # (n645b: a list's block is laid out by `__pyLayBlock`, the same 8-byte rule at the offset AND the size; a
+    # non-bump allocator falls back to `__pyAlloc8`)
+    assert "__pyLayBlock(st, i, HEADER_BYTES + n0 * ELEM_BYTES[t], true, n0, null, 0, 0, 0)" in shim
+    assert "  const p = at + ((8 - (at % 8)) % 8);\n  const size = bytes + ((8 - (bytes % 8)) % 8);\n" in shim
+    assert "} else p = __pyAlloc8(stx(), b.bytes);" in shim
+    assert "  ex.__heap_ptr.value = (ex.__heap_ptr.value + 7) & ~7;\n  return __pyAllocRaw(ex, size, true);" in shim
+    # #625: the size crosses only through the checked host allocation (the i32 parameter would wrap it)
+    assert "  if (!(size >= 0 && size <= 4294967288)) throw new PythsHeapExhausted();" in shim
 
 
 def test_r1_python_channel_and_js_shim_write_byte_identical_memory(K, tmp_path):
@@ -195,15 +205,30 @@ def test_r2_float_bits_and_out_buffers_written_back(K):
 
 
 def test_r2_host_math_pow_kernel_bit_identical(demo_kernels):
-    """The M0 `rms_gain` kernel imports `math.pow`: served by `_jsmath.js_pow` on this path."""
+    """The M0 `rms_gain` kernel's `**`: #534 -- the correctly rounded CORE-MATH `pow` spliced INTO the module
+    (it used to be the `math.pow` host import served by `_jsmath.js_pow`): zero host imports, and the value is
+    still bit-identical to CPython on these rows."""
     b = binding_of(demo_kernels.rms_gain)
     if b.mode != "server":
         pytest.skip(f"rms_gain not on the server path: {b.mode_reason}")
-    assert b.server.host_imports == ("pow",)
+    assert b.server.host_imports == ()
     for xs, t in [([1.0, 2.0, 3.0, 4.0], 0.5), ([3.0, 4.0], 10.0), ([], 1.0), ([0.0], 1.0), ([1e-200], 1.0), ([1e200], -0.0), ([-1.0], float("inf")),
                   # the r8 host-libm witness: V8's Math.pow is one ULP off CPython here; the wasmtime arm (host = CPython's pow) must NOT be (r9/N9-3)
                   ([0.0] * 12 + [4.726339908522518e+99, 6.950260023638996e+99], 1.0)]:
-        assert struct.pack("<d", demo_kernels.rms_gain(xs, t)) == struct.pack("<d", b.run_python(xs, t)), (xs, t)
+        # #534: the reference is the CORRECTLY ROUNDED value. `(acc / n) ** 0.5` is CR pow(v, 0.5) = CR sqrt(v)
+        # exactly, so `math.sqrt` is an exact oracle. The r8 witness row is a CPython/UCRT divergence row:
+        # UCRT pow(5.046028809077642e+198, 0.5) is one ulp off (2.246336753266892e+99 vs the CR
+        # 2.2463367532668923e+99), so the WASM kernel now differs from `run_python` there BY DESIGN
+        # (requirements §4.6: the documented divergence list; U8: the native fallback returns CPython's value).
+        def cr_ref(xs, t):
+            acc, n = 0.0, 0
+            for x in xs:
+                acc, n = acc + x * x, n + 1
+            if n == 0:
+                return 1.0
+            rms = math.sqrt(acc / n)
+            return 1.0 if rms == 0.0 else t / rms
+        assert struct.pack("<d", demo_kernels.rms_gain(xs, t)) == struct.pack("<d", cr_ref(xs, t)), (xs, t)
 
 
 @settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])
@@ -294,42 +319,83 @@ def test_r3_lossy_or_wrong_typed_args_are_refused(K):
     k = binding_of(K.edit_distance).server
     with pytest.raises(ServerFfiError, match="i64 range"):
         k.call("edit_distance", ["list[int]"] * 4, [[2**63], [1], [0, 0], [0, 0]])
-    with pytest.raises(ServerFfiError, match="expected an int"):
+    # #493a M2 OD1(a): a wrong-typed element is no longer a raw-call refusal but the routing signal
+    # `ReprMismatch` (never converted, never a `ServerFfiError`); the lossy i64 arm above stays a refusal.
+    with pytest.raises(ReprMismatch, match=r"param 0: a list is not exactly `list\[int\]`") as ei:
         k.call("edit_distance", ["list[int]"] * 4, [[1.5], [1], [0, 0], [0, 0]])
+    assert not isinstance(ei.value, ServerFfiError)
     with pytest.raises(ServerFfiError, match="takes 4 params"):
         k.call("edit_distance", ["list[int]"] * 4, [[1], [1], [0, 0]])
     with pytest.raises(ServerFfiError, match="exports no function"):
         k.call("nope", ["int"], [1])
-    with pytest.raises(ServerFfiError, match="unsupported param type"):
+    # spine 2.7a: the module's `exports` row is the descriptor authority, so a caller descriptor outside the
+    # row is refused as a MISMATCH before the grammar check (table-less modules keep "unsupported ...")
+    with pytest.raises(ServerFfiError, match="param-types-mismatch"):
         k.call("edit_distance", ["list[str]", "list[int]", "list[int]", "list[int]"], [[1], [1], [0, 0], [0, 0]])
-    with pytest.raises(ServerFfiError, match="unsupported return type"):
+    with pytest.raises(ServerFfiError, match="return-type-mismatch"):
         k.call("edit_distance", ["list[int]"] * 4, [[1], [1], [0, 0], [0, 0]], return_type="list[int]")
     with pytest.raises(ServerFfiError, match="not a list or array param"):
         k.call("edit_distance", ["list[int]"] * 4, [[1], [1], [0, 0], [0, 0]], read_back=[9])
+    # Through the decorator the wrong-typed arg gets CPython's answer on the caller's OWN 1.5 (1.5 != 1:
+    # distance 1) with the WASM lane NOT run; a coercing arm (int(1.5) == 1) would answer 0 on the server.
+    b = binding_of(K.edit_distance)
+    cp = b.run_python([1.5], [1], [0, 0], [0, 0])
+    before = b.counts()
+    assert K.edit_distance([1.5], [1], [0, 0], [0, 0]) == cp == 1
+    assert dec.last_record()["lane"] == "python-fallback"
+    assert b.counts() == (before[0] + 1, before[1])  # the body ran once; server delta 0
+    with pytest.raises(ServerFfiError, match="i64 range"):  # the lossy arm is still refused, never rerouted
+        K.edit_distance([2**63], [1], [0, 0], [0, 0])
+    assert b.counts() == (before[0] + 1, before[1])
 
 
 def test_r3_bool_args_are_strict_never_coerced(tmp_path):
     """opus m1.5 r1/S1: `flag * x` with flag=2 is 6 in Python; a coercing bool arm would run the
-    kernel with 1 and answer 3 -- a silent wrong value. Refused instead."""
+    kernel with 1 and answer 3 -- a silent wrong value. #493a M2 OD1(a): anything but an EXACT bool
+    (incl. a 0/1 int) is never coerced: the raw call raises the routing signal `ReprMismatch`, and the
+    decorator runs the CPython body (lane `python-fallback`, the WASM lane not run)."""
     art = _build(tmp_path, "from pythscribe import wasm\n\n@wasm\ndef fx(flag: bool, x: int, fs: list[bool]) -> int:\n    n = 0\n    for f in fs:\n        if f:\n            n = n + 1\n    if flag:\n        return x + n\n    return n\n", "fx")
     k = ServerKernel.from_artifact(art)
     assert k.call("fx", ["bool", "int", "list[bool]"], [True, 5, [True, False]]).value == 6
-    assert k.call("fx", ["bool", "int", "list[bool]"], [0, 5, [1, 0]]).value == 1  # 0/1 ints are admitted
-    for bad in (2, "no", [], 1.0, None):
-        with pytest.raises(ServerFfiError, match="expected a bool"):
+    assert k.call("fx", ["bool", "int", "list[bool]"], [False, 5, [False, True]]).value == 1
+    for bad in (0, 1, 2, "no", [], 1.0, None):  # 0/1 ints are NOT exact bools after M2 (E.1)
+        with pytest.raises(ReprMismatch, match="is not exactly `bool`"):
             k.call("fx", ["bool", "int", "list[bool]"], [bad, 5, [True]])
-        with pytest.raises(ServerFfiError, match="expected a bool"):
+        with pytest.raises(ReprMismatch, match=r"is not exactly `list\[bool\]`"):
             k.call("fx", ["bool", "int", "list[bool]"], [True, 5, [bad]])
+    # the decorator path, on a scalar-only kernel (`list[bool]` is outside the decorator's FFI grammar)
+    src = tmp_path / "fb" / "kernels.py"
+    _build(src.parent, "from pythscribe import wasm\n\n@wasm\ndef fb(flag: bool, x: int) -> int:\n    return flag * x\n", "fb")
+    fb = import_module_from(src, "kernels_r3_bool_fb").fb
+    b = binding_of(fb)
+    assert b.mode == "server", (b.mode, b.mode_reason)
+    assert fb(True, 3) == 3 and dec.last_record()["lane"] == "wasm"
+    for bad, want in ((2, 6), (1, 3), (0, 0), (1.5, 4.5)):
+        before = b.counts()
+        got = fb(bad, 3)
+        assert dec.last_record()["lane"] == "python-fallback", bad
+        assert got == want and type(got) is type(want), (bad, got)  # CPython's value AND type
+        assert b.counts() == (before[0] + 1, before[1]), (bad, before, b.counts())  # server delta 0
 
 
 def test_r3_tuple_for_a_mutated_param_is_refused_before_the_call(K):
-    """opus m1.5 r1/S11: the write-back needs a list; a tuple is refused up front with the
-    right message (never a TypeError after the WASM already ran)."""
+    """opus m1.5 r1/S11: the write-back needs a list; the WASM must never run on a tuple out-param (no
+    error AFTER the kernel already ran). #493a M2 OD1(a), non-frozen binding: a tuple for `list[float]` is
+    a repr mismatch -- the raw call raises `ReprMismatch` before anything crosses, and the decorator runs
+    the CPython body, so the caller gets CPython's own `TypeError` (tuple item assignment), not a
+    `ServerFfiError`, with the server lane NOT run."""
     b = binding_of(K.dtw_distance)
-    before = b.server_runs()
-    with pytest.raises(ServerFfiError, match="must be a list"):
+    with pytest.raises(ReprMismatch, match="param 2: a tuple is not exactly"):
+        b.server.call("dtw_distance", ["list[float]"] * 4, [[1.0, 2.0], [1.0], (0.0, 0.0), [0.0, 0.0]], read_back=[2, 3])
+    with pytest.raises(TypeError) as cp:
+        b.run_python([1.0, 2.0], [1.0], (0.0, 0.0), [0.0, 0.0])
+    before = b.counts()
+    with pytest.raises(TypeError) as ei:
         K.dtw_distance([1.0, 2.0], [1.0], (0.0, 0.0), [0.0, 0.0])
-    assert b.server_runs() == before  # nothing ran
+    assert not isinstance(ei.value, ServerFfiError)
+    assert str(ei.value) == str(cp.value) == "'tuple' object does not support item assignment"
+    assert dec.last_record()["lane"] == "python-fallback"
+    assert b.counts() == (before[0] + 1, before[1])  # the body ran once; the WASM never ran
 
 
 # ----------------------------------------------------------------------------- R4 sandbox
@@ -503,7 +569,7 @@ def test_r5_fabs_kernel_runs_on_the_shim_and_the_server(tmp_path):
     (d / "kernels.py").write_text(src, encoding="utf-8")
     [art] = build_module(d / "kernels.py", quiet=True)  # a refusal of math.fabs is a FINDING, not an environment (r3/N4)
     k = ServerKernel.from_artifact(art)
-    assert set(k.host_imports) == {"fabs", "sqrt"}
+    assert set(k.host_imports) == set(), "#534: fabs / sqrt are native f64.abs / f64.sqrt now (no host import)"
     import math as _m
 
     for x in (-3.5, 0.0, -0.0, 2.25, float("inf")):

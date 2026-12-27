@@ -142,7 +142,7 @@ def test_compiler_line_absent_reports_not_bundled(monkeypatch):
 
 def test_mcp_line_is_informational_v03(monkeypatch):
     ln = _by_key()["mcp"]
-    assert ln["present"] is None and "v0.3" in ln["detail"]
+    assert ln["present"] is None and ln["detail"] == "not in this release"
 
 
 # ----------------------------------------------------------------- --json / --strict / M7-8b

@@ -1,0 +1,1323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/swetmr/pythscribe/assurance/evidence.v2",
+  "title": "PythScribe evidence record, schema v2",
+  "description": "Schema v2 (spec 19-11-26-lib-evidence-schema). Every v1 line validates unchanged under its embedded v1 shape (E3). A v2 evidence record carries the v1 fields plus evidence_kind, scope, severity, repro, origin, provenance, establishes, establishing, guarantee and external; a migration record is an operation record (migrates, operation) with no v1 identity field. The deep rules of the new members are tools/evidence/v2.py's checks.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "if": {
+    "properties": {
+      "schema_version": {
+        "const": 1
+      }
+    },
+    "required": [
+      "schema_version"
+    ]
+  },
+  "then": {
+    "$ref": "#/$defs/v1_record"
+  },
+  "else": {
+    "if": {
+      "properties": {
+        "record_kind": {
+          "const": "migration"
+        }
+      },
+      "required": [
+        "record_kind"
+      ]
+    },
+    "then": {
+      "$ref": "#/$defs/v2_migration"
+    },
+    "else": {
+      "$ref": "#/$defs/v2_evidence"
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "sha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^ev1-[0-9a-f]{64}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    },
+    "relpath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^/\\\\][^\\\\]*$"
+    },
+    "int": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "kind",
+        "id",
+        "implementation",
+        "subject_commit",
+        "release"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "program",
+            "udf",
+            "corpus",
+            "pipeline",
+            "site",
+            "file",
+            "commit",
+            "theorem"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/relpath"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "propertyNames": {
+            "$ref": "#/$defs/key"
+          },
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "subject_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "release": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "name": {
+                "const": "pythscribe"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "implementation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "version": {
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?(\\+g[0-9a-f]{12})?$"
+              }
+            }
+          },
+          "subject_commit": {
+            "$ref": "#/$defs/sha1"
+          },
+          "release": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "implementation": {
+            "properties": {
+              "version": {
+                "pattern": "^[0-9][0-9A-Za-z.+-]*$"
+              }
+            }
+          },
+          "subject_commit": {
+            "const": null
+          },
+          "release": {
+            "const": null
+          }
+        }
+      }
+    },
+    "authorship": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "internal",
+            "external"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^https://[^\\s]+$"
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^\\(?[A-Za-z0-9.+-]+(\\)? (AND|OR|WITH) \\(?[A-Za-z0-9.+-]+)*\\)?$"
+        },
+        "upstream_commit": {
+          "$ref": "#/$defs/sha1"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "external"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "source",
+          "license",
+          "upstream_commit"
+        ]
+      },
+      "else": {
+        "properties": {
+          "source": false,
+          "license": false,
+          "upstream_commit": false
+        }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9][0-9A-Za-z.+-]{0,63}$"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "n",
+        "match",
+        "refused",
+        "diverges_silent",
+        "diverges_loud",
+        "inconclusive"
+      ],
+      "properties": {
+        "n": {
+          "$ref": "#/$defs/count"
+        },
+        "match": {
+          "$ref": "#/$defs/count"
+        },
+        "refused": {
+          "$ref": "#/$defs/count"
+        },
+        "diverges_silent": {
+          "$ref": "#/$defs/count"
+        },
+        "diverges_loud": {
+          "$ref": "#/$defs/count"
+        },
+        "inconclusive": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "waives",
+        "reason",
+        "approver",
+        "expires"
+      ],
+      "properties": {
+        "waives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record_id"
+          },
+          "uniqueItems": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "approver": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,39}$"
+        },
+        "expires": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "format": "date"
+        }
+      }
+    },
+    "raw_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "command",
+        "artifact",
+        "ledger"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "artifact": {
+          "$ref": "#/$defs/relpath"
+        },
+        "ledger": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "detail1": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/detail2"
+      }
+    },
+    "detail2": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array",
+        "object"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/detail3"
+      }
+    },
+    "detail3": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array",
+        "object"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/detail_leaf"
+      }
+    },
+    "detail_leaf": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "array"
+      ],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "v1_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_kind",
+        "producer",
+        "producer_version",
+        "subject",
+        "path",
+        "claim",
+        "binding_strength",
+        "authorship",
+        "oracle",
+        "derivation",
+        "class",
+        "verdict",
+        "divergence",
+        "raw_ref",
+        "date",
+        "record_hash",
+        "prev_hash"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "record_id": {
+          "$ref": "#/$defs/record_id"
+        },
+        "record_kind": {
+          "enum": [
+            "finding",
+            "summary",
+            "waiver",
+            "revision"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "producer_version": {
+          "$ref": "#/$defs/sha1"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9:=._-]{0,63}$"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "binding_strength": {
+          "enum": [
+            "machine-checked",
+            "bounded-model-checked",
+            "credible-compilation",
+            "tested",
+            "trusted"
+          ]
+        },
+        "authorship": {
+          "$ref": "#/$defs/authorship"
+        },
+        "oracle": {
+          "$ref": "#/$defs/oracle"
+        },
+        "derivation": {
+          "enum": [
+            "oracle",
+            "spec",
+            "code"
+          ]
+        },
+        "class": {
+          "enum": [
+            "deterministic",
+            "advisory"
+          ]
+        },
+        "failure_class": {
+          "enum": [
+            "n-plus-1",
+            "missing-tenant-filter",
+            "sql-injection",
+            "auth-bypass",
+            "secret-in-logs",
+            "xss",
+            "off-by-one",
+            "regression",
+            "missing-test",
+            "stale-comment",
+            "other"
+          ]
+        },
+        "independence": {
+          "enum": [
+            "enforced",
+            "temporal",
+            "none"
+          ]
+        },
+        "revision_class": {
+          "enum": [
+            "epistemic",
+            "semantics-preserving",
+            "normative"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "refused",
+            "diverges",
+            "inconclusive"
+          ]
+        },
+        "divergence": {
+          "enum": [
+            "silent",
+            "loud",
+            null
+          ]
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record_id"
+          },
+          "uniqueItems": true
+        },
+        "waiver": {
+          "$ref": "#/$defs/waiver"
+        },
+        "detail": {
+          "$ref": "#/$defs/detail1"
+        },
+        "raw_ref": {
+          "$ref": "#/$defs/raw_ref"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "record_hash": {
+          "const": null
+        },
+        "prev_hash": {
+          "const": null
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "diverges"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "divergence": {
+                "enum": [
+                  "silent",
+                  "loud"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "divergence": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "summary"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "counts",
+              "findings"
+            ],
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "match",
+                  "diverges"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "counts": false,
+              "findings": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "waiver"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "waiver"
+            ],
+            "properties": {
+              "binding_strength": {
+                "const": "trusted"
+              },
+              "verdict": {
+                "enum": [
+                  "refused",
+                  "diverges",
+                  "inconclusive"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "waiver": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "finding"
+              },
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "program",
+                      "udf"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "record_kind",
+              "subject"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "required": [
+                  "content_sha256"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "revision"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "revision_class"
+            ]
+          },
+          "else": {
+            "properties": {
+              "revision_class": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "finding"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "else": {
+            "properties": {
+              "failure_class": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "enum": [
+                  "finding",
+                  "summary"
+                ]
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "else": {
+            "properties": {
+              "independence": false
+            }
+          }
+        }
+      ]
+    },
+    "record_id_v2": {
+      "type": "string",
+      "pattern": "^ev2-[0-9a-f]{64}$"
+    },
+    "record_id_any": {
+      "type": "string",
+      "pattern": "^ev[12]-[0-9a-f]{64}$"
+    },
+    "v2_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_kind",
+        "producer",
+        "producer_version",
+        "subject",
+        "path",
+        "claim",
+        "binding_strength",
+        "authorship",
+        "oracle",
+        "derivation",
+        "class",
+        "verdict",
+        "divergence",
+        "raw_ref",
+        "date",
+        "record_hash",
+        "prev_hash",
+        "establishes",
+        "establishing",
+        "evidence_kind",
+        "external",
+        "guarantee",
+        "origin",
+        "provenance",
+        "repro",
+        "scope",
+        "severity"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "record_id": {
+          "$ref": "#/$defs/record_id_v2"
+        },
+        "record_kind": {
+          "enum": [
+            "finding",
+            "summary",
+            "waiver",
+            "revision"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "producer_version": {
+          "$ref": "#/$defs/sha1"
+        },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9:=._-]{0,63}$"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "binding_strength": {
+          "enum": [
+            "machine-checked",
+            "bounded-model-checked",
+            "credible-compilation",
+            "tested",
+            "trusted"
+          ]
+        },
+        "authorship": {
+          "$ref": "#/$defs/authorship"
+        },
+        "oracle": {
+          "$ref": "#/$defs/oracle"
+        },
+        "derivation": {
+          "enum": [
+            "oracle",
+            "spec",
+            "code"
+          ]
+        },
+        "class": {
+          "enum": [
+            "deterministic",
+            "advisory"
+          ]
+        },
+        "failure_class": {
+          "enum": [
+            "n-plus-1",
+            "missing-tenant-filter",
+            "sql-injection",
+            "auth-bypass",
+            "secret-in-logs",
+            "xss",
+            "off-by-one",
+            "regression",
+            "missing-test",
+            "stale-comment",
+            "other"
+          ]
+        },
+        "independence": {
+          "enum": [
+            "enforced",
+            "temporal",
+            "none"
+          ]
+        },
+        "revision_class": {
+          "enum": [
+            "epistemic",
+            "semantics-preserving",
+            "normative"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "refused",
+            "diverges",
+            "inconclusive"
+          ]
+        },
+        "divergence": {
+          "enum": [
+            "silent",
+            "loud",
+            null
+          ]
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record_id_v2"
+          },
+          "uniqueItems": true
+        },
+        "waiver": {
+          "$ref": "#/$defs/waiver"
+        },
+        "detail": {
+          "$ref": "#/$defs/detail1"
+        },
+        "raw_ref": {
+          "$ref": "#/$defs/raw_ref"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "record_hash": {
+          "const": null
+        },
+        "prev_hash": {
+          "const": null
+        },
+        "evidence_kind": {
+          "enum": [
+            "FORMAL_PROOF",
+            "EXHAUSTIVE_FINITE_CHECK",
+            "STATIC_FINDING",
+            "DIFFERENTIAL_TEST",
+            "STATISTICAL_ESTIMATE",
+            "UNKNOWN"
+          ]
+        },
+        "scope": {
+          "type": "object"
+        },
+        "severity": {
+          "type": "object"
+        },
+        "repro": {
+          "type": "object"
+        },
+        "origin": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "establishes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "establishing": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "guarantee": {
+          "type": [
+            "null",
+            "object"
+          ]
+        },
+        "external": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "diverges"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "divergence": {
+                "enum": [
+                  "silent",
+                  "loud"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "divergence": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "summary"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "counts",
+              "findings"
+            ],
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "match",
+                  "diverges"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "counts": false,
+              "findings": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "waiver"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "waiver"
+            ],
+            "properties": {
+              "binding_strength": {
+                "const": "trusted"
+              },
+              "verdict": {
+                "enum": [
+                  "refused",
+                  "diverges",
+                  "inconclusive"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "waiver": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "finding"
+              },
+              "subject": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "program",
+                      "udf"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "record_kind",
+              "subject"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "required": [
+                  "content_sha256"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "revision"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "revision_class"
+            ]
+          },
+          "else": {
+            "properties": {
+              "revision_class": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "const": "finding"
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "else": {
+            "properties": {
+              "failure_class": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "record_kind": {
+                "enum": [
+                  "finding",
+                  "summary"
+                ]
+              }
+            },
+            "required": [
+              "record_kind"
+            ]
+          },
+          "else": {
+            "properties": {
+              "independence": false
+            }
+          }
+        }
+      ]
+    },
+    "v2_migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_kind",
+        "date",
+        "migrates",
+        "operation",
+        "establishes",
+        "establishing",
+        "evidence_kind",
+        "external",
+        "guarantee",
+        "origin",
+        "provenance",
+        "repro",
+        "scope",
+        "severity"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "record_id": {
+          "$ref": "#/$defs/record_id_v2"
+        },
+        "record_kind": {
+          "const": "migration"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "migrates": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "object"
+        },
+        "evidence_kind": {
+          "enum": [
+            "FORMAL_PROOF",
+            "EXHAUSTIVE_FINITE_CHECK",
+            "STATIC_FINDING",
+            "DIFFERENTIAL_TEST",
+            "STATISTICAL_ESTIMATE",
+            "UNKNOWN"
+          ]
+        },
+        "scope": {
+          "type": "object"
+        },
+        "severity": {
+          "type": "object"
+        },
+        "repro": {
+          "type": "object"
+        },
+        "origin": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "establishes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "establishing": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "guarantee": {
+          "type": [
+            "null",
+            "object"
+          ]
+        },
+        "external": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

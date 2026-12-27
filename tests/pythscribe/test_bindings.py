@@ -52,8 +52,13 @@ _TABLE_RE = re.compile(r"\{([^{}]*\bfabs\s*:\s*Math\.abs[^{}]*)\}")
 _BY_NAME_RE = re.compile(r"Math\[[a-zA-Z_$.]+\.name\]")
 
 
+def _import_from_re(chunk: str) -> "re.Pattern[str]":
+    # `\s*`, not `\s+`: a minified chunk emits `from"./x.js"` with no space (spine M1 minifies index.js).
+    return re.compile(r'\bfrom\s*["\']\./' + re.escape(chunk) + r'["\']')
+
+
 def _imports_chunk(text: str, chunk: str) -> bool:
-    return re.search(r'from\s+["\']\./' + re.escape(chunk) + r'["\']', text) is not None
+    return _import_from_re(chunk).search(text) is not None
 
 
 def test_built_component_bundle_carries_the_whole_table():
@@ -102,5 +107,5 @@ def test_bundle_table_gate_negative_controls():
     # unreachable mutant: index.js no longer imports the chunk -> the reachability check fires
     if chunk != "index.js":
         assert _imports_chunk(built["index.js"], chunk)
-        stripped = re.sub(r'from\s+["\']\./' + re.escape(chunk) + r'["\']', 'from "./elsewhere.js"', built["index.js"])
+        stripped = _import_from_re(chunk).sub('from "./elsewhere.js"', built["index.js"])
         assert not _imports_chunk(stripped, chunk)

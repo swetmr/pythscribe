@@ -1,0 +1,117 @@
+# #529 item 5: int.to_bytes / int.from_bytes to the full CPython 3.14 spec (defaults,
+# keywords, signed, OverflowError / ValueError / TypeError, literal-receiver syntax
+# `(127).to_bytes`, the classmethod through `int`, `bool` and an instance), plus a
+# seeded GENERATED round-trip sweep (property-style differential).
+def t(label, f):
+    try:
+        print("ok ", label, repr(f()))
+    except (OverflowError, ValueError, TypeError, AttributeError) as e:
+        print("err", label, type(e).__name__, e)
+
+
+n = 1024
+t("lit", lambda: (127).to_bytes(1, "big", signed=True))
+t("lit2", lambda: (127).to_bytes(1, "big"))
+t("name", lambda: n.to_bytes(2, "little"))
+t("128s", lambda: (128).to_bytes(1, "big", signed=True))
+t("-128s", lambda: (-128).to_bytes(1, "big", signed=True))
+t("-129s", lambda: (-129).to_bytes(1, "big", signed=True))
+t("-1u", lambda: (-1).to_bytes(1, "big"))
+t("-1 len0", lambda: (-1).to_bytes(0, "big", signed=True))
+t("0 len0", lambda: (0).to_bytes(0, "big"))
+t("1 len0", lambda: (1).to_bytes(0, "big"))
+t("default", lambda: (5).to_bytes())
+t("256 default", lambda: (256).to_bytes())
+t("kw", lambda: n.to_bytes(length=4, byteorder="little"))
+t("kw2", lambda: n.to_bytes(4, byteorder="little", signed=False))
+t("neg len", lambda: (1).to_bytes(-1, "big"))
+t("bad order", lambda: (1).to_bytes(1, "middle"))
+t("order int", lambda: (1).to_bytes(1, 5))
+t("len float", lambda: (1).to_bytes(1.0, "big"))
+t("len None", lambda: (1).to_bytes(None, "big"))
+t("pos signed", lambda: (1).to_bytes(1, "big", True))
+t("dup kw", lambda: (1).to_bytes(1, length=1))
+t("signed obj", lambda: (1).to_bytes(1, "big", signed=[1]))
+t("True", lambda: True.to_bytes(2, "little"))
+t("big", lambda: (2 ** 70).to_bytes(9, "big"))
+t("big over", lambda: (2 ** 72).to_bytes(9, "big"))
+t("big neg", lambda: (-(2 ** 70)).to_bytes(10, "big", signed=True))
+t("float recv", lambda: (1.5).to_bytes(1, "big"))
+t("fb big", lambda: int.from_bytes(b"\x00\x10", "big"))
+t("fb little", lambda: int.from_bytes(b"\x00\x10", "little"))
+t("fb signed", lambda: int.from_bytes(b"\xff\xff", "big", signed=True))
+t("fb default", lambda: int.from_bytes(b"\x01\x00"))
+t("fb empty", lambda: int.from_bytes(b"", "big", signed=True))
+t("fb list", lambda: int.from_bytes([1, 2], "big"))
+t("fb list bad", lambda: int.from_bytes([1, 256], "big"))
+t("fb list neg", lambda: int.from_bytes([-1], "big"))
+t("fb str", lambda: int.from_bytes("ab", "big"))
+t("fb int", lambda: int.from_bytes(5, "big"))
+t("fb None", lambda: int.from_bytes(None, "big"))
+t("fb bytearray", lambda: int.from_bytes(bytearray(b"\x01\x02"), byteorder="little"))
+t("fb order", lambda: int.from_bytes(b"\x01", "x"))
+t("fb inst", lambda: (5).from_bytes(b"\x01", "big"))
+t("fb bool", lambda: bool.from_bytes(b"\x01", "big"))
+t("fb bool0", lambda: bool.from_bytes(b"\x00", "big"))
+t("fb huge", lambda: int.from_bytes(b"\xff" * 12, "big"))
+t("fb huge s", lambda: int.from_bytes(b"\x80" + b"\x00" * 11, "big", signed=True))
+t("fb gen", lambda: int.from_bytes((x for x in [1, 2]), "big"))
+t("fb tuple", lambda: int.from_bytes((255, 0), "little", signed=True))
+t("fb float item", lambda: int.from_bytes([1.0], "big"))
+t("fb kw bytes", lambda: int.from_bytes(bytes=b"\x01", byteorder="big"))
+t("fb pos signed", lambda: int.from_bytes(b"\x01", "big", True))
+t("type", lambda: type((1).to_bytes(1, "big")).__name__)
+t("dict pos", lambda: n.to_bytes(2, {}))
+t("dict pos2", lambda: n.to_bytes({"length": 2}))
+t("spread", lambda: n.to_bytes(**{"length": 2, "byteorder": "little"}))
+t("fb spread", lambda: int.from_bytes(b"\x01\x02", **{"byteorder": "little", "signed": True}))
+
+
+class Custom:
+    def to_bytes(self, n, order="big"):
+        return "custom " + str(n) + " " + order
+
+    def from_bytes(self, data):
+        return len(data)
+
+
+c = Custom()
+t("user", lambda: c.to_bytes(3))
+t("user kw", lambda: c.to_bytes(3, order="little"))
+t("user fb", lambda: c.from_bytes(b"ab"))
+t("user dict pos", lambda: c.to_bytes({"n": 3}))
+
+seed = 5290
+def rnd(n):
+    global seed
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    return seed % n
+
+
+for _ in range(300):
+    length = rnd(12)
+    order = ["big", "little"][rnd(2)]
+    signed = rnd(2) == 1
+    v = 0
+    for _ in range(rnd(14)):
+        v = v * 256 + rnd(256)
+    if rnd(2):
+        v = -v
+    try:
+        bs = v.to_bytes(length, order, signed=signed)
+        back = int.from_bytes(bs, order, signed=signed)
+        print("ok ", length, order, signed, bs.hex(), back == v)
+    except OverflowError as e:
+        print("err", length, order, signed, e)
+
+# review r1: to_bytes / from_bytes as VALUES (bound / unbound / classmethod objects), keyword
+# calls through a variable, and the unbound descriptor form.
+m = (300).to_bytes
+print(m(2, "big"), m(2, byteorder="little"), int.from_bytes(b"\x01"))
+print(list(map(int.from_bytes, [b"\x01", b"\x02\x00"])), bool.from_bytes(b"\x00"))
+g = int.from_bytes
+print(g(b"\x01\x00", byteorder="little", signed=True))
+print(int.to_bytes(5, 2, "big"), bool.to_bytes(5, 2), int.to_bytes(True, 1))
+t("unbound noarg", lambda: int.to_bytes())
+t("unbound str", lambda: int.to_bytes("a"))
+t("unbound kw only", lambda: int.to_bytes(length=1))

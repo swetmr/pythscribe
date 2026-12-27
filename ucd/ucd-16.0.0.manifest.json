@@ -1,0 +1,56 @@
+{
+ "blob": {
+  "file": "ucd-16.0.0.bin",
+  "length": 114112,
+  "sha256": "15452888c86e1afafaaef21e30f3c4ffbcebac8961ccf8639fbedbe0fa5dae5b"
+ },
+ "counts": {
+  "case_ignorable": 2749,
+  "case_pool_u32": 534,
+  "case_records": 283,
+  "cased": 4578,
+  "casefix_rows": 50,
+  "composition_pairs": 961,
+  "decomposition_u32": 10379,
+  "p1_without_cased": 0,
+  "props_records": 43,
+  "sre_iscased": 2981
+ },
+ "format_version": 1,
+ "generator": {
+  "js_templates": {
+   "tools/ucd/ucd.template.js": "44ae2261674a2f58defa520d249110652fd7cc42cbd6469f5d8745a3ace76a1b",
+   "tools/ucd/ucd_norm.template.js": "da1cbbc7eb12aabff78d68060727ad5dac04824335397ae80754996b15de44c5"
+  },
+  "path": "scripts/gen_ucd_tables.py",
+  "sha256": "d8a8fc19f1c5b2df4b9ff789d3ac790d8114e6079ccbe3671ce5f2d7643743c3"
+ },
+ "pin": {
+  "oracle": "3.14.7",
+  "sha256": "15452888c86e1afafaaef21e30f3c4ffbcebac8961ccf8639fbedbe0fa5dae5b",
+  "unicode": "16.0.0"
+ },
+ "schema": 1,
+ "subtables": {
+  "CASE": {
+   "length": 12596,
+   "offset": 22144,
+   "sha256": "74ddf4dfe65f1f23907a8b33973a52eb4132719c332181d65f4320f256873965"
+  },
+  "CASEFIX": {
+   "length": 628,
+   "offset": 34740,
+   "sha256": "8c64252f190acbe2199d3880748a154dc824991776e9f223a55ee903c25db537"
+  },
+  "NORM": {
+   "length": 78744,
+   "offset": 35368,
+   "sha256": "437c56874d72152c456359121de121dc0c2336896fb35e4ffb7a3e0c5e733ea0"
+  },
+  "PROPS": {
+   "length": 22068,
+   "offset": 76,
+   "sha256": "d859bd79f9c7238701fbdf6e84a9e0b9a5177aa0b218ccd806565503a10218c3"
+  }
+ }
+}

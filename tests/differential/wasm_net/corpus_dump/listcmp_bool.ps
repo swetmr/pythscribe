@@ -1,0 +1,79 @@
+def cmp_eq(a: list[bool], b: list[bool]) -> bool:
+    return a == b
+
+def cmp_ne(a: list[bool], b: list[bool]) -> bool:
+    return a != b
+
+def cmp_lt(a: list[bool], b: list[bool]) -> bool:
+    return a < b
+
+def cmp_le(a: list[bool], b: list[bool]) -> bool:
+    return a <= b
+
+def cmp_gt(a: list[bool], b: list[bool]) -> bool:
+    return a > b
+
+def cmp_ge(a: list[bool], b: list[bool]) -> bool:
+    return a >= b
+
+def cmp_chain(a: list[bool], b: list[bool], c: list[bool]) -> bool:
+    return a == b == c
+
+def self_eq(a: list[bool]) -> bool:
+    return a == a
+
+def self_ne(a: list[bool]) -> bool:
+    return a != a
+
+def self_lt(a: list[bool]) -> bool:
+    return a < a
+
+def self_le(a: list[bool]) -> bool:
+    return a <= a
+
+def self_gt(a: list[bool]) -> bool:
+    return a > a
+
+def self_ge(a: list[bool]) -> bool:
+    return a >= a
+
+def store_int(xs: list[bool], v: int) -> int:
+    xs[0] = v
+    return 0
+
+def store_int_aug(xs: list[bool], v: int) -> int:
+    xs[0] += v
+    return 0
+
+def truth_if(xs: list[bool]) -> int:
+    if xs:
+        return 1
+    return 0
+
+def truth_while(xs: list[bool]) -> int:
+    while xs:
+        return 1
+    return 0
+
+def truth_assert(xs: list[bool]) -> int:
+    assert xs
+    return 1
+
+def truth_not(xs: list[bool]) -> bool:
+    return not xs
+
+def truth_ifexp(xs: list[bool]) -> int:
+    return 1 if xs else 0
+
+def truth_and(xs: list[bool], k: int) -> int:
+    if xs and k > 0:
+        return 1
+    return 0
+
+def truth_or(xs: list[bool], k: int) -> int:
+    if xs or k > 0:
+        return 1
+    return 0
+
+def and_value(xs: list[bool], k: int) -> int:
+    return xs and k

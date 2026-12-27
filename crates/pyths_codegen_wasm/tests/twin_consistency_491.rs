@@ -42,12 +42,13 @@ fn names(m: &pyths_syntax::ast::Module) -> Vec<String> {
 /// a WASM body may reach (prints, assignments, non-compiled defs) are dropped.
 /// PAIRED CONTROL: the CLI's previous inline construction (defs only) is
 /// reproduced here and shown to DROP the import — the difference is load-bearing
-/// (a `floor` twin under the old construction was a ReferenceError at fallback).
+/// (a `floor` twin under the old construction was a ReferenceError at fallback; #493a M1 refuses
+/// `floor` until its exact int lowering (M3), so the witness binder is `sqrt`).
 #[test]
 fn twin_module_is_imports_plus_compiled_defs_in_source_order() {
     let src = "\
 import math
-from math import floor
+from math import sqrt
 x = 5
 print(x)
 
@@ -56,10 +57,10 @@ def helper(x: int) -> int:
     return x
 
 def f(x: int) -> int:
-    return int(floor(x * 1.0)) * 7
+    return int(sqrt(x * 1.0)) * 7
 
 def use_f(x: int) -> int:
-    return f(x) + 1
+    return f(x)
 ";
     let module = pyths_parser::parse(src).expect("parse");
     let out = codegen_wasm(&module);
@@ -74,7 +75,7 @@ def use_f(x: int) -> int:
         names(&twin),
         vec![
             "import math".to_string(),
-            "from math import floor".to_string(),
+            "from math import sqrt".to_string(),
             "def f".to_string(),
             "def use_f".to_string(),
         ]

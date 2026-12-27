@@ -1,0 +1,70 @@
+enumerate basic:
+0 a
+1 b
+2 c
+enumerate with start=1:
+1 x
+2 y
+3 z
+enumerate with start=10:
+10 100
+11 200
+enumerate empty:
+[]
+enumerate single:
+[(0, 'only')]
+enumerate in comprehension:
+[(0, 2), (1, 4), (2, 6)]
+enumerate string:
+0 a
+1 b
+2 c
+zip basic:
+1 a
+2 b
+3 c
+zip different lengths:
+[(1, 'x'), (2, 'y')]
+zip three lists:
+1 a True
+2 b False
+zip empty:
+[]
+zip single elements:
+[(1, 'a')]
+zip in comprehension:
+[11, 22, 33]
+zip strings:
+[('a', '1'), ('b', '2'), ('c', '3')]
+zip to dict:
+{'a': 1, 'b': 2, 'c': 3}
+reversed list:
+5
+4
+3
+2
+1
+reversed to list:
+[30, 20, 10]
+reversed string:
+olleh
+reversed tuple:
+[3, 2, 1]
+reversed empty:
+[]
+reversed single:
+[42]
+reversed in comprehension:
+[6, 4, 2]
+nested reversed:
+[1, 2, 3]
+enumerate reversed:
+0 30
+1 20
+2 10
+zip enumerate:
+0 1 x
+1 2 y
+reversed zip:
+[(3, 'a'), (2, 'b'), (1, 'c')]
+builtins_iteration_tools tests done

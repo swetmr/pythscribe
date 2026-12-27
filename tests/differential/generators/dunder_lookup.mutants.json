@@ -1,0 +1,480 @@
+{
+ "mutants": [
+  {
+   "id": "dl_descr_own_implementation_ignored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (typeof own === \"function\" && own.__pymetarepr__ !== true) {\n        f = own;",
+   "replacement": "    if (false) {\n        f = own;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_metatype_standin_taken",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (typeof own === \"function\" && own.__pymetarepr__ !== true) {",
+   "replacement": "    if (typeof own === \"function\") {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_qualname_is_name",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        f.__qualname__ = key;\n    }\n    c.set(key, f);",
+   "replacement": "        f.__qualname__ = name;\n    }\n    c.set(key, f);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_no_name",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        f.__name__ = name;\n        f.__qualname__ = key;\n    }\n    c.set(key, f);",
+   "replacement": "        f.__qualname__ = key;\n    }\n    c.set(key, f);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_refusal_silent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            throw new NotImplementedError(`${key} as a first-class value is not supported by PythScribe (call the operation it implements instead)`);",
+   "replacement": "            return null;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bind_receiver_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const m = (...a) => d(self, ...a);\n    m.__name__ = d.__name__;",
+   "replacement": "    const m = (...a) => d(...a);\n    m.__name__ = d.__name__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_walk_stops_at_first_owner",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (kind === undefined) continue;\n        if (kind === \"no\") return null;",
+   "replacement": "        if (kind === undefined) break;\n        if (kind === \"no\") return null;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_none_slot_is_a_descriptor",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (kind === \"no\") return null;\n",
+   "replacement": "        void 0;\n",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_data_descriptor_through_instance",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (kind === \"gs\" || kind === \"mb\") return isType ? __pyTypeDescr(owner, name, kind) : undefined;",
+   "replacement": "        if (kind === \"gs\" || kind === \"mb\") return __pyTypeDescr(owner, name, kind);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_data_descriptor_callable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (kind === \"gs\" || kind === \"mb\") return isType ? __pyTypeDescr(owner, name, kind) : undefined;\n        const d",
+   "replacement": "        if ((kind === \"gs\" || kind === \"mb\") && !isType) return undefined;\n        const d",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_classmethod_bound_to_instance",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (kind === \"cm\") return __pyDunderBind(d, T);",
+   "replacement": "        if (kind === \"cm\") return __pyDunderBind(d, obj);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_metatype_step_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return mk === \"wd\" || mk === \"md\" || mk === \"cm\" ? __pyDunderBind(__pyDunderDescr(\"type\", name), obj) : undefined;",
+   "replacement": "    return undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_metatype_unbound",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return mk === \"wd\" || mk === \"md\" || mk === \"cm\" ? __pyDunderBind(__pyDunderDescr(\"type\", name), obj) : undefined;",
+   "replacement": "    return mk === \"wd\" || mk === \"md\" || mk === \"cm\" ? __pyDunderDescr(\"type\", name) : undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_metatype_for_instances",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (!isType) return undefined;\n    // type_getattro",
+   "replacement": "    void 0;\n    // type_getattro",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_bases_and_base_swapped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return name === \"__bases__\" ? pyTuple(...b) : b.length === 0 ? null : b[0];",
+   "replacement": "            return name === \"__base__\" ? pyTuple(...b) : b.length === 0 ? null : b[0];",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_root_base_not_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return name === \"__bases__\" ? pyTuple(...b) : b.length === 0 ? null : b[0];",
+   "replacement": "            return name === \"__bases__\" ? pyTuple(...b) : b[0];",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_meta_layout_members_are_protocol",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    \"__basicsize__\", \"__itemsize__\", \"__flags__\", \"__dictoffset__\", \"__weakrefoffset__\", \"__text_signature__\",\n",
+   "replacement": "",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_descriptor_type_has_no_row",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (typeof B !== \"function\" || B.__pytype__ === true || B === pyType) return B.__name__;",
+   "replacement": "    if (typeof B !== \"function\") return undefined;\n    if (B.__pytype__ === true || B === pyType) return B.__name__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_type_itself_is_a_compiled_class",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (typeof B !== \"function\" || B.__pytype__ === true || B === pyType) return B.__name__;",
+   "replacement": "    if (typeof B !== \"function\" || B.__pytype__ === true) return B.__name__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_host_error_class_has_no_row",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (!(B.prototype instanceof Error) && !Function.prototype.toString.call(B).startsWith(\"class\")) return undefined;",
+   "replacement": "    if (!Function.prototype.toString.call(B).startsWith(\"class\")) return undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_any_function_named_like_a_builtin",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (!(B.prototype instanceof Error) && !Function.prototype.toString.call(B).startsWith(\"class\")) return undefined;",
+   "replacement": "    void 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_host_name_not_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const n = B === TypeError_ ? \"TypeError\" : B.__name__ ?? B.name;",
+   "replacement": "    const n = B === TypeError_ ? \"TypeError\" : B.__name__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_owners_no_object",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (out[out.length - 1] !== \"object\") out.push(\"object\");",
+   "replacement": "    void 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_owners_first_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (n !== undefined) out.push(n);\n        }\n    }",
+   "replacement": "            if (n !== undefined && out.length === 0) out.push(n);\n        }\n    }",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_sub_builtin_precedence_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__pyBuiltinOwnsDunder(obj, name)) {",
+   "replacement": "        if (false) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_sub_compiled_definition_ignored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__pyClassOwnsName(B, name)) return false;\n    }\n    return false;\n}",
+   "replacement": "        void 0;\n    }\n    return false;\n}",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_sub_metadata_names_looked_up",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (!(name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\")) || __PY_CLASS_META_DUNDERS.has(name)\n        || !Object",
+   "replacement": "    if (!(name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\"))\n        || !Object",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_plain_function_is_an_instance",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (isFn && !isType) return undefined;\n",
+   "replacement": "    void 0;\n",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_bound_qualname_not_the_functions",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name === \"__qualname__\" && obj.__pyboundfunc__ !== undefined && !Object.prototype.hasOwnProperty.call(obj, \"__qualname__\")) {",
+   "replacement": "        if (false) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_bound_qualname_over_its_own",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name === \"__qualname__\" && obj.__pyboundfunc__ !== undefined && !Object.prototype.hasOwnProperty.call(obj, \"__qualname__\")) {",
+   "replacement": "        if (name === \"__qualname__\" && obj.__pyboundfunc__ !== undefined) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_base_is_the_type_itself",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const b = mro.slice(1, 2);",
+   "replacement": "            const b = mro.slice(0, 1);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_unstamped_type_has_no_base",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const mro = Array.isArray(obj.__mro__) ? obj.__mro__ : [obj, __pyTypeObject];",
+   "replacement": "            const mro = Array.isArray(obj.__mro__) ? obj.__mro__ : [obj];",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_unstamped_type_has_no_mro",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            || (name === \"__mro__\" && !Array.isArray(obj.__mro__)))) {",
+   "replacement": "            || false)) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_type_itself_has_no_bases",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if ((obj.__pytype__ === true || obj === pyType) && (name === \"__bases__\" || name === \"__base__\"",
+   "replacement": "        if (obj.__pytype__ === true && (name === \"__bases__\" || name === \"__base__\"",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_generator_qualname_raises",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (name === \"__qualname__\") return undefined;\n            throw new AttributeError(`'generator'",
+   "replacement": "            throw new AttributeError(`'generator'",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_factory_is_not_its_class",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (B.__pystdlib__ !== undefined && typeof B.class === \"function\") B = B.class;",
+   "replacement": "    void 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_shadowing_exception_class_is_the_builtin",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (X !== undefined && X !== B) return undefined;",
+   "replacement": "    void X;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_owners_unknown_class_answers_object",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (n === undefined) return out;\n",
+   "replacement": "        if (n === undefined) return [\"object\"];\n",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_owners_table_mro_not_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        out.push(n, ...(__pyTypeDunderMro()[n] ?? []));",
+   "replacement": "        out.push(n);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_owners_unstamped_class_has_no_row",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const n = __pyDunderRow(C);\n        // (a class with neither",
+   "replacement": "        const n = undefined;\n        // (a class with neither",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_compiled_exception_class_is_not_a_type",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const isType = isFn && (__pyIsTypeObject(obj) || __pyIsExcClass(obj) || __pyDunderRow(obj) !== undefined);",
+   "replacement": "    const isType = isFn && (__pyIsTypeObject(obj) || __pyDunderRow(obj) !== undefined);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_runtime_class_is_not_a_type",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const isType = isFn && (__pyIsTypeObject(obj) || __pyIsExcClass(obj) || __pyDunderRow(obj) !== undefined);",
+   "replacement": "    const isType = isFn && (__pyIsTypeObject(obj) || __pyIsExcClass(obj));",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_exception_slot_not_the_prototypes",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (E !== undefined && Object.prototype.hasOwnProperty.call(E.prototype, name)) own = E.prototype[name];",
+   "replacement": "    void E;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_new_is_bound",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return kind === \"bn\" || kind === \"sm\" || isType ? d : __pyDunderBind(d, obj);",
+   "replacement": "        return kind === \"sm\" || isType ? d : __pyDunderBind(d, obj);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_read_class_read_is_bound",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return kind === \"bn\" || kind === \"sm\" || isType ? d : __pyDunderBind(d, obj);",
+   "replacement": "        return kind === \"bn\" || kind === \"sm\" ? d : __pyDunderBind(d, obj);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_host_error_class_has_no_module",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                : obj.prototype instanceof Error && !__pyIsExcClass(obj) ? __pyDunderRow(obj) : undefined;",
+   "replacement": "                : undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_type_itself_has_no_module",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const bn = obj.__pytype__ === true || obj === pyType ? obj.__name__",
+   "replacement": "            const bn = obj.__pytype__ === true ? obj.__name__",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_builtin_qualname_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (name === \"__qualname__\") return bn;",
+   "replacement": "                void 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_compiled_class_named_like_a_builtin",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (Object.prototype.hasOwnProperty.call(B, \"__mro__\")) return undefined;\n    // (a stdlib factory",
+   "replacement": "    // (a stdlib factory",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_host_class_raises_for_other_names",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (obj.__pytype__ === true || obj === pyType) throw new AttributeError(`type object '${obj.__name__}' has no attribute '${name}'`);",
+   "replacement": "                throw new AttributeError(`type object '${obj.__name__}' has no attribute '${name}'`);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_runtime_class_module_not_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                return typeof t.__module__ === \"string\" ? t.__module__ : undefined;",
+   "replacement": "                return undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_runtime_class_instance_is_main",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (Object.prototype.hasOwnProperty.call(t, \"__mro__\")) {\n                    return Object.prototype.hasOwnProperty.call(t, \"__module__\")",
+   "replacement": "                if (true) {\n                    return Object.prototype.hasOwnProperty.call(t, \"__module__\")",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bind_unstamped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyBoundStamp(m, d, __pyDunderSelf(self));",
+   "replacement": "    return m;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_lookup_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && !__PY_CLASS_META_DUNDERS.has(name)\n            && !(name === \"__next__\" && __isJsGenerator(obj))) {\n            const dv = __pyDunderRead(obj, name);",
+   "replacement": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && !__PY_CLASS_META_DUNDERS.has(name)\n            && !(name === \"__next__\" && __isJsGenerator(obj))) {\n            const dv = undefined;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_metadata_names_looked_up",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && !__PY_CLASS_META_DUNDERS.has(name)\n            && !(name === \"__next__\" && __isJsGenerator(obj))) {\n            const dv = __pyDunderRead(obj, name);",
+   "replacement": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && true\n            && !(name === \"__next__\" && __isJsGenerator(obj))) {\n            const dv = __pyDunderRead(obj, name);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bm_generator_next_refused",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && !__PY_CLASS_META_DUNDERS.has(name)\n            && !(name === \"__next__\" && __isJsGenerator(obj))) {\n            const dv = __pyDunderRead(obj, name);",
+   "replacement": "        if (name.length > 4 && name.startsWith(\"__\") && name.endsWith(\"__\") && !__PY_CLASS_META_DUNDERS.has(name)\n            && true) {\n            const dv = __pyDunderRead(obj, name);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_descr_fresh_per_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    c.set(key, f);\n    return f;\n}\n// The receiver as bound-method equality compares it",
+   "replacement": "    return f;\n}\n// The receiver as bound-method equality compares it",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_sub_builtin_subclass_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "|| C === pyType || __pyClassBuiltinKind(C) === null) return false;",
+   "replacement": "|| C === pyType || __pyClassBuiltinKind(C) !== null) return false;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_row_class_by_its_host_name",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const n = B === TypeError_ ? \"TypeError\" : B.__name__ ?? B.name;",
+   "replacement": "    const n = B === TypeError_ ? \"TypeError\" : B.name ?? B.__name__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_sub_builtin_reached_is_not_owned",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (B.__pytype__ === true) return true;\n        if (__pyClassOwnsName(B, name)) return false;",
+   "replacement": "        if (B.__pytype__ === true) return false;\n        if (__pyClassOwnsName(B, name)) return false;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "dl_bind_no_name",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    m.__name__ = d.__name__;\n    m.__qualname__ = d.__qualname__;",
+   "replacement": "    m.__qualname__ = d.__qualname__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "r5_self_nan_is_not_itself",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return x !== x ? __PY_SELF_NAN : x;",
+   "replacement": "    return x;",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter)"
+  },
+  {
+   "id": "r5_self_float_box_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return x !== x ? __PY_SELF_NAN : x;",
+   "replacement": "    return x !== x ? __PY_SELF_NAN : (x !== null && typeof x === \"object\" && x.__pyfloat__ === true ? \"f\" + x.valueOf() : x);",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter)"
+  },
+  {
+   "id": "r5_self_tuple_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return x !== x ? __PY_SELF_NAN : x;",
+   "replacement": "    return x !== x ? __PY_SELF_NAN : (Array.isArray(x) && x.__pytuple__ === true ? \"t\" + x.join(\",\") : x);",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter)"
+  },
+  {
+   "id": "r5_self_bytes_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return x !== x ? __PY_SELF_NAN : x;",
+   "replacement": "    return x !== x ? __PY_SELF_NAN : (x instanceof Uint8Array ? \"b\" + Array.prototype.join.call(x, \",\") : x);",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter)"
+  },
+  {
+   "id": "r5_bm_float_box_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __pyBind(__pyPyMeth(v), obj); // 609c: a shielded JS-name alias reads as the Python method",
+   "replacement": "        { const bm = __pyBind(__pyPyMeth(v), obj); if (obj.__pyfloat__ === true) bm.__pyboundself__ = \"f\" + obj.valueOf(); return bm; }",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter) -- the review's witness reintroduced"
+  },
+  {
+   "id": "r5_bm_complex_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __pyBind(__pyPyMeth(v), obj); // 609c: a shielded JS-name alias reads as the Python method",
+   "replacement": "        { const bm = __pyBind(__pyPyMeth(v), obj); if (obj.__pycomplex__ === true) bm.__pyboundself__ = \"c\" + obj.real + \",\" + obj.imag; return bm; }",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter) -- the review's witness reintroduced"
+  },
+  {
+   "id": "r5_bm_bytes_by_value",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __pyBind(__pyPyMeth(v), obj); // 609c: a shielded JS-name alias reads as the Python method",
+   "replacement": "        { const bm = __pyBind(__pyPyMeth(v), obj); if (obj instanceof Uint8Array) bm.__pyboundself__ = \"b\" + Array.prototype.join.call(obj, \",\"); return bm; }",
+   "reason": "jsc1s5: a mutant of this round's close (the receiver stamp is the receiver; a constant's identity comes from the emitter) -- the review's witness reintroduced"
+  }
+ ]
+}

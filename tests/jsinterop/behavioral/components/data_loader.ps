@@ -3,8 +3,11 @@
 # Pins the canonical "fetch-like load in an effect" authoring pattern:
 # a Promise (executor + setTimeout(0)) resolved inside use_effect via a
 # nested `async def` (effect callbacks cannot be async themselves — React
-# expects the return value to be a cleanup fn, not a Promise).
+# expects the return value to be a cleanup fn, not a Promise). As in CPython,
+# calling `go` runs nothing: `asyncio.ensure_future` starts it.
 "use client"
+
+import asyncio
 
 from pyths.react import component, use_effect, use_state
 
@@ -23,7 +26,7 @@ def DataLoader():
         async def go():
             data = await fetch_items()
             set_items(data)
-        go()
+        asyncio.ensure_future(go())
 
     use_effect(load, [])
 

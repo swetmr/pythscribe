@@ -1,0 +1,112 @@
+{
+ "intended": [
+  {
+   "id": "NZ.host.muln2.pz",
+   "lane": "compile",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  {
+   "id": "NZ.host.muln2.pz",
+   "lane": "run",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  {
+   "id": "NZ.host.neg.pz",
+   "lane": "compile",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  {
+   "id": "NZ.host.neg.pz",
+   "lane": "run",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  {
+   "id": "NZ.host.fdivn.pz",
+   "lane": "compile",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  {
+   "id": "NZ.host.fdivn.pz",
+   "lane": "run",
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  }
+ ]
+}

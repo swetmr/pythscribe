@@ -1,0 +1,49 @@
+# #529 item 1: `from __future__ import ...` is a compile-time directive (no ES import of
+# a `__future__` module). Docstring + comments before, several future lines (plain,
+# parenthesized + trailing comma, aliased), forward-reference annotations, and a
+# WASM-eligible kernel that the js+wasm arm must still ADMIT.
+# WASM: add, scale
+"""Module docstring."""
+from __future__ import annotations
+from __future__ import (division, generator_stop,)
+from __future__ import nested_scopes as _ns, print_function
+
+
+def add(a: int, b: int) -> int:
+    return a + b
+
+
+def scale(x: float, k: float) -> float:
+    return x * k
+
+
+class Node:
+    def __init__(self, value: int, nxt: Node | None = None) -> None:
+        self.value = value
+        self.nxt = nxt
+
+    def link(self, other: Node) -> Node:
+        self.nxt = other
+        return self
+
+
+def total(n: Node | None) -> int:
+    s = 0
+    while n is not None:
+        s += n.value
+        n = n.nxt
+    return s
+
+
+def later_ref(x: Later) -> Later:
+    return x
+
+
+class Later:
+    pass
+
+
+print(add(2, 3), scale(1.5, 2.0))
+print(total(Node(1).link(Node(2, Node(3)))))
+print(later_ref(7))
+print(7 / 2, 7 // 2)

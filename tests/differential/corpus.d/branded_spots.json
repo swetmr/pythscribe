@@ -1,0 +1,57 @@
+[
+ {
+  "id": "br_b2_annotated",
+  "expr": "[_p(lambda: is_word(None)), _p(lambda: is_sp(5)), _p(lambda: up(None)), _p(lambda: low(3)), _p(lambda: reset({'a': 1})), _p(lambda: add((1, 2))), _p(lambda: ext('ab')), _p(lambda: ins({1})), _p(lambda: cp((1, 2))), _p(lambda: sadd(frozenset({2}))), _p(lambda: is_word('ab')), _p(lambda: add([1]))]",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\ndef is_word(s: str):\n    return s.isalpha()\ndef is_sp(s: str):\n    return s.isspace()\ndef up(s: str):\n    return s.upper()\ndef low(s: str):\n    return s.lower()\ndef reset(xs: list):\n    xs.clear()\n    return xs\ndef add(xs: list):\n    xs.append(9)\n    return xs\ndef ext(xs: list):\n    xs.extend([1])\n    return xs\ndef ins(xs: list):\n    xs.insert(0, 1)\n    return xs\ndef cp(xs: list):\n    return xs.copy()\ndef sadd(s: set):\n    s.add(1)\n    return s\n"
+ },
+ {
+  "id": "br_b3_bytes",
+  "expr": "(lambda b, ba: [_p(lambda: b.reverse()), _p(lambda: b.find(b'-')), _p(lambda: b.sort()), _p(lambda: b.count(b'a')), _p(lambda: b.index(b'b')), _p(lambda: b.copy()), _p(lambda: b.append(1)), _st(lambda: ba.reverse(), ba), _st(lambda: ba.append(120), ba), _st(lambda: ba.pop(), ba), _p(lambda: ba.find(b'b')), _st(lambda: ba.clear(), ba), _p(lambda: b.startswith(b'a')), _p(lambda: b.startswith(b'a'))])(b'a-b', bytearray(b'abc'))",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\ndef _st(f, r):\n    v = _p(f)\n    return v + ' | ' + repr(r)\n"
+ },
+ {
+  "id": "br_b4_namedtuple",
+  "expr": "(lambda p: [_p(lambda: p.sort()), _p(lambda: p.count(1)), _p(lambda: p.append(3)), _p(lambda: p.index(1)), _p(lambda: p.clear()), _p(lambda: p.reverse()), _p(lambda: p.pop()), _p(lambda: p.copy()), isinstance(p, tuple), p, p._asdict(), _brand(p._asdict())])(P(2, 1))",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\nfrom collections import namedtuple\nP = namedtuple('P', 'x y')\n"
+ },
+ {
+  "id": "br_b5_fromkeys",
+  "expr": "[dict.fromkeys([1, 2]), {}.fromkeys([(1, 2), True], 0), dict.fromkeys('ab'), dict.fromkeys([1, '1']), _brand(dict.fromkeys('ab')), list(dict.fromkeys([2, 1, 2]))]",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\n"
+ },
+ {
+  "id": "br_v2_producers",
+  "expr": "[_brand({'a': 1}), _brand({}), _brand({k: 1 for k in 'ab'}), _brand(dict()), _brand(dict(a=1)), _brand(dict(**{'a': 1})), _brand(dict([('a', 1)])), _brand(kwc(a=1)), _brand(kwc()), kwget(get=g), _brand(json.loads('{\"a\": {\"b\": {}}}')), _brand(json.loads('{\"a\": {\"b\": {}}}')['a']), _brand(json.loads('{}')), _brand(json.loads('[{\"x\": 1}]')[0]), _brand(json.loads('{\"1\": 2, \"a\": 3}')), _brand(copy.copy({'a': 1})), _brand(copy.deepcopy({'a': {'b': 1}})), _brand(copy.deepcopy({'a': {'b': 1}})['a']), _brand({'a': 1}.copy()), _brand({**{'a': 1}, 'b': 2}), _brand(vars(O())), _brand(Q(1)._asdict()), json.loads('{\"n\": [{}, {\"k\": null}]}'), kwc(x=1, y={})]",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\nimport json\nimport copy\nfrom collections import namedtuple\ndef kwc(**kw):\n    return kw\ndef kwget(**kw):\n    return kw.get('a', 'dflt')\nclass O:\n    def __init__(self):\n        self.x = 1\nQ = namedtuple('Q', 'a')\n"
+ },
+ {
+  "id": "br_v2p_callable_producers",
+  "expr": "[_gz(sub()), _gz(sdef()), _gz(upd1()), _gz(upd2()), _gz(upd3()), _gz(ior()), _gz(lit_var()), _gz(lit_fs()), _gz(aug()), _gz({k: g for k in ['get']}), _gz(dict(get=g)), _gz(dict({'get': g})), _gz(dict([('get', g)])), _gz(dict(**{'get': g})), _gz(kwc(get=g)), _gz(dict.fromkeys(['get'], g)), _gz({**{'get': g}}), _gz({'a': 1} | {'get': g}), _gz({'get': g}.copy()), _gz(copy.copy({'get': g})), _gz(copy.deepcopy({'get': g})), _gz(copy.deepcopy({'x': {'get': g}})['x']), _gz(vars(O())), _gz(Q(g, 1)._asdict()), app(), app_lit(), _gz(sub().copy()), _gz(copy.copy(sub())), _gz({f'g{k}': g for k in ['et']}), _gz(gd(r'(?P<get>a)?b', 'b')), _p(lambda: list(gd(r'(?P<get>a)?(?P<keys>b)?c', 'c').keys())), _gz(gd_w()), _gz(gd(r'(?P<get>a)?b', 'b').copy()), _p(lambda: gd(r'(?P<append>a)?b', 'b').append(1))]",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\nimport copy\nimport re\nfrom collections import namedtuple\ndef kwc(**kw):\n    return kw\ndef gd(p, s):\n    return re.match(p, s).groupdict(g)\ndef gd_w():\n    d = gd(r'(?P<get>a)?b', 'b')\n    d['x'] = 1\n    return d\ndef _gz(d):\n    return _p(lambda: d.get('zz', 5))\nclass O:\n    def __init__(self):\n        self.get = g\nQ = namedtuple('Q', 'get a')\ndef sub():\n    d = {}\n    d['get'] = g\n    return d\ndef sdef():\n    d = {}\n    d.setdefault('get', g)\n    return d\ndef upd1():\n    d = {'a': 1}\n    d.update({'get': g})\n    return d\ndef upd2():\n    d = {}\n    d.update(get=g)\n    return d\ndef upd3():\n    d = {}\n    d.update([('get', g)])\n    return d\ndef ior():\n    d = {'a': 1}\n    d |= {'get': g}\n    return d\ndef lit_var():\n    h = g\n    return {'a': 1, 'get': h}\ndef lit_fs():\n    k = 'et'\n    return {f'g{k}': g}\ndef aug():\n    d = {'get': 0}\n    d['get'] = g\n    return d\ndef app():\n    d = {}\n    d['append'] = g\n    return _p(lambda: d.append(1))\ndef app_lit():\n    h = g\n    return _p(lambda: {'append': h}.append(1))\n"
+ },
+ {
+  "id": "br_v2b_partial_delete",
+  "expr": "(lambda d: [d.pop('get') is g, _p(lambda: list(d.keys())), _p(lambda: d.append(1)), d.popitem()[0], _del(d), _p(lambda: len(list(d.values()))), len(d)])({'get': g, 'append': g, 'keys': g, 'values': g, 'x': g})",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\ndef _del(d):\n    del d['append']\n    return _p(lambda: d.get('zz', 5))\n"
+ },
+ {
+  "id": "br_v2b_not_data",
+  "expr": "(lambda d: [len(d), list(d), list(d.keys()), list(d.items()), repr(d), d == {'a': 1, 'b': 2}, json.dumps(d), f(**d), [k for k in d], {**d}, _brand(d), d.pop('a'), _brand(d), d.popitem(), _brand(d), d.update({'z': 1}), _brand(d), d.setdefault('y', 2), d.clear(), _brand(d), len(d), d])({'a': 1, 'b': 2})",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\nimport json\ndef f(**kw):\n    return sorted(kw)\n"
+ },
+ {
+  "id": "br_v2b_function_values",
+  "expr": "(lambda d: [d.get('get') is g, d.get('nope', 7), _p(lambda: list(d.keys())), _p(lambda: d.append(1)), len(d), 'get' in d])({'get': g, 'keys': g, 'append': g})",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\n"
+ },
+ {
+  "id": "br_v7_dynamic",
+  "expr": "(lambda d, xs: [v_bound(d), v_rebound(d), v_bound_append(xs), C().append(1), C().get('k'), C().strip(), G().append(1), G().get('k'), Pr().get('a'), Pr.n, _p(lambda: (1).append(2)), _p(lambda: None.get('a'))])({'a': 1}, [1])",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\nclass C:\n    def append(self, x):\n        return ('C.append', x)\n    def get(self, k, d=None):\n        return ('C.get', k, d)\n    def strip(self):\n        return 'C.strip'\nclass G:\n    def __getattr__(self, n):\n        return lambda *a: ('G', n, a)\nclass Pr:\n    n = 0\n    @property\n    def get(self):\n        Pr.n += 1\n        return lambda k: 'prop:' + k\ndef v_bound(d):\n    m = d.get\n    return m('a')\ndef v_getattr(d):\n    return getattr(d, 'get')('a')\ndef v_rebound(d):\n    get = d.get\n    return get('zz', 3)\ndef v_bound_append(xs):\n    m = xs.append\n    m(5)\n    return xs\n"
+ },
+ {
+  "id": "br_v7_bound_own_callable",
+  "expr": "v_bound_own({'get': g})",
+  "_setup": "def _p(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\ndef g(*a):\n    return 'g-called'\ndef _brand(d):\n    d['get'] = g\n    r = d.get('get') is g\n    del d['get']\n    return r\ndef v_bound_own(d):\n    m = d.get\n    return _p(lambda: m('zz', 5))\n"
+ }
+]

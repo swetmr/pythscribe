@@ -3,17 +3,44 @@ name = "pyths_codegen_wasm"
 version.workspace = true
 edition.workspace = true
 
+[features]
+# spine M1: the settleCall mutation controls (validation V-F2/V-F3/V-F4, V-EH-M). NEVER enabled in a
+# shipped binary: the release `pyths` has no `--test-fault` flag.
+test-faults = []
+# test builds only: the admitted-form census (pyths_hir `form-census`). Never shipped.
+form-census = ["pyths_hir/form-census"]
+# WASM production gate G1 (spec 29-09-26, P4/V7): region-evidence probes in the emitted
+# module + the strip-equality re-encoder. TEST-ONLY: never enabled in a shipped binary
+# (`tools/prod_exec/artifact_scan.py` is RED on its marker strings). Enables the
+# `wasmparser` feature of the EXISTING `wasm-encoder` dependency (no new crate).
+prod-exec = ["wasm-encoder/wasmparser"]
+# `prod-exec` + per-function LLVM profile checkpoints; ONLY valid together with
+# `RUSTFLAGS=-C instrument-coverage` (links the profiler runtime symbols it calls).
+prod-exec-cov = ["prod-exec"]
+
 [dependencies]
 pyths_syntax = { workspace = true }
 pyths_types = { workspace = true }
 pyths_hir = { workspace = true }
-wasm-encoder = { workspace = true }
+# A.4 A4-F: the codec's spec grammar + packed request layout (`pyths_numtext`, no_std, no dependency)
+pyths_numtext = { workspace = true }
+# E9: the Unicode transform of `int(s)` / `float(s)` reads the pinned UCD tables at compile time
+pyths_ucd = { workspace = true }
+wasm-encoder = { workspace = true, features = ["wasmparser"] }
 wasmparser = "0.225"
+# #534: the layout map (crm/layout.json) is parsed at run time (an existing workspace dependency).
+serde_json = { workspace = true }
 # SEC round-4 (P2 root fix): private per-invocation wasm-opt dir — random name,
 # 0700 atomically at creation, RAII cleanup bound to the handle.
 tempfile = { workspace = true }
 
 [dev-dependencies]
+# A.4 A4-R (V-A4-2): the in-crate seal scan of src/str_view.rs (already in Cargo.lock; no new crate).
+syn = { version = "2.0.117", features = ["full", "visit"] }
 pyths_parser = { workspace = true }
 wasmi = "0.42"
 wasmparser = "0.225"
+# A9 capability-certificate controls: re-encode a real emitted kernel with an injected host
+# import (`wasm_encoder::reencode`), and read the demo notebook's `@wasm` kernels.
+wasm-encoder = { workspace = true, features = ["wasmparser"] }
+serde_json = { workspace = true }

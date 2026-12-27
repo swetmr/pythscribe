@@ -1,0 +1,1052 @@
+{
+ "NZ.bin.band.false.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.false.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.fvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.fvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.true.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.true.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.tvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.band.tvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.false.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.false.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.fvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.fvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.true.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.true.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.tvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bor.tvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.false.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.false.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.fvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.fvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.true.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.true.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.tvar.false": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'1.0'\",\"t\":\"builtins.str\"},{\"r\":\"'1'\",\"t\":\"builtins.str\"},{\"r\":\"'1.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "str": "(1, 1.0, 1.0, '1.0', '1', '1.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.bin.bxor.tvar.true": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"r\":\"0\",\"t\":\"builtins.int\"},{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"},{\"r\":\"'0.0'\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'0.000000'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "<salted>",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "str": "(0, 0.0, 1.0, '0.0', '0', '0.000000')",
+    "type": "builtins.tuple"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): `&` / `|` / `^` on two bools returns an int (wnpin class S1, silent). Owner: the wnpin / S1 backlog entry; remedy: port bool_and / bool_or / bool_xor (Objects/boolobject.c); by v0.2.11."
+  }
+ },
+ "NZ.cov.027": {
+  "compile": {
+   "obs": {
+    "args": "('round() takes no keyword arguments',)|deep={\"e\":[{\"r\":\"'round() takes no keyword arguments'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "round() takes no keyword arguments",
+    "type": "builtins.TypeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): round(x, ndigits=0) refuses the keyword (TypeError) where CPython accepts `ndigits` by name; loud. Owner: orchestrator backlog; remedy: port builtin_round's signature; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('round() takes no keyword arguments',)|deep={\"e\":[{\"r\":\"'round() takes no keyword arguments'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "round() takes no keyword arguments",
+    "type": "builtins.TypeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): round(x, ndigits=0) refuses the keyword (TypeError) where CPython accepts `ndigits` by name; loud. Owner: orchestrator backlog; remedy: port builtin_round's signature; by v0.2.11."
+  }
+ },
+ "NZ.cov.037": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): round('a') raises TypeError 'type cannot be interpreted as a number' where CPython says \"type str doesn't define __round__ method\" (builtin_round_impl); loud. Owner: orchestrator backlog; remedy: port the message; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): round('a') raises TypeError 'type cannot be interpreted as a number' where CPython says \"type str doesn't define __round__ method\" (builtin_round_impl); loud. Owner: orchestrator backlog; remedy: port the message; by v0.2.11."
+  }
+ },
+ "NZ.host.fdivn.pz": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  }
+ },
+ "NZ.host.muln2.pz": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  }
+ },
+ "NZ.host.neg.pz": {
+  "compile": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "bits": null,
+    "deep": "{\"e\":[{\"b\":\"0000000000000000\",\"t\":\"builtins.float\"},{\"b\":\"3ff0000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+    "eq_self": "True",
+    "hash": "-1950498447580522560",
+    "is": [],
+    "kind": "value",
+    "missing": null,
+    "proc": "ok",
+    "repr": "(0.0, 1.0)",
+    "str": "(0.0, 1.0)",
+    "type": "builtins.tuple"
+   },
+   "reason": "INTENDED by n569a (open contract question, plans/RCA_569a.md section 6): an unboxed host +0.0 (a Float64Array element read raw) is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary'), so negating it or multiplying / floor-dividing it by a negative gives the int 0 (+0.0 through float()); CPython's list-of-floats twin gives -0.0. Main gave -0.0 only because its int -0 leaked. Owner: the owner's contract decision; remedy: box host float reads (#569 W1) or keep as documented; by v0.2.11."
+  }
+ },
+ "NZ.un.json.false": {
+  "compile": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "Expecting value: line 1 column 1 (char 0)",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "<__str__ not invoked>|arg types=builtins.str",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  }
+ },
+ "NZ.un.json.fvar": {
+  "compile": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "Expecting value: line 1 column 1 (char 0)",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "<__str__ not invoked>|arg types=builtins.str",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  }
+ },
+ "NZ.un.json.true": {
+  "compile": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "Expecting value: line 1 column 1 (char 0)",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "<__str__ not invoked>|arg types=builtins.str",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  }
+ },
+ "NZ.un.json.tvar": {
+  "compile": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "Expecting value: line 1 column 1 (char 0)",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  },
+  "run": {
+   "obs": {
+    "args": "('Expecting value: line 1 column 1 (char 0)',)|deep={\"e\":[{\"r\":\"'Expecting value: line 1 column 1 (char 0)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "<__str__ not invoked>|arg types=builtins.str",
+    "type": "builtins.JSONDecodeError|name=JSONDecodeError"
+   },
+   "reason": "PRE-EXISTING on main eef782e (unchanged by n569a): json.loads's JSONDecodeError carries no __context__ (CPython's has the StopIteration(0) of the scanner); loud (it raises). Owner: orchestrator backlog; remedy: port the context; by v0.2.11."
+  }
+ }
+}

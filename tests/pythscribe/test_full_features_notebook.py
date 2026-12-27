@@ -4,6 +4,8 @@
   N2 the committed `full_features_summary.json` is exactly what `summarize` derives from the
      committed `full_features_records.json` -- the table cannot have been typed in -- and
      every measured row passed when it was committed;
+  N1s under PYTHSCRIBE_PERF_MODE=soft a missed TIMING condition is a warning and leaves the pass, a wrong VALUE still
+     fails its row; unset or `hard`, both fail (N1 pins `hard`, so its controls hold whatever the suite's environment);
   N3 (gated: wasmtime + node + gradio + playwright + nbclient) `full_features.ipynb` executes
      end-to-end from a clean copy with NB_FAST=1 and its final cell prints the derivation
      control; N4 the same for `three_use_cases.ipynb`.
@@ -32,7 +34,8 @@ def _records() -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def test_n1_summary_is_a_function_of_records():
+def test_n1_summary_is_a_function_of_records(monkeypatch):
+    monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", "hard")
     rec = _records()
     s = F.summarize(rec)
     assert s["all_pass"] and s["n_measured"] >= 10
@@ -95,6 +98,83 @@ def test_n1_summary_is_a_function_of_records():
     assert row(F.summarize(m), "Isomorphic")["pass"] is False
 
 
+GIL, NUMPY, BATCH = "GIL-free", "WHERE IT LOSES: already", "WHERE IT LOSES: per-element"
+# (row, the record edit that makes its TIMING miss)
+TIMING_MISSES = {
+    "low_scaling": (GIL, lambda r: r["fanout"].update(wasm_scaling=1.01)),
+    "scaling_not_above_cpython": (GIL, lambda r: r["fanout"].update(wasm_scaling=1.6, cpython_scaling=1.5)),
+    "numpy_slower": (NUMPY, lambda r: r["where_it_loses"]["vectorised"].update(numpy_wins=False)),
+    "batching_slower": (BATCH, lambda r: r["where_it_loses"]["per_element"].update(batching_wins=False)),
+}
+# (row, the record edit that makes a VALUE condition false)
+WRONG_VALUES = {
+    "speedup_paths_disagree": ("Non-vectorizable", lambda r: r["speedup"].update(all_equal=False)),
+    "sandbox_not_contained": ("Sandboxed", lambda r: r["sandbox"].update(contained=False)),
+    "digest_differs": ("Bit-for-bit", lambda r: r["determinism"].update(equal_cpython=False)),
+    "isomorphic_bits_differ": ("Isomorphic", lambda r: r["isomorphic"].update(server_bits="0000000000000000")),
+    "redaction_not_the_reference": ("On-device", lambda r: r["redaction"].update(matches_regex_reference=False)),
+    "vectorised_values_differ": (NUMPY, lambda r: r["where_it_loses"]["vectorised"].update(values_close=False)),
+    "per_element_values_differ": (BATCH, lambda r: r["where_it_loses"]["per_element"].update(equal=False)),
+}
+
+
+def _edited(edit) -> dict:
+    rec = copy.deepcopy(_records())
+    edit(rec)
+    return rec
+
+
+def _row(summary: dict, prefix: str) -> dict:
+    [r] = [r for r in summary["rows"] if r["row"].startswith(prefix)]
+    return r
+
+
+@pytest.mark.parametrize("mode", [None, "hard"])
+@pytest.mark.parametrize("case", sorted(TIMING_MISSES))
+def test_n1s_a_timing_miss_fails_its_row_in_hard_mode(case, mode, monkeypatch):
+    monkeypatch.delenv("PYTHSCRIBE_PERF_MODE", raising=False)
+    if mode:
+        monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", mode)
+    prefix, edit = TIMING_MISSES[case]
+    s = F.summarize(_edited(edit))
+    assert _row(s, prefix)["pass"] is False and s["all_pass"] is False
+    assert "timing_warning" not in _row(s, prefix)
+    [named] = F.failing_rows(s)
+    assert named.startswith(_row(s, prefix)["row"])
+
+
+@pytest.mark.parametrize("case", sorted(TIMING_MISSES))
+def test_n1s_a_timing_miss_is_a_warning_in_soft_mode(case, monkeypatch):
+    monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", "soft")
+    prefix, edit = TIMING_MISSES[case]
+    with pytest.warns(UserWarning, match="timing condition not met") as seen:
+        s = F.summarize(_edited(edit))
+    r = _row(s, prefix)
+    assert len(seen) == 1 and str(seen[0].message).startswith(r["row"])
+    assert s["all_pass"] is True and r["pass"] is True and r["timing_warning"] and F.failing_rows(s) == []
+    assert s["n_measured"] == s["n_rows"]
+    assert F.format_table(s).count("TIMING NOT MET") == 1  # the table never shows the missed row as a plain YES
+
+
+@pytest.mark.parametrize("mode", ["hard", "soft"])
+@pytest.mark.parametrize("case", sorted(WRONG_VALUES))
+def test_n1s_a_wrong_value_fails_in_both_modes(case, mode, monkeypatch):
+    monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", mode)
+    prefix, edit = WRONG_VALUES[case]
+    s = F.summarize(_edited(edit))
+    assert _row(s, prefix)["pass"] is False and s["all_pass"] is False
+    assert [n.startswith(_row(s, prefix)["row"]) for n in F.failing_rows(s)] == [True]
+
+
+def test_n1s_soft_mode_keeps_a_check_on_the_parallel_row_and_refuses_an_unknown_mode(monkeypatch):
+    monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", "soft")
+    s = F.summarize(_edited(lambda r: r["fanout"].update(wasm_instances=r["fanout"]["threads"])))  # a shared instance
+    assert _row(s, GIL)["pass"] is False and s["all_pass"] is False
+    monkeypatch.setenv("PYTHSCRIBE_PERF_MODE", "sotf")
+    with pytest.raises(ValueError, match='expected "hard" or "soft"'):
+        F.summarize(_records())
+
+
 def test_n2_committed_summary_is_derived_from_committed_records():
     rec = _records()
     p = UC / "full_features_summary.json"
@@ -131,7 +211,7 @@ def _run_notebook(name: str, tmp_path, needles: list[str], produces: str):
     shutil.copytree(UC, work, ignore=ignore)
     assert not list(work.glob("*.json")) and (work / "__pythscribe__" / "dtw_distance" / "manifest.json").is_file()
     nb = nbformat.read(work / name, as_version=4)
-    env = dict(os.environ)
+    env = os.environ.copy()
     os.environ["NB_FAST"] = "1"
     os.environ["PYTHONUTF8"] = "1"
     # 0.2.9: every notebook executed under the test suite / CI runs its timing gates SOFT (warn, never raise) --

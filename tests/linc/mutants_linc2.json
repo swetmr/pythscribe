@@ -1,0 +1,186 @@
+{
+ "mutants": [
+  {
+   "id": "arity_drop_max",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (n < min || (max !== null && n > max)) {\n",
+   "replacement": "        if (n < min) {\n",
+   "reason": "__lincArity: the positional maximum is not checked"
+  },
+  {
+   "id": "arity_drop_min",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (n < min || (max !== null && n > max)) {\n",
+   "replacement": "        if (max !== null && n > max) {\n",
+   "reason": "__lincArity: the minimum is not checked"
+  },
+  {
+   "id": "arity_max_off_by_one",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (n < min || (max !== null && n > max)) {\n",
+   "replacement": "        if (n < min || (max !== null && n >= max)) {\n",
+   "reason": "__lincArity: a call at the maximum is refused"
+  },
+  {
+   "id": "arity_min_off_by_one",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (n < min || (max !== null && n > max)) {\n",
+   "replacement": "        if (n <= min || (max !== null && n > max)) {\n",
+   "reason": "__lincArity: a call at the minimum is refused"
+  },
+  {
+   "id": "arity_null_max_is_zero",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (n < min || (max !== null && n > max)) {\n",
+   "replacement": "        if (n < min || n > (max ?? 0)) {\n",
+   "reason": "__lincArity: an unbounded maximum is read as 0"
+  },
+  {
+   "id": "arity_kw_carrier_refused",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "            if (!(last !== null && typeof last === \"object\" && last[__LINC_KW] === true)) __lincRefuse(\"A\", owner, name, \"arity\");\n",
+   "replacement": "            __lincRefuse(\"A\", owner, name, \"arity\");\n",
+   "reason": "__lincArity: a call that carries the keyword carrier is refused by its raw length"
+  },
+  {
+   "id": "arity_wrong_key_name",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "last[__LINC_KW] === true)) __lincRefuse(\"A\", owner, name, \"arity\");",
+   "replacement": "last[__LINC_KW] === true)) __lincRefuse(\"A\", owner, name, \"call\");",
+   "reason": "__lincArity: the refusal carries another domain"
+  },
+  {
+   "id": "arity_drops_arguments",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        return impl.apply(this, arguments);\n",
+   "replacement": "        return impl.call(this, arguments[0]);\n",
+   "reason": "__lincArity: only the first argument reaches the shim"
+  },
+  {
+   "id": "arity_no_metadata",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (k === \"length\" || k === \"prototype\" || k === \"arguments\" || k === \"caller\") continue;\n",
+   "replacement": "        if (k !== \"name\") continue;\n",
+   "reason": "__lincArity: the wrapper does not carry the shim's signature metadata"
+  },
+  {
+   "id": "plain_array_takes_views",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return Array.isArray(obj) && obj.constructor === Array && obj.__pysub__ === undefined && obj[__PY_RANGE] === undefined\n        && obj[__PY_DICTVIEW] === undefined;\n",
+   "replacement": "    return Array.isArray(obj) && obj.constructor === Array && obj.__pysub__ === undefined && obj[__PY_RANGE] === undefined;\n",
+   "reason": "__lincPlainArray: a dict view is a plain list"
+  },
+  {
+   "id": "plain_array_takes_ranges",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return Array.isArray(obj) && obj.constructor === Array && obj.__pysub__ === undefined && obj[__PY_RANGE] === undefined\n",
+   "replacement": "    return Array.isArray(obj) && obj.constructor === Array && obj.__pysub__ === undefined\n",
+   "reason": "__lincPlainArray: a range is a plain list"
+  },
+  {
+   "id": "plain_array_never",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return Array.isArray(obj) && obj.constructor === Array && obj.__pysub__ === undefined && obj[__PY_RANGE] === undefined\n",
+   "replacement": "    return false && obj.__pysub__ === undefined && obj[__PY_RANGE] === undefined\n",
+   "reason": "__lincPlainArray: no value is a plain list (the owner classification loses lists and tuples)"
+  },
+  {
+   "id": "float_type_zero_arg_int",
+   "file": "runtime/src/runtime.js",
+   "anchor": "export const __pyTypeFloat = __mkPyType(\"float\", (...a) => pyFloat(...a));",
+   "replacement": "export const __pyTypeFloat = __mkPyType(\"float\", (...a) => (a.length === 0 ? 0 : pyFloat(...a)));",
+   "reason": "float as a value: the zero-argument call answers the int 0 (main's arm)"
+  },
+  {
+   "id": "register_wrapper_not_registered",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (ns[n] !== impl[n]) __lincRegisterObj(ns[n], \"A\", name, n, os[n]);\n",
+   "replacement": "",
+   "reason": "__lincRegisterModule: the facade's wrapper is not the entry's object (repr / type / __name__)"
+  },
+  {
+   "id": "register_impl_not_registered",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        __lincRegisterObj(impl[n], \"A\", name, n, os[n]);\n",
+   "replacement": "",
+   "reason": "__lincRegisterModule: the shim's own function is not the entry's object (an unwrapped export)"
+  },
+  {
+   "id": "list_path_admits_refused",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                && (name === __LINC_LIST_NAME1 || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"list\"))[name] === 1)) {\n",
+   "replacement": "                && (name === __LINC_LIST_NAME1 || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"list\"))[name] !== undefined)) {\n",
+   "reason": "pyBoundMethod list path: a refused list name is answered"
+  },
+  {
+   "id": "list_path_admits_all",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                && (name === __LINC_LIST_NAME1 || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"list\"))[name] === 1)) {\n",
+   "replacement": "                && (true || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"list\"))[name] === 1)) {\n",
+   "reason": "pyBoundMethod list path: every name of a list is answered without the table"
+  },
+  {
+   "id": "list_path_wrong_row",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                && (name === __LINC_LIST_NAME1 || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"list\"))[name] === 1)) {\n",
+   "replacement": "                && (name === __LINC_LIST_NAME1 || (__LINC_LIST_ROW ??= __lincRowOf(\"T\", \"dict\"))[name] === 1)) {\n",
+   "reason": "pyBoundMethod list path: another owner's row decides"
+  },
+  {
+   "id": "list_path_takes_tuples",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (__lincPlainArray(obj) && !obj.__pytuple__\n",
+   "replacement": "            if (__lincPlainArray(obj)\n",
+   "reason": "pyBoundMethod list path: a tuple is decided by the list row"
+  },
+  {
+   "id": "list_path_stale_name",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                __LINC_LIST_NAME1 = name;\n                return __pyBoundMethodImpl(obj, name, strict);\n",
+   "replacement": "                return __pyBoundMethodImpl(obj, name, strict);\n",
+   "reason": "pyBoundMethod list path: the admitted name is not remembered (EQUIVALENT by construction: the row decides again)"
+  },
+  {
+   "id": "mod_name_not_forgotten",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (__LINC_MOD1 !== obj) __LINC_MOD1_NAME = null; // (a name admitted on another module says nothing here)\n",
+   "replacement": "",
+   "reason": "pyBoundMethod module path: the name admitted on the module read before is kept for the next module"
+  },
+  {
+   "id": "mod_name_admits_all",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name === __LINC_MOD1_NAME) return __pyBoundMethodImpl(obj, name, strict);\n",
+   "replacement": "        if (name !== undefined) return __pyBoundMethodImpl(obj, name, strict);\n",
+   "reason": "pyBoundMethod module path: every name of the module read last is answered without the row"
+  },
+  {
+   "id": "mod_name_cached_unadmitted",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (row !== null && row[name] === 1) {\n            __LINC_MOD1_NAME = name;\n",
+   "replacement": "        __LINC_MOD1_NAME = name;\n        if (row !== null && row[name] === 1) {\n",
+   "reason": "pyBoundMethod module path: a name is remembered before the row admitted it"
+  },
+  {
+   "id": "type_name_admits_all",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    else if (typeof obj === \"function\" && obj.__pylincname__ === name) {\n",
+   "replacement": "    else if (typeof obj === \"function\" && obj.__pylincname__ !== undefined) {\n",
+   "reason": "pyBoundMethod type-object path: every name is answered once the type has an admitted name"
+  },
+  {
+   "id": "type_name_stored_unadmitted",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (d === 1) {\n        // a builtin type object remembers the name its row admitted last (the type-object test of `pyBoundMethod`)\n",
+   "replacement": "    if (d !== undefined) {\n        // a builtin type object remembers the name its row admitted last (the type-object test of `pyBoundMethod`)\n",
+   "reason": "__lincGate: a REFUSED name of a builtin type object is answered and remembered"
+  },
+  {
+   "id": "type_name_on_any_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (typeof obj === \"function\" && obj.__pytype__ === true) {\n            if (obj.__pylincname__ === undefined)",
+   "replacement": "        if (typeof obj === \"function\") {\n            if (obj.__pylincname__ === undefined)",
+   "reason": "__lincGate: the name is remembered on every function object the final arm admits (a plain function, a table callable)"
+  }
+ ]
+}

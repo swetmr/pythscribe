@@ -59,6 +59,11 @@ sys.path.insert(0, str(HERE))
 
 import wasm_net  # noqa: E402  (shared driving primitives: compile, arm_json, Row, ratchet, ...)
 
+# THIS repo's `pythscribe` (the channel-R reason table `refusal_name` reads, NC20), never an installed or
+# editable copy from another checkout: a foreign copy without the #493b element ids turned the
+# `arr_refuse_r::add1_i64_r` row RED with "got kind=refused 8" (Mb1a r1 fold).
+sys.path.insert(0, str(wasm_net.ROOT))
+
 try:
     import numpy as np
 except ImportError:  # numpy is the array-semantics oracle -- a hard requirement for this net.
@@ -91,6 +96,10 @@ class ArrFn:
     ref: object = None          # ref(decoded_args) -> (outs: dict[int->np.ndarray], ret_val)
     readback: list = field(default_factory=list)  # out-buffer param indices to compare
     expect_wasm: bool = True     # False => admission must REFUSE it (direct = refused(expected))
+    # #493b Mb1a (OD5, channel R): the refusal REASON every call must end in -- the direct arm
+    # reports `{kind: "refused", code}` (the code named in pythscribe.runtime.status.REFUSAL_REASONS),
+    # the glue arm throws the settleCall refusal naming it; a value, a trap or a silent wrap is RED.
+    expect_refuse: str | None = None
 
 
 @dataclass
@@ -429,8 +438,11 @@ def value_modules_2d() -> list[ArrModule]:
 
 def wrap_modules() -> list[ArrModule]:
     """The MANDATORY wrap-boundary witnesses (requirements: 'bit-exact int' rows MUST include a
-    wrap-boundary witness). Each is GREEN only because codegen wraps mod-width == NumPy; a
-    refusing / i64-widening lowering makes it RED (discrimination proven in the anti-vacuity test)."""
+    wrap-boundary witness). The int32 / uint8 rows are GREEN only because codegen wraps mod-width ==
+    NumPy; a refusing / i64-widening lowering makes them RED (discrimination proven in the
+    anti-vacuity test). #493b Mb1a (OD5): the int64 boundary is NOT a wrap -- a checked 64-bit op
+    that would wrap is channel R (`np64-wrap`), so `add1_i64` here stays in range and the boundary
+    witness is the `expect_refuse` row of `refuse_r_modules` (a silent `-2**63` is RED there)."""
     src = (
         "def add1_i32(a: Array[int32], out: Array[int32]) -> None:\n"
         "    for i in range(len(a)):\n        out[i] = a[i] + 1\n\n"
@@ -439,21 +451,46 @@ def wrap_modules() -> list[ArrModule]:
         "def add1_i64(a: Array[int64], out: Array[int64]) -> None:\n"
         "    for i in range(len(a)):\n        out[i] = a[i] + 1\n\n"
         "def add1_u8(a: Array[uint8], out: Array[uint8]) -> None:\n"
-        "    for i in range(len(a)):\n        out[i] = a[i] + 1\n"
+        "    for i in range(len(a)):\n        out[i] = a[i] + 1\n\n"
+        "def u8avg(a: Array[uint8], b: Array[uint8], out: Array[uint8]) -> None:\n"
+        "    for i in range(len(a)):\n        out[i] = (a[i] + b[i]) // 2\n"
     )
     return [ArrModule("arr_wrap", src, [
         ArrFn("add1_i32", ["Array[int32]", "Array[int32]"], "None",
               [[enc_elems([2 ** 31 - 1, 2 ** 31 - 2, -(2 ** 31)], "int32"), enc_elems([0] * 3, "int32")]],
               ref=lambda a, out: ({1: a + np.int32(1)}, None), readback=[1]),
+        # (the module source below also defines `u8avg`; see its row)
         ArrFn("scale_i32", ["Array[int32]", "Array[int32]", "int"], "None",
               [[enc_elems([2 ** 31 - 1], "int32"), enc_elems([0], "int32"), wasm_net.enc(2)]],
               ref=lambda a, out, k: ({1: a * np.int32(k)}, None), readback=[1]),
         ArrFn("add1_i64", ["Array[int64]", "Array[int64]"], "None",
-              [[enc_elems([2 ** 63 - 1, 0, -5], "int64"), enc_elems([0] * 3, "int64")]],
+              [[enc_elems([2 ** 62, 0, -5], "int64"), enc_elems([0] * 3, "int64")]],
               ref=lambda a, out: ({1: a + np.int64(1)}, None), readback=[1]),
         ArrFn("add1_u8", ["Array[uint8]", "Array[uint8]"], "None",
               [[enc_elems([255, 254, 0, 200], "uint8"), enc_elems([0] * 4, "uint8")]],
               ref=lambda a, out: ({1: a + np.uint8(1)}, None), readback=[1]),
+        # #493b Mb1a (D.2, the G2 class): a NON-ring op after a wrapped intermediate -- uint8
+        # `(200 + 100) // 2` is NumPy's 22 (the sum wrapped to 44 FIRST), never 150 (an i64-wide
+        # intermediate); every op wraps at the dtype. Was a refusal witness (G2) before Mb1a.
+        ArrFn("u8avg", ["Array[uint8]", "Array[uint8]", "Array[uint8]"], "None",
+              [[enc_elems([200, 4, 255], "uint8"), enc_elems([100, 2, 1], "uint8"), enc_elems([0, 0, 0], "uint8")]],
+              ref=lambda a, b, out: ({2: (a + b) // np.uint8(2)}, None), readback=[2]),
+    ])]
+
+
+def refuse_r_modules() -> list[ArrModule]:
+    """#493b Mb1a (OD5(a), channel R): the int64 WRAP boundary is a refusal, never NumPy's silent
+    `-2**63` and never an i64-widened value -- the raw export sets `__refuse = np64-wrap` and traps,
+    the glue throws the refusal (an array kernel is never rerouted to the JS twin). The pip SPOT of
+    the same row is tests/pythscribe/test_numeric_repr_493b_mb1a.py (D.19)."""
+    src = (
+        "def add1_i64_r(a: Array[int64], out: Array[int64]) -> None:\n"
+        "    for i in range(len(a)):\n        out[i] = a[i] + 1\n"
+    )
+    return [ArrModule("arr_refuse_r", src, [
+        ArrFn("add1_i64_r", ["Array[int64]", "Array[int64]"], "None",
+              [[enc_elems([2 ** 63 - 1, 0, -5], "int64"), enc_elems([0] * 3, "int64")]],
+              readback=[1], expect_refuse="np64-wrap"),
     ])]
 
 
@@ -468,8 +505,11 @@ def refusal_modules() -> list[ArrModule]:
         "        for j in range(a.shape[1]):\n            out[i, j] = row[j] + 1\n\n"
         "def foriter(a: Array[int64]) -> int:\n"
         "    s = 0\n    for x in a:\n        s = s + x\n    return s\n\n"
-        "def u8avg(a: Array[uint8], b: Array[uint8], out: Array[uint8]) -> None:\n"
-        "    for i in range(len(a)):\n        out[i] = (a[i] + b[i]) // 2\n"
+        # #493b Mb1a (D.29, #559): a VALUE use of the array param (a truth test) is refused by the
+        # classifier, naming the kind. (`u8avg`, the former G2 refusal witness, is a VALUE row of
+        # `arr_wrap` now: every element op wraps at the dtype, D.2.)
+        "def truthy(a: Array[int64]) -> int:\n"
+        "    if a:\n        return 1\n    return 0\n"
     )
     return [ArrModule("arr_refuse", src, [
         ArrFn("bare_row_2d", ["Array[int32, 2]", "Array[int32, 2]"], "None",
@@ -477,14 +517,13 @@ def refusal_modules() -> list[ArrModule]:
               expect_wasm=False),
         ArrFn("foriter", ["Array[int64]"], "int",
               [[enc_elems([1, 2, 3], "int64")]], expect_wasm=False),
-        ArrFn("u8avg", ["Array[uint8]", "Array[uint8]", "Array[uint8]"], "None",
-              [[enc_elems([200, 4], "uint8"), enc_elems([100, 2], "uint8"), enc_elems([0, 0], "uint8")]],
-              expect_wasm=False),
+        ArrFn("truthy", ["Array[int64]"], "int",
+              [[enc_elems([1, 2, 3], "int64")]], expect_wasm=False),
     ])]
 
 
 def corpus(only: str | None) -> list[ArrModule]:
-    mods = value_modules() + value_modules_2d() + wrap_modules() + refusal_modules()
+    mods = value_modules() + value_modules_2d() + wrap_modules() + refuse_r_modules() + refusal_modules()
     if only:
         mods = [m for m in mods if m.name == only]
     return mods
@@ -614,6 +653,21 @@ def run_module(mod: ArrModule, scratch: Path) -> list[wasm_net.Row]:
             mism = 0
             first = []
             for i, o in enumerate(outs):
+                if f.expect_refuse is not None:
+                    # #493b Mb1a (OD5): a checked 64-bit element op that would wrap is channel R on
+                    # BOTH arms -- the raw export sets `__refuse` (the reason code) and traps, the
+                    # glue throws the refusal naming the reason; a value (NumPy's wrap), a bare
+                    # trap or another reason is a mismatch.
+                    if arm == "direct":
+                        good = o.get("kind") == "refused" and refusal_name(o.get("code")) == f.expect_refuse
+                    else:
+                        good = o.get("kind") == "err" and f.expect_refuse in str(o.get("exc", ""))
+                    if not good:
+                        mism += 1
+                        if len(first) < 3:
+                            first.append(f"call#{i}: expected channel-R refusal `{f.expect_refuse}`, got "
+                                         f"kind={o.get('kind')} {o.get('exc', o.get('code', o.get('value', '')))}")
+                    continue
                 if o.get("kind") != "ok":
                     mism += 1
                     if len(first) < 3:
@@ -646,6 +700,15 @@ def run_module(mod: ArrModule, scratch: Path) -> list[wasm_net.Row]:
                 notes.extend(f"{arm}: {x}" for x in first)
         rows.append(wasm_net.Row(rid, red, arms, notes, state))
     return rows
+
+
+def refusal_name(code) -> str | None:
+    """The channel-R reason name of a `__refuse` code, from the ONE pip authority (never a copy here)."""
+    from pythscribe.runtime.status import REFUSAL_REASONS
+    try:
+        return REFUSAL_REASONS[int(code)]
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
 
 
 def norm_ret_ok(got, expected) -> bool:

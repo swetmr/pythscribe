@@ -1,0 +1,130 @@
+{
+ "mutants": [
+  {
+   "id": "binom-raw-sub",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "return pySub(n, this.binomialvariate(n, __s(F1, p)));",
+   "replacement": "return __s(n, this.binomialvariate(n, __s(F1, p)));",
+   "reason": "binomialvariate symmetry arm back to the float-context helper (the round-2 head: the float tag dropped, an unboxed -0 for n=-0.0)"
+  },
+  {
+   "id": "binom-always-float",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "return pySub(n, this.binomialvariate(n, __s(F1, p)));",
+   "replacement": "return __res(pySub(n, this.binomialvariate(n, __s(F1, p))));",
+   "reason": "binomialvariate symmetry arm boxed as a float whatever n is (an int n must give an int)"
+  },
+  {
+   "id": "binom-swap",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "return pySub(n, this.binomialvariate(n, __s(F1, p)));",
+   "replacement": "return pySub(this.binomialvariate(n, __s(F1, p)), n);",
+   "reason": "binomialvariate symmetry arm with the operands swapped (k - n)"
+  },
+  {
+   "id": "cround-plus-half",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return x < 0 ? -Math.floor(-x + 0.5) : Math.floor(x + 0.5);",
+   "reason": "C round back to the +0.5 pre-rounding (the round-2 head)"
+  },
+  {
+   "id": "cround-always-step",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return t + Math.sign(x);",
+   "reason": "C round stepping away from zero for every non-integer (a fraction < 0.5 rounded up)"
+  },
+  {
+   "id": "cround-floor",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    const t = Math.trunc(x);",
+   "replacement": "    const t = Math.floor(x);",
+   "reason": "floor instead of trunc (a negative value rounds the wrong way)"
+  },
+  {
+   "id": "cround-sign-up",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return Math.abs(x - t) >= 0.5 ? t + 1 : t;",
+   "reason": "a negative half rounds toward +inf"
+  },
+  {
+   "id": "helper-add-zero-sign",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "? __pyF(p + q) : pyAdd(x, y); }",
+   "replacement": "? __pyF((p + q) || 0) : pyAdd(x, y); }",
+   "reason": "float-context __a losing the sign of a zero sum (-0.0 + -0.0 is -0.0)"
+  },
+  {
+   "id": "helper-mul-raw",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "? __pyF(p * q) : pyMul(x, y); }",
+   "replacement": "? p * q : pyMul(x, y); }",
+   "reason": "float-context __m back to a raw double result (gauss(2**64, -0.0) reads it as an int)"
+  },
+  {
+   "id": "helper-sub-zero-sign",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "? __pyF(p - q) : pySub(x, y); }",
+   "replacement": "? __pyF((p - q) || 0) : pySub(x, y); }",
+   "reason": "float-context __s losing the sign of a zero difference (-0.0 - 0.0 is -0.0)"
+  },
+  {
+   "id": "helper-pw-raw",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "? __pyF(__pyFloatPow(p, q, __pwFail)) : pyPow(x, y); }",
+   "replacement": "? __pyFloatPow(p, q, __pwFail) : pyPow(x, y); }",
+   "reason": "float-context __pw back to a raw double result"
+  },
+  {
+   "id": "fl-identity",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "function __fl(v) { return __pyF(v); }",
+   "replacement": "function __fl(v) { return v; }",
+   "reason": "internal doubles enter the helpers untyped"
+  },
+  {
+   "id": "oppos-identity",
+   "file": "runtime/src/stdlib/operator.js",
+   "anchor": "export function pos(a) { return pyPos(a); }",
+   "replacement": "export function pos(a) { return a; }",
+   "reason": "operator.pos back to the raw identity (pos(True) is True)"
+  },
+  {
+   "id": "td-kw-unbound",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (arguments.length > 0 && __pyIsKw(arguments[arguments.length - 1])) {\n            [days,",
+   "replacement": "if (false) {\n            [days,",
+   "reason": "timedelta: the keyword carrier of a module-attribute call left unbound"
+  },
+  {
+   "id": "modtwopi-no-wrap",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "    return __pyF(v === 0 ? 0 : v < 0 ? v + TWOPI : v);",
+   "replacement": "    return __pyF(v === 0 ? 0 : v);",
+   "reason": "x % TWOPI keeping fmod's negative remainder (JS %, not Python's)"
+  },
+  {
+   "id": "modtwopi-zero-sign",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "    return __pyF(v === 0 ? 0 : v < 0 ? v + TWOPI : v);",
+   "replacement": "    return __pyF(v < 0 ? v + TWOPI : v);",
+   "reason": "x % TWOPI keeping fmod's -0.0 (CPython: +0.0, the divisor's sign)"
+  },
+  {
+   "id": "modtwopi-fallback-coerced",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "    if (p === undefined) return pyMod(x, TWOPI);",
+   "replacement": "    if (p === undefined) return __pyF(Number(x) % TWOPI);",
+   "reason": "a non-float x coerced with Number() instead of Python's %"
+  },
+  {
+   "id": "btrs-assert-dropped",
+   "file": "runtime/src/stdlib/random.js",
+   "anchor": "        if (!(__ge(__m(n, p), F10) && __le(p, 0.5))) throw new AssertionError();\n",
+   "replacement": "",
+   "reason": "BTRS without CPython's assert (a NaN p loops forever)"
+  }
+ ]
+}

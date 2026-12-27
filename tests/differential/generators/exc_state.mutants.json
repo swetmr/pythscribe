@@ -1,0 +1,347 @@
+{
+ "mutants": [
+  {
+   "id": "m4_gen_no_unlink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            X.nw = prevNew;\n            X.cur = prev;\n",
+   "replacement": "            X.nw = prevNew;\n",
+   "reason": "the generator's context stays current after its step (YIELD_VALUE's unlink dropped)"
+  },
+  {
+   "id": "m4_floyd_no_cut",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (Object.isExtensible(o)) __pyExcSlot(o, __PY_EXC_CTX, null);\n            break;",
+   "replacement": "            break;",
+   "reason": "_PyErr_SetObject finds the raised exception on the handled one's context chain and does not cut there"
+  },
+  {
+   "id": "m4_from_no_suppress",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __pyExcFieldSet(value, __PY_EXC_SUPP, true);\n    return __pyExcSetObject(value);",
+   "replacement": "    return __pyExcSetObject(value);",
+   "reason": "`raise X from Y` without PyException_SetCause's __suppress_context__ = True"
+  },
+  {
+   "id": "m4_top_no_walk",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        c = c.prev;\n        if (c === null || c.d) return null;",
+   "replacement": "        return null;",
+   "reason": "_PyErr_GetTopmostException reads the running context only (no previous_item walk)"
+  },
+  {
+   "id": "m4_close_no_prechain",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const exc = __pyExcSetObject(new GeneratorExit());",
+   "replacement": "    const exc = new GeneratorExit();",
+   "reason": "gen_close creates GeneratorExit without _PyErr_SetObject in the caller"
+  },
+  {
+   "id": "m4_throw_chains_to_caller",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (native === nativeThrow) __pyExcChainItem(c, v);",
+   "replacement": "        if (native === nativeThrow && v instanceof Error) __pyExcSetObject(v);",
+   "reason": "an exception thrown into a generator is chained to the topmost handled exception (the caller's too), not to the generator's own item only"
+  },
+  {
+   "id": "m4_raise_leaves_slot_unwritten",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyExcRaised(__pyExcSetCtx(value, __pyExcTop(true)));\n}",
+   "replacement": "    return __pyExcSetCtx(value, __pyExcTop(true));\n}",
+   "reason": "an exception raised with nothing handled keeps an unwritten context slot, so a later catch entry chains it as if no raise had seen it"
+  },
+  {
+   "id": "m4_reraise_chains",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return cur !== null ? cur : __pyExcSetObject(new RuntimeError(\"No active exception to reraise\"));",
+   "replacement": "    return cur !== null ? __pyExcSetCtx(cur, __pyX.cur.prev !== null ? __pyX.cur.prev.v : null) : __pyExcSetObject(new RuntimeError(\"No active exception to reraise\"));",
+   "reason": "a bare raise chains the re-raised exception (RERAISE never calls _PyErr_SetObject)"
+  },
+  {
+   "id": "m4_setobject_self_context",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (h === null || h === value) return value;",
+   "replacement": "    if (h === null) return value;",
+   "reason": "_PyErr_SetObject without the `exc_value != value` test: an exception raised again while it is the handled one becomes its own context"
+  },
+  {
+   "id": "m4_floyd_no_cycle_stop",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (o === slow) break; // (a cycle that was already there: every exception on it was visited)",
+   "replacement": "        if (false) break;",
+   "reason": "Floyd's walk without the `o == slow_o` stop: a context cycle that does not hold the raised exception never ends"
+  },
+  {
+   "id": "m4_enter_no_chain",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (e !== null && typeof e === \"object\" && e[__PY_EXC_CTX] === undefined) __pyExcSetObject(e);\n    return e;\n}\n/** An exceptional exit",
+   "replacement": "    return e;\n}\n/** An exceptional exit",
+   "reason": "an error no raise statement raised (a runtime throw, a host error) is not chained at its first catch entry"
+  },
+  {
+   "id": "m4_gen_no_link",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        c.prev = prev;\n        if (isAsyncGen) {",
+   "replacement": "        c.prev = null;\n        if (isAsyncGen) {",
+   "reason": "a resumed generator's context is not linked in front of its caller's (gen_send_ex2's previous_item)"
+  },
+  {
+   "id": "m4_throw_no_chain_own",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (c.v !== null) __pyExcSetCtx(e, c.v);\n    __pyExcRaised(e);",
+   "replacement": "    __pyExcRaised(e);",
+   "reason": "an exception thrown into a generator is not chained to the generator's own handled exception (_PyErr_ChainStackItem)"
+  },
+  {
+   "id": "m4_from_cause_not_stored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __pyExcFieldSet(value, __PY_EXC_CAUSE, fixed);\n",
+   "replacement": "\n",
+   "reason": "`raise X from Y` without PyException_SetCause's cause store"
+  },
+  {
+   "id": "m4_excinfo_reads_current_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const e = __pyExcCurrent();\n    if (e === null) return __pyMarkTuple([null, null, null]);",
+   "replacement": "    const e = __pyX.cur.v;\n    if (e === null) return __pyMarkTuple([null, null, null]);",
+   "reason": "sys.exc_info() reads the running context only"
+  },
+  {
+   "id": "m6_i_no_restore_at_await",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (arguments.length > 1) xs.ti = false;\n        __pyX.cur = xs.r;\n        xs.r = null;",
+   "replacement": "        if (arguments.length > 1) xs.ti = false;\n        xs.r = null;",
+   "reason": "a suspension point leaves the activation's context current (no unlink at the await / yield)"
+  },
+  {
+   "id": "m6_iii_task_sent_by_the_running_context",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyExcStart(f, __pyX.root);\n}",
+   "replacement": "    return __pyExcStart(f, __pyX.cur);\n}",
+   "reason": "a task's coroutine is sent by whatever context adopts it, not by the loop (the root)"
+  },
+  {
+   "id": "m6_future_result_not_reraised",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (e !== null && typeof e === \"object\") __pyExcChainItem(xs, e);\n                return e;",
+   "replacement": "                return e;",
+   "reason": "a future's exception thrown into the awaiting stack is not chained at a frame that handles an exception of its own"
+  },
+  {
+   "id": "m6_future_result_through_a_frame_lost",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (xs.ti || (a !== null && (a === __PY_EXC_FUTURE || a.pr))) xs.pr = true;",
+   "replacement": "        if (xs.ti) xs.pr = true;",
+   "reason": "a future's exception that leaves the awaiting coroutine with no catch entry of its own is not chained in the frame that receives it"
+  },
+  {
+   "id": "m6_step_counts_as_a_future",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        xs.aw = c ?? null;",
+   "replacement": "                        xs.aw = __PY_EXC_FUTURE;",
+   "reason": "an exception out of an async generator's step is chained as a future's, whatever the generator did"
+  },
+  {
+   "id": "m6_anext_bridge_does_not_adopt",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        return { value: await __pyExcAdopt(x), done: false };",
+   "replacement": "                        return { value: await x, done: false };",
+   "reason": "the `__anext__` coroutine keeps the step's claim unchecked (it is taken for a stray coroutine when it completes)"
+  },
+  {
+   "id": "m6_future_chained_to_the_topmost",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (e !== null && typeof e === \"object\") __pyExcChainItem(xs, e);\n                return e;",
+   "replacement": "                return __pyExcSetObject(e);",
+   "reason": "a future's exception is chained to the awaiting frame's topmost handled exception (a raise at the await) instead of to its own item (the task wakeup's throw-in)"
+  },
+  {
+   "id": "m6_async_generator_step_not_recorded",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        xs.aw = c ?? null;",
+   "replacement": "                        xs.aw = null;",
+   "reason": "an async generator's step records nothing: a future's exception that left its body unchained is not chained in the frame that iterates it"
+  },
+  {
+   "id": "m6_anext_step_not_recorded",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        a.aw = undefined;\n                        xs.aw = fr !== undefined ? (fr.t ? __PY_EXC_FUTURE : fr)",
+   "replacement": "                        a.aw = undefined;\n                        xs.aw = null && fr !== undefined ? (fr.t ? __PY_EXC_FUTURE : fr)",
+   "reason": "an `async for` step over `__anext__` records nothing: the future or coroutine it awaits is not consulted"
+  },
+  {
+   "id": "m6_throw_in_not_passed_on",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs.ti) xs.pr = true;\n",
+   "replacement": "",
+   "reason": "what leaves a segment the task's wakeup entered by a throw is not chained in the frame that awaits it"
+  },
+  {
+   "id": "m6_throw_in_never_reset",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (arguments.length > 1) xs.ti = false;\n        __pyX.cur = xs.r;",
+   "replacement": "        __pyX.cur = xs.r;",
+   "reason": "a later segment (after an async generator's `yield`, or an `await` that yields to the loop), entered by a normal send, still counts as a throw-in segment"
+  },
+  {
+   "id": "m6_throw_in_ends_at_every_await",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (ti && !xs.ys) xs.ti = true;\n    }\n    return x;\n}",
+   "replacement": "    }\n    return x;\n}",
+   "reason": "a throw-in segment ends at every `await`, also one whose operand completed without yielding to the loop"
+  },
+  {
+   "id": "m6_throw_in_lost_without_a_catch_entry",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (xs.ti || (a !== null && (a === __PY_EXC_FUTURE || a.pr))) xs.pr = true;",
+   "replacement": "        if (a !== null && (a === __PY_EXC_FUTURE || a.pr)) xs.pr = true;",
+   "reason": "an exception that leaves a throw-in segment through an `await` with no catch entry of the activation is not passed on"
+  },
+  {
+   "id": "m6_step_always_yields",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        xs.ys = c !== undefined && c.ys && !c.d;",
+   "replacement": "                        xs.ys = true;",
+   "reason": "every async generator step counts as a yield to the loop (it ends a throw-in segment)"
+  },
+  {
+   "id": "m6_anext_step_always_yields",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                        xs.ys = xs.aw === __PY_EXC_FUTURE || (fr !== undefined ? !fr.d && fr.ys",
+   "replacement": "                        xs.ys = true || (fr !== undefined ? !fr.d && fr.ys",
+   "reason": "every `__anext__` step counts as a yield to the loop (it ends a throw-in segment)"
+  },
+  {
+   "id": "m6_comprehension_end_ends_the_segment",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (arguments.length > 1) xs.ti = false;\n        __pyX.cur",
+   "replacement": "        xs.ti = false;\n        __pyX.cur",
+   "reason": "the end of an inlined async comprehension ends a throw-in segment"
+  },
+  {
+   "id": "m6b_started_at_the_call",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.g = body;\n    return new __PyCoro(xs);",
+   "replacement": "    xs.g = body;\n    const p = new __PyCoro(xs);\n    __pyExcStart(xs, __pyX.cur);\n    return p;",
+   "reason": "a native coroutine runs its body at its CALL, on the creating frame's chain (the eager start), instead of at its first send (RETURN_GENERATOR runs nothing)"
+  },
+  {
+   "id": "m6b_first_send_linked_to_the_root",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    f.g = null;\n    const X = __pyX, cur = X.cur;\n    f.prev = sender;",
+   "replacement": "    f.g = null;\n    const X = __pyX, cur = X.cur;\n    f.prev = X.root;",
+   "reason": "the first send links the coroutine to the root instead of its sender (gen_send_ex2's previous_item = tstate->exc_info dropped)"
+  },
+  {
+   "id": "m6b_first_send_not_current",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    f.r = cur;\n    X.cur = f;\n    let q;",
+   "replacement": "    f.r = cur;\n    let q;",
+   "reason": "the first segment runs with the sender's context current instead of the coroutine's own"
+  },
+  {
+   "id": "m6b_await_receives_the_coroutine_object",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        x = __pyExcStart(f, me);",
+   "replacement": "        __pyExcStart(f, me);",
+   "reason": "the engine awaits the coroutine object (a foreign thenable: two more microtasks per `await`) instead of the body's own Promise"
+  },
+  {
+   "id": "m6b_foreign_then_sent_by_the_running_context",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyExcStart(this[__PY_EXC_FRAME], __pyX.root).then(onFulfilled, onRejected);",
+   "replacement": "    return __pyExcStart(this[__PY_EXC_FRAME], __pyX.cur).then(onFulfilled, onRejected);",
+   "reason": "a JavaScript consumer's `then` starts the coroutine on the running context's chain instead of the loop's (the root)"
+  },
+  {
+   "id": "m6b_bridge_sent_by_the_root",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyExcStart(f, __pyX.cur);\n}",
+   "replacement": "    return __pyExcStart(f, __pyX.root);\n}",
+   "reason": "the coroutine an `__anext__` returns is first sent by the root instead of the iterating frame"
+  },
+  {
+   "id": "m6b_task_returns_the_coroutine_object",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyExcStart(f, __pyX.root);\n}",
+   "replacement": "    __pyExcStart(f, __pyX.root);\n    return null;\n}",
+   "reason": "an entry point continues with no Promise of the started body (null) instead of it"
+  },
+  {
+   "id": "m6b_task_mark_ignored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (f.t) return f.q;\n    f.t = true;\n",
+   "replacement": "    if (f.t) return f.q;\n",
+   "reason": "a coroutine an entry point adopted is not marked as a task: its later `await` sends into it instead of waiting on a future"
+  },
+  {
+   "id": "m6b_entry_points_keep_the_coroutine_objects",
+   "file": "runtime/asyncio.js",
+   "anchor": "ps[i] = __pyExcTask(ps[i]);",
+   "replacement": "__pyExcTask(ps[i]);",
+   "reason": "gather / wait_first / gather_settled hand the coroutine objects to Promise.all instead of the started bodies' Promises"
+  },
+  {
+   "id": "m6b_ensure_future_returns_the_coroutine",
+   "file": "runtime/asyncio.js",
+   "anchor": "  return __pyExcFuture(Promise.resolve(__pyExcTask(value)));",
+   "replacement": "  __pyExcTask(value);\n  return __pyExcFuture(Promise.resolve(value));",
+   "reason": "ensure_future returns the coroutine object instead of the started body's Promise"
+  },
+  {
+   "id": "m6c_host_twin_runs_at_its_call",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return new __PyCoro(xs);\n    };\n    twin.__pyboundfunc__ = fn;",
+   "replacement": "        const c = new __PyCoro(xs);\n        __pyExcStart(xs, __pyX.cur);\n        return c;\n    };\n    twin.__pyboundfunc__ = fn;",
+   "reason": "Python's call of a host-called coroutine function runs its body at the CALL on the creating frame's chain, instead of at its first send"
+  },
+  {
+   "id": "m6c_host_twin_sent_by_the_root",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs !== null) {\n        X.hw = null;\n        return xs;\n    }",
+   "replacement": "    if (xs !== null) {\n        X.hw = null;\n        xs.prev = X.root;\n        return xs;\n    }",
+   "reason": "the activation a deferred twin's first send started is relinked to the root at its entry (the sender gen_send_ex2 linked is dropped)"
+  },
+  {
+   "id": "m6c_host_call_on_the_creator_chain",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs = __pyExcCtx();\n        xs.prev = X.root;\n    } else {\n        X.nw = null;",
+   "replacement": "        xs = __pyExcCtx();\n        xs.prev = X.cur;\n    } else {\n        X.nw = null;",
+   "reason": "a host-called coroutine function started at its call (the host's call) runs on the calling frame's chain instead of the loop's"
+  },
+  {
+   "id": "m6c_host_value_call_not_routed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (c === \"host\") return f[__PY_EXC_HOST](...args);\n",
+   "replacement": "",
+   "reason": "a call through a value (`__pyCall`) of a host-called coroutine function starts the engine function at the call instead of making the coroutine"
+  },
+  {
+   "id": "m6c_host_attribute_call_not_routed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (f[__PY_CLASSOBJ] === \"host\") return Reflect.apply(f[__PY_EXC_HOST], t, a);\n    return Reflect.apply(f, t, a);",
+   "replacement": "    return Reflect.apply(f, t, a);",
+   "reason": "an attribute call (`__pyApply`) of a host-called coroutine function starts the engine function at the call instead of making the coroutine"
+  },
+  {
+   "id": "m6c_host_name_call_not_routed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const t = fn[__PY_EXC_HOST];\n    return t !== undefined ? t : fn;",
+   "replacement": "    return fn;",
+   "reason": "a routed `Name` call (`__pyExcHost`) of a host-called coroutine function calls the engine function at the call"
+  },
+  {
+   "id": "m6c_host_twin_without_signature",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    twin.__pyboundfunc__ = fn;\n",
+   "replacement": "",
+   "reason": "the keyword binder reads the twin's own (absent) signature instead of the engine function's"
+  },
+  {
+   "id": "m6c_host_pending_slot_not_cleared",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            try { return fn.apply(t, a); } finally { X.hw = null; }",
+   "replacement": "            return fn.apply(t, a);",
+   "reason": "the pending activation outlives a first send whose engine function never took it (a binding error in its prologue): the next host-called entry takes the stale activation"
+  }
+ ]
+}

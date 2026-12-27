@@ -5,6 +5,7 @@ edition.workspace = true
 
 [dependencies]
 logos = { workspace = true }
+pyths_ucd = { workspace = true }
 
 [dev-dependencies]
 insta = { workspace = true }

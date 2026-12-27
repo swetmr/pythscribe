@@ -1,0 +1,828 @@
+[
+ {
+  "id": "j2a530_has_str",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['capitalize', 'casefold', 'center', 'count', 'encode', 'endswith', 'expandtabs', 'find', 'format', 'format_map', 'index', 'isalnum', 'isalpha', 'isascii', 'isdecimal', 'isdigit', 'isidentifier', 'islower', 'isnumeric', 'isprintable', 'isspace', 'istitle', 'isupper', 'join', 'ljust', 'lower', 'lstrip', 'maketrans', 'partition', 'removeprefix', 'removesuffix', 'replace', 'rfind', 'rindex', 'rjust', 'rpartition', 'rsplit', 'rstrip', 'split', 'splitlines', 'startswith', 'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill'] if not hasattr(str, n)] + [hasattr(str, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_bytes",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['capitalize', 'center', 'count', 'decode', 'endswith', 'expandtabs', 'find', 'fromhex', 'hex', 'index', 'isalnum', 'isalpha', 'isascii', 'isdigit', 'islower', 'isspace', 'istitle', 'isupper', 'join', 'ljust', 'lower', 'lstrip', 'maketrans', 'partition', 'removeprefix', 'removesuffix', 'replace', 'rfind', 'rindex', 'rjust', 'rpartition', 'rsplit', 'rstrip', 'split', 'splitlines', 'startswith', 'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill'] if not hasattr(bytes, n)] + [hasattr(bytes, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_bytearray",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['append', 'capitalize', 'center', 'clear', 'copy', 'count', 'decode', 'endswith', 'expandtabs', 'extend', 'find', 'fromhex', 'hex', 'index', 'insert', 'isalnum', 'isalpha', 'isascii', 'isdigit', 'islower', 'isspace', 'istitle', 'isupper', 'join', 'ljust', 'lower', 'lstrip', 'maketrans', 'partition', 'pop', 'remove', 'removeprefix', 'removesuffix', 'replace', 'resize', 'reverse', 'rfind', 'rindex', 'rjust', 'rpartition', 'rsplit', 'rstrip', 'split', 'splitlines', 'startswith', 'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill'] if not hasattr(bytearray, n)] + [hasattr(bytearray, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_int",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['as_integer_ratio', 'bit_count', 'bit_length', 'conjugate', 'denominator', 'from_bytes', 'imag', 'is_integer', 'numerator', 'real', 'to_bytes'] if not hasattr(int, n)] + [hasattr(int, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_float",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['as_integer_ratio', 'conjugate', 'from_number', 'fromhex', 'hex', 'imag', 'is_integer', 'real'] if not hasattr(float, n)] + [hasattr(float, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_bool",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['as_integer_ratio', 'bit_count', 'bit_length', 'conjugate', 'denominator', 'from_bytes', 'imag', 'is_integer', 'numerator', 'real', 'to_bytes'] if not hasattr(bool, n)] + [hasattr(bool, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_list",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['append', 'clear', 'copy', 'count', 'extend', 'index', 'insert', 'pop', 'remove', 'reverse', 'sort'] if not hasattr(list, n)] + [hasattr(list, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_tuple",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['count', 'index'] if not hasattr(tuple, n)] + [hasattr(tuple, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_dict",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['clear', 'copy', 'fromkeys', 'get', 'items', 'keys', 'pop', 'popitem', 'setdefault', 'update', 'values'] if not hasattr(dict, n)] + [hasattr(dict, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_set",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['add', 'clear', 'copy', 'difference', 'difference_update', 'discard', 'intersection', 'intersection_update', 'isdisjoint', 'issubset', 'issuperset', 'pop', 'remove', 'symmetric_difference', 'symmetric_difference_update', 'union', 'update'] if not hasattr(set, n)] + [hasattr(set, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_frozenset",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['copy', 'difference', 'intersection', 'isdisjoint', 'issubset', 'issuperset', 'symmetric_difference', 'union'] if not hasattr(frozenset, n)] + [hasattr(frozenset, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_complex",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['conjugate', 'from_number', 'imag', 'real'] if not hasattr(complex, n)] + [hasattr(complex, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_range",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in ['count', 'index', 'start', 'step', 'stop'] if not hasattr(range, n)] + [hasattr(range, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_has_object",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "[n for n in [] if not hasattr(object, n)] + [hasattr(object, 'no_such_zz')]"
+ },
+ {
+  "id": "j2a530_maketrans_value",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: getattr(str, 'maketrans')('ab', 'xy'))"
+ },
+ {
+  "id": "j2a530_maketrans_alias",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: (lambda f: f('a', 'b', 'c'))(str.maketrans))"
+ },
+ {
+  "id": "j2a530_bytes_hex_unbound",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bytes.hex(b'\\x01\\xff', ':'))"
+ },
+ {
+  "id": "j2a530_bytes_decode_unbound",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bytes.decode(b'hi'))"
+ },
+ {
+  "id": "j2a530_bytes_hex_wrong_recv",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bytes.hex('x'))"
+ },
+ {
+  "id": "j2a530_bytes_hex_bytearray_recv",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bytes.hex(bytearray(b'a')))"
+ },
+ {
+  "id": "j2a530_bytearray_decode_unbound",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bytearray.decode(bytearray(b'ok')))"
+ },
+ {
+  "id": "j2a530_bytearray_resize_unbound",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: (lambda b: (bytearray.resize(b, 4), b))(bytearray(b'ab')))"
+ },
+ {
+  "id": "j2a530_bool_bit_length",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bool.bit_length(True))"
+ },
+ {
+  "id": "j2a530_bool_as_ratio",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bool.as_integer_ratio(False))"
+ },
+ {
+  "id": "j2a530_bool_repr_kept",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: bool.__repr__(True))",
+  "_xfail": "pre-existing: bool.__repr__ is the type repr stand-in (no unbound-dunder installer for bool; J2a backlog entry)"
+ },
+ {
+  "id": "j2a530_float_from_number",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: [float.from_number(5), float.from_number(True), float.from_number(2.5)])"
+ },
+ {
+  "id": "j2a530_float_from_number_str",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.from_number('1'))"
+ },
+ {
+  "id": "j2a530_float_from_number_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.from_number(10 ** 400))"
+ },
+ {
+  "id": "j2a530_float_from_number_arity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.from_number())"
+ },
+ {
+  "id": "j2a530_complex_from_number",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: [complex.from_number(2), complex.from_number(1.5), complex.from_number(3j)])"
+ },
+ {
+  "id": "j2a530_complex_from_number_str",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: complex.from_number('1'))"
+ },
+ {
+  "id": "j2a530_float_sub_classmethods",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float):\n    pass\n",
+  "expr": "_probe(lambda: (type(F.fromhex('0x1p0')).__name__, type(F.from_number(2)).__name__, F.fromhex('0x1.8p1')))"
+ },
+ {
+  "id": "j2a530_fromhex_00",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('zz'))"
+ },
+ {
+  "id": "j2a530_fromhex_01",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x'))"
+ },
+ {
+  "id": "j2a530_fromhex_02",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('.p1'))"
+ },
+ {
+  "id": "j2a530_fromhex_03",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('1.'))"
+ },
+ {
+  "id": "j2a530_fromhex_04",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex(' -0X1.8P+1 '))"
+ },
+ {
+  "id": "j2a530_fromhex_05",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('inf'))"
+ },
+ {
+  "id": "j2a530_fromhex_06",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-Infinity'))"
+ },
+ {
+  "id": "j2a530_fromhex_07",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-nan'))"
+ },
+ {
+  "id": "j2a530_fromhex_08",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p2000'))"
+ },
+ {
+  "id": "j2a530_fromhex_09",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.fffffffffffff8p1023'))"
+ },
+ {
+  "id": "j2a530_fromhex_10",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.fffffffffffffp1023'))"
+ },
+ {
+  "id": "j2a530_fromhex_11",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p-1074'))"
+ },
+ {
+  "id": "j2a530_fromhex_12",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p-1075'))"
+ },
+ {
+  "id": "j2a530_fromhex_13",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x3p-1076'))"
+ },
+ {
+  "id": "j2a530_fromhex_14",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.0000000000000801p0'))"
+ },
+ {
+  "id": "j2a530_fromhex_15",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.00000000000008p0'))"
+ },
+ {
+  "id": "j2a530_fromhex_16",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.00000000000018p0'))"
+ },
+ {
+  "id": "j2a530_fromhex_17",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x.8p-1073'))"
+ },
+ {
+  "id": "j2a530_fromhex_18",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x0p0'))"
+ },
+ {
+  "id": "j2a530_fromhex_19",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x0.0p99999999'))"
+ },
+ {
+  "id": "j2a530_fromhex_20",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p+99999999'))"
+ },
+ {
+  "id": "j2a530_fromhex_21",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('1p-99999999'))"
+ },
+ {
+  "id": "j2a530_fromhex_22",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.8'))"
+ },
+ {
+  "id": "j2a530_fromhex_23",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('abc.defp-3'))"
+ },
+ {
+  "id": "j2a530_fromhex_24",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p1.5'))"
+ },
+ {
+  "id": "j2a530_fromhex_25",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1__0'))"
+ },
+ {
+  "id": "j2a530_fromhex_type",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex(5))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt00",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.2786598179110p-4'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt01",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.3795d0b718cb4ecp-72'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt02",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.e6b0231b03500p+994'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt03",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.90a872df0a3a847p-785'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt04",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.a0b745e55e48ap-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt05",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.6aac7c2e40a9274p-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt06",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.e14bdfe94bd56p+995'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt07",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.ad0d8b65711406cp+992'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt08",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.4b8f9e7cdc4a2p+996'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt09",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.220bb3238ee8046p+992'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt10",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.fdfc452cdbdf8p-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt11",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.f76ed328c8ccac8p-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt12",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.81459ad5d02b0p-3'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt13",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.562aa4c74269668p-508'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt14",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.2159039de3cb8p-1005'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt15",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.259d26b09938fc0p-175'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt16",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.821bad42b9a18p-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt17",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.47d9788122fbca7p+995'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt18",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.bd118608a6916p-1'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt19",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.601f8c53772880ep+996'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt20",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.beba0ba60db44p+995'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt21",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.de614958aee4ea8p-915'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt22",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.e60c1c2ec0938p-3'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt23",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.c861e1a442cb8f3p-2'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt24",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.d14cd060783a2p-396'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt25",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.feba8f557801651p+393'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt26",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.f84babaffc7e8p+995'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt27",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.0794e976f0f6cdep+347'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt28",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('-0x1.99a86592d9840p+990'))"
+ },
+ {
+  "id": "j2a530_fromhex_pbt29",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.25fea871bef7adbp-1'))"
+ },
+ {
+  "id": "j2a530_r2_data_not_callable",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [callable(getattr(t, n)) for t, n in [(range, 'start'), (range, 'stop'), (range, 'step'), (complex, 'real'), (complex, 'imag'), (int, 'real'), (int, 'imag'), (int, 'numerator'), (int, 'denominator'), (float, 'real'), (float, 'imag'), (bool, 'real'), (bool, 'imag'), (bool, 'numerator'), (bool, 'denominator')]])"
+ },
+ {
+  "id": "j2a530_r2_data_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [getattr(t, n) is getattr(t, n) for t, n in [(range, 'start'), (complex, 'real'), (int, 'real'), (float, 'imag'), (bool, 'numerator')]])"
+ },
+ {
+  "id": "j2a530_r2_data_call_refused",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: range.start(range(3)))"
+ },
+ {
+  "id": "j2a530_r2_data_get",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [range.start.__get__(range(3, 9)), complex.imag.__get__(2j), int.numerator.__get__(True), float.real.__get__(2.5)])"
+ },
+ {
+  "id": "j2a530_r2_data_get_wrong",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: complex.real.__get__(1.5))"
+ },
+ {
+  "id": "j2a530_r2_data_repr",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [repr(range.step), repr(complex.real), repr(int.real), repr(float.imag)])"
+ },
+ {
+  "id": "j2a530_r2_bool_inherits_int",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [bool.real is int.real, bool.bit_length is int.bit_length, bool.numerator.__get__(True)])"
+ },
+ {
+  "id": "j2a530_r2_sub_data",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [(callable(getattr(K, n)), getattr(K, n) is getattr(T, n)) for K, T, n in [(C, complex, 'real'), (I, int, 'numerator'), (F, float, 'imag')]])"
+ },
+ {
+  "id": "j2a530_r2_method_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [bytes.hex is bytes.hex, bytes.decode is bytes.decode, bytearray.hex is bytearray.hex, bytearray.resize is bytearray.resize, bytes.hex is bytearray.hex])"
+ },
+ {
+  "id": "j2a530_r2_sub_method",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [B.hex is bytes.hex, BA.decode is bytearray.decode, B(b'ab').hex(), B.hex(B(b'\\x01'))])"
+ },
+ {
+  "id": "j2a530_r2_classmeth_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [float.fromhex is float.fromhex, float.from_number is float.from_number, complex.from_number is complex.from_number, bytes.fromhex is bytes.fromhex, bytearray.fromhex is bytearray.fromhex])"
+ },
+ {
+  "id": "j2a530_r2_staticmeth_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [str.maketrans is str.maketrans, bytes.maketrans is bytes.maketrans, SS.maketrans is str.maketrans, B.maketrans is bytes.maketrans])"
+ },
+ {
+  "id": "j2a530_r2_classmeth_instance",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [hasattr(0.0, 'fromhex'), hasattr(1.5, 'from_number'), hasattr(1j, 'from_number'), hasattr('', 'maketrans'), hasattr(b'', 'fromhex'), hasattr(0, 'from_bytes')])"
+ },
+ {
+  "id": "j2a530_r2_classmeth_instance_call",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [(2.5).fromhex('0x1p1'), (1.5).from_number(3), (1j).from_number(2), ''.maketrans('a', 'b'), F(1.0).fromhex('0x1p2')])"
+ },
+ {
+  "id": "j2a530_r2_classmeth_instance_types",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: [type(F(1.0).fromhex('0x1p2')).__name__, type(C(1).from_number(2)).__name__, type(B(b'').fromhex('41')).__name__])"
+ },
+ {
+  "id": "j2a530_r2_float_sub_fromhex",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: (type(F.fromhex('0x1p0')).__name__, F.fromhex('0x1p0'), type(F.from_number(3)).__name__))"
+ },
+ {
+  "id": "j2a530_r2_complex_sub_from_number",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: (hasattr(C, 'from_number'), type(C.from_number(2)).__name__, C.from_number(1.5)))"
+ },
+ {
+  "id": "j2a530_r2_mro_float_mixin",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass M:\n    def fromhex(self, s): return 99\n    def from_number(self, x): return 98\n    def hex(self): return 'mixin'\n    def decode(self): return 'mixin'\n    def maketrans(self, *a): return 'mixin'\nclass FM(float, M): pass\n",
+  "expr": "_probe(lambda: (type(getattr(FM(0), 'fromhex')('0x1p0')).__name__, getattr(FM(0), 'fromhex')('0x1p0'), FM.from_number(2)))"
+ },
+ {
+  "id": "j2a530_r2_mro_complex_mixin",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass M:\n    def fromhex(self, s): return 99\n    def from_number(self, x): return 98\n    def hex(self): return 'mixin'\n    def decode(self): return 'mixin'\n    def maketrans(self, *a): return 'mixin'\nclass CM(complex, M): pass\n",
+  "expr": "_probe(lambda: (CM.from_number(2), type(CM.from_number(2)).__name__))"
+ },
+ {
+  "id": "j2a530_r2_mro_complex_data_mixin",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass MR:\n    real = 'mixin'\n    imag = 'mixin'\nclass CR(complex, MR): pass\n",
+  "expr": "_probe(lambda: (CR(3).real, CR(3).imag, CR.real is complex.real))"
+ },
+ {
+  "id": "j2a530_r2_mro_bytes_mixin",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass M:\n    def fromhex(self, s): return 99\n    def from_number(self, x): return 98\n    def hex(self): return 'mixin'\n    def decode(self): return 'mixin'\n    def maketrans(self, *a): return 'mixin'\nclass BM(bytes, M): pass\n",
+  "expr": "_probe(lambda: (BM(b'a').hex(), BM(b'b').decode(), BM.maketrans(b'a', b'b')[97]))"
+ },
+ {
+  "id": "j2a530_r2_mro_str_mixin",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass M:\n    def fromhex(self, s): return 99\n    def from_number(self, x): return 98\n    def hex(self): return 'mixin'\n    def decode(self): return 'mixin'\n    def maketrans(self, *a): return 'mixin'\nclass SM(str, M): pass\n",
+  "expr": "_probe(lambda: SM('').maketrans('a', 'b'))"
+ },
+ {
+  "id": "j2a530_r2_codex_hasattr_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: (hasattr(0.0, 'fromhex'), float.fromhex is float.fromhex))"
+ },
+ {
+  "id": "j2a530_r2_codex_callable",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: (callable(range.start), callable(complex.real), callable(complex.imag)))"
+ },
+ {
+  "id": "j2a530_r2_codex_bytes_hex_identity",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: bytes.hex is bytes.hex)"
+ },
+ {
+  "id": "j2a530_r2_fn_float_returns_int",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(Y()))"
+ },
+ {
+  "id": "j2a530_r2_fn_index_returns_float",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(Z()))"
+ },
+ {
+  "id": "j2a530_r2_fn_index_ok",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(ZI()))"
+ },
+ {
+  "id": "j2a530_r2_fn_int_sub_override",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(IO(7)))"
+ },
+ {
+  "id": "j2a530_r2_fn_float_sub_value",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(FO(1.5)))"
+ },
+ {
+  "id": "j2a530_r2_fn_none",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(None))"
+ },
+ {
+  "id": "j2a530_r2_fn_complex_arg",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: float.from_number(1j))"
+ },
+ {
+  "id": "j2a530_r2_fn_sub_cls",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: (type(F.from_number(IO(7))).__name__, F.from_number(IO(7))))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_float_returns_int",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(Y()))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_index_returns_float",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(Z()))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_index_ok",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(ZI()))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_complex_dunder_bad",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(CX()))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_complex_dunder_ok",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(CXok()))"
+ },
+ {
+  "id": "j2a530_r2_fn_c_none",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\nclass Y:\n    def __float__(self): return 3\nclass Z:\n    def __index__(self): return 3.5\nclass ZI:\n    def __index__(self): return 4\nclass IO(int):\n    def __float__(self): return 42.0\nclass FO(float):\n    def __float__(self): return 99.0\nclass CX:\n    def __complex__(self): return 3\nclass CXok:\n    def __complex__(self): return 1+2j\n",
+  "expr": "_probe(lambda: complex.from_number(None))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_00",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0.' + '0' * 2500000 + '1p10000004'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_01",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1' + '0' * 300 + 'p-1200'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_02",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0.' + '0' * 300 + '1p1204'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_03",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0.' + '0' * 10 + '1p+2000'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_04",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.' + '0' * 400 + '1p0'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_05",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.' + '0' * 12 + '8' + '0' * 300 + '1p0'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_06",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.' + '0' * 12 + '18p0'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_07",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x' + 'f' * 30 + 'p-120'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_08",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0p99999999999999999999999'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_09",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p99999999999999999999999'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_10",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p-99999999999999999999999'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_11",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p99999999 zz'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_12",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p-99999999 zz'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_13",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_14",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p+'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_15",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('p1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_16",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0xp1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_17",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x.p1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_18",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.p1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_19",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x.1p1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_20",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('\\x0b0x1p3\\x0c'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_21",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1p3\\u3000'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_22",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x\\uff11'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_23",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('00x1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_24",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0x1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_25",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('1e5'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_26",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('- 0x1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_27",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('+-0x1'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_28",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('infinit'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_29",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('nAn'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_30",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('+inf '))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_31",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.fffffffffffff7ffp1023'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_32",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x1.fffffffffffff8p1023'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_33",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0.00000000000008p-1022'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_34",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex('0x0.00000000000018p-1022'))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_str_sub",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex(SS(' 0x1p3 ')))"
+ },
+ {
+  "id": "j2a530_r2_fromhex_bytes",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass F(float): pass\nclass C(complex): pass\nclass B(bytes): pass\nclass BA(bytearray): pass\nclass I(int): pass\nclass SS(str): pass\n",
+  "expr": "_probe(lambda: float.fromhex(b'0x1'))"
+ }
+]

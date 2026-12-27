@@ -1,0 +1,18 @@
+# data_engine.ipynb run log
+date (UTC): 2026-11-29T06:49:25Z
+base commit: 5d558b9ad4668e1bceff33213ea70109c9930785 (+ 1 uncommitted tracked files besides the notebooks' outputs)
+host: Linux x86_64, 4 CPUs, 15 GB RAM
+python: Python 3.14.7; compiler: pyths 0.2.9 (target/release, cargo build --release -p pyths_cli)
+environment: examples/dataframe-engine/envs/data_engine.txt, Jupyter kernel pythscribe-data-engine
+installed: pythscribe 0.2.9, pandas 3.0.6, polars 2.2.0, pyarrow 26.0.1, numpy 2.5.5, matplotlib 3.11.2, nbclient 0.11.0, nbconvert 7.17.2, ipykernel 7.4.0
+jdk: openjdk version "21.0.13.1" 2026-11-17
+settings: DEMO_TRIPS_SOURCE=synthetic
+engine cache: a new empty directory (PYTHSCRIBE_CACHE), so the first-call times include compiling
+command (from examples/dataframe-engine): jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=10800 --ExecutePreprocessor.kernel_name=pythscribe-data-engine data_engine.ipynb
+---
+[NbConvertApp] Converting notebook data_engine.ipynb to notebook
+[NbConvertApp] Writing 640563 bytes to data_engine.ipynb
+[peakrss] rc=0 max_rss_children_kb=13160804
+local paths made repository-relative in 0 output line(s); internal labels replaced in 0 (props.shown)
+---
+exit code: 0; wall time: 4576 s

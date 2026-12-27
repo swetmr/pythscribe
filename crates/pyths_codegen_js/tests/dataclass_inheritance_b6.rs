@@ -4,10 +4,8 @@
 //! `@dataclass class Pt: x:int; y:int` + `@dataclass class Pt3(Pt): z:int`
 //! emitted a bare `super();` in Pt3's ctor, so Pt's field validators ran on
 //! `undefined` and EVERY `Pt3(...)` construction threw. CLASS rule: the
-//! derived ctor destructures the kwargs-object form FIRST (never touches
-//! `this`, so it is legal before `super`), then calls `super(<base init
-//! fields>)` — the first base's registered dataclass contract, in field
-//! order. Bases without a registered dataclass contract keep `super()`.
+//! derived ctor calls `super(<base init fields>)` — the first base's
+//! registered dataclass contract, in field order. Bases without a registered dataclass contract keep `super()`.
 //!
 //! Matrix: single + multi-level inheritance, required + defaulted base
 //! fields, positional + keyword construction, redeclared base field.
@@ -89,18 +87,16 @@ fn derived_repr_covers_all_fields() {
 
 #[test]
 fn super_call_carries_base_fields() {
-    // Structural: the derived ctor passes the base contract, and the
-    // kwargs-object destructure runs BEFORE super (feeds real values).
+    // Structural (dcrest1, CPython `_init_fn`): the derived `__init__` takes the whole field
+    // contract -- base fields first -- and the derived ctor runs no base `__init__` (bare `super()`).
     let js = compile_inline(BASE2);
     assert!(
-        js.contains("super(x, y);"),
-        "derived ctor must call super with the base's init fields:\n{js}"
+        js.contains("__init__(x, y, z) {"),
+        "derived __init__ must take the base's init fields then its own:\n{js}"
     );
-    let destructure = js.find("({x, y, z} =").expect("kwargs destructure");
-    let sup = js.find("super(x, y);").expect("super call");
     assert!(
-        destructure < sup,
-        "kwargs-object destructure must run before super(...):\n{js}"
+        js.contains("super();") && !js.contains("super(x, y);"),
+        "derived ctor must not re-run the base's __init__:\n{js}"
     );
 }
 

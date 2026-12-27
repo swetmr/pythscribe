@@ -5,16 +5,21 @@
       # --sha defaults to $GITHUB_SHA; needs $GITHUB_REPOSITORY (+ a token for private repos)
 
 A tag push triggers release.yml, which BUILDS and PUBLISHES but runs no conformance tests -- every
-gate lives in ci.yml on the main-branch PUSH of the commit being tagged. Nothing verified that ci.yml
+gate lives in ci.yml, which ran on the commit being tagged. Nothing verified that ci.yml
 was actually GREEN at that exact commit before npm/PyPI publication; a direct tag push over a red or
 skipped CI run would publish anyway.
 
 codex re-review B6 (PARTIAL->closed): comparing only the run's head_sha + overall conclusion accepted
-a MANUAL `workflow_dispatch` CI run at the SHA -- where the push-only packaging job SKIPS (ci.yml
-gates it on `event == 'push' && ref == 'refs/heads/main'`), yet the overall run is still `success`.
-This now (1) requires the run's `event == 'push'` AND `head_branch == 'main'` and (2) verifies each
-job of the FIXED REQUIRED_CI_JOBS set concluded `success` on its latest attempt in that run -- not
-merely the overall run conclusion. Exit 0 GREEN; 1 RED; 2 usage.
+a MANUAL `workflow_dispatch` CI run at the SHA -- where the then push-only packaging job SKIPPED, yet
+the overall run was still `success`. (A dispatch now runs that job too, to show it before the push.)
+This now verifies each job of the FIXED REQUIRED_CI_JOBS set concluded `success` on its latest attempt in
+that run -- not merely the overall run conclusion.
+
+relfast0210: a release runs ci.yml ONCE, dispatched on a candidate branch, before main carries the commit.
+So a run counts when it is a push to main, or a dispatch on `candidate/<name>` of the same repository
+(`trigger_counts`) -- the latter only while ci.yml does the same work for both triggers
+(`trigger_problems`: no dispatch inputs, no required job or step that depends on the trigger or the ref).
+Exit 0 GREEN; 1 RED; 2 usage.
 """
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ import argparse
 import itertools
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -31,12 +37,13 @@ from typing import Callable
 DEFAULT_WORKFLOW = "ci.yml"
 REPO = Path(__file__).resolve().parents[1]
 CI_WORKFLOW_PATH = REPO / ".github" / "workflows" / "ci.yml"
+PIP_SHARD_INPUTS = REPO / "scripts" / "pip_shard_inputs.json"
 
 # B6 (codex pass-3): the FIXED set of ci.yml jobs whose success is load-bearing for a release, by their
 # COMPLETE Actions-API DISPLAY name -- a matrix job is enumerated as EVERY expanded leg, NOT a `<name> (`
 # prefix. The prefix + `max()` scheme checked only ONE `Test (...)` leg, so Ubuntu=ok / Windows=fail /
 # macOS=ok returned GREEN (the codex reproduction). Now every expected leg must be present and its latest
-# attempt successful. `Packaging (fresh install)` is push+main-only -- the manual-dispatch skip bypass.
+# attempt successful.
 # `bench`/`lighthouse`/`coverage`/`kani` (informational / perf / bounded-model) are deliberately excluded.
 # `ci_job_display_names()` recomputes these from ci.yml and `binding_problems()` asserts the set matches,
 # so a rename or a matrix change to a required leg fails LOUD (a lint/test can never silently drop a leg).
@@ -44,12 +51,17 @@ REQUIRED_CI_JOBS: frozenset[str] = frozenset({
     "Test (ubuntu-latest, 1.94.0)",                # matrix: os x rust, each leg required (no single-leg pass)
     "Test (windows-latest, 1.94.0)",
     "Test (macos-latest, 1.94.0)",
-    "pythscribe pip gate",
+    "pythscribe pip gate",                         # the verdict over the pip gate's pieces, and each piece:
+    *(f"pip gate piece ({p})" for p in ("pa01", "pg01", "pg02", "ps01", "ps02", "ps03", "ps04", "ps05", "ps06", "ps07",
+                                        "ps08", "ps09", "ps10", "ps11", "ps12")),
     "Lint",
     "Node + browser",
-    "Packaging (fresh install)",                   # push+main-only -- the manual-dispatch skip bypass
+    *(f"CPython differential rows ({leg})" for leg in range(4)),   # matrix: every leg of the corpus split
+    "CPython differential verdict",                # every row ran in exactly one slice, and its score
+    "Packaging (fresh install)",                   # skipped on pull requests: a skipped leg is RED here
     "Lean proofs",
     "Comparator (independent-kernel re-check)",
+    "Kani (bounded model checking)",              # #518 sweep17: CI-only by platform (no Windows Kani)
     "Clone parity (tri-track)",
     "M7 web-parity (frontend from the base wheel)",
 })
@@ -65,12 +77,16 @@ REQUIRED_CI_JOBS: frozenset[str] = frozenset({
 # ci.yml in the test suite), so neither the key set nor the name set can silently drift.
 REQUIRED_CI_JOB_KEYS: frozenset[str] = frozenset({
     "test",            # matrix os x rust -> the three Test (<os>, 1.94.0) legs
-    "pip-gate",        # -> "pythscribe pip gate"
+    "pip-gate",        # -> "pythscribe pip gate" (the verdict)
+    "pip-pieces",      # matrix piece -> the "pip gate piece (<id>)" legs; the ids are scripts/pip_shard_inputs.json's
     "lint",            # -> "Lint"
     "node-and-e2e",    # -> "Node + browser"
-    "packaging",       # -> "Packaging (fresh install)" (push+main-only -- the manual-dispatch skip bypass)
+    "differential-rows",      # matrix leg -> the four "CPython differential rows (<leg>)" legs
+    "differential-verdict",   # -> "CPython differential verdict"
+    "packaging",       # -> "Packaging (fresh install)" (skipped on pull requests)
     "verification",    # -> "Lean proofs"
     "comparator",      # -> "Comparator (independent-kernel re-check)"
+    "kani",            # -> "Kani (bounded model checking)" (#518 sweep17: the release host cannot run Kani)
     "clones",          # -> "Clone parity (tri-track)"
     "web-parity",      # -> "M7 web-parity (frontend from the base wheel)"
 })
@@ -143,6 +159,25 @@ def _ci_job_names_by_key(ci_path: Path = CI_WORKFLOW_PATH) -> dict[str, set[str]
     return out
 
 
+def pip_piece_problems(ci_path: Path = CI_WORKFLOW_PATH, inputs: Path = PIP_SHARD_INPUTS) -> list[str]:
+    """The matrix of ci.yml's `pip-pieces` job must list exactly the pieces scripts/pip_shard_inputs.json cuts the pip
+    gate into, each once. The verdict job would be RED on a difference too (`no record` / `not a piece of the cut`), but
+    only at the end of the run; this is the same answer before anything is pushed."""
+    import yaml
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import pip_shard_check as c
+    finally:
+        sys.path.pop(0)
+    job = ((yaml.safe_load(ci_path.read_text(encoding="utf-8")) or {}).get("jobs") or {}).get("pip-pieces") or {}
+    legs = ((job.get("strategy") or {}).get("matrix") or {}).get("piece")
+    want = c.piece_ids(c.load_inputs(inputs))
+    if isinstance(legs, list) and sorted(map(str, legs)) == sorted(want):
+        return []
+    return [f"ci.yml's pip-pieces matrix lists {legs!r}, but {inputs.name} cuts the pip gate into {want} -- every piece "
+            f"needs exactly one leg"]
+
+
 def binding_problems(ci_path: Path = CI_WORKFLOW_PATH) -> list[str]:
     """Bind the required CI jobs to ci.yml by required job KEY (codex pass-5, B6 ROOT FIX):
 
@@ -155,7 +190,8 @@ def binding_problems(ci_path: Path = CI_WORKFLOW_PATH) -> list[str]:
       (3) EXACT FAMILY -- the COMPLETE display-name family DERIVED from exactly REQUIRED_CI_JOB_KEYS must
           equal REQUIRED_CI_JOBS. A required leg that vanished/renamed (missing) is RED, and an added
           matrix leg on a required job (`freebsd-latest` on `test` -> `Test (freebsd-latest, 1.94.0)`,
-          not in REQUIRED_CI_JOBS) is RED -- the required matrix family stays EXACTLY the ci.yml legs."""
+          not in REQUIRED_CI_JOBS) is RED -- the required matrix family stays EXACTLY the ci.yml legs.
+      (4) THE PIP GATE'S PIECES -- `pip_piece_problems`: the matrix legs are the pieces the gate is cut into."""
     names_by_key = _ci_job_names_by_key(ci_path)
     problems: list[str] = []
     # (1) every required KEY must exist in ci.yml (deletion / KEY rename -> RED)
@@ -184,7 +220,108 @@ def binding_problems(ci_path: Path = CI_WORKFLOW_PATH) -> list[str]:
         problems.append(f"ci.yml required job expands to leg {extra!r} that is NOT in REQUIRED_CI_JOBS -- a "
                         f"required matrix family must be EXACTLY the ci.yml legs (add the new leg to "
                         f"REQUIRED_CI_JOBS, or it silently escapes the gate)")
+    # (4) the pip gate's legs are the pieces it is cut into
+    if "pip-pieces" in names_by_key:
+        problems += pip_piece_problems(ci_path)
     return problems
+
+
+# ----------------------------------------------------------------------------- which runs count (relfast0210)
+CANDIDATE_BRANCH = re.compile(r"candidate/.+")
+# The conditions a required job may carry: each holds for a push to main and for a dispatch alike. A new one is RED until
+# a reviewer adds it here.
+TRIGGER_FREE_IFS = frozenset({"github.event_name != 'pull_request'", "${{ !cancelled() }}"})
+# What a required job may read about its run: the same for a dispatch and a push of one commit. Anything else of the
+# `github` context (or the context as a whole, or indexed), every `inputs`, every other GITHUB_ variable is RED.
+GITHUB_FIELDS = frozenset({"sha", "workspace", "run_id", "run_attempt", "repository", "token", "action_path"})
+GITHUB_VARS = frozenset({"GITHUB_SHA", "GITHUB_WORKSPACE", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_REPOSITORY", "GITHUB_TOKEN",
+                         "GITHUB_PATH", "GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"})
+# ... and what a checkout may be told: any other key can put another commit under test than the one the run is for.
+CHECKOUT_KEYS = frozenset({"fetch-depth", "persist-credentials"})
+
+
+def _reads_of_trigger(node, key: str = "") -> list[str]:
+    """Every read, in a piece of ci.yml, of something about the run that is not in the two lists above."""
+    if isinstance(node, dict):
+        return [x for k, v in node.items() for x in _reads_of_trigger(v, str(k))]
+    if isinstance(node, list):
+        return [x for v in node for x in _reads_of_trigger(v, key)]
+    text = str(node)
+    out = [v for v in re.findall(r"\bGITHUB_\w+", text) if v not in GITHUB_VARS]
+    for expr in [text] if key == "if" else re.findall(r"\$\{\{(.*?)\}\}", text, re.S):
+        code = re.sub(r"'(?:[^']|'')*'", "''", expr)
+        out += [m.group(0) for m in re.finditer(r"(?<![\w.-])(?:github|inputs)\b(?:\s*\.\s*[\w-]+)?", code, re.I)
+                if re.sub(r"\s", "", m.group(0)).lower() not in {f"github.{f}" for f in GITHUB_FIELDS}]
+    return out
+
+
+class Incomplete(Exception):
+    """An answer of the Actions API without a field the judgement reads. Absence is never read as a value."""
+
+
+def _complete(rows, what: str, typed: dict, present: tuple) -> list[dict]:
+    if not isinstance(rows, list):
+        raise Incomplete(f"the list of {what}s is missing")
+    for r in rows:
+        bad = [k for k, t in typed.items() if type((r or {}).get(k)) is not t] + [k for k in present if k not in (r or {})]
+        if bad:
+            raise Incomplete(f"a {what} row has no usable {', '.join(bad)}: {json.dumps(r, default=str)[:200]}")
+    return rows
+
+
+def complete_runs(rows) -> list[dict]:
+    return _complete(rows, "run", {"id": int, "head_sha": str, "event": str, "status": str, "run_attempt": int}, ("head_branch", "conclusion"))
+
+
+def complete_jobs(rows) -> list[dict]:
+    return _complete(rows, "job", {"name": str, "run_attempt": int}, ("conclusion",))
+
+
+def trigger_counts(run: dict, sha: str, repo: str | None) -> bool:
+    """Is `run` a run of exactly `sha` that a release may rest on: a push to main, or a dispatch on a candidate branch of
+    `repo`. A run that does not say where its branch lives is not a candidate's."""
+    if run.get("head_sha") != sha:
+        return False
+    event, branch = run.get("event"), str(run.get("head_branch") or "")
+    if event == "push":
+        return branch == "main"
+    return (event == "workflow_dispatch" and CANDIDATE_BRANCH.fullmatch(branch) is not None
+            and bool(repo) and str((run.get("head_repository") or {}).get("full_name")).lower() == repo.lower())
+
+
+def trigger_problems(ci_path: Path = CI_WORKFLOW_PATH) -> list[str]:
+    """RED lines (empty == a dispatch does the same required work as a push to main). B6 was a required job that runs only
+    for a push: the rule 'push to main' stood in for this check."""
+    import yaml
+    ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
+    on = ci.get(True, ci.get("on"))                     # YAML 1.1 reads the key `on` as true
+    p: list[str] = []
+    if not isinstance(on, dict) or "workflow_dispatch" not in on:
+        p.append("ci.yml cannot be dispatched (no `workflow_dispatch` under `on:`)")
+    elif on["workflow_dispatch"]:
+        p.append(f"ci.yml's `workflow_dispatch` declares {on['workflow_dispatch']!r}: an input can change what a dispatched run does")
+    jobs = ci.get("jobs") or {}
+    todo, seen = sorted(REQUIRED_CI_JOB_KEYS), set()
+    while todo:                                         # the required jobs and every job they wait for
+        key = todo.pop()
+        if key in seen or not isinstance(jobs.get(key), dict):
+            continue                                    # (a missing job is binding_problems' line)
+        seen.add(key)
+        job = dict(jobs[key])
+        needs = job.get("needs") or []
+        todo += [needs] if isinstance(needs, str) else list(needs)
+        cond = job.pop("if", None)
+        if cond is not None and cond not in TRIGGER_FREE_IFS:
+            p.append(f"required job `{key}` runs if {cond!r}, which is not in TRIGGER_FREE_IFS: it may skip on a dispatch")
+        for hit in sorted(set(_reads_of_trigger(job))):
+            p.append(f"required job `{key}` reads the trigger or the ref (`{hit}` is not in GITHUB_FIELDS / GITHUB_VARS): a dispatched run may do less")
+        for st in job.get("steps") or []:
+            if str((st or {}).get("uses", "")).lower().startswith("actions/checkout@"):
+                for k in sorted(set((st.get("with") or {})) - CHECKOUT_KEYS):
+                    p.append(f"required job `{key}` checks out with `{k}: {st['with'][k]}`: it may test another commit than the run's")
+    for hit in sorted(set(_reads_of_trigger([ci.get("env"), ci.get("defaults")]))):
+        p.append(f"the workflow's `env` or `defaults` read the trigger or the ref (`{hit}`)")
+    return sorted(p)
 
 
 def github_runs_fetcher(repo: str, token: str | None, api_url: str = "https://api.github.com") -> RunsFetcher:
@@ -197,7 +334,7 @@ def github_runs_fetcher(repo: str, token: str | None, api_url: str = "https://ap
             **({"Authorization": f"Bearer {token}"} if token else {}),
         })
         with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 -- fixed https API host
-            return json.loads(r.read().decode("utf-8")).get("workflow_runs", [])
+            return json.loads(r.read().decode("utf-8"))["workflow_runs"]
     return fetch
 
 
@@ -214,9 +351,12 @@ def github_jobs_fetcher(repo: str, token: str | None, api_url: str = "https://ap
                 **({"Authorization": f"Bearer {token}"} if token else {}),
             })
             with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 -- fixed https API host
-                chunk = json.loads(r.read().decode("utf-8")).get("jobs", [])
+                answer = json.loads(r.read().decode("utf-8"))
+            chunk = answer["jobs"]
             jobs.extend(chunk)
             if len(chunk) < 100:
+                if len(jobs) != answer["total_count"]:          # a lost page could be the one with the red attempt
+                    raise Incomplete(f"run {run_id} has {answer['total_count']} job rows, {len(jobs)} were delivered")
                 return jobs
             page += 1
     return fetch
@@ -236,15 +376,17 @@ def required_job_problems(jobs: list[dict]) -> list[str]:
     the release gate never trusts an order-of-arrival tie-break."""
     # name -> {attempt -> [conclusion, ...]} : keep EVERY row (do not collapse duplicates to one rep).
     by_name: dict[str, dict[int, list]] = {}
+    try:
+        complete_jobs(jobs)
+    except Incomplete as e:
+        return [f"{e} -- the latest attempt of a job cannot be told"]
     for j in jobs:
-        name = str(j.get("name", ""))
-        attempt = int(j.get("run_attempt", 1))
-        by_name.setdefault(name, {}).setdefault(attempt, []).append(j.get("conclusion"))
+        by_name.setdefault(j["name"], {}).setdefault(j["run_attempt"], []).append(j["conclusion"])
     p: list[str] = []
     for required in sorted(REQUIRED_CI_JOBS):
         attempts = by_name.get(required)
         if not attempts:
-            p.append(f"required CI job `{required}` did not run in this CI run (skipped on a manual dispatch, or a matrix leg missing?) -- do NOT publish over a partial CI run")
+            p.append(f"required CI job `{required}` did not run in this CI run (skipped, or a matrix leg missing?) -- do NOT publish over a partial CI run")
             continue
         latest_attempt = max(attempts)
         conclusions = attempts[latest_attempt]
@@ -258,9 +400,9 @@ def required_job_problems(jobs: list[dict]) -> list[str]:
 
 
 def verify(sha: str, *, workflow: str = DEFAULT_WORKFLOW, fetch_runs: RunsFetcher, fetch_jobs: JobsFetcher | None = None,
-           ci_path: Path = CI_WORKFLOW_PATH) -> list[str]:
-    """RED lines (empty == GREEN). Requires a completed+successful `event==push`, `head_branch==main`
-    run at EXACTLY `sha`, AND every REQUIRED_CI_JOBS leg green in it. B6 (codex pass-3): `fetch_jobs`
+           ci_path: Path = CI_WORKFLOW_PATH, repo: str | None = None) -> list[str]:
+    """RED lines (empty == GREEN). Requires a completed+successful run at EXACTLY `sha` that `trigger_counts` (a
+    push to main, or a dispatch on a candidate branch of `repo`; without `repo` only the push), AND every REQUIRED_CI_JOBS leg green in it. B6 (codex pass-3): `fetch_jobs`
     is MANDATORY -- with no jobs fetcher the run's per-leg success cannot be verified, so it FAILS
     CLOSED (never a runs-only GREEN that trusts the overall conclusion of a partial matrix).
 
@@ -276,24 +418,25 @@ def verify(sha: str, *, workflow: str = DEFAULT_WORKFLOW, fetch_runs: RunsFetche
         return ["no jobs fetcher supplied -- the per-leg CI job set cannot be verified; fail closed "
                 "(never publish over a run whose individual required jobs were not checked)"]
     try:
-        runs = fetch_runs(workflow, sha)
+        runs = complete_runs(fetch_runs(workflow, sha))
     except Exception as e:  # noqa: BLE001 -- an unreachable CI API is a FAILURE, never a pass
         return [f"could not query `{workflow}` runs at {sha}: {e}"]
+    tp = trigger_problems(ci_path)
     ok = [r for r in runs
-          if r.get("head_sha") == sha and r.get("status") == "completed" and r.get("conclusion") == "success"
-          and r.get("event") == "push" and r.get("head_branch") == "main"]
+          if trigger_counts(r, sha, repo) and r["status"] == "completed" and r["conclusion"] == "success"
+          and not (tp and r["event"] != "push")]
     if not ok:
-        seen = [{"event": r.get("event"), "branch": r.get("head_branch"), "status": r.get("status"), "conclusion": r.get("conclusion")}
-                for r in runs if r.get("head_sha") == sha] or "none at this sha"
-        return [f"no completed+successful PUSH-to-main `{workflow}` run at commit {sha} (found {seen}) -- "
-                "do NOT publish over a red / skipped / manual-dispatch / absent required CI run"]
-    # Verify the fixed required job set individually in the (latest) matching run -- a workflow_dispatch
-    # run would already be rejected above, but a push run could still skip / fail a required leg.
+        seen = [{"event": r["event"], "branch": r["head_branch"], "status": r["status"], "conclusion": r["conclusion"]}
+                for r in runs if r["head_sha"] == sha] or "none at this sha"
+        return [f"no completed+successful PUSH-to-main `{workflow}` run, nor one dispatched on a candidate branch, at "
+                f"commit {sha} (found {seen}) -- do NOT publish over a red / skipped / absent required CI run",
+                *(f"no dispatched run can count: {x}" for x in tp)]
+    # Verify the fixed required job set individually in each matching run: it could still skip / fail a required leg.
     problems: list[str] = []
-    for run in sorted(ok, key=lambda r: int(r.get("run_attempt", 1)), reverse=True):
-        rid = run.get("id")
+    for run in sorted(ok, key=lambda r: r["run_attempt"], reverse=True):
+        rid = run["id"]
         try:
-            jobs = fetch_jobs(int(rid))
+            jobs = fetch_jobs(rid)
         except Exception as e:  # noqa: BLE001
             problems = [f"could not query jobs of run {rid}: {e}"]
             continue
@@ -315,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     api_url = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-    problems = verify(ns.sha, workflow=ns.workflow,
+    problems = verify(ns.sha, workflow=ns.workflow, repo=repo,
                       fetch_runs=github_runs_fetcher(repo, token, api_url),
                       fetch_jobs=github_jobs_fetcher(repo, token, api_url))
     if problems:
@@ -323,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
         for x in problems:
             print(f"  {x}", file=sys.stderr)
         return 1
-    print(f"require_ci_success: GREEN -- `{ns.workflow}` is a completed+success push-to-main run at {ns.sha[:12]} with every required job green")
+    print(f"require_ci_success: GREEN -- `{ns.workflow}` has a completed+success run (main or a candidate branch) at {ns.sha[:12]} with every required job green")
     return 0
 
 

@@ -650,6 +650,492 @@ example (ws : List Int)
           | head => rfl
           | tail _ hv'' => cases hv'') h).1
 
+/-! ## B1: an output-column int overflow is surfaced loudly, never wrapped (spine ML L.1)
+
+Statements VERBATIM from `specs/23-09-26-lib-data-engine-spine/LEAN_B1_B2.md` §1.1–§1.3 (the Stage-2-approved
+text the wave-2 statement review diffs against); only the wave-2 proof placeholders are replaced by proofs.
+
+**What is modelled.** The data-engine batch entry (requirements R-A2-6/R-A2-8;
+`crates/pyths_codegen_wasm/src/engine.rs::batch_entry`) runs the UDF once per row with the emitted
+overflow-checked i64 ops (#358: every `add`/`sub`/`mul`/`neg` sets the sticky `__ovf` when its OWN result
+leaves i64), reads `__ovf` at the row boundary BEFORE writing the INT64 output slot, and stops at the first
+flagged row (status REFUSED_OUTPUT, code 1). `ovfW` carries that per-intermediate flag explicitly: a
+final-value-only model would claim `(x*x) - (x*x) + 1 = 1` at `x = 2^40`, which the shipped kernel refuses
+(W3; refuted below as `batchIntOut_finalOnly_fails`).
+
+**Provenance (F5).** `ovfW` transliterates the checked ops of `crates/pyths_codegen_wasm/src/emit.rs` and the
+row-boundary read of `engine.rs::batch_entry` (`if !fault("engine_ovf_ignore") { … __ovf … }`, engine.rs:3540-3553;
+the checked ops: `emit_checked_i64_addsub` / `emit_checked_i64_mul` emit.rs:11566-11640, the `neg` arm emit.rs:10109-10131) at `origin/main`
+`d720d0b5`; the folded literal `-9223372036854775808` is ONE `i64.const i64::MIN` (emit.rs:10112-10117; admitted by
+`crates/pyths_hir/src/wasm_analysis.rs:5127-5136`), modelled as `.lit (-(2^63))` (W6).
+
+**Shipping binding.** `verification/engine_b1_shipped_binding.py`: every `#guard batchIntOut … = …` pin below
+(count pinned) == the real `pyths` engine kernel run through `Series.map(engine=wasm)` == CPython
+`engine="python"`; false world: the `engine_ovf_ignore` compiler fault (the row-boundary `__ovf` read skipped,
+test-faults `pyths` only) must turn W2/W3/W5 RED with the wrapped values.
+
+**Honest scope (LEAN_B1_B2.md §1.4, verbatim into TRUST.md).** B1 covers the INT64 output column of a `WExp`
+kernel (int `lit`/`var`/`neg`/`add`/`sub`/`mul`) only. `//`, `%`, `**`, comparisons and floats are outside the
+theorem (covered by the V-A2-8 differential PBT). The int-producing float conversions (`int(<float>)`,
+`round(<float>)`, `math.floor/ceil/trunc(<float>)`) are admitted on the engine path (#617) and are outside
+`WExp` and outside this theorem: their guarded cell raises CPython's `ValueError` / `OverflowError` for a NaN /
+an infinity, and a finite result outside i64 sets the same row-boundary `__ovf` read `batchIntOut` models
+(refused `output-int64-overflow`, never wrapped or saturated); that disposition is bound by the shipping
+binding's reach rows and the maths sweep, not by this proof (the `.toInt` extension of `WExp` is open). In a
+row kernel, `math.floor/ceil/trunc` of an int field is refused (pandas hands a NumPy scalar). An unbound
+variable is excluded by `rowsAdmissible` (V-A1-9). Refusing an intermediate excursion whose final value fits
+(W3) is the documented value-domain contract of F-SCOPE-1 / #512. -/
+
+def inI64 (v : Int) : Bool := decide (-(2 ^ 63) ≤ v ∧ v < 2 ^ 63)
+
+/-- TARGET: the emitted sticky `__ovf` flag of evaluating `e`, computed on the i64 VALUES the
+    emitted code actually holds. Each checked op fires iff its own mathematically exact
+    result, from its i64 operands, leaves i64. This transliterates the #358 overflow-checked
+    ops in `emit.rs`; the provenance commit + lines are pinned in the wave-2 file header. -/
+def ovfW : WExp → Env → Bool
+  | .lit n, _ => !inI64 n                       -- an out-of-range literal is refused at emit
+  | .var s, env => match env.get s with | some x => !inI64 x | none => false   -- no emitted counterpart (an i64 load is in range); dead under rowsAdmissible (fable r3 NIT14)
+  | .neg a, env => ovfW a env || (match evalW a env with | some x => !inI64 (-x) | none => false)
+  | .add a b, env => ovfW a env || ovfW b env ||
+      (match evalW a env, evalW b env with | some x, some y => !inI64 (x + y) | _, _ => false)
+  | .sub a b, env => ovfW a env || ovfW b env ||
+      (match evalW a env, evalW b env with | some x, some y => !inI64 (x - y) | _, _ => false)
+  | .mul a b, env => ovfW a env || ovfW b env ||
+      (match evalW a env, evalW b env with | some x, some y => !inI64 (x * y) | _, _ => false)
+
+/-- REFERENCE: CPython's evaluation of `e` has SOME intermediate (or final) value outside
+    i64. This is a property of the Python trace alone, with no target symbols. -/
+def ovfPy : WExp → Env → Bool
+  | .lit n, _ => !inI64 n
+  | .var s, env => match env.get s with | some x => !inI64 x | none => false
+  | .neg a, env => ovfPy a env || (match evalPyW a env with | some x => !inI64 (-x) | none => false)
+  | .add a b, env => ovfPy a env || ovfPy b env ||
+      (match evalPyW a env, evalPyW b env with | some x, some y => !inI64 (x + y) | _, _ => false)
+  | .sub a b, env => ovfPy a env || ovfPy b env ||
+      (match evalPyW a env, evalPyW b env with | some x, some y => !inI64 (x - y) | _, _ => false)
+  | .mul a b, env => ovfPy a env || ovfPy b env ||
+      (match evalPyW a env, evalPyW b env with | some x, some y => !inI64 (x * y) | _, _ => false)
+
+/-- A batch output as the host observes it (the OutRecord of R-A2-6, restricted to B1). -/
+inductive IntColOut where
+  | ok (col : List Int)          -- status OK, INT64 result column
+  | refused (row : Nat)          -- status REFUSED_OUTPUT, code 1, the first failing row
+  deriving DecidableEq, Repr
+
+/-- TARGET: the emitted batch driver over `rows` (one env per row, UDF body `e`).
+    Row order and stop-at-first are the emitted loop's. -/
+def batchIntOut (e : WExp) : List Env → Nat → IntColOut
+  | [], _ => .ok []
+  | env :: rest, i =>
+    if ovfW e env then .refused i
+    else match evalW e env, batchIntOut e rest (i + 1) with
+      | some w, .ok col => .ok (w :: col)
+      | _, .refused j => .refused j
+      | none, .ok _ => .refused i            -- unbound var: unreachable for admitted kernels (§1.4)
+
+/-- **THE B1 SPEC (reference side only: `evalPyW`, `ovfPy`).** The outcome is EITHER an OK
+    column that is EXACTLY CPython's per-row value (the right length; each value in i64,
+    which it must be because no overflow happened), OR a refusal at row `i` where (a) every
+    earlier row evaluates without any i64 excursion, and (b) row `i`'s CPython trace does
+    leave i64. Two-sided: no wrapped value is ever in `ok`, and no spurious refusal and no
+    misattributed row are allowed. -/
+def B1Spec (e : WExp) (rows : List Env) : IntColOut → Prop
+  | .ok col => col.length = rows.length ∧
+      ∀ i, i < rows.length → evalPyW e rows[i]! = some col[i]! ∧ ovfPy e rows[i]! = false
+  | .refused i => i < rows.length ∧ ovfPy e rows[i]! = true ∧
+      ∀ j, j < i → ovfPy e rows[j]! = false
+
+/-- Literal admissibility (fable r2 SF4): every `.lit n` in `e` is in i64. The compiler folds
+    the source literal `-9223372036854775808` into ONE constant `i64.const i64::MIN` with no
+    `__ovf` (`wasm_analysis.rs:3623`, `emit.rs:6762-6768`), so the model represents it as the
+    post-fold `.lit (-(2^63))`, never as `.neg (.lit (2^63))`. Out-of-range literals are refused at
+    admission (`wasm_analysis.rs:3574`), so this is exactly the admitted literal domain. -/
+def litsInRange : WExp → Bool
+  | .lit n => inI64 n | .var _ => true | .neg a => litsInRange a
+  | .add a b | .sub a b | .mul a b => litsInRange a && litsInRange b
+
+/-- Admissibility (the precondition): every row binds every free variable of `e` to an
+    in-range int. The boundary guarantees this (INT columns are i64, UINT64 ≥ 2^63 refused at
+    the load, R-A2-3), and it is exercised by the binding harness. -/
+def rowsAdmissible (e : WExp) (rows : List Env) : Prop :=
+  ∀ env ∈ rows, (evalPyW e env).isSome ∧ ∀ s x, env.get s = some x → inI64 x = true
+
+/-! ### B1 proofs -/
+
+theorem inI64_iff (v : Int) : inI64 v = true ↔ -(2 ^ 63) ≤ v ∧ v < 2 ^ 63 := by
+  simp only [inI64, decide_eq_true_eq]
+
+/-- An in-range value is its own i64 image. -/
+theorem wrapI64_of_inI64 {v : Int} (h : inI64 v = true) : wrapI64 v = v :=
+  wrapI64_eq_self ((inI64_iff v).1 h).1 ((inI64_iff v).1 h).2
+
+/-- Key lemma (the target flag = the reference excursion): under admissible env, the
+    emitted flag fires exactly when the Python trace leaves i64, and when it does not,
+    `evalW = evalPyW`. Proved by structural induction on `e`, NOT by `rfl`: the two sides
+    are defined over different evaluators (`evalW` vs `evalPyW`). -/
+theorem ovfW_iff_ovfPy (e : WExp) (env : Env) (hl : litsInRange e = true)
+    (h : ∀ s x, env.get s = some x → inI64 x = true) :
+    ovfW e env = ovfPy e env ∧ (ovfPy e env = false → evalW e env = evalPyW e env) := by
+  induction e with
+  | lit n =>
+    simp only [litsInRange] at hl
+    exact ⟨rfl, fun _ => by simp only [evalW, evalPyW, wrapI64_of_inI64 hl]⟩
+  | var s =>
+    refine ⟨rfl, fun _ => ?_⟩
+    simp only [evalW, evalPyW]
+    cases hg : env.get s with
+    | none => rfl
+    | some x => simp only [Option.map_some, wrapI64_of_inI64 (h s x hg)]
+  | neg a ih =>
+    simp only [litsInRange] at hl
+    obtain ⟨ih1, ih2⟩ := ih hl
+    cases hpa : ovfPy a env with
+    | true => simp only [ovfW, ovfPy, ih1, hpa, Bool.true_or, Bool.true_eq_false,
+        false_implies, and_self]
+    | false =>
+      have hev := ih2 hpa
+      refine ⟨by simp only [ovfW, ovfPy, ih1, hev], fun hp => ?_⟩
+      simp only [ovfPy, hpa, Bool.false_or] at hp
+      simp only [evalW, evalPyW, hev]
+      cases hx : evalPyW a env with
+      | none => rfl
+      | some x =>
+        rw [hx] at hp
+        simp only [Bool.not_eq_false'] at hp
+        simp only [Option.map_some, wrapI64_of_inI64 hp]
+  | add a b iha ihb =>
+    simp only [litsInRange, Bool.and_eq_true] at hl
+    obtain ⟨iha1, iha2⟩ := iha hl.1
+    obtain ⟨ihb1, ihb2⟩ := ihb hl.2
+    cases hpa : ovfPy a env with
+    | true => simp only [ovfW, ovfPy, iha1, hpa, Bool.true_or, Bool.true_eq_false,
+        false_implies, and_self]
+    | false =>
+      cases hpb : ovfPy b env with
+      | true => simp only [ovfW, ovfPy, iha1, ihb1, hpb, Bool.true_or, Bool.or_true,
+          Bool.true_eq_false, false_implies, and_self]
+      | false =>
+        have hea := iha2 hpa
+        have heb := ihb2 hpb
+        refine ⟨by simp only [ovfW, ovfPy, iha1, ihb1, hea, heb], fun hp => ?_⟩
+        simp only [ovfPy, hpa, hpb, Bool.false_or] at hp
+        simp only [evalW, evalPyW, hea, heb]
+        cases hx : evalPyW a env with
+        | none => rfl
+        | some x =>
+          cases hy : evalPyW b env with
+          | none => rfl
+          | some y =>
+            rw [hx, hy] at hp
+            simp only [Bool.not_eq_false'] at hp
+            simp only [wrapI64_of_inI64 hp]
+  | sub a b iha ihb =>
+    simp only [litsInRange, Bool.and_eq_true] at hl
+    obtain ⟨iha1, iha2⟩ := iha hl.1
+    obtain ⟨ihb1, ihb2⟩ := ihb hl.2
+    cases hpa : ovfPy a env with
+    | true => simp only [ovfW, ovfPy, iha1, hpa, Bool.true_or, Bool.true_eq_false,
+        false_implies, and_self]
+    | false =>
+      cases hpb : ovfPy b env with
+      | true => simp only [ovfW, ovfPy, iha1, ihb1, hpb, Bool.true_or, Bool.or_true,
+          Bool.true_eq_false, false_implies, and_self]
+      | false =>
+        have hea := iha2 hpa
+        have heb := ihb2 hpb
+        refine ⟨by simp only [ovfW, ovfPy, iha1, ihb1, hea, heb], fun hp => ?_⟩
+        simp only [ovfPy, hpa, hpb, Bool.false_or] at hp
+        simp only [evalW, evalPyW, hea, heb]
+        cases hx : evalPyW a env with
+        | none => rfl
+        | some x =>
+          cases hy : evalPyW b env with
+          | none => rfl
+          | some y =>
+            rw [hx, hy] at hp
+            simp only [Bool.not_eq_false'] at hp
+            simp only [wrapI64_of_inI64 hp]
+  | mul a b iha ihb =>
+    simp only [litsInRange, Bool.and_eq_true] at hl
+    obtain ⟨iha1, iha2⟩ := iha hl.1
+    obtain ⟨ihb1, ihb2⟩ := ihb hl.2
+    cases hpa : ovfPy a env with
+    | true => simp only [ovfW, ovfPy, iha1, hpa, Bool.true_or, Bool.true_eq_false,
+        false_implies, and_self]
+    | false =>
+      cases hpb : ovfPy b env with
+      | true => simp only [ovfW, ovfPy, iha1, ihb1, hpb, Bool.true_or, Bool.or_true,
+          Bool.true_eq_false, false_implies, and_self]
+      | false =>
+        have hea := iha2 hpa
+        have heb := ihb2 hpb
+        refine ⟨by simp only [ovfW, ovfPy, iha1, ihb1, hea, heb], fun hp => ?_⟩
+        simp only [ovfPy, hpa, hpb, Bool.false_or] at hp
+        simp only [evalW, evalPyW, hea, heb]
+        cases hx : evalPyW a env with
+        | none => rfl
+        | some x =>
+          cases hy : evalPyW b env with
+          | none => rfl
+          | some y =>
+            rw [hx, hy] at hp
+            simp only [Bool.not_eq_false'] at hp
+            simp only [wrapI64_of_inI64 hp]
+
+/-- The row index a refusal carries, shifted by one (the driver's `i + 1` recursion). -/
+def IntColOut.shift : IntColOut → IntColOut
+  | .ok col => .ok col
+  | .refused j => .refused (j + 1)
+
+/-- The driver started at `i + 1` is the driver started at `i` with the refusal row shifted. -/
+theorem batchIntOut_succ (e : WExp) :
+    ∀ (rows : List Env) (i : Nat), batchIntOut e rows (i + 1) = (batchIntOut e rows i).shift
+  | [], _ => rfl
+  | env :: rest, i => by
+    simp only [batchIntOut]
+    rw [batchIntOut_succ e rest (i + 1)]
+    cases ovfW e env with
+    | true => rfl
+    | false =>
+      simp only [Bool.false_eq_true, if_false]
+      cases evalW e env with
+      | none => cases batchIntOut e rest (i + 1) <;> rfl
+      | some w => cases batchIntOut e rest (i + 1) <;> rfl
+
+/-- **B1 (to prove in wave 2).** -/
+-- Proved (spine ML L.1): for every admitted `WExp` kernel and every batch of admissible rows, the emitted
+-- batch driver's outcome satisfies the reference-only `B1Spec`: an OK column equal to CPython's values, or a
+-- refusal at exactly the first row whose CPython trace leaves i64. ("wave-2 file header" = this section's header.)
+theorem batchIntOut_B1 (e : WExp) (rows : List Env) (hl : litsInRange e = true)
+    (h : rowsAdmissible e rows) :
+    B1Spec e rows (batchIntOut e rows 0) := by
+  induction rows with
+  | nil => exact ⟨rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
+  | cons env rest ih =>
+    have hrest : rowsAdmissible e rest := fun env' hm => h env' (List.mem_cons_of_mem _ hm)
+    obtain ⟨hsome, hin⟩ := h env (List.mem_cons_self ..)
+    obtain ⟨k1, k2⟩ := ovfW_iff_ovfPy e env hl hin
+    have ihr := ih hrest
+    simp only [batchIntOut]
+    rw [batchIntOut_succ, k1]
+    cases hov : ovfPy e env with
+    | true =>
+      exact ⟨by simp, by simpa using hov, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+    | false =>
+      simp only [Bool.false_eq_true, if_false]
+      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hsome
+      rw [k2 hov, hv]
+      cases hb : batchIntOut e rest 0 with
+      | ok col =>
+        rw [hb] at ihr
+        obtain ⟨hlen, hall⟩ := ihr
+        refine ⟨by simp [hlen], fun i hi => ?_⟩
+        cases i with
+        | zero => simpa using ⟨hv, hov⟩
+        | succ i =>
+          simp only [List.length_cons] at hi
+          simpa using hall i (by omega)
+      | refused j =>
+        rw [hb] at ihr
+        obtain ⟨hj, hovj, hpre⟩ := ihr
+        refine ⟨by simp; omega, by simpa using hovj, fun k hk => ?_⟩
+        cases k with
+        | zero => simpa using hov
+        | succ k => simpa using hpre k (by omega)
+
+/-- UNIQUENESS (anti-vacuity, obligation 3): `B1Spec` pins exactly ONE outcome. -/
+theorem B1Spec_unique (e : WExp) (rows : List Env) (o₁ o₂ : IntColOut)
+    (h₁ : B1Spec e rows o₁) (h₂ : B1Spec e rows o₂) : o₁ = o₂ := by
+  cases o₁ with
+  | ok c1 =>
+    cases o₂ with
+    | ok c2 =>
+      obtain ⟨l1, a1⟩ := h₁
+      obtain ⟨l2, a2⟩ := h₂
+      congr 1
+      apply List.ext_getElem (by omega)
+      intro i hi1 hi2
+      have e1 := (a1 i (by omega)).1
+      have e2 := (a2 i (by omega)).1
+      rw [e1, Option.some.injEq] at e2
+      rwa [getElem!_pos c1 i hi1, getElem!_pos c2 i hi2] at e2
+    | refused j =>
+      obtain ⟨hj, hovj, _⟩ := h₂
+      have := (h₁.2 j hj).2
+      rw [hovj] at this
+      exact absurd this (by decide)
+  | refused i =>
+    cases o₂ with
+    | ok c2 =>
+      obtain ⟨hi, hovi, _⟩ := h₁
+      have := (h₂.2 i hi).2
+      rw [hovi] at this
+      exact absurd this (by decide)
+    | refused j =>
+      obtain ⟨_, hovi, prei⟩ := h₁
+      obtain ⟨_, hovj, prej⟩ := h₂
+      congr 1
+      rcases Nat.lt_trichotomy i j with hlt | heq | hgt
+      · have := prej i hlt
+        rw [hovi] at this
+        exact absurd this (by decide)
+      · exact heq
+      · have := prei j hgt
+        rw [hovj] at this
+        exact absurd this (by decide)
+
+/-! ### Stubs: the SAME predicate refuted for wrong lowerings (stage-5 litmus) -/
+
+/-- Admissibility of a one-row batch binding only `x` (the stub witnesses' shape). -/
+theorem rowsAdmissible_x (e : WExp) (n : Int) (hn : inI64 n = true)
+    (he : (evalPyW e [("x", n)]).isSome = true) : rowsAdmissible e [[("x", n)]] := by
+  intro env hm
+  simp only [List.mem_singleton] at hm
+  subst hm
+  refine ⟨he, fun s x hx => ?_⟩
+  simp only [Env.get, List.find?] at hx
+  split at hx
+  · simp only [Option.map_some, Option.some.injEq] at hx
+    exact hx ▸ hn
+  · simp at hx
+
+/-- Admissibility of a batch of `x`-only rows. -/
+theorem rowsAdmissible_xs (e : WExp) :
+    ∀ (ns : List Int), (∀ n ∈ ns, inI64 n = true ∧ (evalPyW e [("x", n)]).isSome = true) →
+      rowsAdmissible e (ns.map (fun n => [("x", n)]))
+  | [], _ => fun _ hm => absurd hm (List.not_mem_nil)
+  | n :: ns, hns => by
+    intro env hm
+    simp only [List.map_cons, List.mem_cons] at hm
+    rcases hm with hm | hm
+    · have ⟨h1, h2⟩ := hns n (List.mem_cons_self ..)
+      exact rowsAdmissible_x e n h1 h2 env (by simp [hm])
+    · exact rowsAdmissible_xs e ns (fun m hm' => hns m (List.mem_cons_of_mem _ hm')) env hm
+
+/-- STUB (the Numba failure at our own boundary): write `evalW` unconditionally and ignore
+    `__ovf`, i.e. wrap-on-store (also the M2 `Array[int64]` store path, plan I-1). -/
+def batchIntOut_wrapStore (e : WExp) : List Env → Nat → IntColOut
+  | [], _ => .ok []
+  | env :: rest, i => match evalW e env, batchIntOut_wrapStore e rest (i + 1) with
+      | some w, .ok col => .ok (w :: col) | _, o => o
+
+/-- The discriminating witness is `x*x` at `x = 3037000500`: CPython gives
+    9223372037000250000 > 2^63−1; the wrapped value is negative. It is refuted on the SAME
+    `B1Spec`. -/
+theorem batchIntOut_wrapStore_fails :
+    ¬ (∀ e rows, litsInRange e = true → rowsAdmissible e rows →
+        B1Spec e rows (batchIntOut_wrapStore e rows 0)) := by
+  intro h
+  have hb := h (.mul (.var "x") (.var "x")) [[("x", 3037000500)]] (by decide)
+    (rowsAdmissible_x _ _ (by decide) (by decide))
+  have hc : batchIntOut_wrapStore (.mul (.var "x") (.var "x")) [[("x", 3037000500)]] 0
+      = .ok [wrapI64 (3037000500 * 3037000500)] := by decide
+  rw [hc] at hb
+  have := (hb.2 0 (by decide)).2
+  exact absurd this (by decide)
+
+/-- STUB (a false-refusal world): refuse whenever the FINAL value is out of range, and
+    otherwise write it. This is the idealisation of §1.1, and it is WRONG against the shipped
+    flag on `(x*x) - (x*x) + 1` at `x = 2^40`: the final value 1 is in range, CPython's
+    trace leaves i64, the shipped kernel refuses, and this stub returns `ok [1]`. The spec
+    requires refusal (`ovfPy = true` makes `ok` unsatisfiable), so this stub is refuted too.
+    That proves the statement is sensitive to intermediates, not only to the final value. -/
+def batchIntOut_finalOnly (e : WExp) : List Env → Nat → IntColOut
+  | [], _ => .ok []
+  | env :: rest, i => match evalPyW e env with
+      | some v => if inI64 v then
+          (match batchIntOut_finalOnly e rest (i + 1) with
+           | .ok col => .ok (v :: col) | o => o)
+        else .refused i
+      | none => .refused i
+theorem batchIntOut_finalOnly_fails :
+    ¬ (∀ e rows, litsInRange e = true → rowsAdmissible e rows →
+        B1Spec e rows (batchIntOut_finalOnly e rows 0)) := by
+  intro h
+  have hb := h (.add (.sub (.mul (.var "x") (.var "x")) (.mul (.var "x") (.var "x"))) (.lit 1))
+    [[("x", 2 ^ 40)]] (by decide) (rowsAdmissible_x _ _ (by decide) (by decide))
+  have hc : batchIntOut_finalOnly
+      (.add (.sub (.mul (.var "x") (.var "x")) (.mul (.var "x") (.var "x"))) (.lit 1))
+      [[("x", 2 ^ 40)]] 0 = .ok [1] := by decide
+  rw [hc] at hb
+  have := (hb.2 0 (by decide)).2
+  exact absurd this (by decide)
+
+/-- STUB (misattribution): run the whole batch, then refuse at the LAST flagged row. -/
+def batchIntOut_lastRow (e : WExp) (rows : List Env) : IntColOut :=
+  match (List.range rows.length).reverse.find? (fun i => ovfW e rows[i]!) with
+  | some i => .refused i
+  | none => batchIntOut e rows 0
+
+/-- Witness W4: rows [x=2^32, x=2^33] under `x*x`. Both overflow; the spec requires
+    `refused 0`, and the stub gives `refused 1`. Refuted on the SAME `B1Spec`. -/
+theorem batchIntOut_lastRow_fails :
+    ¬ (∀ e rows, litsInRange e = true → rowsAdmissible e rows →
+        B1Spec e rows (batchIntOut_lastRow e rows)) := by
+  intro h
+  have hb := h (.mul (.var "x") (.var "x")) ([2 ^ 32, 2 ^ 33].map (fun n => [("x", n)]))
+    (by decide) (rowsAdmissible_xs _ _ (by decide))
+  have hc : batchIntOut_lastRow (.mul (.var "x") (.var "x"))
+      ([2 ^ 32, 2 ^ 33].map (fun n => [("x", n)])) = .refused 1 := by decide
+  rw [hc] at hb
+  have := hb.2.2 0 (by decide)
+  exact absurd this (by decide)
+
+/-! ### Witness pins (`#guard`; each discriminates the correct driver from a stub). Parsed by
+`verification/engine_b1_shipped_binding.py` (one pin per line, `EXPECTED_PINS` pinned there), which replays
+every `batchIntOut` pin through the real shipped engine and CPython. Keep the one-line form. -/
+
+#guard batchIntOut (.mul (.var "x") (.var "x")) [[("x", 3)], [("x", 3037000499)]] 0 = .ok [9, 9223372030926249001]
+#guard batchIntOut (.mul (.var "x") (.var "x")) [[("x", 3)], [("x", 3037000500)]] 0 = .refused 1
+#guard batchIntOut (.add (.sub (.mul (.var "x") (.var "x")) (.mul (.var "x") (.var "x"))) (.lit 1)) [[("x", 1099511627776)]] 0 = .refused 0
+#guard batchIntOut (.mul (.var "x") (.var "x")) [[("x", 4294967296)], [("x", 8589934592)]] 0 = .refused 0
+#guard batchIntOut (.neg (.var "x")) [[("x", -9223372036854775808)]] 0 = .refused 0
+#guard batchIntOut (.mul (.var "x") (.var "y")) [[("x", -1), ("y", -9223372036854775808)]] 0 = .refused 0
+#guard batchIntOut (.mul (.var "x") (.var "y")) [[("x", -9223372036854775808), ("y", -1)]] 0 = .refused 0
+#guard batchIntOut (.mul (.var "x") (.var "y")) [[("x", 2147483648), ("y", 4294967296)]] 0 = .refused 0
+#guard batchIntOut (.lit (-9223372036854775808)) [[("x", 0)]] 0 = .ok [-9223372036854775808]
+#guard batchIntOut (.add (.var "x") (.lit (-9223372036854775808))) [[("x", 0)]] 0 = .ok [-9223372036854775808]
+-- LITERAL-only intermediate excursions (Codex D2a r1 B1 and its siblings, one per op): the final value fits,
+-- an intermediate of the literal arithmetic does not, so B1Spec requires `refused 0`; the last pin is the
+-- in-range control (row 0 ok at i64 max, row 1's FINAL value overflows)
+#guard batchIntOut (.add (.sub (.add (.lit 9223372036854775807) (.lit 1)) (.lit 9223372036854775807)) (.var "x")) [[("x", 0)]] 0 = .refused 0
+#guard batchIntOut (.add (.add (.sub (.lit (-9223372036854775808)) (.lit 1)) (.lit 1)) (.var "x")) [[("x", 0)]] 0 = .refused 0
+#guard batchIntOut (.add (.sub (.mul (.lit 4611686018427387904) (.lit 2)) (.lit 4611686018427387904)) (.var "x")) [[("x", 0)]] 0 = .refused 0
+#guard batchIntOut (.add (.add (.neg (.lit (-9223372036854775808))) (.lit (-1))) (.var "x")) [[("x", 0)]] 0 = .refused 0
+#guard batchIntOut (.add (.add (.sub (.lit 9223372036854775807) (.lit 1)) (.lit 1)) (.var "x")) [[("x", 0)], [("x", 1)]] 0 = .refused 1
+
+-- the stubs at the same witnesses (the discriminating columns of the LEAN_B1_B2.md §1.2 table)
+#guard batchIntOut_wrapStore (.mul (.var "x") (.var "x")) [[("x", 3)], [("x", 3037000500)]] 0 = .ok [9, wrapI64 (3037000500 * 3037000500)]
+#guard wrapI64 (3037000500 * 3037000500) < 0
+#guard batchIntOut_wrapStore (.add (.sub (.mul (.var "x") (.var "x")) (.mul (.var "x") (.var "x"))) (.lit 1)) [[("x", 2 ^ 40)]] 0 = .ok [1]
+#guard batchIntOut_finalOnly (.add (.sub (.mul (.var "x") (.var "x")) (.mul (.var "x") (.var "x"))) (.lit 1)) [[("x", 2 ^ 40)]] 0 = .ok [1]
+#guard batchIntOut_wrapStore (.neg (.var "x")) [[("x", -(2 ^ 63))]] 0 = .ok [-(2 ^ 63)]
+#guard batchIntOut_wrapStore (.mul (.var "x") (.var "y")) [[("x", -1), ("y", -(2 ^ 63))]] 0 = .ok [-(2 ^ 63)]
+#guard batchIntOut_lastRow (.mul (.var "x") (.var "x")) [[("x", 2 ^ 32)], [("x", 2 ^ 33)]] = .refused 1
+#guard batchIntOut_finalOnly (.mul (.var "x") (.var "x")) [[("x", 2 ^ 32)], [("x", 2 ^ 33)]] 0 = .refused 0
+
+/-! ### SPOTs (client facts proved THROUGH `batchIntOut_B1`, never by `decide` on the model) -/
+
+-- the 3a fact: the batch over [3, 3037000500] is refused at row 1, and NOT an ok column.
+example : batchIntOut (.mul (.var "x") (.var "x")) [[("x",3)],[("x",3037000500)]] 0 = .refused 1 := by
+  -- via B1Spec_unique + batchIntOut_B1 + the ovfPy facts of the two rows
+  refine B1Spec_unique _ _ _ _
+    (batchIntOut_B1 _ _ (by decide) (rowsAdmissible_xs _ [3, 3037000500] (by decide))) ?_
+  refine ⟨by decide, by decide, fun j hj => ?_⟩
+  have : j = 0 := by omega
+  subst this
+  decide
+-- the in-range twin: an OK column whose values are CPython's (derived from B1Spec.ok)
+example : ∃ col, batchIntOut (.mul (.var "x") (.var "x")) [[("x",3)],[("x",3037000499)]] 0 = .ok col ∧
+    col = [9, 9223372030926249001] := by
+  refine ⟨_, B1Spec_unique _ _ _ _
+    (batchIntOut_B1 _ _ (by decide) (rowsAdmissible_xs _ [3, 3037000499] (by decide))) ?_, rfl⟩
+  refine ⟨rfl, fun i hi => ?_⟩
+  rcases i with _ | _ | i
+  · decide
+  · decide
+  · simp only [List.length_cons, List.length_nil] at hi; omega
+
 /-! ## Axiom pins (per-declaration) -/
 
 /-- info: 'JsWasmMirror.i64ArgMarshal_exact' depends on axioms: [propext, Quot.sound] -/
@@ -687,5 +1173,50 @@ example (ws : List Int)
 /-- info: 'JsWasmMirror.mirror_unguardedOvf_fails' depends on axioms: [propext] -/
 #guard_msgs in
 #print axioms mirror_unguardedOvf_fails
+
+-- B1 (spine ML L.1): every new declaration carries its own pin
+/-- info: 'JsWasmMirror.ovfW_iff_ovfPy' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms ovfW_iff_ovfPy
+
+/-- info: 'JsWasmMirror.batchIntOut_succ' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms batchIntOut_succ
+
+/-- info: 'JsWasmMirror.batchIntOut_B1' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms batchIntOut_B1
+
+/-- info: 'JsWasmMirror.B1Spec_unique' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms B1Spec_unique
+
+/-- info: 'JsWasmMirror.batchIntOut_wrapStore_fails' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms batchIntOut_wrapStore_fails
+
+/-- info: 'JsWasmMirror.batchIntOut_finalOnly_fails' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms batchIntOut_finalOnly_fails
+
+/-- info: 'JsWasmMirror.batchIntOut_lastRow_fails' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms batchIntOut_lastRow_fails
+
+/-- info: 'JsWasmMirror.rowsAdmissible_x' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms rowsAdmissible_x
+
+/-- info: 'JsWasmMirror.rowsAdmissible_xs' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms rowsAdmissible_xs
+
+/-- info: 'JsWasmMirror.wrapI64_of_inI64' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms wrapI64_of_inI64
+
+/-- info: 'JsWasmMirror.inI64_iff' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms inI64_iff
 
 end JsWasmMirror

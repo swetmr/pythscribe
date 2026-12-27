@@ -14,7 +14,10 @@ jobs:
   test:
     name: Test
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
     strategy:
+      # Every system reports, also when another one is red.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         # Pinned (not "stable") so build/test/fmt/clippy are reproducible and
@@ -30,6 +33,8 @@ jobs:
         with:
           toolchain: ${{ matrix.rust }}
           components: clippy, rustfmt
+          # crates/pyths_ucd/tests/oracle/wasm_leg.rs compiles its driver for it.
+          targets: wasm32-unknown-unknown
 
       - name: Cache cargo
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -44,6 +49,7 @@ jobs:
           restore-keys: ${{ runner.os }}-cargo-
 
       - name: Build
+        id: build
         run: cargo build --workspace
 
       # Node is required by the TS-.d.ts-run interop lane (npm ci below +
@@ -72,15 +78,27 @@ jobs:
           # test job no longer relies on ambient python (ubuntu-latest ships 3.12,
           # which the test correctly rejects; macOS happened to ship 3.14). Bump
           # deliberately + regenerate — see docs/python-oracle-policy.md.
-          python-version: '3.14'
+          # The exact patch release: '3.14' floats to the newest one.
+          python-version: '3.14.7'
 
+      - name: Install the other programs the tests start (wasmtime, binaryen)
+        run: bash scripts/ci_test_tools.sh
+        shell: bash
+
+      # One run shows every failure: every test binary runs (--no-fail-fast), and
+      # the two smoke steps below also run when some test failed.
       - name: Test (Rust workspace, all crates)
-        run: cargo test --workspace
+        env:
+          PYTHS_ORACLE_PYTHON: python
+        run: cargo test --workspace --no-fail-fast
 
       - name: Build release binary smoke check
+        id: release
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: cargo build --release --bin pyths
 
       - name: CLI smoke — compile a real fixture
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
         # Compile to a scratch path so we don't clobber the committed reference
         # .js outputs (which lack the @generated marker and are protected by the
         # overwrite guard). This exercises the compiler on real fixtures.
@@ -89,75 +107,215 @@ jobs:
           ./target/release/pyths compile examples/cloudflare-bench/large-samples/pythscribe/app_1000.ps -o "${RUNNER_TEMP}/app_1000.js"
         shell: bash
 
-  pip-gate:
-    # The FULL pip-package gate: `pytest tests/pythscribe` (M0-M7 -- @wasm fallback, the
-    # compiled-vs-CPython differential, in-browser Gradio/Streamlit, image preprocessing,
-    # array ABI, optimizer, wheel packaging, licences, evidence, web tooling), each with
-    # its paired negative control. PYTHSCRIBE_REQUIRE_ORACLE=1 turns every prerequisite
-    # skip (node / playwright / component / artifact) into a FAILURE: a run that reports
-    # PASS with the oracle skipped must go RED (review R1/B3, class `vacuous-verification`).
-    # The setup + run are DEFINED ONCE in scripts/pip_suite_gate.sh, which scripts/release.sh
-    # Phase 6 runs locally on the scrubbed tree BEFORE any push -- so this gate and the local
-    # release gate cannot drift (a new pip test surfaces locally, never first at tag time).
-    name: pythscribe pip gate
-    runs-on: ubuntu-latest
+  pip-pieces:
+    # The FULL pip-package gate, scripts/pip_suite_gate.sh, in parallel pieces: `pytest tests/pythscribe
+    # tests/assurance` plus every step that script runs before it. One runner cannot finish it inside
+    # the 6 hours a hosted job may take. Each leg runs the script's OWN preparation (compiler, isolated
+    # venv, browsers, pinned binaryen / Bun / Deno / CPythons / JVM jars), then its share, and writes a
+    # sealed record. The legs decide nothing: `pip-gate` below judges the records together.
+    # Locally the same script runs whole: bash scripts/pip_suite_gate.sh
+    name: pip gate piece
+    # Pinned, not -latest: tests/pythscribe/skip_allowlist.json lists skips by exact reason, and one
+    # names this image's C library and Python (glibc 2.39, CPython 3.14.7).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false      # one RED piece must not hide what the others find
+      matrix:
+        # The pieces of scripts/pip_shard_inputs.json (ps: tests, pa: a file alone, pg: the steps
+        # before the tests), longest first. scripts/require_ci_success.py is RED when the two differ.
+        piece: [pa01, ps01, ps02, ps03, ps04, ps05, ps06, ps07, ps08, ps09, ps10, ps11, ps12, pg01, pg02]
+    # The writer id each piece stamped its record with in its latest attempt. The verdict reads a
+    # record only if it carries that id, so one left by an earlier attempt cannot stand in for a piece
+    # that failed since.
+    outputs:
+      pa01: ${{ steps.piece.outputs.pa01 }}
+      ps01: ${{ steps.piece.outputs.ps01 }}
+      ps02: ${{ steps.piece.outputs.ps02 }}
+      ps03: ${{ steps.piece.outputs.ps03 }}
+      ps04: ${{ steps.piece.outputs.ps04 }}
+      ps05: ${{ steps.piece.outputs.ps05 }}
+      ps06: ${{ steps.piece.outputs.ps06 }}
+      ps07: ${{ steps.piece.outputs.ps07 }}
+      ps08: ${{ steps.piece.outputs.ps08 }}
+      ps09: ${{ steps.piece.outputs.ps09 }}
+      ps10: ${{ steps.piece.outputs.ps10 }}
+      ps11: ${{ steps.piece.outputs.ps11 }}
+      ps12: ${{ steps.piece.outputs.ps12 }}
+      pg01: ${{ steps.piece.outputs.pg01 }}
+      pg02: ${{ steps.piece.outputs.pg02 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0               # the whole history: tests read it, and so does the evidence gate
+          persist-credentials: false
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
           toolchain: "1.94.0"
+          components: clippy, rustfmt   # tests run both
 
       - name: Cache cargo
+        # Its own key: binaries built on the other jobs' image may need a newer C library.
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            ~/.cargo/bin/
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
+          key: ubuntu-24.04-cargo-pip-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ubuntu-24.04-cargo-pip-
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - uses: actions/setup-python@v5
+      - name: CPython 3.14.7, the very build the tests' Linux records were made with
+        # Not setup-python's: another build answers other NaN bits, and a test skips itself on a build
+        # that has no record. Pinned by checksum; the image's own python3 only fetches it.
+        run: |
+          python3 scripts/provision_oracles.py --venv "$RUNNER_TEMP/base" --only-cpython 3.14
+          echo "$RUNNER_TEMP/base/oracles/cpython-3.14/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lean
+        if: startsWith(matrix.piece, 'ps')
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          python-version: '3.14'
+          path: ~/.elan
+          key: ubuntu-24.04-elan-${{ hashFiles('verification/lean-toolchain') }}
 
-      # THE pip-package gate is defined ONCE in scripts/pip_suite_gate.sh: build compiler +
-      # cross-target crate cache (M5 offline third-party closure) + isolated-venv install of
-      # `.[gradio,test]`+build+setuptools + playwright chromium + committed-artifact byte-identity
-      # + scaffolder payload (M7) + the FULL `pytest tests/pythscribe` with the REQUIRE_ORACLE /
-      # REQUIRE_EMBED / PYTHSCRIBE_PYTHS env. scripts/release.sh Phase 6 runs the SAME script on the
-      # SCRUBBED tree before any push, so this job and the local release gate cannot drift.
-      # (v0.2.5 lesson: the pip suite lived only here, a job that had never run, so it gated nothing.)
-      # binaryen `wasm-opt` is a REQUIRED oracle of the M3 optimizer gates (F2-F6/F10 fail under
-      # REQUIRE_ORACLE without it). It is NOT installed here via apt: pip_suite_gate.sh provisions the
-      # PINNED tarball (version_123) into $VENV/binaryen itself, so every environment (local + CI) runs
-      # the SAME binaryen version and the wasm-opt lives in a per-venv dir the absent-optimizer tests can
-      # strip from PATH. An apt install (a) is a DIFFERENT, drifting version (CI's was 108 vs the pinned
-      # 123) and (b) lands in /usr/bin, unstrippable — which broke the version-sensitive M2/M3 tests.
-      # (The two original reasons apt was ever tried are both closed independently: every wasm-opt call
-      # passes `--enable-mutable-globals` via one shared argv, and the committed-artifact rebuild runs
-      # with the optimizer OFF via the `.no-wasm-opt` sentinel, so artifacts stay unoptimized + identical.)
-      - name: pip gate (pytest tests/pythscribe) — one authority, shared with release.sh Phase 6
-        env:
-          PIP_GATE_PYTHON: python
+      - name: Install Lean (tests/assurance/test_lean_lex.py compares with it)
+        if: startsWith(matrix.piece, 'ps')
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C "$RUNNER_TEMP"
+            "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the Lean toolchain verification/lean-toolchain pins (before the tests start it in parallel)
+        if: startsWith(matrix.piece, 'ps')
+        working-directory: verification
+        run: lake --version
+
+      - name: Run piece ${{ matrix.piece }}
+        id: piece
+        env:                           # what the gate script prepares; its header says what each does
           PIP_GATE_WITH_DEPS: "1"
-          PIP_GATE_VENV: ${{ github.workspace }}/.pipgate-venv
-        run: bash scripts/pip_suite_gate.sh
+          PIP_GATE_BROWSERS: chromium firefox webkit
+          PIP_GATE_VENV_ORACLE: "1"
+        run: >
+          python scripts/pip_shard_run.py --tree . --inputs scripts/pip_shard_inputs.json
+          --piece ${{ matrix.piece }} --python python --fail-on-red
+          --out "$RUNNER_TEMP/record" --scratch "$RUNNER_TEMP/scratch"
 
-      - name: Component frontend still builds from source (after the gate, so E2E used the committed bundle)
+      - name: Keep the record (the verdict reads it)
+        if: always()                   # a RED or timed-out piece too
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pip-record-${{ matrix.piece }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/record
+          if-no-files-found: error
+
+      - name: Keep the logs
+        if: always()                   # a RED or timed-out piece too
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pip-log-${{ matrix.piece }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scratch/prep.log
+            ${{ runner.temp }}/scratch/step-*.log
+            ${{ runner.temp }}/scratch/item*/pytest.log
+            ${{ runner.temp }}/scratch/collection/collect.log
+
+      - name: The checker's own controls (a missing, stale, edited or incomplete record must be RED)
+        if: matrix.piece == 'pg01'
+        run: |
+          VPY="$(dirname "$GITHUB_WORKSPACE")/.pipgate-venv-$(basename "$GITHUB_WORKSPACE")/bin/python"
+          "$VPY" -m pytest -q -p no:cacheprovider --basetemp "$RUNNER_TEMP/controls" tests/pip_shards
+
+      - name: Component frontend still builds from source (after the piece, so its tests used the committed bundle)
+        if: matrix.piece == 'pg02'
         run: |
           npm ci --prefix pythscribe/gradio/wasm_function/frontend
-          VPY="${{ github.workspace }}/.pipgate-venv/bin/python"
+          VPY="$(dirname "$GITHUB_WORKSPACE")/.pipgate-venv-$(basename "$GITHUB_WORKSPACE")/bin/python"
           cd pythscribe/gradio/wasm_function
           "$VPY" -m gradio cc build --no-generate-docs --python-path "$VPY"
+
+  pip-gate:
+    # THE verdict on the pieces. It collects the tests of this commit itself and is green only when
+    # every one of them, and every step, ran and passed in some piece of this very commit, the skips
+    # of all pieces together are exactly the listed ones, and the whole-run checks hold
+    # (scripts/pip_shard_check.py; its last line is `PIP-SHARDS: PASS ...`).
+    # It runs when a piece failed too, to name everything that is RED at once.
+    # "Re-run failed jobs" repeats only the failed pieces and this job. `newest` takes each piece's
+    # newest record, and the verdict is red unless every piece of the latest attempt succeeded and
+    # wrote the record that is read for it (LEGS below).
+    name: pythscribe pip gate
+    needs: pip-pieces
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          toolchain: "1.94.0"
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ubuntu-24.04-cargo-pip-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ubuntu-24.04-cargo-pip-
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: CPython 3.14.7, the very build the tests' Linux records were made with
+        # Not setup-python's: another build answers other NaN bits, and a test skips itself on a build
+        # that has no record. Pinned by checksum; the image's own python3 only fetches it.
+        run: |
+          python3 scripts/provision_oracles.py --venv "$RUNNER_TEMP/base" --only-cpython 3.14
+          echo "$RUNNER_TEMP/base/oracles/cpython-3.14/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare as a piece does, and cut this commit into the pieces it must have
+        env:
+          PIP_GATE_WITH_DEPS: "1"
+          PIP_GATE_BROWSERS: chromium firefox webkit
+          PIP_GATE_VENV_ORACLE: "1"
+        run: >
+          python scripts/pip_shard_run.py --tree . --inputs scripts/pip_shard_inputs.json
+          --cut-only --python python --out "$RUNNER_TEMP/cut" --scratch "$RUNNER_TEMP/scratch"
+
+      - name: Fetch the pieces' records
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: pip-record-*
+          path: ${{ runner.temp }}/artifacts
+
+      - name: Take each piece's newest record
+        run: python scripts/pip_shard_check.py newest --artifacts "$RUNNER_TEMP/artifacts" --out "$RUNNER_TEMP/records"
+
+      - name: pip gate verdict
+        env:
+          LEGS: ${{ toJSON(needs.pip-pieces) }}
+        run: >
+          python scripts/pip_shard_check.py check --tree . --records "$RUNNER_TEMP/records"
+          --cut "$RUNNER_TEMP/cut/cut.json" --collection "$RUNNER_TEMP/cut/collection.json" --legs "$LEGS"
 
   lint:
     name: Lint
@@ -202,7 +360,7 @@ jobs:
   bench:
     name: Benchmark
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -227,13 +385,16 @@ jobs:
   # --------------------------------------------------------------------
   # Node + browser test layers. Cover everything that doesn't run via
   # `cargo test`: runtime-helper unit tests, format-spec differential
-  # vs CPython, CPython semantic differential corpus, Playwright DOM
-  # and pixel parity, and the Node-side auto-routing E2E.
+  # vs CPython, Playwright DOM and pixel parity, and the Node-side
+  # auto-routing E2E. (The CPython semantic differential corpus has its own
+  # jobs: `differential-rows` and `differential-verdict`.)
   # --------------------------------------------------------------------
   node-and-e2e:
     name: Node + browser
-    runs-on: ubuntu-latest
-    needs: [test, verification]
+    # Pinned image: the Playwright version locked in tests/e2e installs no browser on a newer Ubuntu
+    # ("Playwright does not support chromium on ubuntu26.04-x64"). Move this with that lock file.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -264,32 +425,46 @@ jobs:
         with:
           # CPython differential ORACLE — pinned to the current stable CPython.
           # See docs/python-oracle-policy.md. Bump deliberately + regenerate.
-          python-version: '3.14'
+          # The exact patch release: '3.14' floats to the newest one.
+          python-version: '3.14.7'
 
+      # `pyths compile` runs wasm-opt whenever it finds one: with the pinned one
+      # the steps below test the bytes the release machine's gate tests.
+      - name: Install the other programs the tests start (wasmtime, binaryen)
+        run: bash scripts/ci_test_tools.sh
+        shell: bash
+
+      # One run shows every failure. Up to here a failing step ends the job. From
+      # here on each step is a check: it runs when the steps it takes something
+      # from succeeded, whatever other checks said. The job is red if any failed.
       - name: Build pyths binary (release)
+        id: build
         run: cargo build --release --bin pyths
 
       # --------- Node-level test layers ---------
       - name: Runtime helper unit tests (43)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test crates/pyths_runtime/js/runtime.test.js
 
       - name: decimal / fractions stdlib unit tests (27)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test runtime/src/stdlib/decimal.test.mjs runtime/src/stdlib/fractions.test.mjs
 
       - name: Numeric value-boundary guard (4-form × op matrix, #38/#460/#461/#464)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test runtime/src/numeric_boundary.test.mjs
 
       - name: Operand-type guard (binary-op TypeError matrix, E2/#466)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test runtime/src/operand_type.test.mjs
 
       - name: E3 r3 string-fidelity witnesses (__index__ authority, surrogate scan, error taxonomy, printf ints, digit bounds)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test runtime/src/str_r3_fidelity.test.mjs
 
       - name: Format-spec differential vs CPython (30)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test crates/pyths_runtime/js/format_diff_test.mjs
-
-      - name: CPython semantic differential corpus (1,307 + corpus.d arms, incl. the E7 blindspot F1–F8 probe corpus)
-        run: node tests/differential/run.mjs
 
       # E7 recurring conformance net: the ported Transcrypt autotester
       # testlets (tests/conformance/autotester/, Apache-2.0) run as a
@@ -298,7 +473,8 @@ jobs:
       # also fails until the baseline is updated in the same PR. Oracle is
       # the pinned CPython above (never Transcrypt's expected outputs).
       - name: Transcrypt-autotester conformance ratchet (47 testlets + 13 boundary rows)
-        run: python tests/conformance/autotester/run_autotester.py
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python tests/conformance/harness.py autotester
 
       # E7 message-string layer: every witness in
       # verification/message-table.json runs through the REAL pyths binary
@@ -307,18 +483,23 @@ jobs:
       # drift gate in the verification job), so a runtime message change
       # cannot leave the Lean #guards asserting an obsolete literal.
       - name: C1C3C4 message-layer shipped-binding differential (45 witnesses)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python verification/message_shipped_binding.py
 
       - name: Promise / async-JS interop suite (43, pinned expectations)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node tests/jsinterop/run.mjs
 
       - name: Library-interop behavioral suite (28 — shadcn stack + top React libs, TSX oracle vs .ps twin)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node tests/libinterop/run.mjs
 
       - name: Identifier/key sanitization suite (S1, 173 generated, 1 excluded by design)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node tests/differential/gen_identifier_cases.mjs
 
       - name: Grammar-based differential fuzzer (S2, N=300, seed 20260703)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node tests/differential/fuzz_gen.mjs
 
       # Livermore kernels (§7.1, after Axon): 24 LFK numeric loop nests,
@@ -328,6 +509,7 @@ jobs:
       # workload the WASM backend exists for. On landing day it caught
       # 3 real WASM codegen bugs incl. a silent miscompile.
       - name: Livermore kernel differential (24 x {cpython, js, wasm})
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node tests/differential/livermore/run.mjs
 
       # WASM admitted-shape net (v0.2.5 pre-M5 robustness pass): the ENTIRE
@@ -337,14 +519,23 @@ jobs:
       # ratchet against baseline.json (a new RED row fails; a fixed row fails
       # until removed; the row count is pinned so the corpus cannot shrink).
       # No skip flag exists. Runs the release binary built above.
+      # Its pip arm runs every kernel through the pythscribe package: NumPy
+      # arrays in, wasmtime underneath.
+      - name: Install what the WASM net's pip arm imports (wasmtime came with the tools above)
+        id: numpy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -m pip install "numpy>=1.26"
+
       - name: WASM admitted-shape differential net (two-sided ratchet)
-        run: python tests/differential/wasm_net/wasm_net.py
+        if: ${{ !cancelled() && steps.numpy.outcome == 'success' }}
+        run: python tests/differential/wasm_net/wasm_net.py --jobs 4
 
       # Cluster-A property-based differential (#485/#487): Hypothesis over the
       # bounds-guard / and-or-value / chained-comparison / list-comparison /
       # truthiness shapes AND generated boolean-expression trees, CPython vs the
       # RAW .wasm export (no twin). Batches per example; ~80 batches.
       - name: Cluster-A PBT (Hypothesis, CPython vs raw WASM export)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           pip install hypothesis
           python tests/differential/wasm_net/pbt_cluster_a.py
@@ -354,10 +545,14 @@ jobs:
       # pairs — see grammar/README.md). HARD gate since 2026-07-10 (P0 #2 of
       # the testing gap-closure plan): the soft-fail launch-week hedge never
       # fired, and a soft gate that never fails is not a gate.
+      - name: Install lark (the three grammar gates below)
+        id: lark
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -m pip install lark
+
       - name: Formal grammar corpus gate
-        run: |
-          pip install lark
-          python scripts/test-grammar.py
+        if: ${{ !cancelled() && steps.lark.outcome == 'success' }}
+        run: python scripts/test-grammar.py
 
       # Constrained-decoding acceptor gate (P1 #4): the grammar must be a
       # SOUND ACCEPTOR on the committed corpus — accept every gradeable
@@ -367,6 +562,7 @@ jobs:
       # guaranteed-malformed mutations. The LIVE SynCode decoder remains
       # experimental and is NOT gated; this pins the grammar-coverage floor.
       - name: Constrained-decoding acceptor gate (485/485 accept, 1584/1584 reject)
+        if: ${{ !cancelled() && steps.lark.outcome == 'success' }}
         run: python examples/constrained-decoding/acceptor_demo.py
 
       # Bidirectional differential fuzz: grammar/pyths.lark vs the AUTHORITATIVE
@@ -388,6 +584,7 @@ jobs:
       # 2000 (not the 10000 used for the headline numbers) keeps this at a few
       # minutes; the divergence classes saturate long before 2000.
       - name: Grammar differential fuzz (false-accept / false-reject gate)
+        if: ${{ !cancelled() && steps.lark.outcome == 'success' }}
         run: python scripts/grammar-fuzz.py --generate 2000 --fail-on-new
 
       # Dictionary / alias audit reports. These are token-savings REPORTS
@@ -397,15 +594,18 @@ jobs:
       # (table drift, import error) fails CI and the savings tables stay
       # inspectable in the job logs.
       - name: Dictionary / alias token audits (report; crash = failure)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           pip install tiktoken
           python examples/cloudflare-bench/bench/audit_dict.py
           python examples/cloudflare-bench/bench/audit_aliases.py
 
       - name: README/docs code blocks execute verbatim (S4)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-readme.mjs
 
       - name: Auto-routing E2E (8) — JS for DOM, WASM for compute
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node --test tests/differential/auto_route_test.mjs
 
       # Build-plugin safety: the security-scan reproducers for findings
@@ -414,14 +614,17 @@ jobs:
       # the duplicated `pyths-safe.js` and the existing refresh-shim /
       # import-rewrite suites. The e2e files drive the REAL compiler.
       - name: Build-plugin suites — vite-plugin-pyths
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: packages/vite-plugin-pyths
         run: node --test test-safe-api.mjs test-safe-parity.mjs test-e2e-outputs.mjs test-refresh-shim.js
 
       - name: Build-plugin suites — next-plugin-pyths
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: packages/next-plugin-pyths
         run: node --test test-safe-api.mjs test-safe-parity.mjs test-e2e-outputs.mjs test-rewrite-imports.mjs
 
       - name: Class components / error boundaries — real react render (A3)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: tests/differential/react_render_pkg
         run: |
           npm install
@@ -429,17 +632,23 @@ jobs:
 
       # --------- Playwright DOM + pixel parity ---------
       - name: Install Playwright
+        id: browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: tests/e2e
         run: |
           npm install
           npx playwright install --with-deps chromium
 
       - name: Compile demo fixtures
+        id: demos
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           ./target/release/pyths compile examples/cloudflare-bench/large-samples/pythscribe/dashboard_500.ps
           ./target/release/pyths compile examples/cloudflare-bench/large-samples/pythscribe/app_1000.ps
 
       - name: Generate + compile fuzz fixtures
+        id: fuzz
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: tests/e2e
         run: |
           node fuzz/generate.mjs
@@ -448,6 +657,7 @@ jobs:
           done
 
       - name: Playwright parity tests (28)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.demos.outcome == 'success' && steps.fuzz.outcome == 'success' }}
         working-directory: tests/e2e
         run: npx playwright test
         env:
@@ -462,16 +672,132 @@ jobs:
           retention-days: 14
 
   # --------------------------------------------------------------------
+  # CPython semantic differential corpus: tests/differential/cpython_corpus.json
+  # and every tests/differential/corpus.d file, each row run by CPython and by
+  # the compiled program. Row by row in one process it takes hours, so the rows
+  # are cut into slices: each leg runs four of them side by side and uploads
+  # what every row printed. `differential-verdict` then scores EVERY row of the
+  # corpus from those records with the same loop the serial run uses, and is
+  # green only if each row ran in exactly one slice of this commit.
+  #
+  # The number of legs is LEGS in tests/differential/shards.mjs: a leg refuses
+  # to run when the matrix has another length. Change both together.
+  # --------------------------------------------------------------------
+  differential-rows:
+    name: CPython differential rows
+    # Not `ubuntu-latest`, which moves: a new image is a new C maths library and
+    # another build of the oracle. (Rows that show its last digit are pinned.)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [0, 1, 2, 3]
+    # The id each leg stamped its records with in its latest attempt. The
+    # verdict reads a leg's records only if they carry that id, so records left
+    # by an earlier attempt cannot stand in for a leg that failed since.
+    outputs:
+      leg0: ${{ steps.rows.outputs.leg0 }}
+      leg1: ${{ steps.rows.outputs.leg1 }}
+      leg2: ${{ steps.rows.outputs.leg2 }}
+      leg3: ${{ steps.rows.outputs.leg3 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+
+      # Read-only, and only what the pip jobs built on this same image: a binary
+      # from a newer one may need a newer C library.
+      - name: Restore cargo cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ubuntu-24.04-cargo-pip-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ubuntu-24.04-cargo-pip-
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          # The pinned oracle, exact patch release (docs/python-oracle-policy.md).
+          python-version: '3.14.7'
+
+      - name: Build pyths binary (release)
+        run: cargo build --release --bin pyths
+
+      - name: Run this leg's rows
+        id: rows
+        env:
+          PYTHS_ORACLE_REQUIRED: '1'
+        run: node tests/differential/run.mjs --leg ${{ matrix.leg }}/${{ strategy.job-total }} --records target/differential-records
+
+      - name: Upload what every row printed
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: differential-records-${{ matrix.leg }}
+          path: target/differential-records/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  differential-verdict:
+    name: CPython differential verdict
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    needs: [differential-rows]
+    # Also when a leg is red or lost: the verdict is then red too, and names it.
+    if: ${{ !cancelled() }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          # The pinned oracle, exact patch release (docs/python-oracle-policy.md).
+          python-version: '3.14.7'
+
+      # One directory per leg: a record uploaded twice is seen twice.
+      - name: Download the records of every leg
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: differential-records-*
+          path: target/differential-records
+
+      # Coverage of the corpus, the score of every row, then the decimal port's
+      # own gate (its cases are not corpus rows, so no leg runs it). It waits
+      # for Node only: after a download that failed, wholly or in part, it
+      # scores the records that arrived and names the rows that did not.
+      - name: Score every row
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        env:
+          PYTHS_ORACLE_REQUIRED: '1'
+          LEGS: ${{ toJSON(needs.differential-rows) }}
+        run: node tests/differential/run.mjs --verdict target/differential-records --legs "$LEGS"
+
+  # --------------------------------------------------------------------
   # Fresh-install packaging test (S6). npm-packs each publishable package
   # and installs the TARBALLS into fresh temp projects (Vite hello app
-  # with a .ps component + create-pyths-app scaffold). Runs on pushes to
-  # main only — packaging drifts slowly and the job pulls from the npm
+  # with a .ps component + create-pyths-app scaffold). Not on pull
+  # requests — packaging drifts slowly and the job pulls from the npm
   # registry, so it isn't worth every PR push.
   # --------------------------------------------------------------------
   packaging:
     name: Packaging (fresh install)
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -531,6 +857,16 @@ jobs:
             ./elan-init -y --default-toolchain none
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # The spec-validate and shipped-binding steps below compare with CPython
+      # (the pinned oracle, docs/python-oracle-policy.md) and run Node.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.7'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: DictData.lean in sync with strings.rs (generated-file gate)
         run: python verification/gen-dict-data.py --check
@@ -783,10 +1119,12 @@ jobs:
           cargo test -p pyths_expand
 
           # No package NAMED kani in either graph. Match the package name
-          # exactly (`grep -x` on the first column) — a substring grep would
-          # also match a checkout path that happens to contain "kani".
+          # exactly (the first column) — a substring grep would also match a
+          # checkout path that happens to contain "kani". The graph is read
+          # first, on its own line: a failing `cargo tree` stops the step.
           for p in pyths_cli pyths_expand; do
-            if cargo tree -p "$p" --prefix none | awk '{print $1}' | sort -u | grep -qx kani; then
+            graph="$(cargo tree -p "$p" --prefix none)"
+            if grep -qE '^kani( |$)' <<< "$graph"; then
               echo "::error::kani leaked into the $p dependency graph"
               exit 1
             fi
@@ -819,17 +1157,13 @@ jobs:
       # gated: a gate nobody has watched go green is not a gate. They stay in
       # the source, runnable on demand, and closing them (a cheaper encoding of
       # the UTF-8 precondition) is tracked in KANI.md.
+      # #518 sweep17: ONE authority (scripts/kani_gate.py) owns the gated set and the verdict (rc 0 AND
+      # "VERIFICATION:- SUCCESSFUL" AND exactly one harness verified per run); its --controls plant one
+      # zones.rs bug per harness in a scratch copy and require each RED for its own assertion.
       - name: Bounded model check the zone classifier (5 gated harnesses)
-        run: |
-          for h in string_step_progress_and_in_bounds \
-                   string_step_is_total_on_a_truncated_lead_byte \
-                   clamp_changes_nothing_on_valid_utf8 \
-                   a_backslash_escape_never_closes_a_zone \
-                   utf8_char_len_agrees_with_the_encoded_length; do
-            echo "::group::$h"
-            cargo kani -p pyths_expand --harness "$h"
-            echo "::endgroup::"
-          done
+        run: python3 scripts/kani_gate.py
+      - name: Kani gate negative controls (one planted zones.rs bug per harness -> RED)
+        run: python3 scripts/kani_gate.py --controls
 
   # --------------------------------------------------------------------
   # Comparator — INDEPENDENT-KERNEL re-check (ten-proofs B2 /
@@ -903,6 +1237,16 @@ jobs:
           NANODA_BIN="$RUNNER_TEMP/nanoda_lib/target/release/nanoda_bin" \
             bash comparator/run_comparator.sh
 
+      # #518 sweep17: the paired controls -- unset LEAN4EXPORT_BIN / NANODA_BIN -> RED (no SKIP), a tampered
+      # export and a narrowed axiom footprint -> nanoda RED for its own reason, the vacuity twin GREEN.
+      - name: Comparator negative controls
+        working-directory: verification
+        run: |
+          ulimit -s unlimited || true
+          LEAN4EXPORT_BIN="$RUNNER_TEMP/lean4export/.lake/build/bin/lean4export" \
+          NANODA_BIN="$RUNNER_TEMP/nanoda_lib/target/release/nanoda_bin" \
+            python comparator/comparator_controls.py
+
   # --------------------------------------------------------------------
   # Application-scale tri-track parity (P1 #3 of the gap-closure plan).
   # The 17 vitest suites mount each clone component three ways — React
@@ -916,7 +1260,6 @@ jobs:
   clones:
     name: Clone parity (tri-track)
     runs-on: ubuntu-latest
-    needs: [test, verification]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -943,6 +1286,7 @@ jobs:
         run: cargo build --release --bin pyths
 
       - name: npm install (clones workspace)
+        id: install
         working-directory: examples/clones
         # `npm install`, not `npm ci`: npm ci reifies by wiping node_modules,
         # which on Linux follows the clones-vite / clones-next workspace symlinks
@@ -952,29 +1296,37 @@ jobs:
         # now removed — rollup ships its platform binaries as optionalDeps.)
         run: npm install --no-audit --no-fund
 
+      # As in the Node + browser job: every check below runs, also after a red one.
       - name: Tri-track DOM parity (17 vitest suites, React as oracle)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: examples/clones
         run: npm test
         env:
           PYTHS_BIN: ${{ github.workspace }}/target/release/pyths
 
       - name: Iron Rule over clone pairs (verify:psc)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: examples/clones
         run: npm run verify:psc
         env:
           PYTHS_BIN: ${{ github.workspace }}/target/release/pyths
 
       - name: Install Playwright chromium
+        id: browser
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: examples/clones
         run: npx playwright install --with-deps chromium
 
       - name: Build Vite track
+        id: vite
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         working-directory: examples/clones/vite
         run: npm run build
         env:
           PYTHS_BIN: ${{ github.workspace }}/target/release/pyths
 
       - name: Behavioral e2e — Vite track (7 clone specs)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && steps.vite.outcome == 'success' }}
         working-directory: examples/clones
         run: npx playwright test --config e2e/playwright.vite.config.ts
         env:
@@ -992,13 +1344,14 @@ jobs:
   # --------------------------------------------------------------------
   # Lighthouse (FCP/TTI/LCP) on the built Vite clone track — dashboard
   # metric 4/7. Warn-level budgets on first landing; tighten to error
-  # once a baseline is established. Push-to-main only (like packaging).
+  # once a baseline is established. Not on pull requests (like packaging).
+  # The reports go to a public page on a push to main only: lighthouserc.json
+  # names no upload, so any other run keeps them on the runner.
   # --------------------------------------------------------------------
   lighthouse:
     name: Lighthouse (Vite clones)
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, verification]
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Rust
@@ -1028,7 +1381,7 @@ jobs:
         working-directory: examples/clones
         run: |
           npm install -g @lhci/cli
-          lhci autorun
+          lhci autorun ${{ github.event_name == 'push' && '--upload.target=temporary-public-storage' || '' }}
 
   # --------------------------------------------------------------------
   # Code coverage (informational, non-gating): surfaces untested codegen
@@ -1038,13 +1391,15 @@ jobs:
   coverage:
     name: Coverage (informational)
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 180
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Rust
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
         with:
           components: llvm-tools-preview
+          targets: wasm32-unknown-unknown
       - name: Install cargo-llvm-cov
         uses: taiki-e/install-action@cargo-llvm-cov
       - name: Cache cargo
@@ -1058,8 +1413,8 @@ jobs:
       # The instrumented run executes the SAME workspace test suite as the
       # `test` job, so it has the same external prerequisites: the
       # TS-.d.ts-run interop lane (int_float_optb.rs lane 5) hard-fails if
-      # the pinned, lockfile-frozen TypeScript is missing. Without these two
-      # steps the whole Coverage job dies on that one panic.
+      # the pinned, lockfile-frozen TypeScript is missing, and so do the tests
+      # that start CPython, wasmtime or wasm-opt.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -1074,10 +1429,15 @@ jobs:
           # switch — without this step the instrumented run dies on that
           # one panic (ubuntu-latest ships 3.12, which the test correctly
           # rejects). See docs/python-oracle-policy.md.
-          python-version: '3.14'
+          python-version: '3.14.7'
+      - name: Install the other programs the tests start (wasmtime, binaryen)
+        run: bash scripts/ci_test_tools.sh
       - name: Coverage report
+        shell: bash
+        env:
+          PYTHS_ORACLE_PYTHON: python
         run: |
-          cargo llvm-cov --workspace --html --output-dir coverage-report
+          cargo llvm-cov --workspace --no-fail-fast --html --output-dir coverage-report
           cargo llvm-cov report --summary-only | tee coverage-summary.txt
           # lcov export for the change-impact coverage gate tooling
           # (scripts/coverage-gate.py). NOTE: this is cargo-test coverage;
@@ -1126,7 +1486,6 @@ jobs:
   web-parity:
     name: M7 web-parity (frontend from the base wheel)
     runs-on: ubuntu-latest
-    needs: [test]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
@@ -1143,7 +1502,7 @@ jobs:
           node-version: 22
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: '3.14.7'
 
       - name: Build the pinned compiler + stage it
         run: |

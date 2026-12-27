@@ -10,6 +10,8 @@ import urllib.request
 from contextlib import closing
 from pathlib import Path
 
+from _jit_cache import child_env  # the child environment authority (PYTHONPATH + JIT cache root)
+
 REPO = Path(__file__).resolve().parents[2]
 DEMO_DIR = REPO / "examples" / "gradio-wasm"
 
@@ -25,7 +27,10 @@ class GradioApp:
         self.app_dir = Path(app_dir)
         self.port = free_port()
         self.url = f"http://127.0.0.1:{self.port}"
-        self.env = {**os.environ, "GRADIO_SERVER_PORT": str(self.port), "PYTHONUTF8": "1", "GRADIO_ANALYTICS_ENABLED": "False", **(env or {})}
+        # review r1 S2 (the same class, found by the grep enumeration): the app child imports THIS checkout
+        # (child_env: PYTHONPATH=<repo> + an authority JIT cache root), never an editable install elsewhere
+        self.env = child_env(base=os.environ | {"GRADIO_SERVER_PORT": str(self.port), "PYTHONUTF8": "1",
+                                   "GRADIO_ANALYTICS_ENABLED": "False"}, **(env or {}))
         self.timeout = timeout
         self.proc: subprocess.Popen | None = None
         self.log = self.app_dir / "_app.log"

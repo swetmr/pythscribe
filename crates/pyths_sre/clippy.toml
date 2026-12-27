@@ -1,0 +1,28 @@
+# V-S5 (1) (spec 25-09-26-lib-regex, requirements 4.2.5): the `alloc` surface is DISALLOWED in the engine crate --
+# every growing structure is the crate's own fallible `SreVec`. The crate is `#![no_std]` with no `extern crate alloc`,
+# so these paths cannot resolve at all in the default build; the lists are the belt for the `native` build (which has
+# std) and name the exact method a mutant would reach for (control C-45: `Vec::push`).
+disallowed-types = [
+    { path = "alloc::vec::Vec", reason = "pyths_sre: use SreVec (fallible)" },
+    { path = "alloc::string::String", reason = "pyths_sre: no alloc" },
+    { path = "alloc::boxed::Box", reason = "pyths_sre: no alloc" },
+    { path = "alloc::collections::BTreeMap", reason = "pyths_sre: no alloc" },
+    { path = "alloc::collections::BTreeSet", reason = "pyths_sre: no alloc" },
+    { path = "alloc::collections::VecDeque", reason = "pyths_sre: no alloc" },
+    { path = "alloc::rc::Rc", reason = "pyths_sre: no alloc" },
+    { path = "alloc::sync::Arc", reason = "pyths_sre: no alloc" },
+]
+disallowed-methods = [
+    { path = "alloc::vec::Vec::push", reason = "pyths_sre: use SreVec::push (fallible)" },
+    { path = "alloc::vec::Vec::new", reason = "pyths_sre: use SreVec::new" },
+    { path = "alloc::vec::Vec::with_capacity", reason = "pyths_sre: use SreVec::with_capacity" },
+    { path = "alloc::boxed::Box::new", reason = "pyths_sre: no alloc" },
+    { path = "alloc::string::String::new", reason = "pyths_sre: no alloc" },
+    { path = "core::iter::Iterator::collect", reason = "pyths_sre: no alloc" },
+    # (`<impl [T]>::to_vec` / `::sort` are not nameable paths for clippy; `Vec` itself is banned above)
+    { path = "alloc::borrow::ToOwned::to_owned", reason = "pyths_sre: no alloc" },
+]
+disallowed-macros = [
+    { path = "alloc::format", reason = "pyths_sre: no alloc" },
+    { path = "alloc::vec", reason = "pyths_sre: no alloc" },
+]

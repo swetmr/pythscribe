@@ -13,7 +13,7 @@ import math
 import shutil
 
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from conftest import gate_node
@@ -82,11 +82,13 @@ def test_d3_transported_quantity_equals_python_after_json_hop(demo_artifact, dem
     xs=st.lists(st.floats(min_value=-1e100, max_value=1e100, allow_nan=False, allow_infinity=False), max_size=24),
     target=st.floats(min_value=-1e100, max_value=1e100, allow_nan=False, allow_infinity=False),
 )
+# the pinned row: the Hypothesis-drawn witness where MSVC's pow is 1 ULP off CR (Fable C7-fix r2 should-fix)
+@example(xs=[0.0] * 12 + [4.726339908522518e+99, 6.950260023638996e+99], target=1.0)
 def test_d2_pbt_sweep_compiled_equals_python(demo_artifact, demo_kernels, xs, target):
     [r] = compiled(demo_artifact, [(xs, target)])
     py = python_oracle(demo_kernels, xs, target)
     assert r["ok"], r
-    assert_bits_equal_up_to_host_libm(demo_artifact, r["bits"], py, (xs, target, r["value"], py))
+    assert_compiled_cr_and_oracle_within_libm(r["bits"], py, xs, target, (xs, target, r["value"], py))
 
 
 def artifact_imports_host_math(artifact) -> bool:
@@ -110,59 +112,110 @@ def ulp_distance(bits_a: str, b: float) -> int:
     return abs(ia - ib)
 
 
-def assert_bits_equal_up_to_host_libm(artifact, bits: str, py: float, ctx) -> None:
-    """The M0 claim, stated exactly (opus m1.5 r8/N8-1): a kernel WITHOUT host imports is bit-for-bit;
-    a kernel that imports `math.*` inherits the host libm on the compiled arm, so the compiled and
-    CPython results may differ by ONE ULP on transcendental calls (documented in pythscribe/README.md
-    and runtime/_jsmath.py) -- never more, and the tolerance is only ever granted for such a kernel."""
-    if bits == float_bits(py):
-        return
-    assert artifact_imports_host_math(artifact), ("bit mismatch on a kernel with NO host imports", ctx)
-    # a zero (either sign) or a non-finite result must match EXACTLY: those are representation
-    # divergences (the D3 class), not last-ulp rounding (r9/N9-5)
-    assert py != 0.0 and math.isfinite(py), ("zero/non-finite result differs on a host-math kernel", ctx, bits, float_bits(py))
-    assert ulp_distance(bits, py) <= 1, ("more than 1 ULP apart on a host-math kernel", ctx, bits, float_bits(py))
+def rms_gain_with(xs, t, root):
+    """The kernel transcribed with its `(acc / n) ** 0.5` site replaced by `root(acc / n)`. `acc` is a sum of
+    squares (>= +0.0, finite or +inf), where `math.sqrt` and a correctly rounded `pow(y, 0.5)` agree bit for bit
+    (IEEE `sqrt` is correctly rounded on every host), so `root=math.sqrt` IS the correctly rounded (CR) reference."""
+    acc, n = 0.0, 0
+    for x in xs:
+        acc = acc + x * x
+        n = n + 1
+    if n == 0:
+        return 1.0
+    rms = root(acc / n)
+    if rms == 0.0:
+        return 1.0
+    return t / rms
+
+
+def cpython_pow_half(y: float) -> float:
+    return y ** 0.5  # CPython's own `**`: the platform libm pow (MSVC is not correctly rounded; glibc is)
+
+
+def assert_compiled_cr_and_oracle_within_libm(bits: str, py: float, xs, t, ctx, oracle_root=cpython_pow_half) -> None:
+    """The claim since #534, stated per arm (C7-fix r3). The compiled kernel links the CR CORE-MATH pow and imports
+    NO host math, so its bits must equal the CR reference EXACTLY, on every host. The tolerance belongs to the
+    ORACLE's libm, not to the artifact: CPython's `**` is documented within ONE ULP of the CR value, so (a) the oracle
+    must be explained by the kernel with CPython's own `**` (bit-exact), and (b) that `**` may be at most 1 ULP from
+    `sqrt` at the one site where it is used. Anything more -- on either arm -- is RED."""
+    cr = rms_gain_with(xs, t, math.sqrt)
+    assert bits == float_bits(cr), ("compiled result is not the correctly rounded value", ctx, bits, float_bits(cr))
+    assert float_bits(py) == float_bits(rms_gain_with(xs, t, oracle_root)), ("the oracle is not the kernel", ctx)
+    if xs:
+        y = sum_sq_mean(xs)
+        assert ulp_distance(float_bits(math.sqrt(y)), oracle_root(y)) <= 1, (
+            "the oracle's libm pow is more than 1 ULP from the CR value", ctx, y)
+
+
+def sum_sq_mean(xs) -> float:
+    acc = 0.0
+    for x in xs:
+        acc = acc + x * x
+    return acc / len(xs)
 
 
 def test_d2_host_libm_witness_is_within_one_ulp(demo_artifact, demo_kernels, tmp_path):
-    """The Hypothesis-drawn witness (opus m1.5 r8/N8-1), pinned: V8's Math.pow(x, 0.5) vs CPython's
-    libm pow -- the DOCUMENTED host-libm caveat is a divergence of AT MOST ONE ULP. It is exactly 1
-    on some V8/libm builds (e.g. Windows) and 0 on others (e.g. the Linux CI runner, where V8 and
-    glibc's pow agree bit-for-bit), so a cross-platform gate asserts the <=1-ULP GUARANTEE, not an
-    exact 1 (an == 1 pin false-REDs wherever the two happen to agree). The wasmtime arm (host =
-    CPython's math.pow) is bit-identical to CPython (tests/pythscribe/test_runtime.py::
-    test_r2_host_math_pow_kernel_bit_identical, which carries this very input). A GROWTH past 1 ULP
-    IS a regression and goes RED here (r9/N9-7)."""
+    """The Hypothesis-drawn witness (opus m1.5 r8/N8-1), pinned. Until #534 the JS arm's `** 0.5` was V8's host
+    Math.pow, and the DOCUMENTED host-libm caveat was a divergence of AT MOST ONE ULP from CPython's libm pow. Since
+    #534 (C1-C3 + C6) the compiler splices the correctly-rounded CORE-MATH pow into the module: the artifact imports
+    NO host math (C7 B13), so the caveat is retired for this kernel and the witness is now EXACT against the
+    correctly-rounded value. `pow(y, 0.5)` and `sqrt(y)` have the same real value for finite y > 0 and IEEE `sqrt` is
+    correctly rounded on every host, so `target / math.sqrt(acc / n)` (the kernel's own float sum) IS the CR
+    reference, platform-independent. CPython's own `**` stays within one ULP of it (its platform libm pow; exactly
+    equal on glibc). A growth past that IS a regression and goes RED here (r9/N9-7)."""
     xs, t = [0.0] * 12 + [4.726339908522518e+99, 6.950260023638996e+99], 1.0
     [r] = compiled(demo_artifact, [(xs, t)])
     py = python_oracle(demo_kernels, xs, t)
-    assert r["ok"] and artifact_imports_host_math(demo_artifact)
-    assert ulp_distance(r["bits"], py) <= 1, (r["bits"], float_bits(py))  # the documented <=1-ULP guarantee; >1 = regression (RED)
-    assert_bits_equal_up_to_host_libm(demo_artifact, r["bits"], py, (xs, t))
-    # the paired RED half: the tolerance is REFUSED for a kernel that imports nothing from the host --
-    # built in tmp_path (r9/N9-2: never write into the committed artifact directory, whose manifest
-    # refuses any unlisted file and would turn the demo `unusable` inside the window)
+    acc = 0.0
+    for x in xs:
+        acc = acc + x * x
+    cr = t / math.sqrt(acc / len(xs))
+    assert r["ok"] and not artifact_imports_host_math(demo_artifact), "the demo kernel must link the CR pow, not Math.pow"
+    assert r["bits"] == float_bits(cr), (r["bits"], float_bits(cr))  # exact: the correctly-rounded value
+    assert ulp_distance(float_bits(cr), py) <= 1, (float_bits(cr), float_bits(py))  # CPython's libm pow vs CR
+    # the exact check is not vacuous: the CR reference nudged by one ULP (the old host-libm divergence) is RED
+    import struct as _struct
+
+    off = _struct.pack("<q", _struct.unpack("<q", _struct.pack("<d", cr))[0] + 1).hex()
+    assert off != r["bits"] and ulp_distance(off, cr) == 1
+    # the sweep's predicate on the pinned witness: green on the real arms (whatever this host's libm pow does)
+    assert_compiled_cr_and_oracle_within_libm(r["bits"], py, xs, t, (xs, t))
+    # a decoy that only MENTIONS the import object in a comment is not an import (r9/N9-6); built in tmp_path
+    # (r9/N9-2: never write into the committed artifact directory, whose manifest refuses any unlisted file)
     from types import SimpleNamespace
 
     d = tmp_path / "pure"
     d.mkdir()
-    (d / "__pure__.glue.js").write_text("const imports = {};\n", encoding="utf-8")
-    pure = SimpleNamespace(dir=d, function="__pure__")
-    assert not artifact_imports_host_math(pure)
-    # Feed a bit pattern GUARANTEED to differ from CPython (py nudged by exactly one ULP) rather than
-    # the real witness bits: on the Linux CI runner V8 and glibc's pow agree bit-for-bit, so r["bits"]
-    # == float_bits(py) there and assert_bits_equal_up_to_host_libm() returns early (line "if bits ==
-    # float_bits(py): return") WITHOUT reaching the "NO host imports" guard -- the control then never
-    # trips and `pytest.raises` fails "DID NOT RAISE". A deliberately-divergent input makes the control
-    # exercise the host-import guard on every platform (r9/N9-2 intent, made cross-platform).
-    import struct as _struct
-    ulp_off_bits = _struct.pack("<q", _struct.unpack("<q", _struct.pack("<d", py))[0] + 1).hex()
-    assert ulp_off_bits != float_bits(py)  # the divergence the control depends on, made unconditional
-    with pytest.raises(AssertionError, match="NO host imports"):
-        assert_bits_equal_up_to_host_libm(pure, ulp_off_bits, py, (xs, t))
-    # and a decoy that only MENTIONS the import object in a comment is not an import (r9/N9-6)
     (d / "__pure__.glue.js").write_text("// imports = { math: { pow: Math.pow } } was removed\nconst imports = {};\n", encoding="utf-8")
-    assert not artifact_imports_host_math(pure)
+    assert not artifact_imports_host_math(SimpleNamespace(dir=d, function="__pure__"))
+
+
+def _nudge(v: float, k: int) -> float:
+    import struct
+
+    return struct.unpack("<d", struct.pack("<q", struct.unpack("<q", struct.pack("<d", v))[0] + k))[0]
+
+
+def test_d2_oracle_predicate_controls_one_ulp_libm_green_two_ulp_red():
+    """Paired controls for `assert_compiled_cr_and_oracle_within_libm`, host-independent (no compiler needed): the
+    witness row with a SIMULATED oracle libm. A pow 1 ULP off CR (the documented CPython/MSVC case) is green; 2 ULP
+    off is RED on the oracle arm; a compiled result 1 or 2 ULP off CR is RED on the compiled arm (the tolerance is
+    never granted to the artifact)."""
+    xs, t = [0.0] * 12 + [4.726339908522518e+99, 6.950260023638996e+99], 1.0
+    cr = rms_gain_with(xs, t, math.sqrt)
+    for k in (-1, 0, 1):                                    # the oracle's libm within the documented 1 ULP: green
+        root = lambda y, k=k: _nudge(math.sqrt(y), k)
+        assert_compiled_cr_and_oracle_within_libm(float_bits(cr), rms_gain_with(xs, t, root), xs, t, k, root)
+    for k in (-2, 2):                                       # 2 ULP on the oracle's libm: RED
+        root = lambda y, k=k: _nudge(math.sqrt(y), k)
+        with pytest.raises(AssertionError, match="more than 1 ULP"):
+            assert_compiled_cr_and_oracle_within_libm(float_bits(cr), rms_gain_with(xs, t, root), xs, t, k, root)
+    py = rms_gain_with(xs, t, cpython_pow_half)
+    for k in (-2, -1, 1, 2):                                # the compiled arm off CR by 1 or 2 ULP: RED
+        with pytest.raises(AssertionError, match="not the correctly rounded value"):
+            assert_compiled_cr_and_oracle_within_libm(float_bits(_nudge(cr, k)), py, xs, t, k)
+    with pytest.raises(AssertionError, match="the oracle is not the kernel"):  # an oracle that is not the kernel
+        assert_compiled_cr_and_oracle_within_libm(float_bits(cr), _nudge(py, 3), xs, t, "oracle")
 
 
 D2_BATCH_INPUTS = [([0.0] * 12 + [4.726339908522518e+99 * (1 + i * 1e-3), 6.950260023638996e+99], 1.0) for i in range(20)] + [
@@ -171,20 +224,19 @@ D2_BATCH_INPUTS = [([0.0] * 12 + [4.726339908522518e+99 * (1 + i * 1e-3), 6.9502
 
 
 def test_d2_host_libm_divergence_is_rare_not_systematic(demo_artifact, demo_kernels):
-    """r9/N9-1 -- the per-example tolerance must not cost the sweep its sensitivity to a UNIFORM
-    corruption of the compiled path (a 1-ULP glue/codegen error diverges on ~100% of inputs; the
-    host-libm caveat on a rare few). Over 200 fixed inputs (20 deliberately near the witness), at most
-    5 may differ, and each by <= 1 ULP on this host-math kernel. RED for a `__f64Box(__raw) + ulp`
-    mutant (200/200 differ -- see the negative control below, which is pointed at THIS predicate)."""
+    """r9/N9-1 -- the oracle-side tolerance must not cost the sweep its sensitivity to a UNIFORM
+    corruption of the compiled path (a 1-ULP glue/codegen error diverges on ~100% of inputs; CPython's
+    libm pow on a rare few). Over 200 fixed inputs (20 deliberately near the witness) every compiled
+    result is the CR value exactly, and at most 5 differ from CPython (its platform pow, <= 1 ULP at the
+    `**` site). RED for a `__f64Box(__raw) + ulp` mutant (200/200 differ -- see the control below)."""
     res = compiled(demo_artifact, D2_BATCH_INPUTS)
     diverged = 0
     for (xs, t), r in zip(D2_BATCH_INPUTS, res):
         assert r["ok"], r
         py = python_oracle(demo_kernels, xs, t)
-        if r["bits"] != float_bits(py):
-            diverged += 1
-            assert_bits_equal_up_to_host_libm(demo_artifact, r["bits"], py, (xs, t))
-    assert diverged <= 5, f"{diverged}/{len(D2_BATCH_INPUTS)} inputs diverge: systematic, not the host-libm caveat"
+        assert_compiled_cr_and_oracle_within_libm(r["bits"], py, xs, t, (xs, t))
+        diverged += r["bits"] != float_bits(py)
+    assert diverged <= 5, f"{diverged}/{len(D2_BATCH_INPUTS)} inputs diverge: systematic, not CPython's libm pow"
 
 
 # ---------------------------------------------------------------- paired negative controls
@@ -217,8 +269,9 @@ def test_d1_negative_control_wrong_value_wasm_is_caught(tmp_path, demo_artifact,
     def mutate(d):
         glue = d / "rms_gain.glue.js"
         js = glue.read_text(encoding="utf-8")
-        assert "return __f64Box(__raw);" in js
-        glue.write_text(js.replace("return __f64Box(__raw);", "return __f64Box(__raw + 1);"), encoding="utf-8")
+        # spine M1: the wrapper converts the wasm result AFTER settleCall (`__twin ? __r : __f64Box(__r)`)
+        assert "__f64Box(__r);" in js
+        glue.write_text(js.replace("__f64Box(__r);", "__f64Box(__r + 1);"), encoding="utf-8")
 
     dst = _mutant(tmp_path, demo_artifact, mutate)
     with pytest.raises(ArtifactError, match="sha256 mismatch"):
@@ -240,7 +293,7 @@ def test_d2_negative_control_seeded_mutation_refuted_by_sweep(tmp_path, demo_art
         glue = d / "rms_gain.glue.js"
         js = glue.read_text(encoding="utf-8")
         glue.write_text(
-            js.replace("return __f64Box(__raw);", "return __f64Box(__raw === 0 ? __raw : __raw * (1 + Number.EPSILON));"),
+            js.replace("__f64Box(__r);", "__f64Box(__r === 0 ? __r : __r * (1 + Number.EPSILON));"),
             encoding="utf-8",
         )
 
@@ -259,8 +312,8 @@ def test_d2_negative_control_uniform_ulp_mutant_trips_the_batch_bound(demo_artif
     def mutate(d):
         g = d / "rms_gain.glue.js"
         js = g.read_text(encoding="utf-8")
-        assert "__f64Box(__raw)" in js
-        g.write_text(js.replace("__f64Box(__raw)", "__f64Box(__raw === 0 ? __raw : (__raw > 0 ? __raw * (1 + Number.EPSILON) : __raw * (1 - Number.EPSILON)))", 1), encoding="utf-8", newline="\n")
+        assert "__f64Box(__r)" in js
+        g.write_text(js.replace("__f64Box(__r)", "__f64Box(__r === 0 ? __r : (__r > 0 ? __r * (1 + Number.EPSILON) : __r * (1 - Number.EPSILON)))", 1), encoding="utf-8", newline="\n")
 
     dst = _mutant(tmp_path, demo_artifact, mutate)
     res = run_artifact(dst / "rms_gain.js", "rms_gain", D2_BATCH_INPUTS)
@@ -270,7 +323,7 @@ def test_d2_negative_control_uniform_ulp_mutant_trips_the_batch_bound(demo_artif
 
 
 # ------------------------------------------------- resolution marker for the compiled arm itself
-TWIN_LINE = "    let acc = __pyF(0);"  # first statement of the glue's JS twin (`__jsfb.rms_gain`)
+TWIN_LINE = "    let acc = $k0;"  # first statement of the glue's JS twin (`__jsfb.rms_gain`)
 TWIN_POISON = "    return 12345;"
 WASM_CALL = "__wasm.rms_gain("
 
@@ -298,6 +351,48 @@ def test_node_arm_resolution_marker_wasm_not_js_twin(tmp_path, demo_artifact, de
     for (xs, t), r in zip(SPOTS, res):
         assert r["ok"] and r["bits"] == float_bits(python_oracle(demo_kernels, xs, t)), (xs, t, r)
         assert r["value"] != 12345
+
+
+# USER DECISION (locked 2026-10-09): at the JS-host glue a plain JS Number for a `float` /
+# `list[float]` param IS a Python float, integer-valued included (`1.0` arrives as `1` after a JSON
+# hop). The pre-decision M2 reading -- an integer-valued Number is an int, a repr mismatch -> the JS
+# twin with int semantics -- is re-planted below; the battery and the marker must go RED on it.
+# (W1 #580 deaf4e4a0: the rule's ONE text is `__pyHostIsFloat`, the settle_call.js body the glue embeds; the
+# entry's `__gIsFloat` delegates to it)
+HOST_FLOAT = ('  return typeof x === "number" || (x != null && x.__pyfloat__ === true);',
+              '  return (typeof x === "number" && !Number.isInteger(x)) || (x != null && x.__pyfloat__ === true);')
+# (B1: the list marshal asks the calling entry's classifier for an integer-valued Number, so the
+# public entry's `__gIsFloat` is the whole host rule; the inline fast test is the exact rule.)
+
+
+def plant_int_read_of_host_number(artifact_dir):
+    glue = artifact_dir / "rms_gain.glue.js"
+    js = glue.read_text(encoding="utf-8")
+    for old, new in (HOST_FLOAT,):
+        assert js.count(old) == 1, f"glue shape changed; update the control anchor {old!r}"
+        js = js.replace(old, new)
+    glue.write_text(js, encoding="utf-8")
+
+
+def test_d1_negative_control_int_read_of_host_number_is_red(tmp_path, demo_artifact, demo_kernels):
+    """Paired control of the host-float rule: the int reading of an integer-valued Number planted
+    back into the shipped glue. The SPOT battery (whose JSON-hopped floats `1.0`, `0.0`, `10.0`
+    arrive as integer Numbers) is refuted, and the poisoned twin is what answers -- so both the D1
+    battery and the resolution marker above are RED on it."""
+    def mutate(d):
+        poison_js_twin(d)
+        plant_int_read_of_host_number(d)
+
+    dst = _mutant(tmp_path, demo_artifact, mutate)
+    res = compiled(dst / "rms_gain.js", SPOTS)
+    refuted = [
+        i for i, ((xs, t), r) in enumerate(zip(SPOTS, res))
+        if not r["ok"] or r["value"] == 12345 or r["bits"] != float_bits(python_oracle(demo_kernels, xs, t))
+    ]
+    assert refuted, "the int reading of a host Number was NOT detected (vacuous control)"
+    # every SPOT carrying an integer-valued float leaves WASM on the mutant
+    integral = [i for i, (xs, t) in enumerate(SPOTS) if any(float(v).is_integer() for v in [*xs, t])]
+    assert set(integral) <= set(refuted), (integral, refuted, res)
 
 
 def test_node_arm_resolution_marker_positive_control_twin_is_reachable(tmp_path, demo_artifact):

@@ -1,0 +1,479 @@
+{
+ "_comment": "The paired control of gate.mjs: each entry changes ONE decision of runtime/src/stdlib/decimal.js; the gate plants each in a copy of the module and requires at least one case to turn RED (a survivor is RED).",
+ "mutants": [
+  {
+   "id": "half_even_ties_up",
+   "anchor": "changed = cmpHalf === 0 && (keep === 0 || q % 2n === 0n) ? -1 : halfUp;",
+   "replacement": "changed = halfUp;",
+   "reason": "_round_half_even: a tie always rounds up"
+  },
+  {
+   "id": "half_down_is_half_up",
+   "anchor": "case ROUND_HALF_DOWN: changed = cmpHalf === 0 ? -1 : halfUp; break;",
+   "replacement": "case ROUND_HALF_DOWN: changed = halfUp; break;",
+   "reason": "_round_half_down: the exact-half test dropped"
+  },
+  {
+   "id": "05up_ignores_last_digit",
+   "anchor": "changed = keep && last !== 0n && last !== 5n ? down : -down;",
+   "replacement": "changed = -down;",
+   "reason": "_round_05up: the last kept digit ignored"
+  },
+  {
+   "id": "fix_no_overflow",
+   "anchor": "    if (expMin > Etop) {\n        const ans = __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Overflow\", t.sign);\n        __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Inexact\");\n        __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Rounded\");",
+   "replacement": "    if (false) {\n        const ans = __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Overflow\", t.sign);\n        __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Inexact\");\n        __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Rounded\");",
+   "reason": "_fix: the Etop (Overflow) check skipped"
+  },
+  {
+   "id": "fix_no_subnormal_clamp",
+   "anchor": "    if (subnormal) expMin = Etiny;\n",
+   "replacement": "",
+   "reason": "_fix: a subnormal result is not rounded at Etiny"
+  },
+  {
+   "id": "fix_carry_keeps_extra_digit",
+   "anchor": "            if (_numDigits(coeff) > ctx.prec) {",
+   "replacement": "            if (false) {",
+   "reason": "_fix: the carry 99..9 -> 100..0 keeps prec+1 digits"
+  },
+  {
+   "id": "fix_zero_not_clamped",
+   "anchor": "const newExp = exp < Etiny ? Etiny : exp > expMax ? expMax : exp;",
+   "replacement": "const newExp = exp;",
+   "reason": "_fix: a zero's exponent is not clamped"
+  },
+  {
+   "id": "fix_no_clamp_fold_down",
+   "anchor": "    if (ctx.clamp === 1 && exp > Etop) {",
+   "replacement": "    if (false) {",
+   "reason": "_fix: the clamp=1 fold-down dropped"
+  },
+  {
+   "id": "add_floor_negative_zero",
+   "anchor": "const negativezero = ctx.rounding === ROUND_FLOOR && x.sign !== y.sign ? 1 : 0;",
+   "replacement": "const negativezero = 0;",
+   "reason": "__add__: the ROUND_FLOOR negative zero dropped"
+  },
+  {
+   "id": "add_zero_sign_max",
+   "anchor": "return _fix(_decE(negativezero ? 1 : Math.min(x.sign, y.sign), 0n, exp), ctx);",
+   "replacement": "return _fix(_decE(negativezero ? 1 : Math.max(x.sign, y.sign), 0n, exp), ctx);",
+   "reason": "__add__: 0 + 0 takes the larger sign"
+  },
+  {
+   "id": "normalize_sticky_off_by_one",
+   "anchor": "        const e = tmp.exp + __pyFnCall(__pyExcHost(X.k), X, Math.min(-1, _numDigits(tmp.int) - ctx.prec - 2));\n        if (__pyFnCall(__pyExcHost(X.k), X, _numDigits(other.int)) + other.exp - X.one < e) {",
+   "replacement": "        const e = tmp.exp + __pyFnCall(__pyExcHost(X.k), X, Math.min(-1, _numDigits(tmp.int) - ctx.prec - 1));\n        if (__pyFnCall(__pyExcHost(X.k), X, _numDigits(other.int)) + other.exp - X.one < e) {",
+   "reason": "_normalize: the sticky digit one place too high"
+  },
+  {
+   "id": "mul_exponent_off_by_one",
+   "anchor": "    const rexp = _E(x.exp) + _E(y.exp);",
+   "replacement": "    const rexp = _E(x.exp) + _E(y.exp) + 1n;",
+   "reason": "__mul__: the result exponent off by one"
+  },
+  {
+   "id": "quantize_no_inexact",
+   "anchor": "        if (_cmp(r, x) !== 0) __pyFnCall(__pyExcHost(ctx.raise), ctx, \"Inexact\");\n",
+   "replacement": "",
+   "reason": "quantize: Inexact never raised"
+  },
+  {
+   "id": "quantize_no_bounds",
+   "anchor": "    if (!(__pyFnCall(__pyExcHost(ctx.Etiny), ctx) <= ye && ye <= ctx.EmaxB)) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\");\n",
+   "replacement": "",
+   "reason": "quantize: the target-exponent bounds check dropped"
+  },
+  {
+   "id": "cmp_zero_ignores_sign",
+   "anchor": "if (a.int === 0n) return b.int === 0n ? 0 : (b.sign ? 1 : -1);",
+   "replacement": "if (a.int === 0n) return b.int === 0n ? 0 : (b.sign ? -1 : 1);",
+   "reason": "_cmp: a zero against a value of the other sign"
+  },
+  {
+   "id": "str_window_minus7",
+   "anchor": "    if (t.exp <= 0 && leftdigits > -6n) dotplace = Number(leftdigits);\n    else if (!eng) dotplace = 1;",
+   "replacement": "    if (t.exp <= 0 && leftdigits > -7n) dotplace = Number(leftdigits);\n    else if (!eng) dotplace = 1;",
+   "reason": "__str__: the no-exponent window is > -7"
+  },
+  {
+   "id": "eng_zero_rule",
+   "anchor": "    else if (t.int === 0n) dotplace = Number(_pymod(leftdigits + 1n, 3n)) - 1;",
+   "replacement": "    else if (false) dotplace = Number(_pymod(leftdigits + 1n, 3n)) - 1;",
+   "reason": "__str__: an engineering zero uses the nonzero rule"
+  },
+  {
+   "id": "fix_nan_payload_not_cut",
+   "anchor": "if (t.int !== 0n && digits.length > maxLen)",
+   "replacement": "if (false)",
+   "reason": "_fix_nan: the payload is not cut"
+  },
+  {
+   "id": "truediv_no_sticky",
+   "anchor": "            if (coeff % 5n === 0n) coeff += 1n; // not exact",
+   "replacement": "            // not exact",
+   "reason": "__truediv__: the inexact sticky digit dropped"
+  },
+  {
+   "id": "truediv_no_ideal_exponent",
+   "anchor": "            while (exp < ideal && coeff % 10n === 0n) {",
+   "replacement": "            while (false) {",
+   "reason": "__truediv__: an exact quotient keeps its trailing zeros"
+  },
+  {
+   "id": "divide_no_impossible",
+   "anchor": "        if (q < _pow10(ctx.prec)) return [_dec(sign, q, 0), _dec(x.sign, r, ideal)];",
+   "replacement": "        return [_dec(sign, q, 0), _dec(x.sign, r, ideal)];",
+   "reason": "_divide: DivisionImpossible never signalled"
+  },
+  {
+   "id": "remainder_takes_quotient_sign",
+   "anchor": "return [_dec(sign, q, 0), _dec(x.sign, r, ideal)];",
+   "replacement": "return [_dec(sign, q, 0), _dec(sign, r, ideal)];",
+   "reason": "_divide: the remainder takes the quotient's sign"
+  },
+  {
+   "id": "hash_wrong_inverse",
+   "anchor": "const _H10INV = 2075258708292324556n;",
+   "replacement": "const _H10INV = 2075258708292324555n;",
+   "reason": "__hash__: a wrong inverse of 10"
+  },
+  {
+   "id": "hash_minus_one_kept",
+   "anchor": "    if (ans === -1n) ans = -2n;\n",
+   "replacement": "",
+   "reason": "__hash__: -1 is not mapped to -2"
+  },
+  {
+   "id": "format_g_precision_zero",
+   "anchor": "    if (spec.precision === 0 && (spec.type === null || \"gGn\".includes(spec.type))) spec.precision = 1;\n",
+   "replacement": "",
+   "reason": "__format__: precision 0 is not 1 for g / G / n / none"
+  },
+  {
+   "id": "format_zero_positive_exp",
+   "anchor": "    if (t.int === 0n && t.exp > 0 && \"fF%\".includes(spec.type)) {",
+   "replacement": "    if (false) {",
+   "reason": "__format__: a zero with a positive exponent is not rescaled for f / %"
+  },
+  {
+   "id": "format_group_minwidth",
+   "anchor": "            minWidth -= sep.length;\n",
+   "replacement": "",
+   "reason": "_insert_thousands_sep: the separator is not counted in the zero padding"
+  },
+  {
+   "id": "format_z_ignored",
+   "anchor": "const adjustedSign = t.int === 0n && spec.noNeg0 && t.sign ? 0 : t.sign;",
+   "replacement": "const adjustedSign = t.sign;",
+   "reason": "__format__: the z flag ignored"
+  },
+  {
+   "id": "unary_floor_zero",
+   "anchor": "if (x.int === 0n && !_isSpecial(x) && ctx.rounding !== ROUND_FLOOR) ans",
+   "replacement": "if (x.int === 0n && !_isSpecial(x)) ans",
+   "reason": "__neg__ / __pos__: ROUND_FLOOR keeps a zero's sign"
+  },
+  {
+   "id": "snan_does_not_signal",
+   "anchor": "        if (an === 2) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\", __pyExcHost(_tri)(a));\n        if (bn === 2) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\", __pyExcHost(_tri)(b));",
+   "replacement": "        if (false) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\", __pyExcHost(_tri)(a));\n        if (bn === 2) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\", __pyExcHost(_tri)(b));",
+   "reason": "_check_nans: a signaling NaN in the first operand does not signal"
+  },
+  {
+   "id": "cmp_float_rejected",
+   "anchor": "        case \"float\":\n            __pyFnCall(__pyExcHost(ctx.raise), ctx, \"FloatOperation\");\n            return [v, _fromFloatTriple(o.v)];",
+   "replacement": "        case \"float\":\n            return null;",
+   "reason": "convert_op_cmp: a float operand is NotImplemented (the #637 W1 mechanism)"
+  },
+  {
+   "id": "cmp_fraction_not_scaled",
+   "anchor": "return [{ sign: v.sign, int: v.int * o.d, exp: v.exp }, w]; // multiply_by_denominator (exact)",
+   "replacement": "return [v, w];",
+   "reason": "convert_op_cmp: a Fraction compared without multiplying by its denominator"
+  },
+  {
+   "id": "cmp_nan_ordering_quiet",
+   "anchor": "(_isNan(p[0]) === 2 || _isNan(p[1]) === 2 || !eq)",
+   "replacement": "(_isNan(p[0]) === 2 || _isNan(p[1]) === 2)",
+   "reason": "dec_richcompare: a quiet NaN under an ordering operator does not signal"
+  },
+  {
+   "id": "trap_class_last",
+   "anchor": "        if (first === null) first = _SIGNAL_CLASS[s];",
+   "replacement": "        first = _SIGNAL_CLASS[s];",
+   "reason": "dec_addstatus: the LAST trapped signal's class is raised (flags_as_exception order)"
+  },
+  {
+   "id": "trap_list_drops_conditions",
+   "anchor": "        if ((ctx.bits & _BIT[c]) !== 0 && __pyFnCall(__pyExcHost(ctx.traps.has), ctx.traps, \"InvalidOperation\")) conds.push(_COND_CLASS[c]);",
+   "replacement": "        if ((ctx.bits & _BIT[c]) !== 0 && __pyFnCall(__pyExcHost(ctx.traps.has), ctx.traps, \"InvalidOperation\")) conds.push(InvalidOperation);",
+   "reason": "flags_as_list: the specific invalid condition (DivisionUndefined, ConversionSyntax) is not listed"
+  },
+  {
+   "id": "floordiv_inf_rounded",
+   "anchor": "    return _isInf(y) ? _divide(a, b, ctx)[0] : _fix(_divide(a, b, ctx)[0], ctx);",
+   "replacement": "    return _fix(_divide(a, b, ctx)[0], ctx);",
+   "reason": "mpd_qdivint: x // Inf is rounded to the context"
+  },
+  {
+   "id": "float_ctor_nan_signed",
+   "anchor": "    if (Number.isNaN(f)) return { sign: 0, int: 0n, exp: \"n\" };",
+   "replacement": "    if (Number.isNaN(f)) return { sign: _signBit(f), int: 0n, exp: \"n\" };",
+   "reason": "PyDecType_FromFloatExact: a negative float NaN keeps its sign"
+  },
+  {
+   "id": "finish_check_never_raises",
+   "anchor": "    if ((ctx.bits & ctx.trapBits) === 0) return result;",
+   "replacement": "    return result;",
+   "reason": "dec_addstatus: the one trap test always passes (a trapped signal never raises)"
+  },
+  {
+   "id": "trapbits_signal_only",
+   "anchor": "    for (const c of _CONDS) if (__pyFnCall(__pyExcHost(traps.has), traps, _signalOf(c))) m |= _BIT[c];",
+   "replacement": "    for (const c of _CONDS) if (__pyFnCall(__pyExcHost(traps.has), traps, c)) m |= _BIT[c];",
+   "reason": "context_settraps: a trapped InvalidOperation does not trap its conditions (ConversionSyntax, DivisionUndefined, ...)"
+  },
+  {
+   "id": "fix_noop_extra_digit",
+   "anchor": "        if (len <= ctx.prec) {\n            const adj = t.exp + len - 1;",
+   "replacement": "        if (len <= ctx.prec + 1) {\n            const adj = t.exp + len - 1;",
+   "reason": "mpd_qfinalize no-op: a value of prec + 1 digits is left unrounded"
+  },
+  {
+   "id": "fix_noop_subnormal",
+   "anchor": "            if (adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || t.exp <= ctx.etopN)) return d;",
+   "replacement": "            if (adj <= ctx.Emax && (ctx.clamp === 0 || t.exp <= ctx.etopN)) return d;",
+   "reason": "mpd_qfinalize no-op: a subnormal value is left without Subnormal"
+  },
+  {
+   "id": "fix_noop_overflow",
+   "anchor": "            if (adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || t.exp <= ctx.etopN)) return d;",
+   "replacement": "            if (adj >= ctx.Emin && (ctx.clamp === 0 || t.exp <= ctx.etopN)) return d;",
+   "reason": "mpd_qfinalize no-op: a value above Emax is left without Overflow"
+  },
+  {
+   "id": "fix_noop_clamp",
+   "anchor": "            if (adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || t.exp <= ctx.etopN)) return d;",
+   "replacement": "            if (adj >= ctx.Emin && adj <= ctx.Emax) return d;",
+   "reason": "mpd_qfinalize no-op: clamp=1 with an exponent above Etop is left unclamped"
+  },
+  {
+   "id": "numdigits_small_off_by_one",
+   "anchor": "        let d = 1;\n        while (d < 16 && n >= _P10_NUM[d]) d++;",
+   "replacement": "        let d = 1;\n        while (d < 16 && n > _P10_NUM[d]) d++;",
+   "reason": "the digit count: an exact power of ten is counted one digit short"
+  },
+  {
+   "id": "numdigits_cap_15",
+   "anchor": "        while (d < 16 && n >= _P10_NUM[d]) d++;",
+   "replacement": "        while (d < 15 && n >= _P10_NUM[d]) d++;",
+   "reason": "the digit count: a 16-digit coefficient below 2**53 is counted as 15"
+  },
+  {
+   "id": "pow10_table_shift",
+   "anchor": "const _pow10 = (k) => (k < 64 ? _P10_BIG[k] : 10n ** BigInt(k));",
+   "replacement": "const _pow10 = (k) => (k < 64 ? _P10_BIG[Math.max(k - 1, 0)] : 10n ** BigInt(k));",
+   "reason": "10**k: the table is read one entry low"
+  },
+  {
+   "id": "parse_noexp_frac_off_by_one",
+   "anchor": "    if (m[4] === undefined) return { sign, int, exp: frac.length === 0 ? 0 : -frac.length };",
+   "replacement": "    if (m[4] === undefined) return { sign, int, exp: frac.length === 0 ? 0 : 1 - frac.length };",
+   "reason": "mpd_qset_string (no exponent part): the exponent is off by one"
+  },
+  {
+   "id": "richcmp_no_finish",
+   "anchor": "    _finish(ctx);\n    if (p === null) return __pyNotImplemented;",
+   "replacement": "    if (p === null) return __pyNotImplemented;",
+   "reason": "dec_richcompare: a NaN under an ordering operator never raises"
+  },
+  {
+   "id": "fast_operand_dec_sign",
+   "anchor": "    if (__pyExcHost(_isDec)(o)) return __pyExcHost(_tri)(o);\n    if (typeof o === \"number\"",
+   "replacement": "    if (__pyExcHost(_isDec)(o)) return { sign: 0, int: __pyExcHost(_tri)(o).int, exp: __pyExcHost(_tri)(o).exp };\n    if (typeof o === \"number\"",
+   "reason": "_fastOperand (convert_op): a Decimal operand loses its sign"
+  },
+  {
+   "id": "add_fast_exp_of_larger",
+   "anchor": "        p *= _pow10(dexp);\n        e = y.exp;",
+   "replacement": "        p *= _pow10(dexp);\n        e = x.exp;",
+   "reason": "_addFast: the exact sum takes the larger exponent"
+  },
+  {
+   "id": "add_fast_sign_dropped",
+   "anchor": "        return _dec(sum < 0n ? 1 : 0, mag, e);",
+   "replacement": "        return _dec(0, mag, e);",
+   "reason": "_addFast: a negative exact sum loses its sign"
+  },
+  {
+   "id": "add_fast_neg_ignored",
+   "anchor": "q = (y.sign ^ neg) ? -y.int : y.int, e;",
+   "replacement": "q = y.sign ? -y.int : y.int, e;",
+   "reason": "_addFast: a difference is computed as a sum"
+  },
+  {
+   "id": "add_fast_extra_digit",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec + 1 && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "reason": "_addFast: a sum of prec + 1 digits is not rounded"
+  },
+  {
+   "id": "add_fast_overflow",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec && adj >= ctx.Emin && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "reason": "_addFast: a sum above Emax does not overflow"
+  },
+  {
+   "id": "add_fast_subnormal",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "reason": "_addFast: a subnormal sum is not flagged"
+  },
+  {
+   "id": "add_fast_clamp",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || e <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax) {",
+   "reason": "_addFast: clamp=1 with an exponent above Etop is not clamped"
+  },
+  {
+   "id": "add_fast_cancel_kept",
+   "anchor": "    if (sum === 0n) return null;\n",
+   "replacement": "",
+   "reason": "_addFast: an exact zero sum skips the full path's signed-zero rule"
+  },
+  {
+   "id": "mul_fast_sign",
+   "anchor": "        return _dec(x.sign ^ y.sign, int, exp);",
+   "replacement": "        return _dec(x.sign, int, exp);",
+   "reason": "_mulFast: the product takes the first operand's sign"
+  },
+  {
+   "id": "mul_fast_extra_digit",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec + 1 && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "reason": "_mulFast: a product of prec + 1 digits is not rounded"
+  },
+  {
+   "id": "mul_fast_overflow",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec && adj >= ctx.Emin && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "reason": "_mulFast: a product above Emax does not overflow"
+  },
+  {
+   "id": "mul_fast_subnormal",
+   "anchor": "    if (len <= ctx.prec && adj >= ctx.Emin && adj <= ctx.Emax && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "replacement": "    if (len <= ctx.prec && adj <= ctx.Emax && (ctx.clamp === 0 || exp <= ctx.etopN)) {",
+   "reason": "_mulFast: a subnormal product is not flagged"
+  },
+  {
+   "id": "quant_fast_prec",
+   "anchor": "    if (adj > ctx.Emax || adj - y.exp + 1 > ctx.prec) return null;",
+   "replacement": "    if (adj > ctx.Emax) return null;",
+   "reason": "_quantizeFast: a result longer than prec is not refused (InvalidOperation)"
+  },
+  {
+   "id": "quant_fast_rlen",
+   "anchor": "    if (rLen > ctx.prec || rAdj > ctx.Emax || rAdj < ctx.Emin || (ctx.clamp !== 0 && r.exp > ctx.etopN)) return null;",
+   "replacement": "    if (rAdj > ctx.Emax || rAdj < ctx.Emin || (ctx.clamp !== 0 && r.exp > ctx.etopN)) return null;",
+   "reason": "_quantizeFast: a rounded-up result of prec + 1 digits is not refused"
+  },
+  {
+   "id": "quant_fast_subnormal",
+   "anchor": "    if (rLen > ctx.prec || rAdj > ctx.Emax || rAdj < ctx.Emin || (ctx.clamp !== 0 && r.exp > ctx.etopN)) return null;",
+   "replacement": "    if (rLen > ctx.prec || rAdj > ctx.Emax || (ctx.clamp !== 0 && r.exp > ctx.etopN)) return null;",
+   "reason": "_quantizeFast: a subnormal result is not flagged"
+  },
+  {
+   "id": "quant_fast_no_inexact",
+   "anchor": "        bits = (sh > xLen || r.int * _pow10(sh) !== x.int ? _BIT.Inexact : 0) | _BIT.Rounded;",
+   "replacement": "        bits = _BIT.Rounded;",
+   "reason": "_quantizeFast: Inexact never recorded"
+  },
+  {
+   "id": "exact_exp_old_guard",
+   "anchor": "    return _canon(e);\n}",
+   "replacement": "    if (e > _NARROW_B || e < -_NARROW_B || adj > _NARROW_B) throw _refuse(\"an exponent beyond +-2**51\");\n    return Number(e);\n}",
+   "reason": "the PAIRED CONTROL of M18: round 6's representation guard (every exponent beyond +-2**51 refused) reinstated"
+  },
+  {
+   "id": "exp_through_double",
+   "anchor": "const _E = (e) => (typeof e === \"bigint\" ? e : BigInt(e));",
+   "replacement": "const _E = (e) => BigInt(Number(e));",
+   "reason": "_E: the full path reads every exponent through a double (above 2**53 it is rounded)"
+  },
+  {
+   "id": "dec_wide_as_double",
+   "anchor": "    if (typeof e === \"bigint\") return e <= _NARROW_B && e >= -_NARROW_B ? Number(e) : e;",
+   "replacement": "    if (typeof e === \"bigint\") return Number(e);",
+   "reason": "_canon: a wide exponent is stored as a double (the canonical form lost)"
+  },
+  {
+   "id": "fix_keep_off_by_one",
+   "anchor": "        const keep = __pyFnCall(__pyExcHost(X.k), X, len) + exp - expMin;",
+   "replacement": "        const keep = __pyFnCall(__pyExcHost(X.k), X, len) + exp - expMin + X.one;",
+   "reason": "_fix: one digit too many kept when rounding to the context"
+  },
+  {
+   "id": "truediv_ideal_sum",
+   "anchor": "    const ideal = __pyFnCall(__pyExcHost(X.k), X, x.exp) - __pyFnCall(__pyExcHost(X.k), X, y.exp);",
+   "replacement": "    const ideal = __pyFnCall(__pyExcHost(X.k), X, x.exp) + __pyFnCall(__pyExcHost(X.k), X, y.exp);",
+   "reason": "_truediv: the ideal exponent is the sum of the exponents"
+  },
+  {
+   "id": "divide_expdiff_strict",
+   "anchor": "    if (expdiff <= ctx.precB) {",
+   "replacement": "    if (expdiff < ctx.precB) {",
+   "reason": "_divide: an adjusted-exponent difference of exactly prec is DivisionImpossible"
+  },
+  {
+   "id": "quantize_bound_wide_open",
+   "anchor": "    if (!(__pyFnCall(__pyExcHost(ctx.Etiny), ctx) <= ye && ye <= ctx.EmaxB)) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\");",
+   "replacement": "    if (!(__pyFnCall(__pyExcHost(ctx.Etiny), ctx) <= ye)) return __pyFnCall(__pyExcHost(ctx.raise), ctx, \"InvalidOperation\");",
+   "reason": "mpd_qquantize: a target exponent above Emax is admitted"
+  },
+  {
+   "id": "add_normalize_shift_short",
+   "anchor": "        tmp.int *= _pow10(Number(tmp.exp - other.exp));",
+   "replacement": "        tmp.int *= _pow10(Number(tmp.exp - other.exp) - 1);",
+   "reason": "_add (_normalize): the longer operand is aligned one digit short"
+  },
+  {
+   "id": "cmp_same_adj_max",
+   "anchor": "        const m = ae < be ? ae : be;",
+   "replacement": "        const m = ae < be ? be : ae;",
+   "reason": "_cmp: equal adjusted exponents are aligned at the larger exponent"
+  },
+  {
+   "id": "tostring_exp_sign",
+   "anchor": "    if (e !== 0n) exp = (capitals ? \"E\" : \"e\") + (e >= 0n ? \"+\" + e : \"-\" + -e);",
+   "replacement": "    if (e !== 0n) exp = (capitals ? \"E\" : \"e\") + \"+\" + e;",
+   "reason": "to-scientific-string: a negative exponent printed with '+'"
+  },
+  {
+   "id": "quant_fast_wide_shift_exact",
+   "anchor": "        bits = (sh > xLen || r.int * _pow10(sh) !== x.int ? _BIT.Inexact : 0) | _BIT.Rounded;",
+   "replacement": "        bits = (sh <= xLen && r.int * _pow10(sh) !== x.int ? _BIT.Inexact : 0) | _BIT.Rounded;",
+   "reason": "_quantizeFast: a shift beyond the operand's digits is taken as exact (Inexact lost)"
+  },
+  {
+   "id": "parse_context_path_exact",
+   "anchor": "    if (!exact) return { sign, int, exp: e }; // (the caller boxes it: `_dec` stores the canonical form)\n",
+   "replacement": "",
+   "reason": "create_decimal: the context's conversion applies the exact limits (InvalidOperation instead of the context's rounding)"
+  },
+  {
+   "id": "mul_wide_exp_short",
+   "anchor": "    const rexp = _E(x.exp) + _E(y.exp); // port: mpdecimal.c:_mpd_qmul (exp = a->exp + b->exp, exact)",
+   "replacement": "    const rexp = BigInt(Number(_E(x.exp) + _E(y.exp)));",
+   "reason": "_mul: the product's exponent is rounded through a double (observable only under a context whose limits pass 2**53: the gate's expbound set)"
+  },
+  {
+   "id": "tostring_capitals_ignored",
+   "anchor": "    if (e !== 0n) exp = (capitals ? \"E\" : \"e\") + (e >= 0n ? \"+\" + e : \"-\" + -e);",
+   "replacement": "    if (e !== 0n) exp = \"E\" + (e >= 0n ? \"+\" + e : \"-\" + -e);",
+   "reason": "_toString: the context's capitals ignored (to_sci_string / to_eng_string under capitals=0 print 'E': the gate's expbound set)"
+  }
+ ]
+}

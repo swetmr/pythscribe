@@ -617,7 +617,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_cli"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "clap",
  "libc",
@@ -642,7 +642,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_codegen_js"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "criterion",
  "insta",
@@ -655,12 +655,16 @@ dependencies = [
 
 [[package]]
 name = "pyths_codegen_wasm"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_hir",
+ "pyths_numtext",
  "pyths_parser",
  "pyths_syntax",
  "pyths_types",
+ "pyths_ucd",
+ "serde_json",
+ "syn",
  "tempfile",
  "wasm-encoder 0.225.0",
  "wasmi",
@@ -669,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_config"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "serde",
  "toml",
@@ -677,7 +681,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_diagnostic"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "ariadne",
  "pyths_syntax",
@@ -685,31 +689,34 @@ dependencies = [
 
 [[package]]
 name = "pyths_expand"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_lexer",
 ]
 
 [[package]]
 name = "pyths_hir"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
+ "pyths_numtext",
  "pyths_parser",
  "pyths_syntax",
  "pyths_types",
+ "serde_json",
 ]
 
 [[package]]
 name = "pyths_lexer"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "insta",
  "logos",
+ "pyths_ucd",
 ]
 
 [[package]]
 name = "pyths_lsp"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_diagnostic",
  "pyths_parser",
@@ -719,8 +726,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pyths_numtext"
+version = "0.2.10"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "pyths_parser"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "insta",
  "pyths_lexer",
@@ -730,7 +744,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_print"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_parser",
  "pyths_syntax",
@@ -738,7 +752,7 @@ dependencies = [
 
 [[package]]
 name = "pyths_resolve"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_parser",
  "pyths_syntax",
@@ -746,18 +760,32 @@ dependencies = [
 
 [[package]]
 name = "pyths_runtime"
-version = "0.2.9"
+version = "0.2.10"
+
+[[package]]
+name = "pyths_sre"
+version = "0.2.10"
+dependencies = [
+ "pyths_ucd",
+]
 
 [[package]]
 name = "pyths_syntax"
-version = "0.2.9"
+version = "0.2.10"
 
 [[package]]
 name = "pyths_types"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "pyths_parser",
  "pyths_syntax",
+]
+
+[[package]]
+name = "pyths_ucd"
+version = "0.2.10"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

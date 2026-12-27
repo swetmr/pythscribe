@@ -1,0 +1,32 @@
+{
+ "unit": "num",
+ "consumer": "NUM",
+ "crate": "crates/pyths_numtext",
+ "wasm_bytes": 60587,
+ "code_bytes": 42935,
+ "data_bytes": 15568,
+ "range": [
+  271824,
+  287392
+ ],
+ "need": 2224,
+ "crm_need": 2560,
+ "entries": {
+  "format": {
+   "symbol": "num_format",
+   "need": 2224,
+   "reach_code_plus_data": 48114
+  },
+  "parse_float": {
+   "symbol": "num_parse_float",
+   "need": 1664,
+   "reach_code_plus_data": 26344
+  },
+  "parse_int": {
+   "symbol": "num_parse_int",
+   "need": 32,
+   "reach_code_plus_data": 17846
+  }
+ },
+ "budget_per_routine_bytes": 65536
+}

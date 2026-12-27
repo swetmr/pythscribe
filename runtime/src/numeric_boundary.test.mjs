@@ -19,16 +19,22 @@
 //
 // Golden values: computed by CPython 3.12 (generator preserved in the
 // fix/int-boundary PR description). ONE documented model deviation: int
-// operands in a FLOAT-context op (and in true division) are pre-converted
-// to double per-operand (the Pyodide/JS representation model), so those
-// goldens are CPython's `float(a) op float(b)`. Int-context ops are
-// CPython-exact at every magnitude (arbitrary precision).
+// operands in a FLOAT-context op are pre-converted to double per-operand
+// (CPython converts the int operand of a mixed int/float op first, too), so
+// those goldens are CPython's `float(a) op float(b)`. Int-context ops are
+// CPython-exact at every magnitude (arbitrary precision), and so is int / int
+// true division since spec 15-10-26-lib-bigint-completion I4 (THE correctly
+// rounded authority; its three int/int goldens are CPython 3.14.7's
+// `a / b`, no longer `float(a) / float(b)`).
 //
 // This file FAILS on the pre-fix runtime (base 3f604460): the old
 // __isFloat classified unsafe-integer Numbers as float (#464), __intBin
 // never promoted unsafe Number operands (#460), and math.isclose/fsum/gcd
 // threw "Cannot mix BigInt" / "Cannot convert a BigInt" (#461).
 
+// A float `**` reads the correctly rounded `pow` from the link table; a compiled program links it by importing its
+// module first (crm_link.js), so the matrix does the same.
+import "./crm/pow.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -126,7 +132,7 @@ const MATRIX = [
     ["int-unsafeNum", "mul", "int-big", "81129638414606708717386769367040", "bigint"],
     ["int-unsafeNum", "floordiv", "int-big", "0", "num-int"],
     ["int-unsafeNum", "mod", "int-big", "9007199254740992", "bigint"],
-    ["int-unsafeNum", "truediv", "int-big", "0.9999999999999996", "num-float"],
+    ["int-unsafeNum", "truediv", "int-big", "0.9999999999999997", "num-float"],
     ["int-unsafeNum", "add", "float-native", "9007199254740994.0", "boxed-float"],
     ["int-unsafeNum", "sub", "float-native", "9007199254740990.0", "boxed-float"],
     ["int-unsafeNum", "mul", "float-native", "2.251799813685248e+16", "boxed-float"],
@@ -144,7 +150,7 @@ const MATRIX = [
     ["int-big", "mul", "int-small", "27021597764222979", "bigint"],
     ["int-big", "floordiv", "int-small", "3002399751580331", "num-int"],
     ["int-big", "mod", "int-small", "0", "num-int"],
-    ["int-big", "truediv", "int-small", "3002399751580330.5", "num-float"],
+    ["int-big", "truediv", "int-small", "3002399751580331.0", "boxed-float"],
     ["int-big", "add", "int-unsafeNum", "18014398509481985", "bigint"],
     ["int-big", "sub", "int-unsafeNum", "1", "num-int"],
     ["int-big", "mul", "int-unsafeNum", "81129638414606690702988259885056", "bigint"],
@@ -156,7 +162,7 @@ const MATRIX = [
     ["int-big", "mul", "int-big", "81129638414606717724586024108035", "bigint"],
     ["int-big", "floordiv", "int-big", "0", "num-int"],
     ["int-big", "mod", "int-big", "9007199254740993", "bigint"],
-    ["int-big", "truediv", "int-big", "0.9999999999999996", "num-float"],
+    ["int-big", "truediv", "int-big", "0.9999999999999998", "num-float"],
     ["int-big", "add", "float-native", "9007199254740994.0", "boxed-float"],
     ["int-big", "sub", "float-native", "9007199254740990.0", "boxed-float"],
     ["int-big", "mul", "float-native", "2.251799813685248e+16", "boxed-float"],

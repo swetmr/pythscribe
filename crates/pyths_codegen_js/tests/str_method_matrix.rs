@@ -276,7 +276,11 @@ fn test_str_method_matrix_paths_match_cpython() {
             _ => None, // Rename/Inline rows have no runtime twin to route to
         };
         if let Some(h) = helper {
-            if !module_js.contains(&format!("{h}(")) {
+            // Spec 29-09-26-lib-js-branded-repr R3: a canonical call routes
+            // through the twin's check-once fast entry `{h}$k(` — one guard +
+            // the twin's OWN per-kind implementation — so a false-world
+            // mutation of that implementation still reaches the program.
+            if !module_js.contains(&format!("{h}(")) && !module_js.contains(&format!("{h}$")) {
                 unrouted.push((e.name, h));
             }
         }
@@ -325,6 +329,8 @@ fn test_str_method_matrix_paths_match_cpython() {
         .arg("utf8")
         .arg(&py_path)
         .env("PYTHONIOENCODING", "utf-8")
+        // #490s r5: the same oracle hash-seed pin as tests/differential/oracle_python.{mjs,py}
+        .env("PYTHONHASHSEED", "0")
         .output()
         .expect("oracle python runnable");
     assert!(

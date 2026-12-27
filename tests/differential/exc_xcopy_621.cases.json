@@ -1,0 +1,1064 @@
+[
+ {
+  "shape": "single",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "single",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "va",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "AttributeError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "AttributeError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "va",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "AttributeError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "AttributeError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "av",
+  "specs": [
+   [
+    "M",
+    [
+     "AttributeError",
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "AttributeError",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "av",
+  "specs": [
+   [
+    "M",
+    [
+     "AttributeError",
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "AttributeError",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "vk",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "KeyError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "KeyError",
+    "LookupError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "vk",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "KeyError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "KeyError",
+    "LookupError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "diamond",
+  "specs": [
+   [
+    "L",
+    [
+     "ValueError"
+    ]
+   ],
+   [
+    "R",
+    [
+     "AttributeError",
+     "ValueError"
+    ]
+   ],
+   [
+    "M",
+    [
+     "L",
+     "R"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "L",
+    "R",
+    "AttributeError",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "diamond",
+  "specs": [
+   [
+    "L",
+    [
+     "ValueError"
+    ]
+   ],
+   [
+    "R",
+    [
+     "AttributeError",
+     "ValueError"
+    ]
+   ],
+   [
+    "M",
+    [
+     "L",
+     "R"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "L",
+    "R",
+    "AttributeError",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "sub",
+  "specs": [
+   [
+    "M0",
+    [
+     "ValueError",
+     "AttributeError"
+    ]
+   ],
+   [
+    "M",
+    [
+     "M0"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "M0",
+    "ValueError",
+    "AttributeError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "sub",
+  "specs": [
+   [
+    "M0",
+    [
+     "ValueError",
+     "AttributeError"
+    ]
+   ],
+   [
+    "M",
+    [
+     "M0"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": true,
+   "hasattr": false,
+   "except_AttributeError_first": "AttributeError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "M0",
+    "ValueError",
+    "AttributeError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "ki",
+  "specs": [
+   [
+    "M",
+    [
+     "KeyboardInterrupt"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "other",
+   "except_ValueError_first": "other",
+   "except_exception": false,
+   "isinstance": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "issubclass": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "KeyboardInterrupt",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "ki",
+  "specs": [
+   [
+    "M",
+    [
+     "KeyboardInterrupt"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "other",
+   "except_ValueError_first": "other",
+   "except_exception": false,
+   "isinstance": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "issubclass": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "KeyboardInterrupt",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "vki",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "KeyboardInterrupt"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "Exception",
+    "KeyboardInterrupt",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "vki",
+  "specs": [
+   [
+    "M",
+    [
+     "ValueError",
+     "KeyboardInterrupt"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "ValueError",
+    "Exception",
+    "KeyboardInterrupt",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "kiv",
+  "specs": [
+   [
+    "M",
+    [
+     "KeyboardInterrupt",
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "none",
+  "spoof": null,
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "KeyboardInterrupt",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ },
+ {
+  "shape": "kiv",
+  "specs": [
+   [
+    "M",
+    [
+     "KeyboardInterrupt",
+     "ValueError"
+    ]
+   ]
+  ],
+  "raised": "M",
+  "meta": "spoof",
+  "spoof": "AttributeError",
+  "probes": [
+   "ValueError",
+   "AttributeError",
+   "KeyError",
+   "LookupError",
+   "Exception",
+   "BaseException",
+   "TypeError"
+  ],
+  "expect": {
+   "getattr_dflt": "raise:same",
+   "hasattr": "raise:same",
+   "except_AttributeError_first": "ValueError",
+   "except_ValueError_first": "ValueError",
+   "except_exception": true,
+   "isinstance": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "issubclass": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "mro_names": [
+    "M",
+    "KeyboardInterrupt",
+    "ValueError",
+    "Exception",
+    "BaseException",
+    "object"
+   ]
+  }
+ }
+]

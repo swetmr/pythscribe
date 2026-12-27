@@ -1,0 +1,112 @@
+[
+ {
+  "id": "nf568_neg_negzero_binding",
+  "_setup": "z = -0.0",
+  "expr": "-z"
+ },
+ {
+  "id": "nf568_double_neg_binding",
+  "_setup": "m = -0.0\nm2 = -m",
+  "expr": "(m2, -m2)"
+ },
+ {
+  "id": "nf568_neg_intvalued_binding",
+  "_setup": "w = -2.0",
+  "expr": "-w"
+ },
+ {
+  "id": "nf568_pos_then_neg",
+  "_setup": "w = -2.0\np = +w",
+  "expr": "(p, -p)"
+ },
+ {
+  "id": "nf568_neg_neg_literal_binding",
+  "_setup": "x4 = -(-2.0)",
+  "expr": "-x4"
+ },
+ {
+  "id": "nf568_alias_of_neg_binding",
+  "_setup": "x7 = -2.0\nx7b = x7",
+  "expr": "-x7b"
+ },
+ {
+  "id": "nf568_neg_in_list_and_mul",
+  "_setup": "x7 = -2.0",
+  "expr": "[-x7, -x7 * 1]"
+ },
+ {
+  "id": "nf568_neg_str_fstring",
+  "_setup": "x7 = -2.0",
+  "expr": "(str(-x7), f'{-x7}')"
+ },
+ {
+  "id": "nf568_neg_truthiness",
+  "_setup": "z = -0.0",
+  "expr": "'yes' if -z else 'no'"
+ },
+ {
+  "id": "nf568_function_local",
+  "_setup": "def g():\n    z = -0.0\n    return -z",
+  "expr": "g()"
+ },
+ {
+  "id": "nf568_aug_add_float",
+  "_setup": "t = 0\nt += 2.0",
+  "expr": "(t, -t)"
+ },
+ {
+  "id": "nf568_aug_truediv",
+  "_setup": "x = 2\nx /= 1",
+  "expr": "(x, -x)"
+ },
+ {
+  "id": "nf568_aug_truthiness",
+  "_setup": "t = 0\nt += 0.0",
+  "expr": "('yes' if t else 'no', -t)"
+ },
+ {
+  "id": "nf568_aug_unknown_rhs",
+  "_setup": "def h(v):\n    t = 0\n    t += v\n    return -t",
+  "expr": "h(2.0)"
+ },
+ {
+  "id": "nf568_aug_float_accum",
+  "_setup": "def k():\n    s = 0\n    s += 0.5\n    s += 0.5\n    return -s",
+  "expr": "k()"
+ },
+ {
+  "id": "nf568_ctrl_int_aug_stays_int",
+  "_setup": "n = 0\nn += 1",
+  "expr": "(n, -n)"
+ },
+ {
+  "id": "nf568_ctrl_int_floordiv_stays_int",
+  "_setup": "n = 5\nn //= 2",
+  "expr": "(n, -n)"
+ },
+ {
+  "id": "nf568_ctrl_list_aug_keeps_list",
+  "_setup": "lst = [1]\nlst += (2,)",
+  "expr": "(lst, len(lst))"
+ },
+ {
+  "id": "nf568_ctrl_neg_int_binding",
+  "_setup": "q = -2",
+  "expr": "(q, -q)"
+ },
+ {
+  "id": "nf568_rev_cond_aug_false_path",
+  "_setup": "def g2(c):\n    t = 0\n    if c:\n        t += 1.5\n    return (t, -t)",
+  "expr": "g2(False)"
+ },
+ {
+  "id": "nf568_rev_zero_trip_aug",
+  "_setup": "def tot(n):\n    total = 0\n    for i in range(n):\n        total += 0.5\n    return (total, -total)",
+  "expr": "tot(0)"
+ },
+ {
+  "id": "nf568_rev_zero_trip_aug_module",
+  "_setup": "total = 0\nfor i in range(0):\n    total += 0.5",
+  "expr": "(total, -total)"
+ }
+]

@@ -37,7 +37,8 @@ fn compile_wasm(source: &str) -> Vec<u8> {
         "#358: has_ovf must be set for a non-empty module"
     );
     wasmparser::validate(&output.wasm).expect("WASM validation failed");
-    output.wasm
+    // #534: the module a host instantiates is the FINAL (spliced) one
+    pyths_codegen_wasm::crm::finalize(&output.wasm).expect("splice")
 }
 
 /// Instantiate `wasm`, call the `(i64, i64) -> i64` export `name`, and
@@ -89,6 +90,34 @@ fn call1(wasm: &[u8], name: &str, a: i64) -> (i64, i32) {
 fn define_math_pow(linker: &mut Linker<()>, store: &mut Store<()>) {
     let host = wasmi::Func::wrap(&mut *store, move |a: f64, b: f64| -> f64 { a.powf(b) });
     linker.define("math", "pow", host).expect("define math.pow");
+}
+
+/// `(ovf, err_code)` of `name(a, b)`: #493a M3 moves the negative shift count from channel O
+/// to channel E (ValueError, code 1) in a non-frozen function.
+fn call2_status(wasm: &[u8], name: &str, a: i64, b: i64) -> (i32, i32) {
+    let engine = Engine::default();
+    let module = Module::new(&engine, wasm).expect("load module");
+    let mut store = Store::new(&engine, ());
+    let mut linker = <Linker<()>>::new(&engine);
+    define_math_pow(&mut linker, &mut store);
+    let instance = linker
+        .instantiate(&mut store, &module)
+        .expect("instantiate")
+        .start(&mut store)
+        .expect("start");
+    let func = instance
+        .get_typed_func::<(i64, i64), i64>(&store, name)
+        .expect("get func");
+    func.call(&mut store, (a, b)).expect("call");
+    let err = match instance
+        .get_global(&mut store, "__err_code")
+        .expect("a shift brings up the error channel")
+        .get(&mut store)
+    {
+        Val::I32(v) => v,
+        other => panic!("{other:?}"),
+    };
+    (read_ovf(&instance, &mut store), err)
 }
 
 fn read_ovf(instance: &wasmi::Instance, store: &mut Store<()>) -> i32 {
@@ -205,12 +234,15 @@ fn shl_past_i64_flags() {
 }
 
 #[test]
-fn shl_negative_count_flags() {
+fn shl_negative_count_raises_value_error() {
     let wasm = compile_wasm("def f(a: int, b: int) -> int:\n    return a << b\n");
-    // Python raises ValueError on a negative shift; the exact JS twin
-    // reproduces that, so the WASM path flags.
-    let (_r, ovf) = call2(&wasm, "f", 1, -1);
-    assert_eq!(ovf, 1, "negative shift count must flag");
+    // Python raises ValueError on a negative shift: #493a M3 raises it through channel E
+    // (code 1), never the `__ovf` flag.
+    assert_eq!(
+        call2_status(&wasm, "f", 1, -1),
+        (0, pyths_hir::GenRaise::NegativeShift.code()), // #565: the generated `negative_shift` raise
+        "negative shift count raises ValueError"
+    );
 }
 
 // ===========================================================================
@@ -234,10 +266,13 @@ fn shr_normal_and_saturating_are_exact() {
 }
 
 #[test]
-fn shr_negative_count_flags() {
+fn shr_negative_count_raises_value_error() {
     let wasm = compile_wasm("def f(a: int, b: int) -> int:\n    return a >> b\n");
-    let (_r, ovf) = call2(&wasm, "f", 8, -1);
-    assert_eq!(ovf, 1, "negative shift count must flag");
+    assert_eq!(
+        call2_status(&wasm, "f", 8, -1),
+        (0, pyths_hir::GenRaise::NegativeShift.code()), // #565: the generated `negative_shift` raise
+        "negative shift count raises ValueError"
+    );
 }
 
 // ===========================================================================

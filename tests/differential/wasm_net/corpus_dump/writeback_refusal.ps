@@ -1,0 +1,16 @@
+def grow(xs: list[int], n: int) -> int:
+    for i in range(n):
+        xs.append(i)
+    return len(xs)
+
+def shrink(xs: list[int]) -> int:
+    xs.pop()
+    return len(xs)
+
+def wipe(xs: list[int]) -> int:
+    xs.clear()
+    return len(xs)
+
+def extend2(xs: list[int], ys: list[int]) -> int:
+    xs.extend(ys)
+    return len(xs)

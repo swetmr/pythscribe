@@ -1,0 +1,32 @@
+import math
+
+def f_pow(x: float, y: float) -> float:
+    return x ** y
+
+def b_pow(x: float, y: float) -> float:
+    return pow(x, y)
+
+def m_pow(x: float, y: float) -> float:
+    return math.pow(x, y)
+
+def fi_pow(x: float, k: int) -> float:
+    return x ** k
+
+def i_pow(a: int, k: int) -> int:
+    return a ** k
+
+def try_pow(x: float, y: float) -> float:
+    try:
+        v = x ** y
+    except OverflowError:
+        v = -3.0
+    return v
+
+def try_mpow(x: float, y: float) -> float:
+    try:
+        v = math.pow(x, y)
+    except ValueError:
+        v = -2.0
+    except OverflowError:
+        v = -3.0
+    return v

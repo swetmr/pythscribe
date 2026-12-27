@@ -1,0 +1,5 @@
+{
+ "_source": "git main (51df46eb): index.js imports { n as fe, r as pe, t as me } -- call/instantiate/LAYOUT_VERSION",
+ "call": "n",
+ "instantiate": "r"
+}

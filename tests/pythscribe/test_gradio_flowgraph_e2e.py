@@ -85,7 +85,7 @@ def _app_env(port: int) -> dict[str, str]:
     # win); a Windows-style PYTHONPATH (Python cannot parse POSIX drive paths).
     wt = str(REPO).replace("\\", "/")
     be = str(BACKEND).replace("\\", "/")
-    env = {**os.environ, "PYTHONPATH": f"{wt};{be}", "PYTHONUTF8": "1",
+    env = os.environ | {"PYTHONPATH": f"{wt};{be}", "PYTHONUTF8": "1",
            "GRADIO_SERVER_PORT": str(port), "GRADIO_ANALYTICS_ENABLED": "False",
            # compile-on-first-call ON for the demo (the suite's autouse fixture sets NO_JIT=1 in the
            # pytest process; the demo needs a real gain.wasm to serve, so force JIT on here).

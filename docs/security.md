@@ -195,7 +195,7 @@ These are areas where the current security posture is **acknowledged** rather th
 | External security audit | Not done | This document is the prep packet; see §8 for the internal review |
 | Published-package contents | Curated via each package's `files` allow-list; `SHASUMS256.txt` emitted at build | Low |
 | DoS limits on input size | **Nesting depth guarded** (parser/codegen error cleanly past ~1000 levels; WASM over-deep subscripts route to JS — no more stack-overflow crash). Raw file *size* still unbounded | Low — `pyths compile` of a multi-GB `.ps` file will OOM |
-| Sandboxed runtime helper review (DOM helpers re: trusted-types CSP) | Not done | Low — adding trusted-types support is on the roadmap |
+| Sandboxed runtime helper review (DOM helpers re: trusted-types CSP) | Not done | Low — trusted-types support is not provided |
 | **Generated-output ownership markers are forgeable by design** | **Documented trust model** (see §9): the `@generated` text header and the `pythscribe.generated` WASM custom section are **accident prevention** — they stop the compiler from clobbering a hand-written or foreign file. They are **not** a security boundary against a malicious process that can already write the build directory (such a process can forge the marker — or write the destination directly). That adversary belongs to filesystem permissions / the OS trust boundary, not to any marker scheme | Accepted — out of scope by trust model (§1) |
 | Windows: no `O_NOFOLLOW` | The fd-verified writer opens no-follow on unix only; Windows relies on the pre-open `symlink_metadata` + the on-fd ownership/identity proof. Symlink creation on Windows is privilege-gated (admin / developer mode) | Low — documented platform residual |
 | Case-insensitive destination aliasing outside Windows/macOS defaults | Alias preflight case-folds on Windows and macOS; a case-insensitive mount on Linux (or case-sensitive APFS) is not modeled — the per-destination exclusive-create/fd checks still fail closed on the real collision, only later in the write sequence | Low — documented platform residual |
@@ -235,11 +235,11 @@ Before the public release, the compiler + distribution underwent two independent
 ### Clean bill (verified during the review)
 - The core string escapers (`escape_js_string`, `escape_template_literal`, f-strings) are correct — the injection findings were all ad-hoc sites that bypassed them (now routed through `js_string_literal`).
 - **Zero `unsafe` Rust** in the entire compiler.
-- **No ReDoS** — hand-written lexer, no regex crate; the one quadratic JS-side scan (`rewritePsImports`) was anchored (#425).
+- **No ReDoS** — hand-written lexer, no regex crate; the one quadratic JS-side scan (`rewritePsImports`) was anchored (#425), and the plugins no longer scan compiled JavaScript at all: dependency rewrites edit only the spans the compiler records with `--emit-deps`, and only in the exact text the record names by SHA-256 (#444).
 - **No install-time execution** — no `postinstall`/`preinstall`/`prepare` in any published package.
 - The `.psc` expander has no billion-laughs (fixed finite tier sequence, no fixpoint rescan).
 
-### Deferred (documented, non-blocking; `pythscribe-v3.x-target`)
+### Not addressed (documented, non-blocking)
 `nonlocal`-no-binding check (needs resolver wired into `check`); BigInt-lexing of `>i128` literals (bounded diagnostic shipped instead); inline set-op canonicalization on interop `Set`s (common ops identical); plugins passing `--sourcemap` unconditionally in build mode; compiler-side import-specifier rewrite; deno scaffold `--allow-read` tightening; `except Exception` unconditional-catch masking (documented in `known-limitations.md`); early-bound loop-var closure capture (deviation D4).
 
 ---

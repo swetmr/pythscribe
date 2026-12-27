@@ -34,8 +34,10 @@ shim (`pythscribe/ffi/list_buffer.mjs`), vendored byte-identically into the comp
 Trust boundary (same discipline as the Gradio adapter): everything the component publishes is
 CLIENT data. The server keeps, per dispatch nonce, the arguments it dispatched and the
 Python-call counter at dispatch time; `result_of` uses only those (never the client's copy) for
-the fallback re-run and for the `python_calls` marker. The float is carried as its IEEE-754 bit
-pattern (`bits`) and reconstructed here, so -0.0/inf/nan survive the JSON hop.
+the fallback re-run and for the `python_calls` marker. The value is carried as a typed wire for the
+kernel's DECLARED return (`pythscribe.gradio._encode_return`; a float as its IEEE-754 bit pattern, an
+int as a signed hex string) and rebuilt here, so -0.0/inf/nan, `True` and ints past 2**53 survive the JSON
+hop exactly.
 """
 from __future__ import annotations
 
@@ -50,16 +52,23 @@ from typing import Any, Callable
 from ..decorators import WasmBinding, binding_of
 # ONE authority: the framework-neutral dispatch/nonce/marker helpers live in pythscribe.gradio
 # (gradio-free at import; the framework is lazy). Reusing them avoids a divergent second copy.
-# `_require_scalar_float_return` is the SHARED M0 return-type-admission gate (#495) both adapters
-# call, so the "@wasm kernels must return float in M0" contract lives in ONE place.
+# `_require_crossable_return` is the SHARED crossed-return-type authority (#495, widened by E1) both
+# adapters call, `_browser_value` / `_fallback_value` the ONE typed-wire reader, and `_settle` the ONE
+# decoder of every result handed to the app (E1 r2 / B1: each result is settled before `_finalize` stores it),
+# so the return contract lives in ONE place.
 from ..gradio import (
-    _check_crossable,
+    _browser_value,
+    _tab_args,
+    _check_arg_types,
+    _display_repr,
+    _fallback_value,
     _mark_completed,
     _next_nonce,
     _python_result,
     _recall,
     _remember,
-    _require_scalar_float_return,
+    _require_crossable_return,
+    _settle,
     float_from_bits,
     is_completed,
 )
@@ -171,12 +180,13 @@ def _wasm_b64(fn: Callable[..., Any]) -> tuple[str | None, int, str | None]:
     """(base64 of the artifact `.wasm`, its size, reason-refused). None when there is no usable
     artifact or the `.wasm` exceeds MAX_WASM_BYTES (browser path refused -> Python fallback)."""
     b = binding_of(fn)
-    if b.artifact is None:
-        return None, 0, "no usable artifact"
-    size = b.artifact.wasm.stat().st_size
+    art = b.lowered_artifact()  # G-A1: the ONE gate of a lane that runs the lowered bytes
+    if art is None:
+        return None, 0, ("no usable artifact" if b.artifact is None else b.lowered_status())
+    size = art.wasm.stat().st_size
     if size > MAX_WASM_BYTES:
         return None, size, f".wasm is {size} B, above the in-args cap of {MAX_WASM_BYTES} B"
-    return base64.b64encode(b.artifact.wasm.read_bytes()).decode("ascii"), size, None
+    return base64.b64encode(art.wasm.read_bytes()).decode("ascii"), size, None
 
 
 def _callback_wasm_b64(spec: "CallbackSpec") -> str:
@@ -201,7 +211,7 @@ def _callback_wasm_b64(spec: "CallbackSpec") -> str:
     if len(data) > MAX_WASM_BYTES:
         raise RuntimeError(
             f"slider_compute({spec.fn!r}): .wasm is {len(data)} B, above the in-args cap of "
-            f"{MAX_WASM_BYTES} B -- a synchronous client callback has no server fallback (spec §6)"
+            f"{MAX_WASM_BYTES} B -- a synchronous client callback has no server fallback"
         )
     return base64.b64encode(data).decode("ascii")
 
@@ -299,20 +309,20 @@ def dispatch(fn: Callable[..., Any], *args: Any) -> dict[str, Any]:
     Args are checked against the SAME crossable grammar as the Gradio adapter."""
     b: WasmBinding = binding_of(fn)
     b.ensure_compiled()  # compile-on-first-call: no explicit build step needed to get a browser bundle (graceful: never raises)
-    # M0 admits exactly ONE crossed return type (float). The one-authority gate (#495, review B3):
-    # `_python_result` refuses non-float on the fallback path, so refusing HERE too — at the one
-    # boundary BOTH paths share, and the SAME helper the Gradio adapter uses — keeps the contract
-    # path-independent (a `-> int`/`-> None` kernel must not silently yield a float / nan on the
-    # browser path while the fallback raises TypeError).
-    params, ret = _require_scalar_float_return(b)
-    _check_crossable(list(args))
+    # The one-authority crossed-return gate (#495, review B3; widened by E1): refusing HERE -- at the
+    # one boundary BOTH paths share, and the SAME helper the Gradio adapter uses -- keeps the contract
+    # path-independent (a return the adapters cannot carry exactly is refused on the browser path and
+    # the fallback alike, never decoded as a float / nan on one of them).
+    params, ret = _require_crossable_return(b)
+    _check_arg_types(list(args))
+    wires, arg_refused = _tab_args(params, args)  # E1 r3: the ONE typed argument wire (shared with Gradio)
     nonce = _next_nonce()
     calls_before, server_before = b.counts()  # one snapshot
     _remember(nonce, b.name, calls_before, tuple(args), server_before)
-    wasm_b64, wasm_bytes, refused = _wasm_b64(fn)
+    wasm_b64, wasm_bytes, refused = _wasm_b64(fn) if wires is not None else (None, 0, arg_refused)
     payload: dict[str, Any] = {
         "fn": b.name,
-        "args": list(args),
+        "args": wires,  # typed wires, decoded in the iframe by the shim's `decodeArgs`; None -> fallback
         "param_types": params,
         "return_type": ret,
         "wasm_b64": wasm_b64,
@@ -359,37 +369,40 @@ def result_of(
         return cached  # idempotent: this dispatch was already finalized (B5 / SF5)
     known = _recall(nonce, b.name)
     if known is None:
-        return {
+        return _settle(_require_crossable_return(b)[1], {
             "value": None, "bits": None, "path": "unknown", "python_calls": None, "server_calls": None,
             "error": "unknown dispatch nonce for this function (stale client state); re-run",
-        }
+        })
     calls_before, args, server_before = known
     calls_now, server_now = b.counts()  # one snapshot at result time
     server_calls = server_now - server_before
     result = value.get("result")
     if isinstance(result, dict) and result.get("path") == "python-fallback":
-        _mark_completed(nonce)
-        return _finalize(nonce, b.name, {**result, "server_calls": server_calls})  # produced server-side by dispatch()
-    if isinstance(result, dict) and result.get("path") == "browser-wasm":
-        v = float_from_bits(result.get("bits"))
-        if v is None:  # malformed browser result -> Python fallback, never a silent null
+        r = _fallback_value(b, result)  # produced server-side by dispatch(); `value` rebuilt from `wire`
+        if r is None:  # a malformed echo -> re-run the fallback on the DISPATCHED args, never a silent null
             r = _python_result(fn, args, calls_before)
-            r["browser_error"] = "malformed browser result (no valid bits)"
+            r["browser_error"] = "malformed python-fallback echo (no valid wire)"
+        _mark_completed(nonce)
+        return _finalize(nonce, b.name, _settle(_require_crossable_return(b)[1], {**r, "server_calls": server_calls}))
+    if isinstance(result, dict) and result.get("path") == "browser-wasm":
+        fields = _browser_value(b, result)  # the ONE typed-wire reader, for the SERVER's declared type
+        if fields is None:  # malformed browser result -> Python fallback, never a silent null
+            r = _python_result(fn, args, calls_before)
+            r["browser_error"] = "malformed browser result (no valid wire for the declared return type)"
             r["server_calls"] = server_calls
             _mark_completed(nonce)
-            return _finalize(nonce, b.name, r)
-        r = dict(result)
-        r["value"] = v  # reconstructed from bits: -0.0/inf/nan-exact, never the client's JSON number
+            return _finalize(nonce, b.name, _settle(_require_crossable_return(b)[1], r))
+        r = {**result, **fields}  # value rebuilt from the typed wire, never the client's JSON value
         r["python_calls"] = calls_now - calls_before  # server-side truth, same snapshot as server_calls
         r["server_calls"] = server_calls
         _mark_completed(nonce)
-        return _finalize(nonce, b.name, r)
+        return _finalize(nonce, b.name, _settle(_require_crossable_return(b)[1], r))
     if value.get("error"):
         r = _python_result(fn, args, calls_before)
         r["browser_error"] = str(value["error"])
         r["server_calls"] = server_calls
         _mark_completed(nonce)
-        return _finalize(nonce, b.name, r)
+        return _finalize(nonce, b.name, _settle(_require_crossable_return(b)[1], r))
     return None
 
 
@@ -420,8 +433,9 @@ def deadline_result(
         # before it, keep waiting.
         if not past_deadline:
             return None
-        return {"value": None, "bits": None, "path": "unknown", "python_calls": None, "server_calls": None,
-                "error": "dispatch record evicted before the browser answered; re-run"}
+        return _settle(_require_crossable_return(b)[1], {
+            "value": None, "bits": None, "path": "unknown", "python_calls": None, "server_calls": None,
+            "error": "dispatch record evicted before the browser answered; re-run"})
     if is_completed(nonce):
         # completed elsewhere but its result is not in the store any more (evicted -- results
         # evict by finalization order, dispatch records by dispatch order, so a completed nonce
@@ -429,8 +443,9 @@ def deadline_result(
         # poll stops (SF13); before it, keep waiting for the component value.
         if not past_deadline:
             return None
-        return {"value": None, "bits": None, "path": "unknown", "python_calls": None, "server_calls": None,
-                "error": "result no longer available (evicted after completion); re-run"}
+        return _settle(_require_crossable_return(b)[1], {
+            "value": None, "bits": None, "path": "unknown", "python_calls": None, "server_calls": None,
+            "error": "result no longer available (evicted after completion); re-run"})
     if not past_deadline:
         return None  # still within the deadline
     calls_before, args, server_before = known
@@ -438,14 +453,14 @@ def deadline_result(
     r["browser_error"] = f"timeout: no browser result within {wait_s:g} s"
     r["server_calls"] = b.counts()[1] - server_before
     _mark_completed(nonce)
-    return _finalize(nonce, b.name, r)
+    return _finalize(nonce, b.name, _settle(_require_crossable_return(b)[1], r))
 
 
 def describe(r: dict[str, Any] | None) -> str:
     if r is None:
         return "running in browser..."
     parts = [
-        f"value={r.get('value')!r}",
+        f"value={_display_repr(r.get('value'))}",  # E1 r3: an int past the 4300-digit repr limit is shown by size
         f"bits={r.get('bits')}",
         f"path={r.get('path')}",
         f"python_calls={r.get('python_calls')}",

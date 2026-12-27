@@ -63,10 +63,10 @@ def _wasm(src: str, name: str):
 
 
 @pytest.mark.parametrize("src,name,msg", [
-    # the ONE M0 return authority (shared with dispatch): int / bool / None returns are refused
-    ("@wasm\ndef k(x: int) -> int:\n    return x\n", "k", "must return float in M0"),
-    ("@wasm\ndef k(x: int) -> bool:\n    return x > 0\n", "k", "must return float in M0"),
-    ("@wasm\ndef k(x: int) -> None:\n    return None\n", "k", "must return float in M0"),
+    # the ONE crossed-return authority (shared with dispatch; E1): a return outside the grammar is refused
+    ("@wasm\ndef k(x: int) -> dict[str, int]:\n    return {'a': x}\n", "k", "must return one of"),
+    ("@wasm\ndef k(x: int) -> tuple[int, int]:\n    return (x, x)\n", "k", "must return one of"),
+    ("@wasm\ndef k(x: int) -> list[str]:\n    return [str(x)]\n", "k", "must return one of"),
     # nothing is read back on this path: a written list is refused, never silently lost
     ("@wasm\ndef k(xs: list[int], out: list[int]) -> float:\n    out[0] = xs[0]\n    return 1.0\n", "k", "writes into ['out']"),
     ("@wasm\ndef k(a: list[float], prev: list[float], cur: list[float]) -> float:\n    prev[0] = 0.0\n    cur[0] = 1.0\n    return prev[0]\n", "k", "writes into ['cur', 'prev']"),

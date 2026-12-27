@@ -1,0 +1,22 @@
+<class 'int'>
+<class 'float'>
+<class 'str'>
+<class 'bool'>
+<class 'bool'>
+<class 'list'>
+<class 'tuple'>
+<class 'dict'>
+<class 'list'>
+<class 'tuple'>
+<class 'dict'>
+<class 'bytes'>
+<class 'bytes'>
+<class 'int'>
+<class 'int'>
+True
+True
+True
+<class 'list'>
+<class 'list'>
+<class 'list'>
+type_builtin tests done

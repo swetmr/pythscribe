@@ -1,0 +1,47 @@
+0
+42
+3
+-3
+123
+-456
+1
+0
+float() is 0: True
+float(42) is 42: True
+3.14
+-2.5
+
+42
+3.14
+None
+bool() is falsy: True
+bool(0) is falsy: True
+bool(1) is truthy: True
+bool(-1) is truthy: True
+bool('') is falsy: True
+bool('x') is truthy: True
+bool([]) is falsy: True
+bool([1]) is truthy: True
+bool(None) is falsy: True
+[]
+3
+a
+[1, 2, 3]
+[0, 1, 2, 3, 4]
+0
+3
+a
+3
+1
+0
+3
+{}
+1
+2
+[0, 1, 2, 3, 4]
+[2, 3, 4, 5, 6, 7]
+[0, 2, 4, 6, 8]
+3
+[1, 2, 3]
+42
+type_constructors tests done

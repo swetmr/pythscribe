@@ -6,8 +6,9 @@ Layout, for `def rms_gain` in `/app/kernels.py`:
         manifest.json          schema, function, source_sha256, compiler pin, target, files{path: sha256},
                                manifest_sha256 (self-hash of the canonical body)
         rms_gain.ps            the kernel source the compiler was fed (provenance)
-        rms_gain.js            browser entry (ES module)      <- `entry`
+        rms_gain.js            the compiled module (ES module)      <- `entry`
         rms_gain.glue.js       WASM loader + marshalling (import of pyths-runtime rewritten to ./pyths-runtime/)
+                               <- `host_entry`: what a JS HOST imports (B2, user decision 2026-10-09)
         rms_gain.wasm          the compiled kernel
         pyths-runtime/         the runtime modules the glue transitively imports (copied, LF, no sourcemaps)
 
@@ -62,9 +63,20 @@ class ArtifactWarning(UserWarning):
 class ArtifactInfo:
     dir: Path
     function: str
-    entry: Path  # the browser ES-module entry (`<fn>.js`)
+    entry: Path  # the compiled ES module (`<fn>.js`): its export is the EXACT Python version
     wasm: Path
     manifest: dict = field(compare=False, repr=False)
+
+    @property
+    def host_entry(self) -> Path:
+        """The module a JS HOST imports to call the kernel: the GLUE (`<fn>.glue.js`).
+
+        USER DECISION (locked 2026-10-09, B2): the JS host-float rule -- a plain JS Number into a
+        `float` / `list[float]` param is a Python float -- lives ONLY at the glue's public `<name>`
+        export and the packagers. The compiled module (`entry`) exports the EXACT Python version
+        (`fl(2)` -> the int 2), so a JS host (the Gradio bundle path, the Node oracle runner) must
+        import the glue, never `entry`. `verify` guarantees the manifest lists it."""
+        return self.dir / self.manifest["glue"]
 
     @property
     def source_sha256(self) -> str:
@@ -116,7 +128,8 @@ def load_manifest(artifact_dir: Path) -> dict:
     return manifest
 
 
-def verify(artifact_dir: Path, *, function: str, expected_source_sha256: str | None) -> ArtifactInfo:
+def verify(artifact_dir: Path, *, function: str, expected_source_sha256: str | None,
+           target: str = "js+wasm") -> ArtifactInfo:
     """Full verification: schema, self-hash, function name, every listed file's sha256, no
     unlisted file in the tree, the entry and the .wasm present, and (if given) the source
     hash matches the CURRENT source. Raises ArtifactError (or OSError for I/O failures).
@@ -124,7 +137,11 @@ def verify(artifact_dir: Path, *, function: str, expected_source_sha256: str | N
     INTEGRITY ONLY (M3, spec 13-09-26 blocker #9): this NEVER consults the ambient compiler or
     optimizer, so a valid prebuilt (optimized) artifact is adopted on a machine with no `wasm-opt`
     and no compiler. Freshness (was it built under THIS machine's optimizer identity?) is the
-    explicit build's and the JIT cache's concern (`build.artifact_is_fresh`), never this function's."""
+    explicit build's and the JIT cache's concern (`build.artifact_is_fresh`), never this function's.
+
+    `target` (spine M4 D-M4-6): `js+wasm` (the scalar artifact: entry, glue and `.wasm`) or `engine` (the ENGINE
+    artifact of a `@wasm(signature=...)` row kernel: the `.engine.wasm` only). A manifest of the other target is
+    refused, so the scalar lookup never adopts an engine artifact and vice versa."""
     artifact_dir = Path(artifact_dir)
     manifest = load_manifest(artifact_dir)
     if manifest.get("schema") != MANIFEST_SCHEMA:
@@ -134,8 +151,8 @@ def verify(artifact_dir: Path, *, function: str, expected_source_sha256: str | N
         raise ArtifactError("manifest self-hash mismatch (edited or truncated manifest; re-run `python -m pythscribe.build --force <module.py>`)")
     if manifest.get("function") != function:
         raise ArtifactError(f"manifest is for `{manifest.get('function')}`, not `{function}`")
-    if manifest.get("target") != "js+wasm":
-        raise ArtifactError(f"manifest target {manifest.get('target')!r} is not 'js+wasm'")
+    if manifest.get("target") != target:
+        raise ArtifactError(f"manifest target {manifest.get('target')!r} is not {target!r}")
     files = manifest.get("files")
     if not isinstance(files, dict) or not files:
         raise ArtifactError("manifest lists no files")
@@ -154,12 +171,17 @@ def verify(artifact_dir: Path, *, function: str, expected_source_sha256: str | N
                 raise ArtifactError(
                     f"unlisted file in artifact directory: {rel} (re-run `python -m pythscribe.build --force <module.py>`)"
                 )
-    entry_rel = manifest.get("entry")
     wasm_rel = manifest.get("wasm")
+    entry_rel = manifest.get("entry") if target == "js+wasm" else wasm_rel
     if not entry_rel or entry_rel not in files:
         raise ArtifactError("manifest entry is missing or unlisted")
     if not wasm_rel or wasm_rel not in files:
         raise ArtifactError("manifest has no .wasm: the kernel was not compiled to WASM")
+    glue_rel = manifest.get("glue") if target == "js+wasm" else wasm_rel
+    if not glue_rel or glue_rel not in files:
+        # B2: `host_entry` (what every JS host imports) is the glue; an artifact without one has
+        # no host-rule entry and must not silently fall back to the exact compiled module.
+        raise ArtifactError("manifest glue is missing or unlisted")
     src_sha = manifest.get("source_sha256")
     if not isinstance(src_sha, str) or not src_sha:
         raise ArtifactError("manifest has no source_sha256")
@@ -232,6 +254,36 @@ def resolve(
     return info, "resolved"
 
 
+ENGINE_DIR_SUFFIX = ".engine"
+
+
+def engine_artifact_dir_for(source_file: str | os.PathLike, function: str) -> Path:
+    """Spine M4 D-M4-6: the ENGINE artifact of a `@wasm(signature=...)` row kernel lives beside the scalar one, in
+    its own directory `__pythscribe__/<fn>.engine/` (`<fn>.engine.wasm` + its manifest, `target: "engine"`)."""
+    return artifact_dir_for(source_file, function + ENGINE_DIR_SUFFIX)
+
+
+def resolve_engine(source_file: str | os.PathLike, function: str, source_sha256: str) -> ArtifactInfo | None:
+    """The verified engine artifact of `function` (the source sha256 equal to the live kernel's) or None -- absent,
+    disabled (`PYTHSCRIBE_DISABLE_ARTIFACTS`) or unusable (logged). None means the engine compiles on first use
+    (never a scalar-path fallback for engine=wasm, I-17). Never raises."""
+    if _disabled():
+        return None
+    try:
+        adir = engine_artifact_dir_for(source_file, function)
+        if not (adir / MANIFEST_NAME).is_file():
+            return None
+        info = verify(adir, function=function, expected_source_sha256=source_sha256, target="engine")
+        problem = loadability_problem(info)
+        if problem is not None:
+            raise ArtifactError(problem)
+        return info
+    except (ArtifactError, OSError) as e:
+        log.warning("pythscribe: the engine artifact of `%s` is unusable (%s); the engine compiles on first use",
+                    function, e)
+        return None
+
+
 def loadability_problem(info: ArtifactInfo) -> str | None:
     """M2.1: why THIS runtime cannot load a (verified) artifact -- the manifest's compiler version is
     outside `ACCEPTED_COMPILER_RANGE` (Layer 2) or the `.wasm`'s `pyths.abi` section disagrees with
@@ -239,6 +291,9 @@ def loadability_problem(info: ArtifactInfo) -> str | None:
     ambient toolchain; used by `resolve()`, the build's up-to-date check and the JIT cache."""
     from .runtime import abi
 
+    # spine 2.7a §1.11: loadability is the ABI contract + the compiler range only. Lane truth (`frozen`, the
+    # write-back set) is the module's `exports` ROW, never the manifest; a table-less `Array[...]` artifact is
+    # refused at BIND (`frozen-bit-missing`, decorators._bind_row), a table-less scalar/list one keeps v0.2.9.
     version = (info.manifest.get("compiler") or {}).get("version") if isinstance(info.manifest.get("compiler"), dict) else None
     problem = abi.compiler_version_problem(version)
     if problem is not None:

@@ -1,0 +1,19 @@
+# #529 item 2: the Ellipsis literal is CPython's `Ellipsis` singleton.
+def stub() -> None:
+    ...
+
+
+class Proto:
+    def method(self) -> int: ...
+
+
+x = ...
+print(x)
+print(...)
+print(repr(...), str(...))
+print(... is Ellipsis, x is ..., ... == Ellipsis, ... != None)
+print(type(...).__name__, type(...) is type(Ellipsis), type(...)() is ...)
+print(bool(...), [1, ...], (..., 2), {...: "e"}[...])
+print(stub(), Proto().method())
+print(f"{...}", f"{...!r}", "%s" % (...,))
+print(isinstance(..., type(...)), len([..., ..., ...]))

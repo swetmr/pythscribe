@@ -1,8 +1,21 @@
 /// Map Python builtin function names to their JS equivalents.
 pub fn builtin_func_mapping(name: &str) -> Option<BuiltinMapping> {
+    // a builtin the inclusion table refuses (off CPython's implemented set, or EVICTED by the sweep) has no
+    // lowering: the caller's table check refuses it with its key (the table is the one admission authority)
+    if crate::linc::builtin_refused(name) {
+        return None;
+    }
+    builtin_func_lowering(name)
+}
+
+/// What the compiler IMPLEMENTS for a builtin call, whatever the table decides (the `linc-candidates` input: the table
+/// is generated from it, so it must not read the table back).
+pub fn builtin_func_lowering(name: &str) -> Option<BuiltinMapping> {
     match name {
         "print" => Some(BuiltinMapping::Runtime("pyPrint")),
         "len" => Some(BuiltinMapping::Runtime("pyLen")),
+        // A.11 cheap batch: CPython's numeric hash exactly (runtime pyHash).
+        "hash" => Some(BuiltinMapping::Runtime("pyHash")),
         "range" => Some(BuiltinMapping::Runtime("pyRange")),
         "enumerate" => Some(BuiltinMapping::Runtime("pyEnumerate")),
         "zip" => Some(BuiltinMapping::Runtime("pyZip")),
@@ -91,9 +104,12 @@ pub fn builtin_func_mapping(name: &str) -> Option<BuiltinMapping> {
         // Now a runtime helper so the multi-iterable form map(f, xs, ys)
         // works (the extra iterables were dropped, feeding f `undefined`).
         "map" => Some(BuiltinMapping::Runtime("pyMap")),
-        "filter" => Some(BuiltinMapping::Direct(
-            "((fn, iter) => [...iter].filter((x) => fn(x)))",
-        )),
+        // #529: was Direct `[...iter].filter((x) => fn(x))` — `filter(None, it)`
+        // crashed (`fn is not a function`), the kept-test used JS truthiness
+        // (`filter(lambda x: [], xs)` kept everything), and a dict iterated its
+        // entries. pyFilter: None → identity, Python truthiness (pyBool),
+        // pyForIter iteration (dict → keys, str → chars).
+        "filter" => Some(BuiltinMapping::Runtime("pyFilter")),
         // #348: was Direct `[...iter].some/.every`, which materialises the
         // whole iterable before testing — breaks short-circuit semantics,
         // asymptotics, and OOMs on large/unbounded generators. pyAny/pyAll
@@ -178,6 +194,14 @@ pub enum BuiltinMapping {
 /// helpers the expression needs. Names shadowed by user declarations
 /// never reach this table (the caller guards on `!is_declared`).
 pub fn builtin_value_mapping(name: &str) -> Option<(&'static str, &'static [&'static str])> {
+    if crate::linc::builtin_refused(name) {
+        return None; // (as `builtin_func_mapping`: the table refuses the name)
+    }
+    builtin_value_lowering(name)
+}
+
+/// What the compiler IMPLEMENTS for a builtin value, whatever the table decides (see `builtin_func_lowering`).
+pub fn builtin_value_lowering(name: &str) -> Option<(&'static str, &'static [&'static str])> {
     Some(match name {
         // Builtin TYPE names as values are the interned CALLABLE type
         // objects (runtime.js __pyType* singletons): still constructors
@@ -205,6 +229,7 @@ pub fn builtin_value_mapping(name: &str) -> Option<(&'static str, &'static [&'st
         // Plain-function helpers — a direct reference is the callable.
         "print" => ("pyPrint", &["pyPrint"]),
         "len" => ("pyLen", &["pyLen"]),
+        "hash" => ("pyHash", &["pyHash"]),
         "range" => ("pyRange", &["pyRange"]),
         "enumerate" => ("pyEnumerate", &["pyEnumerate"]),
         "zip" => ("pyZip", &["pyZip"]),
@@ -233,7 +258,13 @@ pub fn builtin_value_mapping(name: &str) -> Option<(&'static str, &'static [&'st
         "complex" => ("pyComplexOf", &["pyComplexOf"]),
         // Runtime helper (multi-iterable map(f, xs, ys) support).
         "map" => ("pyMap", &["pyMap"]),
-        "filter" => ("((fn, iter) => [...iter].filter((x) => fn(x)))", &[]),
+        "filter" => ("pyFilter", &["pyFilter"]),
+        // #529: the builtin `Ellipsis` constant (same singleton as the `...`
+        // literal); a user binding named `Ellipsis` shadows it (caller guard).
+        "Ellipsis" => ("__pyEllipsis", &["__pyEllipsis"]),
+        // A.11 R2 (#541): the `NotImplemented` singleton a binary special method
+        // returns to decline; the operator protocol keys on its identity.
+        "NotImplemented" => ("__pyNotImplemented", &["__pyNotImplemented"]),
         // #348: lazy short-circuit consumption (see call-form note above).
         "any" => ("pyAny", &["pyAny"]),
         "all" => ("pyAll", &["pyAll"]),
@@ -342,8 +373,8 @@ const EMITTER_SUPPORTED_BUILTINS: &[&str] = &["super", "staticmethod", "classmet
 /// automatically retires its diagnostic — the two can never drift.
 pub fn unsupported_builtin(name: &str) -> bool {
     CPYTHON_BUILTIN_FUNCTIONS.contains(&name)
-        && builtin_func_mapping(name).is_none()
-        && builtin_value_mapping(name).is_none()
+        && builtin_func_lowering(name).is_none()
+        && builtin_value_lowering(name).is_none()
         && !EMITTER_SUPPORTED_BUILTINS.contains(&name)
 }
 
@@ -361,7 +392,7 @@ pub fn unsupported_builtin_message(name: &str) -> String {
         _ => "",
     };
     format!(
-        "builtin '{}' is not supported yet (pythscribe-v3.x){}; \
+        "builtin '{}' is not supported yet (see the coverage policy in docs/known-limitations.md){}; \
          previously this compiled to a bare JS identifier and crashed at \
          runtime with ReferenceError",
         name, hint

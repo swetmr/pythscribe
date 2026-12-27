@@ -189,6 +189,23 @@ pub(crate) fn resolve_target<'a>(
 /// Names of top-level functions carrying a user-written `@wasm` decorator.
 /// (WASM placement analysis only considers top-level functions, so the strict
 /// assertion scan matches that scope.)
+/// #493b Mb1a (NEW-H): does any top-level def declare an `Array[...]` parameter? The cheap
+/// pre-check that decides whether a `--target js` build runs the WASM admission ANALYSIS (no
+/// emission) just to name the array kernels the js+wasm build would refuse.
+fn module_declares_array_param(module: &pyths_syntax::ast::Module) -> bool {
+    use pyths_syntax::ast::{ExprKind, StmtKind};
+    module.body.iter().any(|stmt| match &stmt.kind {
+        StmtKind::FuncDef { params, .. } => params.iter().any(|p| {
+            matches!(
+                p.annotation.as_deref().map(|a| &a.kind),
+                Some(ExprKind::Subscript { value, .. })
+                    if matches!(&value.kind, ExprKind::Name(n) if n == "Array")
+            )
+        }),
+        _ => false,
+    })
+}
+
 fn wasm_decorated_functions(module: &pyths_syntax::ast::Module) -> Vec<String> {
     let mut out = Vec::new();
     for stmt in &module.body {
@@ -209,12 +226,88 @@ fn wasm_decorated_functions(module: &pyths_syntax::ast::Module) -> Vec<String> {
     out
 }
 
+/// TEST BUILDS ONLY (`--features test-faults`): `module` with one extra FUNCTION import,
+/// `wasi_snapshot_preview1.fd_write` (type index 0), appended to its import section (a new
+/// section is inserted after the type section when there is none). The resulting module is
+/// not runnable (function indices shift) and is never written: it only feeds the capability
+/// check above, which must reject it. The paired negative control for that call site.
+#[cfg(feature = "test-faults")]
+fn inject_host_import(module: &[u8]) -> Vec<u8> {
+    fn uleb(mut v: u64, out: &mut Vec<u8>) {
+        loop {
+            let b = (v & 0x7f) as u8;
+            v >>= 7;
+            if v == 0 {
+                out.push(b);
+                return;
+            }
+            out.push(b | 0x80);
+        }
+    }
+    fn read_uleb(b: &[u8], mut i: usize) -> (u64, usize) {
+        let (mut v, mut shift) = (0u64, 0);
+        loop {
+            let byte = b[i];
+            i += 1;
+            v |= u64::from(byte & 0x7f) << shift;
+            if byte & 0x80 == 0 {
+                return (v, i);
+            }
+            shift += 7;
+        }
+    }
+    let mut entry = Vec::new();
+    for name in ["wasi_snapshot_preview1", "fd_write"] {
+        uleb(name.len() as u64, &mut entry);
+        entry.extend_from_slice(name.as_bytes());
+    }
+    entry.push(0x00); // function import
+    uleb(0, &mut entry); // type index 0
+    let mut out = module[..8].to_vec();
+    let (mut i, mut done) = (8usize, false);
+    while i < module.len() {
+        let id = module[i];
+        let (size, body) = read_uleb(module, i + 1);
+        let end = body + size as usize;
+        if id == 2 {
+            let (count, rest) = read_uleb(module, body);
+            let mut payload = Vec::new();
+            uleb(count + 1, &mut payload);
+            payload.extend_from_slice(&module[rest..end]);
+            payload.extend_from_slice(&entry);
+            out.push(2);
+            uleb(payload.len() as u64, &mut out);
+            out.extend_from_slice(&payload);
+            done = true;
+        } else {
+            out.extend_from_slice(&module[i..end]);
+            if id == 1 && !done && module.get(end) != Some(&2) {
+                let mut payload = Vec::new();
+                uleb(1, &mut payload);
+                payload.extend_from_slice(&entry);
+                out.push(2);
+                uleb(payload.len() as u64, &mut out);
+                out.extend_from_slice(&payload);
+                done = true;
+            }
+        }
+        i = end;
+    }
+    assert!(
+        done,
+        "inject_host_import: no type section to anchor the import"
+    );
+    out
+}
+
 /// §4.7.3 conflict model — decorator = ASSERTION, flag = CONSTRAINT,
 /// absence = full auto. Enforced in ONE place, before anything is written:
 ///
 /// - `@wasm` on a function the WASM admission gate rejects → hard compile
 ///   error carrying the eligibility-rejection reason (previously the function
-///   silently stayed JS — the assertion was soft).
+///   silently stayed JS — the assertion was soft). One refusal is not an error where the module also
+///   has a JavaScript body (`js+wasm`): a function that raises or handles an exception class of its own
+///   module runs there as JavaScript, where the class is the real one, and a warning names it.
 /// - `@wasm` under an EXPLICIT JS-only `--target` (js / worker) → hard
 ///   compile error with a hint.
 /// - `@wasm` under the auto default with `--stdout` (which suppresses WASM
@@ -226,6 +319,7 @@ fn enforce_wasm_placement(
     target: &ResolvedTarget,
     needs_wasm: bool,
     wasm_output: Option<&pyths_codegen_wasm::WasmCodegenOutput>,
+    quiet: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let decorated = wasm_decorated_functions(module);
     if decorated.is_empty() {
@@ -268,6 +362,17 @@ fn enforce_wasm_placement(
             .find(|(n, _)| n == name)
             .map(|(_, r)| r.as_str())
             .unwrap_or("the function was not admitted by the WASM placement analysis");
+        if target.name == "js+wasm"
+            && own_exc_refusal(module, reason)
+            && !wo.array_kernels.contains(name)
+        {
+            if !quiet && own_exc_message_on() {
+                output::warning_summary(&format!(
+                    "warning: `@wasm` function `{name}` runs as JavaScript: {reason}"
+                ));
+            }
+            continue;
+        }
         return Err(format!(
             "`@wasm` on function `{}` cannot be honored: {}\n  \
              hint: make the function WASM-eligible, or drop the `@wasm` decorator \
@@ -277,6 +382,28 @@ fn enforce_wasm_placement(
         .into());
     }
     Ok(())
+}
+
+/// Is `reason` a refusal for a class of `module` (`pyths_hir::is_own_exc_refusal`)? Only such a refusal is a warning
+/// for an explicit `@wasm` under `js+wasm` and a default line on a target without a JavaScript body. The TEST BUILDS'
+/// fault `own_exc_downgrade_wide` takes every `[exc-shadow]` reason as well (the control of that narrowing).
+fn own_exc_refusal(module: &pyths_syntax::ast::Module, reason: &str) -> bool {
+    #[cfg(feature = "test-faults")]
+    if pyths_codegen_wasm::test_faults::active().as_deref() == Some("own_exc_downgrade_wide")
+        && reason.starts_with("[exc-shadow]")
+    {
+        return true;
+    }
+    pyths_hir::is_own_exc_refusal(module, reason)
+}
+
+/// False only under the TEST BUILDS' fault `own_exc_message_off` (the control of the message's check).
+fn own_exc_message_on() -> bool {
+    #[cfg(feature = "test-faults")]
+    if pyths_codegen_wasm::test_faults::active().as_deref() == Some("own_exc_message_off") {
+        return false;
+    }
+    true
 }
 
 /// Derive the `.d.ts` path from the output path by replacing only the FINAL
@@ -368,6 +495,8 @@ pub fn watch(
         false,
         force,
         verbosity,
+        false,
+        false,
     );
 
     let mut last_mtime = std::fs::metadata(path).and_then(|m| m.modified()).ok();
@@ -399,6 +528,8 @@ pub fn watch(
                 false,
                 force,
                 verbosity,
+                false,
+                false,
             ) {
                 output::error_summary(&format!("Error: {}", e));
             }
@@ -406,6 +537,199 @@ pub fn watch(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+/// #534: the CRM options of this `pyths compile` invocation (set once by main from the hidden flags).
+#[derive(Debug, Clone, Default)]
+pub struct CrmCompileOptions {
+    /// `--emit-placeholders`: stop before the splice (the pip driver splices after its own optimizer).
+    pub emit_placeholders: bool,
+    /// The splice knobs (test-only: raw/core exports, and in a test-faults build the mutants).
+    pub splice: pyths_codegen_wasm::crm::Options,
+}
+
+static CRM_COMPILE: std::sync::OnceLock<CrmCompileOptions> = std::sync::OnceLock::new();
+
+pub fn set_crm_compile_options(o: CrmCompileOptions) {
+    let _ = CRM_COMPILE.set(o);
+}
+
+fn crm_compile_options() -> CrmCompileOptions {
+    CRM_COMPILE.get().cloned().unwrap_or_default()
+}
+
+/// Spine M4 (`plans/PLAN_spine_M4.md` D-M4-2): `pyths compile k.ps --target wasm --engine-project <fn>` prints
+/// the K2 projection of `<fn>` -- `{"fields":[<key>,...],"consts":N,"attrs":[<name>,...]}`, each key a JSON string
+/// or an int, in first-occurrence order, and `attrs` the fields read in `row.<name>` form (JSON strings; the host
+/// decides each against the installed pandas' `Series` class) -- through THE projection pass the K2 compile runs (`engine::project`). Nothing is
+/// written. A refusal prints the stable `error: engine refusal [<reason>]: <message>` line.
+pub fn run_engine_project(
+    file: &str,
+    target: Option<&str>,
+    target_fn: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if target != Some("wasm") {
+        return Err("--engine-project needs --target wasm".into());
+    }
+    let path = Path::new(file);
+    if !path.exists() {
+        return Err(format!("File not found: {}", file).into());
+    }
+    let source = std::fs::read_to_string(path)?;
+    let module = pyths_parser::parse(&source)
+        .map_err(|_| format!("{file}: the kernel source does not parse"))?;
+    match pyths_codegen_wasm::engine::project_with_attributes(&module, target_fn) {
+        Ok((keys, consts, attrs)) => {
+            let keys: Vec<String> = keys.iter().map(|k| k.spelling()).collect();
+            let attrs: Vec<String> = attrs
+                .iter()
+                .map(|a| pyths_codegen_wasm::engine::RowKey::Str(a.clone()).spelling())
+                .collect();
+            println!(
+                "{{\"fields\":[{}],\"consts\":{consts},\"attrs\":[{}]}}",
+                keys.join(","),
+                attrs.join(",")
+            );
+            Ok(())
+        }
+        Err(r) => {
+            eprintln!("error: {r}");
+            Err(format!("engine projection of `{target_fn}` refused").into())
+        }
+    }
+}
+
+/// #634: `pyths compile k.ps --target wasm --engine-bindings` prints the `pyths.bindings` section PAYLOAD of the
+/// unit (the names its blocks read as globals, its `math.<attr>` reads, the source it parsed) on stdout and exits
+/// without compiling: the SAME payload every `.wasm` this compiler writes carries
+/// (`pyths_codegen_wasm::bindings`), for a runtime gate that decides before any module exists.
+pub fn run_engine_bindings(
+    file: &str,
+    target: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use std::io::Write;
+    if target != Some("wasm") {
+        return Err("--engine-bindings needs --target wasm".into());
+    }
+    let path = Path::new(file);
+    if !path.exists() {
+        return Err(format!("File not found: {}", file).into());
+    }
+    let source = std::fs::read_to_string(path)?;
+    let module = pyths_parser::parse(&source)
+        .map_err(|_| format!("{file}: the kernel source does not parse"))?;
+    let payload = pyths_codegen_wasm::bindings::payload(
+        &pyths_codegen_wasm::bindings::inventory(&module),
+        &source,
+    );
+    let mut out = std::io::stdout().lock();
+    out.write_all(&payload)?;
+    out.flush()?;
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+/// Spine M3 (`plans/PLAN_spine_M3.md` §1.1): `pyths compile k.ps --target wasm --engine "<fn>:<lanes>"`
+/// writes the ENGINE module `<out>.wasm` (the K1 batch entry `__pyths_batch_<fn>` over the
+/// `pyths-0.2.10-arrow-batch-v1` layout). The ONE codegen authority is
+/// `pyths_codegen_wasm::codegen_engine`; this command only parses (the source and the engine helper
+/// source), prints a refusal in the stable `error: engine refusal [<reason>]: <message>` form, and writes
+/// the module through the ONE safe writer (`OutputPlan`).
+pub fn run_engine(
+    file: &str,
+    output_path_arg: Option<&str>,
+    target: Option<&str>,
+    spec_text: &str,
+    force: bool,
+    verbosity: Verbosity,
+    bindings_out: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if target != Some("wasm") {
+        return Err(
+            "--engine needs --target wasm (the engine module is a WASM-only artifact)".into(),
+        );
+    }
+    let spec = pyths_codegen_wasm::engine::EngineSpec::parse(spec_text)?;
+    let path = Path::new(file);
+    if !path.exists() {
+        return Err(format!("File not found: {}", file).into());
+    }
+    let source = std::fs::read_to_string(path)?;
+    let filename = path.file_name().unwrap().to_string_lossy().to_string();
+    let module = pyths_parser::parse(&source).map_err(|errors| {
+        let diags: Vec<_> = errors
+            .iter()
+            .map(|e| {
+                pyths_diagnostic::errors::Diagnostic::error(
+                    &e.message,
+                    pyths_syntax::span::Span::new(e.span.start, e.span.end),
+                )
+            })
+            .collect();
+        pyths_diagnostic::render::render_diagnostics(&source, &filename, &diags)
+    })?;
+    // #634: the unit's binding inventory (the `pyths.bindings` payload), written BEFORE the lowering so a refused
+    // compile still answers it (the runtime proves the bindings before it reports the refusal)
+    if let Some(p) = bindings_out {
+        let payload = pyths_codegen_wasm::bindings::payload(
+            &pyths_codegen_wasm::bindings::inventory(&module),
+            &source,
+        );
+        std::fs::write(p, payload)?;
+    }
+    let helpers = pyths_parser::parse(&pyths_codegen_wasm::engine::helper_source())
+        .map_err(|_| "internal: the engine helper source does not parse")?;
+    let out = match pyths_codegen_wasm::codegen_engine_with(
+        &module,
+        &helpers,
+        &spec,
+        &crm_compile_options().splice,
+        Some(&source),
+    ) {
+        Ok(o) => o,
+        Err(r) => {
+            eprintln!("error: {r}");
+            return Err(format!("engine compile of `{}` refused", spec.target).into());
+        }
+    };
+    let output_path = match output_path_arg {
+        Some(o) => o.to_string(),
+        None => path.with_extension("js").to_string_lossy().to_string(),
+    };
+    let out_path = Path::new(&output_path);
+    let out_stem = out_path.file_stem().unwrap().to_string_lossy().to_string();
+    reject_control_bearing_name("output stem", &out_stem)?;
+    ensure_parent_dir(out_path)?;
+    let wasm_path = out_path
+        .parent()
+        .unwrap_or(Path::new("."))
+        .join(format!("{}.wasm", out_stem));
+    let plan = OutputPlan::preflight(&[PlannedOutput::wasm(&wasm_path)], force)?;
+    // E2.1: `out.wasm` IS the published module (`crm::publish`'s bytes, the ownership marker and the unit's #634
+    // binding inventory inside): it is written unchanged -- nothing mutates the bytes after the publish gate
+    #[allow(unused_mut)]
+    let mut bytes = out.wasm;
+    #[cfg(feature = "test-faults")]
+    if pyths_codegen_wasm::test_faults::active().as_deref() == Some("engine_mutate_after_publish") {
+        // control (c): a VALID custom section `pythscribe.after` (1-byte payload) appended after the gate
+        bytes.extend_from_slice(&[0, 18, 16]);
+        bytes.extend_from_slice(b"pythscribe.after");
+        bytes.push(0);
+    }
+    plan.write(&wasm_path, &bytes)?;
+    if verbosity != Verbosity::Quiet {
+        output::success(&format!(
+            "Compiled engine module {} -> {} ({} B, batch entry {})",
+            file,
+            wasm_path.display(),
+            bytes.len(),
+            spec.batch_name()
+        ));
+    }
+    Ok(())
+}
+
+// C0 lint: one parameter per `pyths compile` flag (clap hands them over one by one); a struct would only
+// move the same sixteen fields, so the arity lint is allowed at this entry point.
 #[allow(clippy::too_many_arguments)]
 pub fn run(
     file: &str,
@@ -422,6 +746,8 @@ pub fn run(
     emit_cert: bool,
     force: bool,
     verbosity: Verbosity,
+    emit_numrepr_trace: bool,
+    emit_deps: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // §4.7.1: resolve the target ONCE. Everything below reads the resolved
     // name; `resolved.explicit` feeds the §4.7.3 conflict diagnostics.
@@ -432,6 +758,10 @@ pub fn run(
     // is the suppression escape hatch and wins.
     let _ = dts;
 
+    // #444: the record locates the declarations in the written `.js`; stdout has no file to locate them in
+    if emit_deps && stdout {
+        return Err("--emit-deps needs a `.js` file (not --stdout)".into());
+    }
     if emit_cert && (sourcemap || stdout) {
         return Err("--emit-cert does not support --sourcemap/--stdout".into());
     }
@@ -481,6 +811,7 @@ pub fn run(
     // serve a stale artifact after only the sibling changed. Conservative
     // textual pre-check.
     let cache_disabled = std::env::var("PYTHS_NO_CACHE").is_ok()
+        || emit_deps
         || stdout
         || sourcemap
         || !no_dts
@@ -488,7 +819,18 @@ pub fn run(
         || super::relstar::may_depend_on_siblings(&source);
     let cache_dir = cache::cache_dir_for(path);
     let project_root = cache::project_root_for(path);
-    let cache_key_value = cache::cache_key(&source, target);
+    // #858: the names the output carries: the module's own, and the file it is written to (`--stdout`: none).
+    let written_stem = output_path_arg
+        .and_then(|o| Path::new(o).file_stem())
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| path.file_stem().unwrap().to_string_lossy().to_string());
+    let written = (!stdout).then(|| written_stem.clone());
+    let own_name = super::procutil::own_module_name(path, written.as_deref());
+    let cache_key_value = cache::cache_key(&source, target, &own_name, &written_stem);
+    let module_name = pyths_codegen_js::ModuleName::Host {
+        name: own_name,
+        file: written,
+    };
     if !cache_disabled {
         // A3: the lookup re-validates the source content and confines the
         // record's output_path to the project root, so a hostile/out-of-tree
@@ -574,6 +916,25 @@ pub fn run(
     // silent drop).
     super::relstar::normalize_relative_imports(&mut module, path)?;
     let module = module;
+
+    // #493a A-M3b (V2.4): `--emit-numrepr-trace` prints the AST-node -> A3 cell-id map of every
+    // WASM-admitted function (the PBT keys each loud licence on it) and exits.
+    if emit_numrepr_trace {
+        let rows = pyths_codegen_wasm::numrepr_trace(&module);
+        let line_starts: Vec<usize> = std::iter::once(0)
+            .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+            .collect();
+        let mut cells = Vec::new();
+        for (f, start, end, cell) in &rows {
+            let line = line_starts.partition_point(|&s| s <= *start);
+            let col = start - line_starts[line - 1];
+            cells.push(format!(
+                "{{\"function\":\"{f}\",\"start\":{start},\"end\":{end},\"line\":{line},\"col\":{col},\"cell\":\"{cell}\"}}"
+            ));
+        }
+        println!("{{\"cells\":[{}]}}", cells.join(","));
+        return Ok(());
+    }
     let d_parse = t_parse.elapsed();
 
     let line_count = source.lines().count();
@@ -656,9 +1017,66 @@ pub fn run(
     // BEFORE any output handling so a violated assertion aborts the build with
     // nothing written (and takes precedence over the edge-target
     // "no eligible functions" error, whose message is less specific).
-    enforce_wasm_placement(&module, &resolved, needs_wasm, wasm_output.as_ref())?;
+    enforce_wasm_placement(
+        &module,
+        &resolved,
+        needs_wasm,
+        wasm_output.as_ref(),
+        verbosity == Verbosity::Quiet,
+    )?;
+
+    // v0.2.10 §A.3 capability certificate (review A9): EVERY emitted module's
+    // import section is empty or lists only the published pure-helper allowlist
+    // — checked here, before anything is written, on every WASM-bearing target
+    // (not only under `--emit-cert`: the pip `@wasm` build compiles without it).
+    // The ONE authority is `cert::certify_kernel_imports`, the same check
+    // `check_certificate` runs as its point 4. An unexpected import is RED.
+    let wasm_capability: Option<pyths_codegen_wasm::cert::ImportCertificate> = match wasm_output {
+        Some(ref wo) if !wo.wasm.is_empty() => {
+            let kernels: Vec<&str> = wo.compiled_functions.iter().map(String::as_str).collect();
+            // TEST BUILDS ONLY: the paired control for THIS call site (H4/T6) -- a plain
+            // compile (no `--emit-cert`, the pip path) of a module carrying a host import
+            // must be rejected here. Never compiled into a shipped `pyths`.
+            #[cfg(feature = "test-faults")]
+            let injected = std::env::var_os("PYTHS_TEST_INJECT_HOST_IMPORT")
+                .map(|_| inject_host_import(&wo.wasm));
+            #[cfg(feature = "test-faults")]
+            let checked: &[u8] = injected.as_deref().unwrap_or(&wo.wasm);
+            #[cfg(not(feature = "test-faults"))]
+            let checked: &[u8] = &wo.wasm;
+            match pyths_codegen_wasm::cert::certify_kernel_imports(checked, &kernels) {
+                Ok(c) => Some(c),
+                Err(violations) => {
+                    for v in violations.lines() {
+                        eprintln!("error: {}: {}", file, v);
+                    }
+                    return Err(format!(
+                        "WASM capability certificate REJECTED for {} -- compilation discarded",
+                        file
+                    )
+                    .into());
+                }
+            }
+        }
+        _ => None,
+    };
 
     if let Some(ref wo) = wasm_output {
+        // A target without a JavaScript body has no other route for a function that raises or handles an exception
+        // class of its module: say so by default (js+wasm runs the JavaScript body, so only `--verbose` tells there;
+        // an array kernel is named by its own warning below).
+        if (is_edge_target || target == "wasm")
+            && verbosity != Verbosity::Quiet
+            && own_exc_message_on()
+        {
+            for (name, reason) in &wo.rejected_functions {
+                if own_exc_refusal(&module, reason) && !wo.array_kernels.contains(name) {
+                    output::warning_summary(&format!(
+                        "warning: function `{name}` is not in the {target} output: {reason}"
+                    ));
+                }
+            }
+        }
         if wo.wasm.is_empty() {
             if is_edge_target {
                 return Err(format!(
@@ -686,6 +1104,47 @@ pub fn run(
         .as_ref()
         .map(|w| !w.wasm.is_empty())
         .unwrap_or(false);
+    // #493b Mb1a (requirements §6 NEW-H, OS-4 / r8 S5): the ARRAY KERNELS the WASM admission
+    // refused. On a js+wasm / edge build their JS export is the loud refusal stub
+    // (`NotImplementedError` naming the function and the reason), never the JS typed-array body;
+    // on the pure `--target js` build the JS body runs (NEW-H's defect) and the warning names it.
+    // The warning fires on every target that compiles JS, so a demoted flagship kernel is visible:
+    // `--target js` emits no WASM, so when the module declares an Array param at all the SAME
+    // WASM codegen the js+wasm build runs is run here for its verdict only (a refusal can be the
+    // emitter's -- a `crm-pending` cell -- not only the admission's), and its output is discarded.
+    let js_body_for_arrays = target == "js";
+    let refused_of = |wo: &pyths_codegen_wasm::WasmCodegenOutput| -> Vec<(String, String)> {
+        wo.rejected_functions
+            .iter()
+            .filter(|(n, _)| wo.array_kernels.contains(n))
+            .cloned()
+            .collect()
+    };
+    let refused_array_kernels: Vec<(String, String)> = match wasm_output.as_ref() {
+        Some(wo) => refused_of(wo),
+        None if js_body_for_arrays && module_declares_array_param(&module) => {
+            refused_of(&pyths_codegen_wasm::codegen_wasm(&module))
+        }
+        None => Vec::new(),
+    };
+    if verbosity != Verbosity::Quiet {
+        for (name, reason) in &refused_array_kernels {
+            let tail = if js_body_for_arrays {
+                "its JS body runs with JS typed-array (non-NumPy) element semantics (NEW-H)"
+            } else {
+                "its js+wasm export throws NotImplementedError (the NEW-H refusal stub)"
+            };
+            output::warning_summary(&format!(
+                "array kernel `{name}` is not compiled to WASM ({reason}); {tail}"
+            ));
+        }
+    }
+    // the stub set is empty on `--target js` (the body is kept there; the warning above fires)
+    let refused_array_kernels: Vec<(String, String)> = if js_body_for_arrays {
+        Vec::new()
+    } else {
+        refused_array_kernels
+    };
 
     // === P10 (round-4 root fix): declare the COMPLETE output graph and
     // preflight EVERY destination — existence, ownership, symlink, hard-link
@@ -700,6 +1159,7 @@ pub fn run(
     let glue_path = out_dir.join(format!("{}.glue.js", out_stem));
     let map_path = format!("{}.map", output_path);
     let js_cert_path = format!("{}.cert.json", output_path);
+    let deps_path = format!("{}.deps.json", output_path);
     let dts_path = dts_path_for(&output_path);
     let scaffold_names: &[&str] = if is_edge_target {
         match target {
@@ -716,6 +1176,12 @@ pub fn run(
     // scaffolds). `--no-dts` is the escape hatch; `--dts` is a redundant
     // explicit-on kept for compatibility.
     let emit_dts = !no_dts && emits_js;
+    if emit_deps && !emits_js {
+        return Err(format!("--emit-deps: target `{target}` writes no `.js` module").into());
+    }
+    // #444: the glue half of the dependency record (the written glue and its loader sites), set when the glue is
+    // written below and joined to the module half when the `.js` is
+    let mut glue_deps: Option<(String, pyths_codegen_wasm::bridge::GlueSites)> = None;
 
     let mut planned: Vec<PlannedOutput> = Vec::new();
     if wasm_emitted {
@@ -754,6 +1220,13 @@ pub fn run(
                 Path::new(&output_path),
             ));
         }
+        if emit_deps {
+            // the dependency record is a marker-less JSON sidecar of the `.js` (like its map)
+            planned.push(PlannedOutput::sidecar(
+                Path::new(&deps_path),
+                Path::new(&output_path),
+            ));
+        }
         if emit_dts {
             planned.push(PlannedOutput::marked_text(Path::new(&dts_path)));
         }
@@ -768,6 +1241,8 @@ pub fn run(
             // later compile recognizes its own module (rebuild without --force)
             // while a foreign `.wasm` is refused at preflight.
             let mut wasm_bytes = wasm_out.wasm.clone();
+            // #634: the binding inventory of the unit this module was lowered from (the runtime reads it back)
+            pyths_codegen_wasm::bindings::append_section(&mut wasm_bytes, &module, &source);
             pyths_codegen_wasm::optimize::append_generated_marker(&mut wasm_bytes);
             plan.write(&wasm_path_buf, &wasm_bytes)?;
             let d_write_wasm = t_write_wasm.elapsed();
@@ -781,9 +1256,12 @@ pub fn run(
             // differential + Livermore layers; see cert.rs's module header. A
             // rejected certificate fails THIS compilation.
             if emit_cert {
-                let cert = pyths_codegen_wasm::cert::build_certificate(&module);
+                // #562: the certificate of THIS compilation (the settled, post-drain
+                // admitted set the written `.wasm` came from), not a fresh pre-codegen
+                // analysis.
+                let cert = &wasm_out.certificate;
                 let violations =
-                    pyths_codegen_wasm::cert::check_certificate(&cert, &wasm_out.wasm, &module);
+                    pyths_codegen_wasm::cert::check_certificate(cert, &wasm_out.wasm, &module);
                 if !violations.is_empty() {
                     for v in &violations {
                         eprintln!("error: WASM-admission certificate violation: {}", v);
@@ -794,7 +1272,11 @@ pub fn run(
                         )
                         .into());
                 }
-                plan.write(Path::new(&wasm_cert_path), cert.to_json().as_bytes())?;
+                let cert_json = match wasm_capability {
+                    Some(ref cap) => cert.to_json_with_capability(cap),
+                    None => cert.to_json(),
+                };
+                plan.write(Path::new(&wasm_cert_path), cert_json.as_bytes())?;
                 if verbosity != Verbosity::Quiet {
                     output::success(&format!(
                         "Certificate ACCEPTED → {} (WASM-admission)",
@@ -829,6 +1311,107 @@ pub fn run(
                 );
             }
 
+            // Run wasm-opt -Os (size-optimized for web) if available — argv
+            // built by the ONE builder `optimize::wasm_opt_argv`, which appends
+            // `--enable-mutable-globals` (the module exports mutable globals;
+            // older binaryen builds refuse them without the flag). The
+            // binary is resolved through the ONE exe resolver
+            // (`procutil::resolve_program` — PATH only, never the cwd;
+            // `PYTHS_WASM_OPT` overrides), and the optimizer runs inside a
+            // private tempfile::TempDir (see optimize.rs).
+            match super::procutil::resolve_program("wasm-opt", Some("PYTHS_WASM_OPT")) {
+                None => {
+                    if verbosity == Verbosity::Verbose {
+                        output::info(
+                                "  wasm-opt not found on PATH — install with `npm i -g wasm-opt` for size reduction",
+                                verbosity,
+                            );
+                    }
+                }
+                Some(tool) => match pyths_codegen_wasm::optimize::run_wasm_opt_at(
+                    &tool,
+                    &wasm_path,
+                    pyths_codegen_wasm::optimize::OptLevel::Size,
+                ) {
+                    Ok(Some(r)) => {
+                        // Round-5: the optimized module is PLACED through the
+                        // same fd-verified safe writer as the original write
+                        // (preflighted destination + ownership proven on the
+                        // fd) — never a raw rename over the target.
+                        plan.rewrite(&wasm_path_buf, &r.optimized)?;
+                        if verbosity != Verbosity::Quiet {
+                            let pct = (1.0 - r.size_after as f64 / r.size_before as f64) * 100.0;
+                            output::info(
+                                &format!(
+                                    "  wasm-opt -{}: {} → {} bytes ({:.0}% reduction)",
+                                    r.level, r.size_before, r.size_after, pct
+                                ),
+                                verbosity,
+                            );
+                        }
+                    }
+                    Ok(None) => {
+                        if verbosity == Verbosity::Verbose {
+                            output::info(
+                                "  wasm-opt failed its version probe — skipped",
+                                verbosity,
+                            );
+                        }
+                    }
+                    Err(e) => {
+                        if verbosity != Verbosity::Quiet {
+                            output::info(&format!("  wasm-opt error: {}", e), verbosity);
+                        }
+                    }
+                },
+            }
+
+            // #534 (requirements §4.2, "one finalize order, both drivers"): the splice is the LAST
+            // transformation. `crm::finalize` (the ONE index authority) runs AFTER `wasm-opt`, then the
+            // publish gate `crm::verify_final` returns the `FinalModule` -- the ONE byte authority every
+            // consumer below takes (the `.wasm` write, the glue's imports object, the Workers embed).
+            // `--emit-placeholders` (the pip `build_kernel` driver, which runs its own optimizer and then
+            // `pyths splice`) stops before the splice; it is refused for an edge target (an embed must
+            // never carry a placeholder module).
+            let crm_opts = crm_compile_options();
+            let final_module: Option<pyths_codegen_wasm::crm::FinalModule> = if crm_opts
+                .emit_placeholders
+            {
+                if is_edge_target {
+                    return Err("--emit-placeholders cannot be used with an edge target (the embedded module must be final)".into());
+                }
+                None
+            } else {
+                let current = std::fs::read(&wasm_path_buf)?;
+                // E2.1: the ONE publish authority (the splice, then the gate), shared with the engine driver and
+                // `pyths splice`
+                let fin = pyths_codegen_wasm::crm::publish(
+                    &current,
+                    pyths_codegen_wasm::crm::Blob::embedded(),
+                    &crm_opts.splice,
+                )
+                .map_err(|r| {
+                    if r.at_splice {
+                        format!("CORE-MATH splice failed: {}", r.problems.join("; "))
+                    } else {
+                        format!(
+                            "CORE-MATH publish gate (verify_final) RED: {}",
+                            r.problems.join("; ")
+                        )
+                    }
+                })?;
+                if fin.bytes() != current.as_slice() {
+                    plan.rewrite(&wasm_path_buf, fin.bytes())?;
+                }
+                Some(fin)
+            };
+            // The `math` imports the glue / loaders bind: the FINAL module's (empty on every shipped
+            // module since #493b Mb1a); with placeholders, codegen's host set (a superset).
+            let final_math: std::collections::BTreeSet<String> = match &final_module {
+                Some(f) => f.math_imports(),
+                None => wasm_out.math_imports.clone(),
+            };
+
             // Generate glue.js for js+wasm mode (browser target)
             if target == "js+wasm" {
                 // #358: compile the eligible functions ONCE MORE through the
@@ -848,6 +1431,7 @@ pub fn run(
                     } else {
                         let twin_opts = pyths_codegen_js::CodegenOptions {
                             npm_imports: Some(&config.npm.imports),
+                            module_name: Some(&module_name),
                             ..Default::default()
                         };
                         Some(pyths_codegen_js::codegen_with_options(
@@ -856,15 +1440,27 @@ pub fn run(
                         ))
                     }
                 };
-                let glue_js = pyths_codegen_wasm::generate_bridge_js(
+                let (glue_js, glue_sites) = pyths_codegen_wasm::generate_bridge_js_with_sites(
                     wasm_out,
+                    &final_math,
                     &format!("./{}.wasm", out_stem),
                     twin_js.as_deref(),
-                );
+                )?;
                 // SEC #10: glue is text — prepend the marker so it is ownership-
                 // gated (refuses an unowned same-name file; rebuilds cleanly).
                 let glue_marked = format!("{}{}", generated_header(), glue_js);
                 plan.write(&glue_path, glue_marked.as_bytes())?;
+                if emit_deps {
+                    let shift = generated_header().len();
+                    let mut sites = glue_sites;
+                    sites.wasm_url = (sites.wasm_url.0 + shift, sites.wasm_url.1 + shift);
+                    sites.node_read = (sites.node_read.0 + shift, sites.node_read.1 + shift);
+                    for n in &mut sites.node_imports {
+                        n.start += shift;
+                        n.end += shift;
+                    }
+                    glue_deps = Some((glue_marked.clone(), sites));
+                }
                 if verbosity != Verbosity::Quiet {
                     output::success(&format!("Generated {}", glue_path.to_string_lossy()));
                 }
@@ -879,11 +1475,15 @@ pub fn run(
                     "deno" => BridgeTarget::Deno,
                     _ => unreachable!(),
                 };
-                let mut glue_js = pyths_codegen_wasm::generate_bridge_for_target(
+                let fin = final_module.as_ref().expect(
+                    "an edge target always finalizes (refused with --emit-placeholders above)",
+                );
+                let mut glue_js = pyths_codegen_wasm::generate_bridge_for_target_final(
                     bridge_target,
                     &format!("./{}.wasm", out_stem),
                     wasm_out,
-                );
+                    fin,
+                )?;
 
                 // Pick scaffold files (configs) per target; entry filename
                 // follows the user's -o (or compile.rs's default). The NAMES
@@ -944,61 +1544,6 @@ pub fn run(
                     }
                 }
             }
-
-            // Run wasm-opt -Os (size-optimized for web) if available — argv
-            // built by the ONE builder `optimize::wasm_opt_argv`, which appends
-            // `--enable-mutable-globals` (the module exports mutable globals;
-            // older binaryen builds refuse them without the flag). The
-            // binary is resolved through the ONE exe resolver
-            // (`procutil::resolve_program` — PATH only, never the cwd;
-            // `PYTHS_WASM_OPT` overrides), and the optimizer runs inside a
-            // private tempfile::TempDir (see optimize.rs).
-            match super::procutil::resolve_program("wasm-opt", Some("PYTHS_WASM_OPT")) {
-                None => {
-                    if verbosity == Verbosity::Verbose {
-                        output::info(
-                                "  wasm-opt not found on PATH — install with `npm i -g wasm-opt` for size reduction",
-                                verbosity,
-                            );
-                    }
-                }
-                Some(tool) => match pyths_codegen_wasm::optimize::run_wasm_opt_at(
-                    &tool,
-                    &wasm_path,
-                    pyths_codegen_wasm::optimize::OptLevel::Size,
-                ) {
-                    Ok(Some(r)) => {
-                        // Round-5: the optimized module is PLACED through the
-                        // same fd-verified safe writer as the original write
-                        // (preflighted destination + ownership proven on the
-                        // fd) — never a raw rename over the target.
-                        plan.rewrite(&wasm_path_buf, &r.optimized)?;
-                        if verbosity != Verbosity::Quiet {
-                            let pct = (1.0 - r.size_after as f64 / r.size_before as f64) * 100.0;
-                            output::info(
-                                &format!(
-                                    "  wasm-opt -{}: {} → {} bytes ({:.0}% reduction)",
-                                    r.level, r.size_before, r.size_after, pct
-                                ),
-                                verbosity,
-                            );
-                        }
-                    }
-                    Ok(None) => {
-                        if verbosity == Verbosity::Verbose {
-                            output::info(
-                                "  wasm-opt failed its version probe — skipped",
-                                verbosity,
-                            );
-                        }
-                    }
-                    Err(e) => {
-                        if verbosity != Verbosity::Quiet {
-                            output::info(&format!("  wasm-opt error: {}", e), verbosity);
-                        }
-                    }
-                },
-            }
         }
 
         // If target is "wasm" only or any edge target, we're done after WASM
@@ -1033,16 +1578,20 @@ pub fn run(
         let mut opts = pyths_codegen_js::CodegenOptions {
             npm_imports: Some(&config.npm.imports),
             react_refresh,
+            module_name: Some(&module_name),
             ..Default::default()
         };
         if target == "worker" {
             opts.worker_runtime = true;
         }
         if let Some(ref wo) = wasm_output {
+            // #493b Mb1a (NEW-H, r8 S5): a REFUSED array kernel's js+wasm export is the loud stub.
+            opts.refused_array_kernels = Some(&refused_array_kernels);
             if !wo.compiled_functions.is_empty() {
                 glue_filename = format!("./{}.glue.js", out_stem);
                 opts.wasm_skip = Some(&wo.compiled_functions);
                 opts.wasm_glue_filename = Some(&glue_filename);
+                opts.wasm_exc_classes = Some(&wo.custom_exceptions);
             }
         }
         let result = pyths_codegen_js::codegen_with_sourcemap_full(
@@ -1071,6 +1620,17 @@ pub fn run(
             result.js,
             Path::new(&map_path).file_name().unwrap().to_string_lossy()
         );
+        let deps_json = if emit_deps {
+            Some(deps_record(
+                &js_with_ref,
+                &result.decls?,
+                header.len(),
+                glue_deps.as_ref(),
+                &format!("{}.glue.js", out_stem),
+            )?)
+        } else {
+            None
+        };
 
         let t_write = Instant::now();
         // Both destinations were preflighted above (P10): a refusal on either
@@ -1082,6 +1642,9 @@ pub fn run(
             // VLQ mappings down by one line so frames still resolve correctly.
             let shifted = shift_sourcemap_one_line(&map);
             plan.write(Path::new(&map_path), shifted.as_bytes())?;
+        }
+        if let Some(json) = &deps_json {
+            plan.write(Path::new(&deps_path), json.as_bytes())?;
         }
         let d_write = t_write.elapsed();
 
@@ -1120,6 +1683,7 @@ pub fn run(
         let mut opts = pyths_codegen_js::CodegenOptions {
             npm_imports: Some(&config.npm.imports),
             react_refresh,
+            module_name: Some(&module_name),
             ..Default::default()
         };
         // --target worker: emit DOM-free runtime imports from pyths-runtime/core
@@ -1129,10 +1693,13 @@ pub fn run(
             opts.worker_runtime = true;
         }
         if let Some(ref wo) = wasm_output {
+            // #493b Mb1a (NEW-H, r8 S5): a REFUSED array kernel's js+wasm export is the loud stub.
+            opts.refused_array_kernels = Some(&refused_array_kernels);
             if !wo.compiled_functions.is_empty() {
                 glue_filename = format!("./{}.glue.js", out_stem);
                 opts.wasm_skip = Some(&wo.compiled_functions);
                 opts.wasm_glue_filename = Some(&glue_filename);
+                opts.wasm_exc_classes = Some(&wo.custom_exceptions);
             }
         }
         // Credible compilation (§7.2): certified codegen returns the
@@ -1141,6 +1708,7 @@ pub fn run(
         // A rejected certificate fails THIS compilation (Axon-style
         // translation validation — validate the run, not the pass).
         let mut cert_json: Option<String> = None;
+        let decls;
         let js = if emit_cert {
             let certified = pyths_codegen_js::codegen_certified(&module, &opts);
             let violations =
@@ -1156,9 +1724,12 @@ pub fn run(
                 .into());
             }
             cert_json = Some(certified.certificate.to_json());
+            decls = certified.decls;
             certified.js
         } else {
-            pyths_codegen_js::codegen_with_options(&module, &opts)
+            let out = pyths_codegen_js::codegen_with_options_and_decls(&module, &opts);
+            decls = out.decls;
+            out.js
         };
 
         let d_codegen = t_codegen.elapsed();
@@ -1191,11 +1762,25 @@ pub fn run(
         // A8: prepend the generated marker so a later compile recognizes its
         // own output and a hand-written `.js` is protected.
         let final_js = format!("{}{}", generated_header(), js);
+        let deps_json = if emit_deps {
+            Some(deps_record(
+                &final_js,
+                &decls?,
+                generated_header().len(),
+                glue_deps.as_ref(),
+                &format!("{}.glue.js", out_stem),
+            )?)
+        } else {
+            None
+        };
 
         let t_write = Instant::now();
         // Both the `.js` and its `.cert.json` were preflighted above (P10), so
         // a certificate refusal cannot leave a new `.js` beside a stale cert.
         plan.write(Path::new(&output_path), final_js.as_bytes())?;
+        if let Some(json) = &deps_json {
+            plan.write(Path::new(&deps_path), json.as_bytes())?;
+        }
         if let Some(json) = &cert_json {
             plan.write(Path::new(&js_cert_path), json.as_bytes())?;
             if verbosity != Verbosity::Quiet {
@@ -1273,6 +1858,84 @@ pub fn run(
     }
 
     Ok(())
+}
+
+/// #444: the dependency record `<output>.deps.json` of a written module (`js`, header included): every ES
+/// module declaration the emitter wrote (`decls`, byte offsets in the js WITHOUT the `shift`-byte header) and,
+/// with sidecars, the glue's loader sites (`glue`: the written glue and its sites, already in its own written
+/// offsets). Every span is given in UTF-16 code units (the indices JavaScript uses for the file's text) and is
+/// checked against the written text: the record never names a span whose text is not the literal it claims.
+/// The record is bound to the exact bytes it describes: `module.sha256` is the SHA-256 of `js` as written and
+/// `glue.sha256` of the glue as written, so a reader can refuse a record handed a file it was not written for.
+/// The dependency record's format (the plugins refuse any other).
+const DEPS_FORMAT: &str = "pyths-deps/2";
+
+fn deps_record(
+    js: &str,
+    decls: &[pyths_codegen_js::ModuleDecl],
+    shift: usize,
+    glue: Option<&(String, pyths_codegen_wasm::bridge::GlueSites)>,
+    glue_file: &str,
+) -> Result<String, String> {
+    use serde_json::json;
+    // byte offset -> UTF-16 index, for offsets on char boundaries of `text`
+    fn utf16_at(text: &str, byte: usize) -> Result<usize, String> {
+        text.get(..byte)
+            .map(|p| p.encode_utf16().count())
+            .ok_or_else(|| format!("--emit-deps: offset {byte} is not a character boundary"))
+    }
+    fn span(
+        text: &str,
+        s: usize,
+        e: usize,
+        want: Option<&str>,
+    ) -> Result<serde_json::Value, String> {
+        let got = text
+            .get(s..e)
+            .ok_or_else(|| format!("--emit-deps: span {s}..{e} is outside the written text"))?;
+        if let Some(w) = want {
+            if got != w {
+                return Err(format!(
+                    "--emit-deps: the written text at {s}..{e} is {got:?}, not the recorded {w:?}"
+                ));
+            }
+        }
+        Ok(json!({"start": utf16_at(text, s)?, "end": utf16_at(text, e)?, "text": got}))
+    }
+    let mut module = Vec::new();
+    for d in decls {
+        let sp = span(js, d.start + shift, d.end + shift, Some(&d.literal))?;
+        module.push(json!({
+            "kind": d.kind.as_str(),
+            "spec": d.spec,
+            "literal": d.literal,
+            "start": sp["start"],
+            "end": sp["end"],
+        }));
+    }
+    let glue_v = match glue {
+        None => serde_json::Value::Null,
+        Some((text, sites)) => {
+            let mut imports = Vec::new();
+            for n in &sites.node_imports {
+                let sp = span(text, n.start, n.end, Some(&n.literal))?;
+                imports.push(json!({"spec": n.spec, "literal": n.literal, "start": sp["start"], "end": sp["end"]}));
+            }
+            json!({
+                "file": glue_file,
+                "sha256": crate::sha256::sha256_hex(text.as_bytes()),
+                "wasmUrl": span(text, sites.wasm_url.0, sites.wasm_url.1, None)?,
+                "nodeImports": imports,
+                "nodeRead": span(text, sites.node_read.0, sites.node_read.1, Some("await readFile(fileURLToPath(url))"))?,
+            })
+        }
+    };
+    let record = json!({
+        "format": DEPS_FORMAT,
+        "module": {"sha256": crate::sha256::sha256_hex(js.as_bytes()), "declarations": module},
+        "glue": glue_v,
+    });
+    Ok(serde_json::to_string_pretty(&record).map_err(|e| e.to_string())? + "\n")
 }
 
 #[cfg(test)]
@@ -1407,5 +2070,104 @@ mod tests {
         assert_eq!(toml_basic_string("a\nb"), "\"a\\nb\"");
         // A control char is \u-escaped, so it cannot terminate the string.
         assert!(!toml_basic_string("a\rb").contains('\r'));
+    }
+
+    // ── #444 — the dependency record (`--emit-deps`) ──────────────────────
+    fn decl(spec: &str, literal: &str, start: usize) -> pyths_codegen_js::ModuleDecl {
+        pyths_codegen_js::ModuleDecl {
+            kind: pyths_codegen_js::DeclKind::Import,
+            spec: spec.into(),
+            literal: literal.into(),
+            start,
+            end: start + literal.len(),
+        }
+    }
+
+    #[test]
+    fn deps_record_offsets_are_utf16_code_units_of_the_written_text() {
+        // a 2-byte character and a non-BMP one before the declaration: 6 bytes, 3 UTF-16 units
+        let js = "// \u{e9}\u{1F600}\nimport x from \"./a\";\n";
+        let at = js.find("\"./a\"").unwrap();
+        let rec = deps_record(js, &[decl("./a", "\"./a\"", at)], 0, None, "").unwrap();
+        let v: serde_json::Value = serde_json::from_str(&rec).unwrap();
+        let d = &v["module"]["declarations"][0];
+        let u16s: Vec<u16> = js.encode_utf16().collect();
+        let (s, e) = (
+            d["start"].as_u64().unwrap() as usize,
+            d["end"].as_u64().unwrap() as usize,
+        );
+        assert_eq!(String::from_utf16(&u16s[s..e]).unwrap(), "\"./a\"");
+        assert_eq!(s, at - 3, "UTF-16 offset, not byte offset");
+        assert_eq!(v["format"], "pyths-deps/2");
+        assert!(v["glue"].is_null());
+        // bound to the exact bytes: the digest is the written text's, and any other text has another one
+        assert_eq!(
+            v["module"]["sha256"],
+            crate::sha256::sha256_hex(js.as_bytes())
+        );
+        let other = js.replace("import x from", "const xy    =");
+        assert_eq!(
+            other.find("\"./a\""),
+            Some(at),
+            "the foreign text keeps the literal at its offset"
+        );
+        assert_ne!(
+            v["module"]["sha256"],
+            crate::sha256::sha256_hex(other.as_bytes())
+        );
+    }
+
+    #[test]
+    fn deps_record_refuses_a_span_that_does_not_slice_its_literal() {
+        let js = "import x from \"./a\";\n";
+        let at = js.find("\"./a\"").unwrap();
+        // control: the true span
+        assert!(deps_record(js, &[decl("./a", "\"./a\"", at)], 0, None, "").is_ok());
+        // off by one, either way; a header shift that was not applied; past the end
+        for (start, shift) in [(at + 1, 0), (at - 1, 0), (at, 3), (js.len(), 0)] {
+            let err =
+                deps_record(js, &[decl("./a", "\"./a\"", start)], shift, None, "").unwrap_err();
+            assert!(err.contains("--emit-deps"), "{err}");
+        }
+        // a span inside a multi-byte character is not a character boundary
+        let js2 = "// \u{e9}\nimport x from \"./a\";\n";
+        let err = deps_record(js2, &[decl("./a", "\u{e9}", 4)], 0, None, "").unwrap_err();
+        assert!(err.contains("--emit-deps"), "{err}");
+    }
+
+    #[test]
+    fn deps_record_checks_every_glue_site() {
+        let url = "new URL('./m.wasm', import.meta.url)";
+        let read = "await readFile(fileURLToPath(url))";
+        let glue =
+            format!("const u = {url};\nconst f = await import('node:url');\nconst b = {read};\n");
+        let site = |t: &str| (glue.find(t).unwrap(), glue.find(t).unwrap() + t.len());
+        let good = pyths_codegen_wasm::bridge::GlueSites {
+            wasm_url: site(url),
+            node_imports: vec![pyths_codegen_wasm::bridge::GlueSpecifier {
+                spec: "node:url".into(),
+                literal: "'node:url'".into(),
+                start: site("'node:url'").0,
+                end: site("'node:url'").1,
+            }],
+            node_read: site(read),
+        };
+        let pair = (glue.clone(), good);
+        let rec = deps_record("", &[], 0, Some(&pair), "m.glue.js").unwrap();
+        let v: serde_json::Value = serde_json::from_str(&rec).unwrap();
+        assert_eq!(v["glue"]["wasmUrl"]["text"], url);
+        assert_eq!(v["glue"]["file"], "m.glue.js");
+        assert_eq!(
+            v["glue"]["sha256"],
+            crate::sha256::sha256_hex(glue.as_bytes())
+        );
+        assert_eq!(v["module"]["sha256"], crate::sha256::sha256_hex(b""));
+        let mut bad = pair.clone();
+        bad.1.node_read.0 += 1;
+        assert!(deps_record("", &[], 0, Some(&bad), "m.glue.js").is_err());
+        let mut bad = pair.clone();
+        bad.1.node_imports[0].start += 1;
+        bad.1.node_imports[0].end += 1;
+        assert!(deps_record("", &[], 0, Some(&bad), "m.glue.js").is_err());
     }
 }

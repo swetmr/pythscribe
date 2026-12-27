@@ -320,6 +320,7 @@ pub trait Visitor {
                 }
             }
             ExprKind::IntLiteral(_)
+            | ExprKind::BigIntLiteral(_)
             | ExprKind::FloatLiteral(_)
             | ExprKind::ImagLiteral(_)
             | ExprKind::StringLiteral(_)

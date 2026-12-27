@@ -163,9 +163,15 @@ The plugin registers `loader.js` for `*.ps`/`*.psc` on both bundlers
 / `resolve.extensions` — `.psc` first, so the compressed variant wins
 when both exist). Neither webpack nor Turbopack supports
 importer-conditional resolution, so the loader instead **rewrites the
-compiled output**: `rewritePsImports` scans emitted `import`/`export ...
-from` statements and, for every extensionless relative specifier with a
-PythScribe sibling on disk, appends an explicit extension — checking
+compiled output**: the loader compiles with `--emit-deps`, so the compiler
+records every `import`/`export ... from` declaration it wrote and the exact
+span of its specifier (`<stem>.js.deps.json`, which names the SHA-256 of the
+exact module it describes and is refused, before any edit, beside any other
+bytes); `rewritePsImports` edits only
+those recorded spans (it never reads the JavaScript, so import-looking text
+in a string, template, comment or regular expression is left alone) and,
+for every extensionless relative specifier with a PythScribe sibling on
+disk, appends an explicit extension — checking
 `.client.js`, then `.psc`, then `.ps`. An explicit extension bypasses
 resolve order on both bundlers, so a `.ps` module importing `./Counter`
 gets `./Counter.ps` even when a `Counter.tsx` oracle sits beside it.
@@ -175,7 +181,9 @@ client-reference proxy can't handle custom-extension module ids in the
 client graph, so `"use client"` components are **precompiled** to plain
 `.js` siblings ahead of `next dev`/`next build` (see
 `examples/clones/scripts/precompile-client.mjs`, wired as
-`predev`/`prebuild`) instead of going through the loader. Server
+`predev`/`prebuild`; it compiles with `--emit-deps` and rewrites through
+`rewritePsImportsInFile`, which reads that record) instead of going through
+the loader. Server
 components, layouts, pages, Suspense, and server actions all compile
 through the loader live; only client islands take the precompile path.
 Details and the tracking note are in

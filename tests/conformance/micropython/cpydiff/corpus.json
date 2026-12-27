@@ -1,0 +1,34 @@
+{
+  "description": "MicroPython tests/cpydiff (MIT) — a CHECKLIST of CPython-divergence classes, unscored",
+  "upstream": {
+    "repo": "https://github.com/micropython/micropython"
+  },
+  "programs_dir": "programs",
+  "globs": [
+    "*.py"
+  ],
+  "expected_count": 78,
+  "scorer": "stdout",
+  "paths": {
+    "js": "js",
+    "wasm": "js+wasm"
+  },
+  "oracle_exceptions": "score",
+  "checklist": true,
+  "timeout": 90,
+  "vendor": {
+    "repo": "https://github.com/micropython/micropython",
+    "commit": "09f5bb447504a058376c62fe991b3613531837e6",
+    "path": "tests/cpydiff/",
+    "license": "MIT",
+    "include": [
+      "tests/cpydiff/*.py"
+    ],
+    "strip": "tests/cpydiff/",
+    "exclude": {},
+    "pinned": {
+      "LICENSE": "LICENSE"
+    },
+    "oracle_rc0": false
+  }
+}

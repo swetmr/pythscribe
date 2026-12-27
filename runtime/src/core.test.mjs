@@ -113,9 +113,9 @@ test("pyLen: arrays, strings, Set, Map, plain object", () => {
 });
 
 test("pyRange: stop-only, start+stop", () => {
-    assert.deepEqual(pyRange(3), [0, 1, 2]);
-    assert.deepEqual(pyRange(1, 4), [1, 2, 3]);
-    assert.deepEqual(pyRange(0, 10, 2), [0, 2, 4, 6, 8]);
+    assert.deepEqual([...pyRange(3)], [0, 1, 2]);
+    assert.deepEqual([...pyRange(1, 4)], [1, 2, 3]);
+    assert.deepEqual([...pyRange(0, 10, 2)], [0, 2, 4, 6, 8]);
 });
 
 test("pyContains: array and string", () => {
@@ -401,32 +401,26 @@ test("pyPrint: multiple args space-joined (Python print(a, b) default sep)", () 
     assert.equal(captured(() => pyPrint(1n, "a", true)), "1 a True\n");
 });
 
-// ---- FULL_SURFACE #4: random.seed() — deterministic within PythScribe ----
-// BY DESIGN the sequence does NOT match CPython (mulberry32, not Mersenne
-// Twister — see docs/known-limitations.md); the contract is determinism:
-// same seed → same sequence, different seed → different sequence.
-test("random.seed gives reproducible sequences", async () => {
+// ---- FULL_SURFACE #4 / 609a: random.seed() reproduces CPython's MT19937 ----
+// The stream is CPython 3.14's EXACT stream (values pinned from `py -3.14`):
+// same seed → same sequence, and the same sequence CPython draws.
+test("random.seed gives CPython's MT19937 sequences", async () => {
     const random = await import("./stdlib/random.js");
     random.seed(0);
-    const a = [random.random(), random.random(), random.randint(1, 100),
-               random.choice([1, 2, 3, 4, 5]), random.uniform(0, 10)];
-    random.seed(0);
-    const b = [random.random(), random.random(), random.randint(1, 100),
-               random.choice([1, 2, 3, 4, 5]), random.uniform(0, 10)];
-    assert.deepEqual(a, b);
+    const a = [Number(random.random()), Number(random.random()), random.randint(1, 100),
+               random.choice([1, 2, 3, 4, 5]), Number(random.uniform(0, 10))];
+    assert.deepEqual(a, [0.8444218515250481, 0.7579544029403025, 54, 1, 2.5891675029296337]);
     random.seed(1);
-    assert.notEqual(random.random(), a[0]);
-    // shuffle: deterministic under a seed AND still a permutation
+    assert.notEqual(Number(random.random()), a[0]);
+    // shuffle: in place, returns None, CPython's permutation
     const arr = [1, 2, 3, 4, 5, 6];
     random.seed(7);
-    const s1 = random.shuffle([...arr]);
-    random.seed(7);
-    const s2 = random.shuffle([...arr]);
-    assert.deepEqual(s1, s2);
-    assert.deepEqual([...s1].sort((x, y) => x - y), arr);
+    assert.equal(random.shuffle(arr), null);
+    assert.deepEqual(arr, [5, 1, 6, 4, 2, 3]);
     // module functions and the Random class share the algorithm
     const r1 = new random.Random(5), r2 = new random.Random(5);
-    assert.equal(r1.random(), r2.random());
+    assert.equal(Number(r1.random()), 0.6229016948897019);
+    assert.equal(Number(r2.random()), 0.6229016948897019);
     // values stay in range
     random.seed(123);
     for (let i = 0; i < 50; i++) {

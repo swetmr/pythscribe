@@ -1,0 +1,176 @@
+{
+ "targets": [
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincGate"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincOwnerOf"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincIsJsClass"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincObjType"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincAbsent"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincUserOwns"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincHolder"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincStored"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__lincCheckBases"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyBoundMethod"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyBoundMethodImpl"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyType"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyDir"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyVars"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyMethCall"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyBytesMethCall"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyMethArity"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyGenBusy"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyExcNorm"
+  },
+  {
+   "script": "runtime/src/operators.js",
+   "function": "pyRepr"
+  },
+  {
+   "script": "runtime/src/operators.js",
+   "function": "pyStr"
+  },
+  {
+   "script": "runtime/src/operators.js",
+   "function": "pyBytesOf"
+  },
+  {
+   "script": "runtime/src/operators.js",
+   "function": "pyBytearrayOf"
+  },
+  {
+   "script": "runtime/src/operators.js",
+   "function": "__pySsizeCount"
+  },
+  {
+   "script": "runtime/src/types.js",
+   "function": "pyAll"
+  },
+  {
+   "script": "runtime/src/types.js",
+   "function": "pyAny"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincDecide"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRow"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRefuse"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRegisterObj"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincObjOf"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincFlush"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincBuiltin"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincGenOf"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRegisterModule"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincExcOf"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincHasRow"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincNames"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincDirExact"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRegisterBuiltins"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincModuleOf"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincClassOf"
+  },
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "_bytesRefusal"
+  }
+ ]
+}

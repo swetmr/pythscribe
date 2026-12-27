@@ -1,0 +1,637 @@
+[
+ {
+  "id": "j2a_fsum_tenth_x10",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.1] * 10))"
+ },
+ {
+  "id": "j2a_fsum_cancel_tiny",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1e100, 1e-100, -1e100]))"
+ },
+ {
+  "id": "j2a_fsum_empty",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([]))"
+ },
+ {
+  "id": "j2a_fsum_negzero",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-0.0]))"
+ },
+ {
+  "id": "j2a_fsum_negzero2",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-0.0, -0.0]))"
+ },
+ {
+  "id": "j2a_fsum_ints_past_2_53",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1, 2 ** 53, 1]))"
+ },
+ {
+  "id": "j2a_fsum_bigint_elem",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([10 ** 20, 1.5]))"
+ },
+ {
+  "id": "j2a_fsum_bool_elems",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([True, True, 0.5]))"
+ },
+ {
+  "id": "j2a_fsum_halfeven_up",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0, 1e-16, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_halfeven_tie",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([2.0 ** 53, -0.5, -2.0 ** -54]))"
+ },
+ {
+  "id": "j2a_fsum_halfeven_tie2",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([2.0 ** 53, 1.0, 2.0 ** -100]))"
+ },
+ {
+  "id": "j2a_fsum_triple",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1e16, 1.0, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_huge_cancel",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.7e308, 1.7e308, -1.7e308]))"
+ },
+ {
+  "id": "j2a_fsum_overflow",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1e308, 1e308]))"
+ },
+ {
+  "id": "j2a_fsum_inf_plus",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([inf, 1.0, -5.0]))"
+ },
+ {
+  "id": "j2a_fsum_neg_inf",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-inf, 1e308, 1e308]))"
+ },
+ {
+  "id": "j2a_fsum_inf_minus_inf",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([inf, -inf]))"
+ },
+ {
+  "id": "j2a_fsum_nan",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([nan, 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_nan_inf",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([inf, nan]))"
+ },
+ {
+  "id": "j2a_fsum_gen_input",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum((x / 10 for x in range(1, 11))))"
+ },
+ {
+  "id": "j2a_fsum_float_str_err",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0, 'a']))"
+ },
+ {
+  "id": "j2a_fsum_alternating",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([(-1.0) ** k / (k + 1) for k in range(200)]))"
+ },
+ {
+  "id": "j2a_fsum_subnormal",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([5e-324, 5e-324, -5e-324, 2.2250738585072014e-308]))"
+ },
+ {
+  "id": "j2a_fsum_pbt00",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0000000000000036, 5.551286393399964e+121, -5.551286393399964e+121, 753936098641267833]))"
+ },
+ {
+  "id": "j2a_fsum_pbt01",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([798936582094590000, -9.096316871730078e-108, -0.73, 1.0, -3.990071877867083e-26, 1e+16, -9.599547499099778e-61, 1745742244141155.2, 1.0, 76367616262760655, 1.0, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt02",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1e+16, -1e+16, -1.9060069012311778e+144, 1e-16, -342780, -2.2265449669247017e+254, 1e+16, -9.52409095163022e+74, 0.0802, -1.9964080561202298e+89, 1077170813231240356]))"
+ },
+ {
+  "id": "j2a_fsum_pbt03",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-3.7711052284088664e-25, 1016202923605073288, -1.0000000000000004, 1.0000000000000004, 1e+16, -0.593, 0.027728030249578952, -1016202923605073288, 0.593, -410248]))"
+ },
+ {
+  "id": "j2a_fsum_pbt04",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.9999999999999432, 2.97, -21090, 0.0991, -8.174940029281375e+27, 481106888609387161, -71.1, -1.0, 467900608679093085, 1.0000000000000284, -2.913895036666091e+52, 0.9999999999998863]))"
+ },
+ {
+  "id": "j2a_fsum_pbt05",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-9425.373802453241, 0.0711, 0.0008473825764527754, 330224, 7.750263238040344e-27, 1.0000000000001137, 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_pbt06",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([4.29, 1.0, -36.2, -4.29]))"
+ },
+ {
+  "id": "j2a_fsum_pbt07",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([855606, -0.0257, -857.3120077185174, 0.935, -6.341321670611108e-60, 685202, -53.5, -74811]))"
+ },
+ {
+  "id": "j2a_fsum_pbt08",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-2.7731011639675417e+27, 959463513216486003, 1.2541878821669559e+263, 1.0, -8.273817468315812e-25]))"
+ },
+ {
+  "id": "j2a_fsum_pbt09",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([8.221121000575102e-30, 8.894243362293527e-160, 5.36, -1e-16, 1e-16, -8344.000312948112, -8.894243362293527e-160, 694105325223813107, -0.9999999999999996, 586070642161105170, -3.5454236770968344e+159, -8.221121000575102e-30, 0.9999999999999996, 3.5454236770968344e+159, 1014877041194161420]))"
+ },
+ {
+  "id": "j2a_fsum_pbt10",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([8.576949741590319e-263, 5.541595383063134e-192, 869728, 1.0, -1.0910240905091263e-190, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt11",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.9999999999999964, 8.471841378414035e-14, 1e+16, 177660171395013908, 194416474655161934, -0.262]))"
+ },
+ {
+  "id": "j2a_fsum_pbt12",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-0.7748832600040998, 33.5, 3.7755042842086574e+22, -3.7755042842086574e+22, -33.5, 0.0024714581683879236, -7.070815237316549e-11]))"
+ },
+ {
+  "id": "j2a_fsum_pbt13",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-7.32, 45177700407739.63, -5.27, 2.408265409466057e-184, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt14",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-6.25390839852618e+20, 0.764, 1.0, 65714471079110576, -4.354646278083705e-27]))"
+ },
+ {
+  "id": "j2a_fsum_pbt15",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.013485614120698864, -0.013485614120698864, 0.04, 85.3, -889933, 889933, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt16",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1139715806377372822, 325492066876264070, 0.912, 721190137295939403, -1e+16, 1084337404000194824, 1.0000000000000142, -0.183, 1e-16, 1.0000000000009095, 1.0, 1.0000000000000009]))"
+ },
+ {
+  "id": "j2a_fsum_pbt17",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0000000000000004, -1e+16, 764210, -1.4, 6.028679366286622e-273, -4.394035518428065e-12, 405084874968151854, 7.616199985915453e-93, -970506, 660263065738822019, 1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt18",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-1.0000000000009095, 1.0000000000009095, 7.747531333021044e+17, 3.89872712047991e+117, -7.116612463081463e-182, 7.116612463081463e-182, 1.470165412955953e-14, 0.9999999999999998, -1.0000000000000004, 1.0000000000000004, -1.470165412955953e-14, -17.2]))"
+ },
+ {
+  "id": "j2a_fsum_pbt19",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([702.100053581193, 1.1583813016085075e-256, 1e+16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt20",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0, 0.9999999999999858, 4.782128710621359e+25, 1.000000000000007, -0.004798192361893845, 1.0, 1.99338674617453e+298, 0.0682, 0.9999999999999998]))"
+ },
+ {
+  "id": "j2a_fsum_pbt21",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.693, -1e+16, 0.9999999999999998, 1e+16, 0.9999999999998863, -0.693]))"
+ },
+ {
+  "id": "j2a_fsum_pbt22",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([4.9451902842233205e+47, 0.74, 0.9999999999999998, 1.0, 1.2852615951153614e-19, 1013493052824237112, 0.5, -1e+16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt23",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([2.3797036215642646e+98, 23.3, 3.724318023305231e-09, 1.0, 7773083520.571562, -1.0, -9.24, -8.308907561933822e+26, 1.5078440563671266e-46, -244759752236.27188]))"
+ },
+ {
+  "id": "j2a_fsum_pbt24",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-1083522569833244061, 251659, -626563856433976078, -0.0203, 0.0203, -2.3248491026164192e+231, 4.6020581605746564e+299, 360836, 1083522569833244061, 1.0000000000000002, 626563856433976078, 0.5, -1.0000000000000002, 1e+16, -220281739561182760, 220281739561182760, 7.205817055681397e+280, 2.3248491026164192e+231]))"
+ },
+ {
+  "id": "j2a_fsum_pbt25",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-0.621, -6018, -0.677, -4.5111633157036553e+132]))"
+ },
+ {
+  "id": "j2a_fsum_pbt26",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([5.994173589243357e-87, -1.0, -0.894, -1e+16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt27",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0000000000000018, 7.873242211609274e-286, 2.864512787066871e-167, -2.864512787066871e-167, 50.5, -50.5, 665461]))"
+ },
+ {
+  "id": "j2a_fsum_pbt28",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.5, -2.384408557510336e+90, 150.16045394484868, -2.078611660557866e+162, -4.531737733410865e-24, -6.554229692704783e+72, 1.0, 5138347994383785.0, 6.706015568791903e-22, -1.0, -1.0, 2.484448945951837e+231]))"
+ },
+ {
+  "id": "j2a_fsum_pbt29",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-4.982573567372538e-135, -0.49, 1.0000000000000142, -1e+16, 5.050182121705576e-16, 1.0000000000000284, -41.2, 0.9999999999999991, 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_pbt30",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.0007634260300847318, 4.3321980229605185e-17, -7.984842517126408e+110, -1.0, 1.5284149977458463e-31, -1.68, -0.0007634260300847318, 6.173428131277062e+168, -4.3321980229605185e-17, 1.68, -1.9233385611843787e+185, 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_pbt31",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.634, -2115072440200.5654]))"
+ },
+ {
+  "id": "j2a_fsum_pbt32",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([1.0000000000000004, -0.381, 2.1833246905840187, -134456, 1.0000000000000009, -0.0769]))"
+ },
+ {
+  "id": "j2a_fsum_pbt33",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.5, -1.0, -1.4960648820902134e+26, 3.78, 7.672765055265057e-18, -3.297973495170694, 9.204979562368021e-267, -7.672765055265057e-18, -9.204979562368021e-267, 4.27601283747796e+20, -471781122406407636, 3.297973495170694, -3.78, 0.9999999999999858, 471781122406407636]))"
+ },
+ {
+  "id": "j2a_fsum_pbt34",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-8.233618897399202e-16, 2.1043712859504617e+88, -2.0806645121963774e+19, 0.9999999999999999, 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_pbt35",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([0.5, 0.9999999999999998, -3.3173348747193995e-68, 0.048, 6.847961016842101e-29]))"
+ },
+ {
+  "id": "j2a_fsum_pbt36",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([368441638325207379, 1e-16, -1e-16]))"
+ },
+ {
+  "id": "j2a_fsum_pbt37",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-0.338, 1e-16, 1.0000000000000009, -5.980285183686648e+281, -993445, -13050672.621502345, -14.6, 1.0000000000000004, -8.04]))"
+ },
+ {
+  "id": "j2a_fsum_pbt38",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([-929711, 284734, 6.7, 1.0000000000004547, 1.0, 21240515583086.17, 0.9999999999999432]))"
+ },
+ {
+  "id": "j2a_fsum_pbt39",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_probe(lambda: math.fsum([5.45028843878116e+106, 0.5, 1.0000000000000036, -0.5, 1e+16, 885155, 1e+16, -1.0, 1e+16, 1127681883923135493, 1.0, 0.5, -0.5, -1127681883923135493, -5.45028843878116e+106]))"
+ },
+ {
+  "id": "j2a_rep_list_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [1] * big)"
+ },
+ {
+  "id": "j2a_rep_list_big_r",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: big * [1, 2])"
+ },
+ {
+  "id": "j2a_rep_list_2_40",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [0] * 2 ** 40)"
+ },
+ {
+  "id": "j2a_rep_list_ssize_max",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [1, 2, 3] * (2 ** 63 - 1))"
+ },
+ {
+  "id": "j2a_rep_tuple_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: (1,) * big)"
+ },
+ {
+  "id": "j2a_rep_str1_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: 'a' * big)"
+ },
+ {
+  "id": "j2a_rep_str2_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: 'ab' * big)"
+ },
+ {
+  "id": "j2a_rep_str_astral",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: '\\U0001F600' * big)"
+ },
+ {
+  "id": "j2a_rep_str_astral2",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: '\\U0001F600x' * big)"
+ },
+ {
+  "id": "j2a_rep_bytes1_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: b'a' * big)"
+ },
+ {
+  "id": "j2a_rep_bytes2_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: b'ab' * big)"
+ },
+ {
+  "id": "j2a_rep_bytearray_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: bytearray(b'ab') * big)"
+ },
+ {
+  "id": "j2a_rep_empty_list",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [] * big)"
+ },
+ {
+  "id": "j2a_rep_empty_tuple",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: () * big)"
+ },
+ {
+  "id": "j2a_rep_empty_str",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: '' * big)"
+ },
+ {
+  "id": "j2a_rep_empty_bytes",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: b'' * big)"
+ },
+ {
+  "id": "j2a_rep_neg",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [1, 2] * -big)"
+ },
+ {
+  "id": "j2a_rep_zero",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: 'xy' * 0)"
+ },
+ {
+  "id": "j2a_rep_small_list",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [1, 2] * 3)"
+ },
+ {
+  "id": "j2a_rep_small_str",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: 'xy' * 4)"
+ },
+ {
+  "id": "j2a_rep_small_tuple",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: 3 * (1, 2))"
+ },
+ {
+  "id": "j2a_rep_bool_count",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\n",
+  "expr": "_rep(lambda: [7] * True)"
+ },
+ {
+  "id": "j2a_rep_imul_list",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nx = [1, 2]\ndef _imul():\n    global x\n    x *= big\n    return x\n",
+  "expr": "(_rep(_imul), x)"
+ },
+ {
+  "id": "j2a_rep_imul_bytearray",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\ny = bytearray(b'ab')\ndef _imul():\n    global y\n    y *= big\n    return y\n",
+  "expr": "(_rep(_imul), y)"
+ },
+ {
+  "id": "j2a_rep_imul_empty",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nz = []\ndef _imul():\n    global z\n    z *= big\n    return z\n",
+  "expr": "(_rep(_imul), z)"
+ },
+ {
+  "id": "j2a_fsum_r2_float_dunder",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([XF()]))"
+ },
+ {
+  "id": "j2a_fsum_r2_str_only",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum(['a']))"
+ },
+ {
+  "id": "j2a_fsum_r2_none",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([1.0, None]))"
+ },
+ {
+  "id": "j2a_fsum_r2_complex",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([1j]))"
+ },
+ {
+  "id": "j2a_fsum_r2_bytes",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([b'1']))"
+ },
+ {
+  "id": "j2a_fsum_r2_float_returns_int",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([XI()]))"
+ },
+ {
+  "id": "j2a_fsum_r2_index_only",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([XIdx(), 0.5]))"
+ },
+ {
+  "id": "j2a_fsum_r2_index_returns_float",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([XIdx(), XIdxF()]))"
+ },
+ {
+  "id": "j2a_fsum_r2_index_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([XIdxBig()]))"
+ },
+ {
+  "id": "j2a_fsum_r2_float_dunder_raises",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([1.0, XRaise()]))"
+ },
+ {
+  "id": "j2a_fsum_r2_float_sub_value",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([FS(1.5), 1.0]))"
+ },
+ {
+  "id": "j2a_fsum_r2_int_sub_override",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([IS(7)]))"
+ },
+ {
+  "id": "j2a_fsum_r2_bigint_overflow",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum([10 ** 400]))"
+ },
+ {
+  "id": "j2a_fsum_r2_iter_protocol",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum(It()))"
+ },
+ {
+  "id": "j2a_fsum_r2_not_iterable",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\n",
+  "expr": "_probe(lambda: math.fsum(5))"
+ },
+ {
+  "id": "j2a_fsum_r2_gen_overflow_open",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\ng = (x for x in [1e308, 1e308, 7])\n",
+  "expr": "_probe(lambda: (_probe(lambda: math.fsum(g)), next(g, 'done')))"
+ },
+ {
+  "id": "j2a_fsum_r2_gen_typeerror_open",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\ng = (x for x in [1.0, 'a', 5])\n",
+  "expr": "_probe(lambda: (_probe(lambda: math.fsum(g)), next(g, 'done')))"
+ },
+ {
+  "id": "j2a_fsum_r2_gen_inf_nan_open",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass XF:\n    def __float__(self): return 2.5\nclass XI:\n    def __float__(self): return 3\nclass XIdx:\n    def __index__(self): return 7\nclass XIdxF:\n    def __index__(self): return 3.5\nclass XIdxBig:\n    def __index__(self): return 10 ** 400\nclass XRaise:\n    def __float__(self): raise ValueError('boom')\nclass FS(float):\n    def __float__(self): return 99.0\nclass IS(int):\n    def __float__(self): return 42.0\nclass It:\n    def __init__(self): self.i = 0\n    def __iter__(self): return self\n    def __next__(self):\n        self.i += 1\n        if self.i > 3: raise StopIteration\n        return self.i / 4\ng = (x for x in [inf, -inf, 9])\n",
+  "expr": "_probe(lambda: (_probe(lambda: math.fsum(g)), next(g, 'done')))"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_2_27",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: len(bytearray(b'x') * (2 ** 27)))"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_2_27_r",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: len((2 ** 27) * bytearray(b'y')))"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: bytearray(b'ab') * big)"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_content",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: bytearray(b'ab') * 5)"
+ },
+ {
+  "id": "j2a_rep_r2_list_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: [1] * N())"
+ },
+ {
+  "id": "j2a_rep_r2_list_index_r",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: N() * [1])"
+ },
+ {
+  "id": "j2a_rep_r2_tuple_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: (1, 2) * N())"
+ },
+ {
+  "id": "j2a_rep_r2_str_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: 'ab' * N())"
+ },
+ {
+  "id": "j2a_rep_r2_str_index_r",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: N() * 'ab')"
+ },
+ {
+  "id": "j2a_rep_r2_bytes_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: b'ab' * N())"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: bytearray(b'ab') * N())"
+ },
+ {
+  "id": "j2a_rep_r2_strsub_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: S('ab') * N())"
+ },
+ {
+  "id": "j2a_rep_r2_index_big",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: _rep(lambda: [1] * NBig()))"
+ },
+ {
+  "id": "j2a_rep_r2_index_huge",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: [1] * NHuge())"
+ },
+ {
+  "id": "j2a_rep_r2_index_bad",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: [1] * NBad())"
+ },
+ {
+  "id": "j2a_rep_r2_rmul_wins",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: [1] * NR())"
+ },
+ {
+  "id": "j2a_rep_r2_float_count",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\n",
+  "expr": "_probe(lambda: [1] * 2.0)"
+ },
+ {
+  "id": "j2a_rep_r2_bytearray_imul_2_27",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\nw = bytearray(b'z')\ndef _imul():\n    global w\n    w *= 2 ** 27\n    return len(w)\n",
+  "expr": "(_probe(_imul), len(w))"
+ },
+ {
+  "id": "j2a_rep_r2_imul_list_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\nx = [1, 2]\ndef _imul():\n    global x\n    x *= N()\n    return x\n",
+  "expr": "(_probe(_imul), x)"
+ },
+ {
+  "id": "j2a_rep_r2_imul_bytearray_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\ny = bytearray(b'ab')\ndef _imul():\n    global y\n    y *= N()\n    return y\n",
+  "expr": "(_probe(_imul), y)"
+ },
+ {
+  "id": "j2a_rep_r2_imul_str_index",
+  "_setup": "import math\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _rep(f):\n    try:\n        r = f()\n        return type(r).__name__ + ' ' + str(len(r))\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ninf = float('inf')\nnan = float('nan')\nbig = 2 ** 62\nclass N:\n    def __index__(self): return 2\nclass NBig:\n    def __index__(self): return 2 ** 62\nclass NHuge:\n    def __index__(self): return 2 ** 64\nclass NBad:\n    def __index__(self): return 2.0\nclass NR:\n    def __index__(self): return 2\n    def __rmul__(self, o): return 'rmul'\nclass S(str): pass\nz = 'ab'\ndef _imul():\n    global z\n    z *= N()\n    return z\n",
+  "expr": "(_probe(_imul), z)"
+ }
+]

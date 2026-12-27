@@ -37,6 +37,37 @@ pub fn run(
     super::relstar::normalize_relative_imports(&mut module, path)?;
     let module = module;
 
+    // public #3 GATE, extended to `run` (A.11 batch 1): the inline emission's OWN codegen
+    // diagnostics — an unsupported builtin, a rejected import, a v0.2.10 boundary refusal —
+    // fail the COMPILE phase here, before anything is written or executed. Previously `run`
+    // shipped the throwing artifact and node failed after the program's output, so a
+    // compile-time refusal surfaced as "Node.js execution failed" (a run-time verdict).
+    //
+    // ONE emission (review r1 SF3): `--explain` asks the same emission for its source map, so
+    // the gate judges exactly the JS that is written and executed.
+    // #858: this command starts exactly the module it writes, so it decides `__name__`.
+    let stem = path.file_stem().unwrap().to_string_lossy();
+    let name = super::procutil::started_module_name(&stem);
+    let mjs_filename = format!("pyths_{}.mjs", stem);
+    let map_filename = format!("pyths_{}.mjs.map", stem);
+    let output = if explain {
+        // Emit source map so post-mortem can resolve stack frames back
+        // to `.ps` source.
+        pyths_codegen_js::codegen_inline_with_sourcemap(
+            &module,
+            &source,
+            &filename,
+            &mjs_filename,
+            &name,
+        )
+    } else {
+        pyths_codegen_js::codegen_inline_checked_as(&module, &name)
+    };
+    if !output.errors.is_empty() {
+        return Err(format!("{} compile error(s) — not run", output.errors.len()).into());
+    }
+    pyths_codegen_js::starter_decides_name("pyths run", output.asks_host)?;
+
     // Codegen — inline runtime so output is self-contained for Node.js
     //
     // A9: write into a fresh, private, per-invocation temp DIRECTORY rather
@@ -46,31 +77,18 @@ pub fn run(
     // Round-5: hold the TempDir HANDLE — cleanup is RAII-bound, so every exit
     // path below (including a failed `node` spawn `?`-return) removes the dir.
     let temp_dir = super::procutil::make_private_temp_dir("run")?;
-    let stem = path.file_stem().unwrap().to_string_lossy();
-    let temp_file = temp_dir.path().join(format!("pyths_{}.mjs", stem));
-    let temp_map = temp_dir.path().join(format!("pyths_{}.mjs.map", stem));
+    let temp_file = temp_dir.path().join(&mjs_filename);
+    let temp_map = temp_dir.path().join(&map_filename);
 
-    let js = if explain {
-        // Emit source map so post-mortem can resolve stack frames back
-        // to `.ps` source.
-        let mjs_filename = format!("pyths_{}.mjs", stem);
-        let map_filename = format!("pyths_{}.mjs.map", stem);
-        let output = pyths_codegen_js::codegen_inline_with_sourcemap(
-            &module,
-            &source,
-            &filename,
-            &mjs_filename,
-        );
-        if let Some(map_json) = &output.source_map {
-            std::fs::write(&temp_map, map_json)?;
-        }
+    let js = if let Some(map_json) = &output.source_map {
+        std::fs::write(&temp_map, map_json)?;
         // Inline-runtime `finish()` writes a `//# sourceMappingURL=` line
         // only when the user-facing CLI compile path sets a `.map`
         // sibling. We do the same here so Node `--enable-source-maps`
         // picks it up.
         format!("{}//# sourceMappingURL={}\n", output.js, map_filename)
     } else {
-        pyths_codegen_js::codegen_inline(&module)
+        output.js
     };
     std::fs::write(&temp_file, &js)?;
 
@@ -121,6 +139,14 @@ pub fn run(
     drop(temp_dir);
 
     if !status.success() {
+        // A.11 #538: a deliberate non-zero exit (`sys.exit(3)` / `raise
+        // SystemExit(3)` — the runtime's exit hook maps it to the process
+        // status, as CPython does) propagates SILENTLY with that status. Node
+        // reports its own uncaught-exception failures with status 1.
+        let code = status.code().unwrap_or(1);
+        if code != 1 {
+            std::process::exit(code);
+        }
         return Err("Node.js execution failed".into());
     }
 

@@ -23,8 +23,8 @@ export let abs = pyAbs;          // cell, declared at module TOP (hoist section)
 …                                // every read (module scope AND function bodies) is
                                  // the bare name `abs` — i.e. the cell
 abs = function (x) { … };        // each binder REASSIGNS the cell at its SOURCE
-abs = __pyimp_abs_0;             //   position (def / import / assign / class / …),
-abs = __wasm$abs;                //   never a hoisted declaration
+abs = $pyimp_abs_0;              //   position (def / import / assign / class / …),
+abs = $wasm_abs;                 //   never a hoisted declaration
 abs = pyAbs;                     // `del abs` restores the builtin
 ```
 
@@ -49,8 +49,8 @@ iff it is bound at module level by ANY binder (§2) AND either
 (b) it is a WASM-routed def (`wasm_skip`) whose name has a SECOND module-level binder
     (S3: `from math import sqrt` + `def sqrt`, `def f` twice) — init `undefined`; the
     cell exists so the hoisted glue import can bind under a hidden alias
-    (`import { sqrt as __wasm$sqrt }`) and the def's source position reassigns
-    (`sqrt = __wasm$sqrt;`) — no `Identifier already declared` SyntaxError.
+    (`import { sqrt as $wasm_sqrt }`) and the def's source position reassigns
+    (`sqrt = $wasm_sqrt;`) — no `Identifier already declared` SyntaxError.
 Builtins with NO first-class value (`super`, `staticmethod`, `classmethod`,
 `import_module`, and the unimplemented ones such as `open`/`input`/`hash`) keep the
 pre-existing source-order lowering: a use before the binder is the existing LOUD
@@ -60,12 +60,12 @@ compile diagnostic (public #3), never a silent value.
 (`collect_hoisted_names` → `export let …`) and `declare`d + `mark_hoisted` at module
 start. From there every existing binder path already emits the assignment form:
 `emit_func_def`/`emit_class_def` (`rebind_declared` → `N = function …`/`N = class …`),
-the import Rebind plan (`is_declared(binding)` → `import { X as __pyimp_X_n }` +
-`X = __pyimp_X_n;`, namespace imports likewise), `emit_assign` (declared → bare),
+the import Rebind plan (`is_declared(binding)` → `import { X as $pyimp_X_n }` +
+`X = $pyimp_X_n;`, namespace imports likewise), `emit_assign` (declared → bare),
 `emit_for` (`is_hoisted` → writes the module binding), walrus, `with … as`, `except …
 as`, `global` writes. Two new arms: `del N` on a cell restores the init, and the
-`wasm_skip` def arm emits `N = __wasm$N;` + `emit_wasm_reexports` imports the glue
-export under `__wasm$N` (the `export let` already exports `N`).
+`wasm_skip` def arm emits `N = $wasm_N;` + `emit_wasm_reexports` imports the glue
+export under `$wasm_N` (the `export let` already exports `N`).
 
 ## 2. Module-binder enumeration (the S4 authority — `pyths_hir::wasm_analysis::final_module_bindings`)
 
@@ -214,7 +214,7 @@ Mutation ledger (the paired negative controls):
 | M5 | S4 binder census (`Other` binders dropped) | 11a–11e, 12, 13 / `pyths_hir` `s4_*` |
 | M6 | per-index `wasm_skip` (name-keyed, the base form) | 10 / CLI `import_def_import_chains_*` |
 | M7 | class-cell call-time `__pyCall` dispatch | 11d / `test_call_time_shadow_resolution_matches_cpython` |
-| M8 | the hidden `__wasm$N` glue alias (plain import beside the `let`) | 01, 02, 03, 06, 07, 08, 10, 15, 16, 19, 20 / `test_wasm_routed_shadow_wins_in_demoted_js_caller` |
+| M8 | the hidden `$wasm_N` glue alias (plain import beside the `let`) | 01, 02, 03, 06, 07, 08, 10, 15, 16, 19, 20 / `test_wasm_routed_shadow_wins_in_demoted_js_caller` |
 | M9 | the method-scope #199 pre-declare (method emitter bypasses `open_function_scope`) | 21, 22, 23 / `test_method_global_write_*` (run by hand at the BLOCKER-1 commit: 3 RED / 24 green, both cargo controls FAILED — see `evidence/m9-method-global-by-hand.txt`) |
 | M10 | the class-body global-write dispatch (`is_class_body_global_write` never fires → the installer emits `__pyClassAttr` again; the census still creates the cell) | 24, 25, 26, 27 / `test_class_body_global_write_*` (run by hand at the BLOCKER-2 fix: 4 RED, both cargo controls FAILED, `emit.rs` restored byte-identical — see `evidence/m10-classbody-global-by-hand.txt`) |
 

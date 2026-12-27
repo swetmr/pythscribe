@@ -59,6 +59,45 @@ for _label, _dir in _EXAMPLE_DIRS.items():
 assert _EXAMPLE_CASES, f"no example @wasm kernels found to gate under {list(_EXAMPLE_DIRS)}"
 
 
+@pytest.mark.parametrize("tamper", ["absent", "unlisted"])
+def test_verify_refuses_artifact_without_listed_glue(tmp_path, tamper):
+    """B2 paired control for `verify`'s glue check: `host_entry` (what every JS host imports) is
+    the glue, so an artifact whose manifest has no `glue`, or names one not in `files`, must be
+    refused -- never silently fall back to the exact compiled module. POSITIVE twin: the same
+    copy, untampered (self-hash recomputed the same way), verifies."""
+    import json
+    import shutil
+
+    from pythscribe.artifacts import ArtifactError, manifest_self_hash
+
+    module_source = (DEMO_DIR / "kernels.py").read_text(encoding="utf-8")
+    [node] = find_wasm_defs(module_source, "kernels.py")
+    expected = sha256_text(kernel_source(module_source, node))
+    adir = tmp_path / "artifact"
+    shutil.copytree(DEMO_ARTIFACT_DIR, adir)
+    mpath = adir / MANIFEST_NAME
+    manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    assert manifest.get("glue") in manifest["files"], "demo artifact has no listed glue"
+
+    def write(m):
+        m = dict(m)
+        m["manifest_sha256"] = manifest_self_hash(m)
+        mpath.write_text(json.dumps(m, indent=1), encoding="utf-8", newline="\n")
+
+    write(manifest)  # positive: a re-hashed, untampered copy verifies (the hashing is right)
+    info = verify(adir, function="rms_gain", expected_source_sha256=expected)
+    assert info.manifest["glue"] == manifest["glue"]
+
+    bad = dict(manifest)
+    if tamper == "absent":
+        del bad["glue"]
+    else:
+        bad["glue"] = "not_listed.glue.js"
+    write(bad)
+    with pytest.raises(ArtifactError, match="manifest glue is missing or unlisted"):
+        verify(adir, function="rms_gain", expected_source_sha256=expected)
+
+
 @pytest.mark.parametrize(
     "example_dir,fn", _EXAMPLE_CASES, ids=[f"{d.name}:{fn}" for d, fn in _EXAMPLE_CASES]
 )
@@ -103,7 +142,9 @@ def test_committed_component_bundle_carries_the_m1_image_path():
         # the review-round invariants the SHIPPED bundle must carry (opus r2/NS-5): exact int ingress,
         # exact i64 read-back, raw decode options, the in-tab pixel cap, per-run resource timing
         "Number.isSafeInteger", "not a safe integer", "9223372036854775807", "imageOrientation", "colorSpaceConversion",
-        "in-tab cap", "startTime", "i64 overflow inside the WASM kernel",
+        "in-tab cap", "startTime",
+        # spine M1: the ONE settleCall body (its __ovf refusal + the marshal-phase fault class)
+        "function settleCall(", "integer result exceeds the i64 range", "PythsBoundaryFault",
     ):
         assert marker in js, f"built component lacks M1 marker {marker!r}; run `gradio cc build`"
     # and the shim's own distinguishing constants, straight from its source
@@ -144,7 +185,12 @@ SVELTE_INVARIANTS = [
     "browser-wasm",
     "performance",  # resource-timing evidence of the .wasm fetch
     "bundle did not load/run",  # the with_timeout message
-    "BigInt result cannot cross",
+    # E1 (owner 2026-11-03): an int past 2**53 now crosses EXACTLY as a typed wire (a signed hex string since
+    # E1 r3; it used to be refused with "BigInt result cannot cross"); the component hands the glue's return to
+    # the shim's ONE encoder (`encodeReturn`, in the shim chunk) and carries the typed wire + the declared
+    # return type back
+    "wire",
+    "return_type",
     "bundle exports no function named",
 ]
 
@@ -161,3 +207,44 @@ def test_committed_component_bundle_matches_svelte_source():
     # the minifier may write 15000 as 15e3
     forms = {str(timeout_ms), f"{timeout_ms // 1000}e3" if timeout_ms % 1000 == 0 else str(timeout_ms)}
     assert any(re.search(rf"(?<![\w.]){re.escape(f)}(?![\w.])", built) for f in forms), forms
+
+
+_SHIM_SRC = SVELTE_SRC.with_name("list_buffer.mjs")
+_FRONTEND_USERS = (SVELTE_SRC, SVELTE_SRC.with_name("flow_island.tsx"))
+
+
+def _used_shim_exports(src: str, users: list[str]) -> list[str]:
+    """The shim exports the component's frontend calls (`ffi.<name>`); the build tree-shakes the rest."""
+    exported = set(re.findall(r"^export (?:async )?(?:function|const|class) ([A-Za-z_$][\w$]*)", src, re.M))
+    used = set().union(*(re.findall(r"\bffi\.([A-Za-z_$][\w$]*)", u) for u in users))
+    return sorted(used & exported)
+
+
+def _stale_shim_exports(src: str, users: list[str], chunk: str) -> list[str]:
+    """The used shim exports the built chunk does not define (E1 r3: a shim edit without a component rebuild)."""
+    return [n for n in _used_shim_exports(src, users)
+            if not re.search(rf"(?:function|const|var|let|class) {re.escape(n)}\b", chunk)]
+
+
+def _users() -> list[str]:
+    return [p.read_text(encoding="utf-8") for p in _FRONTEND_USERS if p.exists()]
+
+
+def test_committed_chunk_defines_every_used_shim_export():
+    """E1 r3: the committed list_buffer chunk is the build of TODAY's shim: every `ffi.<name>` the component's
+    frontend calls (decodeArgs, encodeReturn, displayReturn, call, instantiate, ...) is defined in it."""
+    chunk = next(BUILT_INDEX.parent.glob("list_buffer-*.js")).read_text(encoding="utf-8")
+    src = _SHIM_SRC.read_text(encoding="utf-8")
+    assert {"decodeArgs", "encodeReturn", "displayReturn"} <= set(_used_shim_exports(src, _users()))
+    assert _stale_shim_exports(src, _users(), chunk) == []
+    assert re.search(r"\bdecodeArgs as [\w$]+", chunk), "the chunk does not export decodeArgs"
+
+
+def test_committed_chunk_freshness_control_red():
+    """PAIRED CONTROL: a used shim export the chunk lacks (an edit without a rebuild) is reported."""
+    chunk = next(BUILT_INDEX.parent.glob("list_buffer-*.js")).read_text(encoding="utf-8")
+    src = _SHIM_SRC.read_text(encoding="utf-8") + "\nexport function pyNewArgCodec(x) { return x; }\n"
+    users = _users() + ["ffi.pyNewArgCodec(1)"]
+    assert _stale_shim_exports(src, users, chunk) == ["pyNewArgCodec"]
+    assert _stale_shim_exports(_SHIM_SRC.read_text(encoding="utf-8"), _users(),
+                               chunk.replace("function decodeArgs(", "function decodeArgz(")) == ["decodeArgs"]

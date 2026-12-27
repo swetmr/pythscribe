@@ -1,0 +1,25 @@
+None
+None
+None
+0
+[1, 2, 3]
+(1, 2, 3)
+(42,)
+()
+[]
+[[1, 2], [3, 4]]
+((1, 2), (3, 4))
+[(1, 2), [3, 4]]
+True
+False
+'hello'
+42
+3.14
+True
+False
+42
+3.14
+[1, 2, 3]
+None
+True
+repr_types tests done

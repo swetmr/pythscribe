@@ -1,0 +1,13 @@
+{
+  "description": "Self-test fixture (OUR OWN programs, not an external corpus): live witnesses for the exc_chain scorer, the assert rule and the addr rule, so their controls (noexc/excmsg/assertfail/normal) can go RED end-to-end. Not a conformance claim; not in TRUST.md.",
+  "upstream": {"repo": "(this repo)"},
+  "programs_dir": "programs",
+  "globs": ["*.py"],
+  "expected_count": 5,
+  "scorer": "stdout",
+  "paths": {"js": "js"},
+  "oracle_exceptions": "score",
+  "self_pinned": true,
+  "timeout": 60,
+  "vendor": {"repo": "(this repo)", "commit": "-", "path": "tests/conformance/_selftest/programs", "license": "(our own work)", "pinned": {}}
+}

@@ -1,0 +1,8607 @@
+{
+ "A": {
+  "bisect": [
+   "__name__",
+   "bisect",
+   "bisect_left",
+   "bisect_right",
+   "insort",
+   "insort_left",
+   "insort_right"
+  ],
+  "cmath": [
+   "__name__",
+   "cosh",
+   "e",
+   "inf",
+   "infj",
+   "isclose",
+   "isfinite",
+   "isinf",
+   "isnan",
+   "log",
+   "log10",
+   "nan",
+   "nanj",
+   "phase",
+   "pi",
+   "polar",
+   "sinh",
+   "sqrt",
+   "tan",
+   "tanh",
+   "tau"
+  ],
+  "collections": [
+   "ChainMap",
+   "Counter",
+   "OrderedDict",
+   "__name__",
+   "defaultdict",
+   "deque",
+   "namedtuple"
+  ],
+  "copy": [
+   "__name__",
+   "copy",
+   "deepcopy"
+  ],
+  "datetime": [
+   "__name__",
+   "date",
+   "datetime",
+   "timedelta",
+   "timezone"
+  ],
+  "decimal": [
+   "Clamped",
+   "ConversionSyntax",
+   "Decimal",
+   "DecimalException",
+   "DivisionByZero",
+   "DivisionImpossible",
+   "DivisionUndefined",
+   "FloatOperation",
+   "Inexact",
+   "InvalidContext",
+   "InvalidOperation",
+   "Overflow",
+   "ROUND_05UP",
+   "ROUND_CEILING",
+   "ROUND_DOWN",
+   "ROUND_FLOOR",
+   "ROUND_HALF_DOWN",
+   "ROUND_HALF_EVEN",
+   "ROUND_HALF_UP",
+   "ROUND_UP",
+   "Rounded",
+   "Subnormal",
+   "Underflow",
+   "__name__"
+  ],
+  "fractions": [
+   "Fraction",
+   "__name__"
+  ],
+  "functools": [
+   "__name__",
+   "cache",
+   "cmp_to_key",
+   "lru_cache",
+   "partial",
+   "reduce",
+   "total_ordering",
+   "wraps"
+  ],
+  "heapq": [
+   "__name__",
+   "heapify",
+   "heappop",
+   "heappush",
+   "heappushpop",
+   "heapreplace",
+   "merge",
+   "nlargest",
+   "nsmallest"
+  ],
+  "itertools": [
+   "__name__",
+   "accumulate",
+   "chain",
+   "combinations",
+   "combinations_with_replacement",
+   "compress",
+   "count",
+   "cycle",
+   "dropwhile",
+   "filterfalse",
+   "islice",
+   "pairwise",
+   "permutations",
+   "product",
+   "repeat",
+   "starmap",
+   "takewhile",
+   "tee",
+   "zip_longest"
+  ],
+  "json": [
+   "JSONDecodeError",
+   "JSONEncoder",
+   "__name__",
+   "dump",
+   "dumps",
+   "load",
+   "loads"
+  ],
+  "math": [
+   "__name__",
+   "acos",
+   "acosh",
+   "asin",
+   "asinh",
+   "atan",
+   "atan2",
+   "atanh",
+   "ceil",
+   "comb",
+   "copysign",
+   "cos",
+   "cosh",
+   "degrees",
+   "e",
+   "exp",
+   "expm1",
+   "fabs",
+   "floor",
+   "fmod",
+   "fsum",
+   "gcd",
+   "hypot",
+   "inf",
+   "isclose",
+   "isfinite",
+   "isinf",
+   "isnan",
+   "isqrt",
+   "lcm",
+   "log",
+   "log10",
+   "log1p",
+   "log2",
+   "nan",
+   "pi",
+   "pow",
+   "prod",
+   "radians",
+   "sin",
+   "sinh",
+   "sqrt",
+   "tan",
+   "tanh",
+   "tau",
+   "trunc"
+  ],
+  "operator": [
+   "__name__",
+   "abs",
+   "add",
+   "attrgetter",
+   "concat",
+   "contains",
+   "eq",
+   "floordiv",
+   "ge",
+   "getitem",
+   "gt",
+   "itemgetter",
+   "le",
+   "length_hint",
+   "lt",
+   "mod",
+   "mul",
+   "ne",
+   "neg",
+   "not_",
+   "pos",
+   "pow",
+   "sub",
+   "truediv",
+   "truth"
+  ],
+  "random": [
+   "Random",
+   "__name__",
+   "betavariate",
+   "choice",
+   "choices",
+   "expovariate",
+   "gammavariate",
+   "gauss",
+   "getrandbits",
+   "getstate",
+   "lognormvariate",
+   "normalvariate",
+   "paretovariate",
+   "randbytes",
+   "randint",
+   "random",
+   "randrange",
+   "sample",
+   "seed",
+   "setstate",
+   "shuffle",
+   "triangular",
+   "uniform",
+   "vonmisesvariate",
+   "weibullvariate"
+  ],
+  "re": [
+   "DOTALL",
+   "I",
+   "IGNORECASE",
+   "M",
+   "MULTILINE",
+   "Match",
+   "Pattern",
+   "S",
+   "__name__",
+   "compile",
+   "escape",
+   "findall",
+   "finditer",
+   "fullmatch",
+   "match",
+   "search",
+   "split",
+   "sub",
+   "subn"
+  ],
+  "string": [
+   "__name__",
+   "ascii_letters",
+   "ascii_lowercase",
+   "ascii_uppercase",
+   "digits",
+   "hexdigits",
+   "octdigits",
+   "printable",
+   "punctuation",
+   "whitespace"
+  ],
+  "sys": [
+   "__name__",
+   "argv",
+   "byteorder",
+   "exc_info",
+   "exception",
+   "exit",
+   "float_info",
+   "get_int_max_str_digits",
+   "implementation",
+   "int_info",
+   "intern",
+   "maxsize",
+   "path",
+   "set_int_max_str_digits",
+   "stderr",
+   "stdin",
+   "stdout",
+   "version_info"
+  ],
+  "types": [
+   "CoroutineType",
+   "__name__",
+   "coroutine"
+  ],
+  "unicodedata": [
+   "__name__",
+   "is_normalized",
+   "normalize",
+   "unidata_version"
+  ]
+ },
+ "B": [
+  "ArithmeticError",
+  "AssertionError",
+  "AttributeError",
+  "BaseException",
+  "BlockingIOError",
+  "BrokenPipeError",
+  "BufferError",
+  "BytesWarning",
+  "ChildProcessError",
+  "ConnectionAbortedError",
+  "ConnectionError",
+  "ConnectionRefusedError",
+  "ConnectionResetError",
+  "DeprecationWarning",
+  "EOFError",
+  "Ellipsis",
+  "EncodingWarning",
+  "EnvironmentError",
+  "Exception",
+  "False",
+  "FileExistsError",
+  "FileNotFoundError",
+  "FloatingPointError",
+  "FutureWarning",
+  "GeneratorExit",
+  "IOError",
+  "ImportError",
+  "ImportWarning",
+  "IndentationError",
+  "IndexError",
+  "InterruptedError",
+  "IsADirectoryError",
+  "KeyError",
+  "KeyboardInterrupt",
+  "LookupError",
+  "MemoryError",
+  "ModuleNotFoundError",
+  "NameError",
+  "None",
+  "NotADirectoryError",
+  "NotImplemented",
+  "NotImplementedError",
+  "OSError",
+  "OverflowError",
+  "PendingDeprecationWarning",
+  "PermissionError",
+  "ProcessLookupError",
+  "PythonFinalizationError",
+  "RecursionError",
+  "ReferenceError",
+  "ResourceWarning",
+  "RuntimeError",
+  "RuntimeWarning",
+  "StopAsyncIteration",
+  "StopIteration",
+  "SyntaxError",
+  "SyntaxWarning",
+  "SystemError",
+  "SystemExit",
+  "TabError",
+  "TimeoutError",
+  "True",
+  "TypeError",
+  "UnboundLocalError",
+  "UnicodeDecodeError",
+  "UnicodeEncodeError",
+  "UnicodeError",
+  "UnicodeTranslateError",
+  "UnicodeWarning",
+  "UserWarning",
+  "ValueError",
+  "Warning",
+  "ZeroDivisionError",
+  "_IncompleteInputError",
+  "abs",
+  "all",
+  "any",
+  "ascii",
+  "bin",
+  "bool",
+  "bytearray",
+  "bytes",
+  "callable",
+  "chr",
+  "classmethod",
+  "complex",
+  "delattr",
+  "dict",
+  "dir",
+  "divmod",
+  "enumerate",
+  "filter",
+  "float",
+  "format",
+  "frozenset",
+  "getattr",
+  "hasattr",
+  "hash",
+  "hex",
+  "int",
+  "isinstance",
+  "issubclass",
+  "iter",
+  "len",
+  "list",
+  "map",
+  "max",
+  "min",
+  "next",
+  "object",
+  "oct",
+  "ord",
+  "pow",
+  "print",
+  "property",
+  "range",
+  "repr",
+  "reversed",
+  "round",
+  "set",
+  "setattr",
+  "slice",
+  "sorted",
+  "staticmethod",
+  "str",
+  "sum",
+  "super",
+  "tuple",
+  "type",
+  "vars",
+  "zip"
+ ],
+ "B_value_refused": [
+  "bin",
+  "classmethod",
+  "hex",
+  "isinstance",
+  "issubclass",
+  "oct",
+  "staticmethod",
+  "super"
+ ],
+ "D": {
+  "refused_attrs": [
+   "__annotations__",
+   "__closure__",
+   "__code__",
+   "__defaults__",
+   "__dict__",
+   "__globals__",
+   "__kwdefaults__",
+   "func_defaults"
+  ],
+  "refused_defs": [
+   "__class_getitem__",
+   "__delattr__",
+   "__delete__",
+   "__get__",
+   "__getattribute__",
+   "__init_subclass__",
+   "__new__",
+   "__set__",
+   "__set_name__",
+   "__setattr__"
+  ]
+ },
+ "K": [
+  "bool",
+  "bytearray",
+  "bytes",
+  "collections.Counter",
+  "collections.OrderedDict",
+  "complex",
+  "decimal.Decimal",
+  "dict",
+  "float",
+  "frozenset",
+  "int",
+  "json.JSONEncoder",
+  "list",
+  "set",
+  "str",
+  "tuple"
+ ],
+ "M": [
+  "bisect",
+  "cmath",
+  "collections",
+  "copy",
+  "datetime",
+  "decimal",
+  "fractions",
+  "functools",
+  "heapq",
+  "itertools",
+  "json",
+  "math",
+  "operator",
+  "random",
+  "re",
+  "string",
+  "sys",
+  "types",
+  "unicodedata"
+ ],
+ "M_extra": [
+  "asyncio",
+  "importlib"
+ ],
+ "M_from_only": [
+  "__future__",
+  "dataclasses",
+  "typing"
+ ],
+ "O": {
+  "A": {
+   "bisect": {
+    "bisect": [
+     "builtin_function_or_method",
+     "<built-in function bisect_right>",
+     "bisect_right"
+    ],
+    "bisect_left": [
+     "builtin_function_or_method",
+     "<built-in function bisect_left>",
+     "bisect_left"
+    ],
+    "bisect_right": [
+     "builtin_function_or_method",
+     "<built-in function bisect_right>",
+     "bisect_right"
+    ],
+    "insort": [
+     "builtin_function_or_method",
+     "<built-in function insort_right>",
+     "insort_right"
+    ],
+    "insort_left": [
+     "builtin_function_or_method",
+     "<built-in function insort_left>",
+     "insort_left"
+    ],
+    "insort_right": [
+     "builtin_function_or_method",
+     "<built-in function insort_right>",
+     "insort_right"
+    ]
+   },
+   "cmath": {
+    "cosh": [
+     "builtin_function_or_method",
+     "<built-in function cosh>",
+     "cosh"
+    ],
+    "isclose": [
+     "builtin_function_or_method",
+     "<built-in function isclose>",
+     "isclose"
+    ],
+    "isfinite": [
+     "builtin_function_or_method",
+     "<built-in function isfinite>",
+     "isfinite"
+    ],
+    "isinf": [
+     "builtin_function_or_method",
+     "<built-in function isinf>",
+     "isinf"
+    ],
+    "isnan": [
+     "builtin_function_or_method",
+     "<built-in function isnan>",
+     "isnan"
+    ],
+    "log": [
+     "builtin_function_or_method",
+     "<built-in function log>",
+     "log"
+    ],
+    "log10": [
+     "builtin_function_or_method",
+     "<built-in function log10>",
+     "log10"
+    ],
+    "phase": [
+     "builtin_function_or_method",
+     "<built-in function phase>",
+     "phase"
+    ],
+    "polar": [
+     "builtin_function_or_method",
+     "<built-in function polar>",
+     "polar"
+    ],
+    "sinh": [
+     "builtin_function_or_method",
+     "<built-in function sinh>",
+     "sinh"
+    ],
+    "sqrt": [
+     "builtin_function_or_method",
+     "<built-in function sqrt>",
+     "sqrt"
+    ],
+    "tan": [
+     "builtin_function_or_method",
+     "<built-in function tan>",
+     "tan"
+    ],
+    "tanh": [
+     "builtin_function_or_method",
+     "<built-in function tanh>",
+     "tanh"
+    ]
+   },
+   "collections": {
+    "ChainMap": [
+     "ABCMeta",
+     "<class 'collections.ChainMap'>",
+     "ChainMap"
+    ],
+    "Counter": [
+     "type",
+     "<class 'collections.Counter'>",
+     "Counter"
+    ],
+    "OrderedDict": [
+     "type",
+     "<class 'collections.OrderedDict'>",
+     "OrderedDict"
+    ],
+    "defaultdict": [
+     "type",
+     "<class 'collections.defaultdict'>",
+     "defaultdict"
+    ],
+    "deque": [
+     "type",
+     "<class 'collections.deque'>",
+     "deque"
+    ],
+    "namedtuple": [
+     "function",
+     "<function namedtuple at 0x000000000000>",
+     "namedtuple"
+    ]
+   },
+   "copy": {
+    "copy": [
+     "function",
+     "<function copy at 0x000000000000>",
+     "copy"
+    ],
+    "deepcopy": [
+     "function",
+     "<function deepcopy at 0x000000000000>",
+     "deepcopy"
+    ]
+   },
+   "datetime": {
+    "date": [
+     "type",
+     "<class 'datetime.date'>",
+     "date"
+    ],
+    "datetime": [
+     "type",
+     "<class 'datetime.datetime'>",
+     "datetime"
+    ],
+    "timedelta": [
+     "type",
+     "<class 'datetime.timedelta'>",
+     "timedelta"
+    ],
+    "timezone": [
+     "type",
+     "<class 'datetime.timezone'>",
+     "timezone"
+    ]
+   },
+   "decimal": {
+    "Clamped": [
+     "type",
+     "<class 'decimal.Clamped'>",
+     "Clamped"
+    ],
+    "ConversionSyntax": [
+     "type",
+     "<class 'decimal.ConversionSyntax'>",
+     "ConversionSyntax"
+    ],
+    "Decimal": [
+     "type",
+     "<class 'decimal.Decimal'>",
+     "Decimal"
+    ],
+    "DecimalException": [
+     "type",
+     "<class 'decimal.DecimalException'>",
+     "DecimalException"
+    ],
+    "DivisionByZero": [
+     "type",
+     "<class 'decimal.DivisionByZero'>",
+     "DivisionByZero"
+    ],
+    "DivisionImpossible": [
+     "type",
+     "<class 'decimal.DivisionImpossible'>",
+     "DivisionImpossible"
+    ],
+    "DivisionUndefined": [
+     "type",
+     "<class 'decimal.DivisionUndefined'>",
+     "DivisionUndefined"
+    ],
+    "FloatOperation": [
+     "type",
+     "<class 'decimal.FloatOperation'>",
+     "FloatOperation"
+    ],
+    "Inexact": [
+     "type",
+     "<class 'decimal.Inexact'>",
+     "Inexact"
+    ],
+    "InvalidContext": [
+     "type",
+     "<class 'decimal.InvalidContext'>",
+     "InvalidContext"
+    ],
+    "InvalidOperation": [
+     "type",
+     "<class 'decimal.InvalidOperation'>",
+     "InvalidOperation"
+    ],
+    "Overflow": [
+     "type",
+     "<class 'decimal.Overflow'>",
+     "Overflow"
+    ],
+    "Rounded": [
+     "type",
+     "<class 'decimal.Rounded'>",
+     "Rounded"
+    ],
+    "Subnormal": [
+     "type",
+     "<class 'decimal.Subnormal'>",
+     "Subnormal"
+    ],
+    "Underflow": [
+     "type",
+     "<class 'decimal.Underflow'>",
+     "Underflow"
+    ]
+   },
+   "fractions": {
+    "Fraction": [
+     "ABCMeta",
+     "<class 'fractions.Fraction'>",
+     "Fraction"
+    ]
+   },
+   "functools": {
+    "cache": [
+     "function",
+     "<function cache at 0x000000000000>",
+     "cache"
+    ],
+    "cmp_to_key": [
+     "builtin_function_or_method",
+     "<built-in function cmp_to_key>",
+     "cmp_to_key"
+    ],
+    "lru_cache": [
+     "function",
+     "<function lru_cache at 0x000000000000>",
+     "lru_cache"
+    ],
+    "partial": [
+     "type",
+     "<class 'functools.partial'>",
+     "partial"
+    ],
+    "reduce": [
+     "builtin_function_or_method",
+     "<built-in function reduce>",
+     "reduce"
+    ],
+    "total_ordering": [
+     "function",
+     "<function total_ordering at 0x000000000000>",
+     "total_ordering"
+    ],
+    "wraps": [
+     "function",
+     "<function wraps at 0x000000000000>",
+     "wraps"
+    ]
+   },
+   "heapq": {
+    "heapify": [
+     "builtin_function_or_method",
+     "<built-in function heapify>",
+     "heapify"
+    ],
+    "heappop": [
+     "builtin_function_or_method",
+     "<built-in function heappop>",
+     "heappop"
+    ],
+    "heappush": [
+     "builtin_function_or_method",
+     "<built-in function heappush>",
+     "heappush"
+    ],
+    "heappushpop": [
+     "builtin_function_or_method",
+     "<built-in function heappushpop>",
+     "heappushpop"
+    ],
+    "heapreplace": [
+     "builtin_function_or_method",
+     "<built-in function heapreplace>",
+     "heapreplace"
+    ],
+    "merge": [
+     "function",
+     "<function merge at 0x000000000000>",
+     "merge"
+    ],
+    "nlargest": [
+     "function",
+     "<function nlargest at 0x000000000000>",
+     "nlargest"
+    ],
+    "nsmallest": [
+     "function",
+     "<function nsmallest at 0x000000000000>",
+     "nsmallest"
+    ]
+   },
+   "itertools": {
+    "accumulate": [
+     "type",
+     "<class 'itertools.accumulate'>",
+     "accumulate"
+    ],
+    "chain": [
+     "type",
+     "<class 'itertools.chain'>",
+     "chain"
+    ],
+    "combinations": [
+     "type",
+     "<class 'itertools.combinations'>",
+     "combinations"
+    ],
+    "combinations_with_replacement": [
+     "type",
+     "<class 'itertools.combinations_with_replacement'>",
+     "combinations_with_replacement"
+    ],
+    "compress": [
+     "type",
+     "<class 'itertools.compress'>",
+     "compress"
+    ],
+    "count": [
+     "type",
+     "<class 'itertools.count'>",
+     "count"
+    ],
+    "cycle": [
+     "type",
+     "<class 'itertools.cycle'>",
+     "cycle"
+    ],
+    "dropwhile": [
+     "type",
+     "<class 'itertools.dropwhile'>",
+     "dropwhile"
+    ],
+    "filterfalse": [
+     "type",
+     "<class 'itertools.filterfalse'>",
+     "filterfalse"
+    ],
+    "islice": [
+     "type",
+     "<class 'itertools.islice'>",
+     "islice"
+    ],
+    "pairwise": [
+     "type",
+     "<class 'itertools.pairwise'>",
+     "pairwise"
+    ],
+    "permutations": [
+     "type",
+     "<class 'itertools.permutations'>",
+     "permutations"
+    ],
+    "product": [
+     "type",
+     "<class 'itertools.product'>",
+     "product"
+    ],
+    "repeat": [
+     "type",
+     "<class 'itertools.repeat'>",
+     "repeat"
+    ],
+    "starmap": [
+     "type",
+     "<class 'itertools.starmap'>",
+     "starmap"
+    ],
+    "takewhile": [
+     "type",
+     "<class 'itertools.takewhile'>",
+     "takewhile"
+    ],
+    "tee": [
+     "builtin_function_or_method",
+     "<built-in function tee>",
+     "tee"
+    ],
+    "zip_longest": [
+     "type",
+     "<class 'itertools.zip_longest'>",
+     "zip_longest"
+    ]
+   },
+   "json": {
+    "JSONDecodeError": [
+     "type",
+     "<class 'json.decoder.JSONDecodeError'>",
+     "JSONDecodeError"
+    ],
+    "JSONEncoder": [
+     "type",
+     "<class 'json.encoder.JSONEncoder'>",
+     "JSONEncoder"
+    ],
+    "dump": [
+     "function",
+     "<function dump at 0x000000000000>",
+     "dump"
+    ],
+    "dumps": [
+     "function",
+     "<function dumps at 0x000000000000>",
+     "dumps"
+    ],
+    "load": [
+     "function",
+     "<function load at 0x000000000000>",
+     "load"
+    ],
+    "loads": [
+     "function",
+     "<function loads at 0x000000000000>",
+     "loads"
+    ]
+   },
+   "math": {
+    "acos": [
+     "builtin_function_or_method",
+     "<built-in function acos>",
+     "acos"
+    ],
+    "acosh": [
+     "builtin_function_or_method",
+     "<built-in function acosh>",
+     "acosh"
+    ],
+    "asin": [
+     "builtin_function_or_method",
+     "<built-in function asin>",
+     "asin"
+    ],
+    "asinh": [
+     "builtin_function_or_method",
+     "<built-in function asinh>",
+     "asinh"
+    ],
+    "atan": [
+     "builtin_function_or_method",
+     "<built-in function atan>",
+     "atan"
+    ],
+    "atan2": [
+     "builtin_function_or_method",
+     "<built-in function atan2>",
+     "atan2"
+    ],
+    "atanh": [
+     "builtin_function_or_method",
+     "<built-in function atanh>",
+     "atanh"
+    ],
+    "ceil": [
+     "builtin_function_or_method",
+     "<built-in function ceil>",
+     "ceil"
+    ],
+    "comb": [
+     "builtin_function_or_method",
+     "<built-in function comb>",
+     "comb"
+    ],
+    "copysign": [
+     "builtin_function_or_method",
+     "<built-in function copysign>",
+     "copysign"
+    ],
+    "cos": [
+     "builtin_function_or_method",
+     "<built-in function cos>",
+     "cos"
+    ],
+    "cosh": [
+     "builtin_function_or_method",
+     "<built-in function cosh>",
+     "cosh"
+    ],
+    "degrees": [
+     "builtin_function_or_method",
+     "<built-in function degrees>",
+     "degrees"
+    ],
+    "exp": [
+     "builtin_function_or_method",
+     "<built-in function exp>",
+     "exp"
+    ],
+    "expm1": [
+     "builtin_function_or_method",
+     "<built-in function expm1>",
+     "expm1"
+    ],
+    "fabs": [
+     "builtin_function_or_method",
+     "<built-in function fabs>",
+     "fabs"
+    ],
+    "floor": [
+     "builtin_function_or_method",
+     "<built-in function floor>",
+     "floor"
+    ],
+    "fmod": [
+     "builtin_function_or_method",
+     "<built-in function fmod>",
+     "fmod"
+    ],
+    "fsum": [
+     "builtin_function_or_method",
+     "<built-in function fsum>",
+     "fsum"
+    ],
+    "gcd": [
+     "builtin_function_or_method",
+     "<built-in function gcd>",
+     "gcd"
+    ],
+    "hypot": [
+     "builtin_function_or_method",
+     "<built-in function hypot>",
+     "hypot"
+    ],
+    "isclose": [
+     "builtin_function_or_method",
+     "<built-in function isclose>",
+     "isclose"
+    ],
+    "isfinite": [
+     "builtin_function_or_method",
+     "<built-in function isfinite>",
+     "isfinite"
+    ],
+    "isinf": [
+     "builtin_function_or_method",
+     "<built-in function isinf>",
+     "isinf"
+    ],
+    "isnan": [
+     "builtin_function_or_method",
+     "<built-in function isnan>",
+     "isnan"
+    ],
+    "isqrt": [
+     "builtin_function_or_method",
+     "<built-in function isqrt>",
+     "isqrt"
+    ],
+    "lcm": [
+     "builtin_function_or_method",
+     "<built-in function lcm>",
+     "lcm"
+    ],
+    "log": [
+     "builtin_function_or_method",
+     "<built-in function log>",
+     "log"
+    ],
+    "log10": [
+     "builtin_function_or_method",
+     "<built-in function log10>",
+     "log10"
+    ],
+    "log1p": [
+     "builtin_function_or_method",
+     "<built-in function log1p>",
+     "log1p"
+    ],
+    "log2": [
+     "builtin_function_or_method",
+     "<built-in function log2>",
+     "log2"
+    ],
+    "pow": [
+     "builtin_function_or_method",
+     "<built-in function pow>",
+     "pow"
+    ],
+    "prod": [
+     "builtin_function_or_method",
+     "<built-in function prod>",
+     "prod"
+    ],
+    "radians": [
+     "builtin_function_or_method",
+     "<built-in function radians>",
+     "radians"
+    ],
+    "sin": [
+     "builtin_function_or_method",
+     "<built-in function sin>",
+     "sin"
+    ],
+    "sinh": [
+     "builtin_function_or_method",
+     "<built-in function sinh>",
+     "sinh"
+    ],
+    "sqrt": [
+     "builtin_function_or_method",
+     "<built-in function sqrt>",
+     "sqrt"
+    ],
+    "tan": [
+     "builtin_function_or_method",
+     "<built-in function tan>",
+     "tan"
+    ],
+    "tanh": [
+     "builtin_function_or_method",
+     "<built-in function tanh>",
+     "tanh"
+    ],
+    "trunc": [
+     "builtin_function_or_method",
+     "<built-in function trunc>",
+     "trunc"
+    ]
+   },
+   "operator": {
+    "abs": [
+     "builtin_function_or_method",
+     "<built-in function abs>",
+     "abs"
+    ],
+    "add": [
+     "builtin_function_or_method",
+     "<built-in function add>",
+     "add"
+    ],
+    "attrgetter": [
+     "type",
+     "<class 'operator.attrgetter'>",
+     "attrgetter"
+    ],
+    "concat": [
+     "builtin_function_or_method",
+     "<built-in function concat>",
+     "concat"
+    ],
+    "contains": [
+     "builtin_function_or_method",
+     "<built-in function contains>",
+     "contains"
+    ],
+    "eq": [
+     "builtin_function_or_method",
+     "<built-in function eq>",
+     "eq"
+    ],
+    "floordiv": [
+     "builtin_function_or_method",
+     "<built-in function floordiv>",
+     "floordiv"
+    ],
+    "ge": [
+     "builtin_function_or_method",
+     "<built-in function ge>",
+     "ge"
+    ],
+    "getitem": [
+     "builtin_function_or_method",
+     "<built-in function getitem>",
+     "getitem"
+    ],
+    "gt": [
+     "builtin_function_or_method",
+     "<built-in function gt>",
+     "gt"
+    ],
+    "itemgetter": [
+     "type",
+     "<class 'operator.itemgetter'>",
+     "itemgetter"
+    ],
+    "le": [
+     "builtin_function_or_method",
+     "<built-in function le>",
+     "le"
+    ],
+    "length_hint": [
+     "builtin_function_or_method",
+     "<built-in function length_hint>",
+     "length_hint"
+    ],
+    "lt": [
+     "builtin_function_or_method",
+     "<built-in function lt>",
+     "lt"
+    ],
+    "mod": [
+     "builtin_function_or_method",
+     "<built-in function mod>",
+     "mod"
+    ],
+    "mul": [
+     "builtin_function_or_method",
+     "<built-in function mul>",
+     "mul"
+    ],
+    "ne": [
+     "builtin_function_or_method",
+     "<built-in function ne>",
+     "ne"
+    ],
+    "neg": [
+     "builtin_function_or_method",
+     "<built-in function neg>",
+     "neg"
+    ],
+    "not_": [
+     "builtin_function_or_method",
+     "<built-in function not_>",
+     "not_"
+    ],
+    "pos": [
+     "builtin_function_or_method",
+     "<built-in function pos>",
+     "pos"
+    ],
+    "pow": [
+     "builtin_function_or_method",
+     "<built-in function pow>",
+     "pow"
+    ],
+    "sub": [
+     "builtin_function_or_method",
+     "<built-in function sub>",
+     "sub"
+    ],
+    "truediv": [
+     "builtin_function_or_method",
+     "<built-in function truediv>",
+     "truediv"
+    ],
+    "truth": [
+     "builtin_function_or_method",
+     "<built-in function truth>",
+     "truth"
+    ]
+   },
+   "random": {
+    "Random": [
+     "type",
+     "<class 'random.Random'>",
+     "Random"
+    ],
+    "betavariate": [
+     "method",
+     null,
+     "betavariate"
+    ],
+    "choice": [
+     "method",
+     null,
+     "choice"
+    ],
+    "choices": [
+     "method",
+     null,
+     "choices"
+    ],
+    "expovariate": [
+     "method",
+     null,
+     "expovariate"
+    ],
+    "gammavariate": [
+     "method",
+     null,
+     "gammavariate"
+    ],
+    "gauss": [
+     "method",
+     null,
+     "gauss"
+    ],
+    "getrandbits": [
+     "builtin_function_or_method",
+     null,
+     "getrandbits"
+    ],
+    "getstate": [
+     "method",
+     null,
+     "getstate"
+    ],
+    "lognormvariate": [
+     "method",
+     null,
+     "lognormvariate"
+    ],
+    "normalvariate": [
+     "method",
+     null,
+     "normalvariate"
+    ],
+    "paretovariate": [
+     "method",
+     null,
+     "paretovariate"
+    ],
+    "randbytes": [
+     "method",
+     null,
+     "randbytes"
+    ],
+    "randint": [
+     "method",
+     null,
+     "randint"
+    ],
+    "random": [
+     "builtin_function_or_method",
+     null,
+     "random"
+    ],
+    "randrange": [
+     "method",
+     null,
+     "randrange"
+    ],
+    "sample": [
+     "method",
+     null,
+     "sample"
+    ],
+    "seed": [
+     "method",
+     null,
+     "seed"
+    ],
+    "setstate": [
+     "method",
+     null,
+     "setstate"
+    ],
+    "shuffle": [
+     "method",
+     null,
+     "shuffle"
+    ],
+    "triangular": [
+     "method",
+     null,
+     "triangular"
+    ],
+    "uniform": [
+     "method",
+     null,
+     "uniform"
+    ],
+    "vonmisesvariate": [
+     "method",
+     null,
+     "vonmisesvariate"
+    ],
+    "weibullvariate": [
+     "method",
+     null,
+     "weibullvariate"
+    ]
+   },
+   "re": {
+    "Match": [
+     "type",
+     "<class 're.Match'>",
+     "Match"
+    ],
+    "Pattern": [
+     "type",
+     "<class 're.Pattern'>",
+     "Pattern"
+    ],
+    "compile": [
+     "function",
+     "<function compile at 0x000000000000>",
+     "compile"
+    ],
+    "escape": [
+     "function",
+     "<function escape at 0x000000000000>",
+     "escape"
+    ],
+    "findall": [
+     "function",
+     "<function findall at 0x000000000000>",
+     "findall"
+    ],
+    "finditer": [
+     "function",
+     "<function finditer at 0x000000000000>",
+     "finditer"
+    ],
+    "fullmatch": [
+     "function",
+     "<function fullmatch at 0x000000000000>",
+     "fullmatch"
+    ],
+    "match": [
+     "function",
+     "<function match at 0x000000000000>",
+     "match"
+    ],
+    "search": [
+     "function",
+     "<function search at 0x000000000000>",
+     "search"
+    ],
+    "split": [
+     "function",
+     "<function split at 0x000000000000>",
+     "split"
+    ],
+    "sub": [
+     "function",
+     "<function sub at 0x000000000000>",
+     "sub"
+    ],
+    "subn": [
+     "function",
+     "<function subn at 0x000000000000>",
+     "subn"
+    ]
+   },
+   "string": {},
+   "sys": {
+    "exc_info": [
+     "builtin_function_or_method",
+     "<built-in function exc_info>",
+     "exc_info"
+    ],
+    "exception": [
+     "builtin_function_or_method",
+     "<built-in function exception>",
+     "exception"
+    ],
+    "exit": [
+     "builtin_function_or_method",
+     "<built-in function exit>",
+     "exit"
+    ],
+    "get_int_max_str_digits": [
+     "builtin_function_or_method",
+     "<built-in function get_int_max_str_digits>",
+     "get_int_max_str_digits"
+    ],
+    "intern": [
+     "builtin_function_or_method",
+     "<built-in function intern>",
+     "intern"
+    ],
+    "set_int_max_str_digits": [
+     "builtin_function_or_method",
+     "<built-in function set_int_max_str_digits>",
+     "set_int_max_str_digits"
+    ]
+   },
+   "types": {
+    "CoroutineType": [
+     "type",
+     "<class 'coroutine'>",
+     "coroutine"
+    ],
+    "coroutine": [
+     "function",
+     "<function coroutine at 0x000000000000>",
+     "coroutine"
+    ]
+   },
+   "unicodedata": {
+    "is_normalized": [
+     "builtin_function_or_method",
+     "<built-in function is_normalized>",
+     "is_normalized"
+    ],
+    "normalize": [
+     "builtin_function_or_method",
+     "<built-in function normalize>",
+     "normalize"
+    ]
+   }
+  },
+  "B": {
+   "ArithmeticError": [
+    "type",
+    "<class 'ArithmeticError'>",
+    "ArithmeticError"
+   ],
+   "AssertionError": [
+    "type",
+    "<class 'AssertionError'>",
+    "AssertionError"
+   ],
+   "AttributeError": [
+    "type",
+    "<class 'AttributeError'>",
+    "AttributeError"
+   ],
+   "BaseException": [
+    "type",
+    "<class 'BaseException'>",
+    "BaseException"
+   ],
+   "BlockingIOError": [
+    "type",
+    "<class 'BlockingIOError'>",
+    "BlockingIOError"
+   ],
+   "BrokenPipeError": [
+    "type",
+    "<class 'BrokenPipeError'>",
+    "BrokenPipeError"
+   ],
+   "BufferError": [
+    "type",
+    "<class 'BufferError'>",
+    "BufferError"
+   ],
+   "BytesWarning": [
+    "type",
+    "<class 'BytesWarning'>",
+    "BytesWarning"
+   ],
+   "ChildProcessError": [
+    "type",
+    "<class 'ChildProcessError'>",
+    "ChildProcessError"
+   ],
+   "ConnectionAbortedError": [
+    "type",
+    "<class 'ConnectionAbortedError'>",
+    "ConnectionAbortedError"
+   ],
+   "ConnectionError": [
+    "type",
+    "<class 'ConnectionError'>",
+    "ConnectionError"
+   ],
+   "ConnectionRefusedError": [
+    "type",
+    "<class 'ConnectionRefusedError'>",
+    "ConnectionRefusedError"
+   ],
+   "ConnectionResetError": [
+    "type",
+    "<class 'ConnectionResetError'>",
+    "ConnectionResetError"
+   ],
+   "DeprecationWarning": [
+    "type",
+    "<class 'DeprecationWarning'>",
+    "DeprecationWarning"
+   ],
+   "EOFError": [
+    "type",
+    "<class 'EOFError'>",
+    "EOFError"
+   ],
+   "EncodingWarning": [
+    "type",
+    "<class 'EncodingWarning'>",
+    "EncodingWarning"
+   ],
+   "EnvironmentError": [
+    "type",
+    "<class 'OSError'>",
+    "OSError"
+   ],
+   "Exception": [
+    "type",
+    "<class 'Exception'>",
+    "Exception"
+   ],
+   "FileExistsError": [
+    "type",
+    "<class 'FileExistsError'>",
+    "FileExistsError"
+   ],
+   "FileNotFoundError": [
+    "type",
+    "<class 'FileNotFoundError'>",
+    "FileNotFoundError"
+   ],
+   "FloatingPointError": [
+    "type",
+    "<class 'FloatingPointError'>",
+    "FloatingPointError"
+   ],
+   "FutureWarning": [
+    "type",
+    "<class 'FutureWarning'>",
+    "FutureWarning"
+   ],
+   "GeneratorExit": [
+    "type",
+    "<class 'GeneratorExit'>",
+    "GeneratorExit"
+   ],
+   "IOError": [
+    "type",
+    "<class 'OSError'>",
+    "OSError"
+   ],
+   "ImportError": [
+    "type",
+    "<class 'ImportError'>",
+    "ImportError"
+   ],
+   "ImportWarning": [
+    "type",
+    "<class 'ImportWarning'>",
+    "ImportWarning"
+   ],
+   "IndentationError": [
+    "type",
+    "<class 'IndentationError'>",
+    "IndentationError"
+   ],
+   "IndexError": [
+    "type",
+    "<class 'IndexError'>",
+    "IndexError"
+   ],
+   "InterruptedError": [
+    "type",
+    "<class 'InterruptedError'>",
+    "InterruptedError"
+   ],
+   "IsADirectoryError": [
+    "type",
+    "<class 'IsADirectoryError'>",
+    "IsADirectoryError"
+   ],
+   "KeyError": [
+    "type",
+    "<class 'KeyError'>",
+    "KeyError"
+   ],
+   "KeyboardInterrupt": [
+    "type",
+    "<class 'KeyboardInterrupt'>",
+    "KeyboardInterrupt"
+   ],
+   "LookupError": [
+    "type",
+    "<class 'LookupError'>",
+    "LookupError"
+   ],
+   "MemoryError": [
+    "type",
+    "<class 'MemoryError'>",
+    "MemoryError"
+   ],
+   "ModuleNotFoundError": [
+    "type",
+    "<class 'ModuleNotFoundError'>",
+    "ModuleNotFoundError"
+   ],
+   "NameError": [
+    "type",
+    "<class 'NameError'>",
+    "NameError"
+   ],
+   "NotADirectoryError": [
+    "type",
+    "<class 'NotADirectoryError'>",
+    "NotADirectoryError"
+   ],
+   "NotImplementedError": [
+    "type",
+    "<class 'NotImplementedError'>",
+    "NotImplementedError"
+   ],
+   "OSError": [
+    "type",
+    "<class 'OSError'>",
+    "OSError"
+   ],
+   "OverflowError": [
+    "type",
+    "<class 'OverflowError'>",
+    "OverflowError"
+   ],
+   "PendingDeprecationWarning": [
+    "type",
+    "<class 'PendingDeprecationWarning'>",
+    "PendingDeprecationWarning"
+   ],
+   "PermissionError": [
+    "type",
+    "<class 'PermissionError'>",
+    "PermissionError"
+   ],
+   "ProcessLookupError": [
+    "type",
+    "<class 'ProcessLookupError'>",
+    "ProcessLookupError"
+   ],
+   "PythonFinalizationError": [
+    "type",
+    "<class 'PythonFinalizationError'>",
+    "PythonFinalizationError"
+   ],
+   "RecursionError": [
+    "type",
+    "<class 'RecursionError'>",
+    "RecursionError"
+   ],
+   "ReferenceError": [
+    "type",
+    "<class 'ReferenceError'>",
+    "ReferenceError"
+   ],
+   "ResourceWarning": [
+    "type",
+    "<class 'ResourceWarning'>",
+    "ResourceWarning"
+   ],
+   "RuntimeError": [
+    "type",
+    "<class 'RuntimeError'>",
+    "RuntimeError"
+   ],
+   "RuntimeWarning": [
+    "type",
+    "<class 'RuntimeWarning'>",
+    "RuntimeWarning"
+   ],
+   "StopAsyncIteration": [
+    "type",
+    "<class 'StopAsyncIteration'>",
+    "StopAsyncIteration"
+   ],
+   "StopIteration": [
+    "type",
+    "<class 'StopIteration'>",
+    "StopIteration"
+   ],
+   "SyntaxError": [
+    "type",
+    "<class 'SyntaxError'>",
+    "SyntaxError"
+   ],
+   "SyntaxWarning": [
+    "type",
+    "<class 'SyntaxWarning'>",
+    "SyntaxWarning"
+   ],
+   "SystemError": [
+    "type",
+    "<class 'SystemError'>",
+    "SystemError"
+   ],
+   "SystemExit": [
+    "type",
+    "<class 'SystemExit'>",
+    "SystemExit"
+   ],
+   "TabError": [
+    "type",
+    "<class 'TabError'>",
+    "TabError"
+   ],
+   "TimeoutError": [
+    "type",
+    "<class 'TimeoutError'>",
+    "TimeoutError"
+   ],
+   "TypeError": [
+    "type",
+    "<class 'TypeError'>",
+    "TypeError"
+   ],
+   "UnboundLocalError": [
+    "type",
+    "<class 'UnboundLocalError'>",
+    "UnboundLocalError"
+   ],
+   "UnicodeDecodeError": [
+    "type",
+    "<class 'UnicodeDecodeError'>",
+    "UnicodeDecodeError"
+   ],
+   "UnicodeEncodeError": [
+    "type",
+    "<class 'UnicodeEncodeError'>",
+    "UnicodeEncodeError"
+   ],
+   "UnicodeError": [
+    "type",
+    "<class 'UnicodeError'>",
+    "UnicodeError"
+   ],
+   "UnicodeTranslateError": [
+    "type",
+    "<class 'UnicodeTranslateError'>",
+    "UnicodeTranslateError"
+   ],
+   "UnicodeWarning": [
+    "type",
+    "<class 'UnicodeWarning'>",
+    "UnicodeWarning"
+   ],
+   "UserWarning": [
+    "type",
+    "<class 'UserWarning'>",
+    "UserWarning"
+   ],
+   "ValueError": [
+    "type",
+    "<class 'ValueError'>",
+    "ValueError"
+   ],
+   "Warning": [
+    "type",
+    "<class 'Warning'>",
+    "Warning"
+   ],
+   "ZeroDivisionError": [
+    "type",
+    "<class 'ZeroDivisionError'>",
+    "ZeroDivisionError"
+   ],
+   "_IncompleteInputError": [
+    "type",
+    "<class '_IncompleteInputError'>",
+    "_IncompleteInputError"
+   ],
+   "abs": [
+    "builtin_function_or_method",
+    "<built-in function abs>",
+    "abs"
+   ],
+   "all": [
+    "builtin_function_or_method",
+    "<built-in function all>",
+    "all"
+   ],
+   "any": [
+    "builtin_function_or_method",
+    "<built-in function any>",
+    "any"
+   ],
+   "ascii": [
+    "builtin_function_or_method",
+    "<built-in function ascii>",
+    "ascii"
+   ],
+   "bin": [
+    "builtin_function_or_method",
+    "<built-in function bin>",
+    "bin"
+   ],
+   "bool": [
+    "type",
+    "<class 'bool'>",
+    "bool"
+   ],
+   "bytearray": [
+    "type",
+    "<class 'bytearray'>",
+    "bytearray"
+   ],
+   "bytes": [
+    "type",
+    "<class 'bytes'>",
+    "bytes"
+   ],
+   "callable": [
+    "builtin_function_or_method",
+    "<built-in function callable>",
+    "callable"
+   ],
+   "chr": [
+    "builtin_function_or_method",
+    "<built-in function chr>",
+    "chr"
+   ],
+   "classmethod": [
+    "type",
+    "<class 'classmethod'>",
+    "classmethod"
+   ],
+   "complex": [
+    "type",
+    "<class 'complex'>",
+    "complex"
+   ],
+   "delattr": [
+    "builtin_function_or_method",
+    "<built-in function delattr>",
+    "delattr"
+   ],
+   "dict": [
+    "type",
+    "<class 'dict'>",
+    "dict"
+   ],
+   "dir": [
+    "builtin_function_or_method",
+    "<built-in function dir>",
+    "dir"
+   ],
+   "divmod": [
+    "builtin_function_or_method",
+    "<built-in function divmod>",
+    "divmod"
+   ],
+   "enumerate": [
+    "type",
+    "<class 'enumerate'>",
+    "enumerate"
+   ],
+   "filter": [
+    "type",
+    "<class 'filter'>",
+    "filter"
+   ],
+   "float": [
+    "type",
+    "<class 'float'>",
+    "float"
+   ],
+   "format": [
+    "builtin_function_or_method",
+    "<built-in function format>",
+    "format"
+   ],
+   "frozenset": [
+    "type",
+    "<class 'frozenset'>",
+    "frozenset"
+   ],
+   "getattr": [
+    "builtin_function_or_method",
+    "<built-in function getattr>",
+    "getattr"
+   ],
+   "hasattr": [
+    "builtin_function_or_method",
+    "<built-in function hasattr>",
+    "hasattr"
+   ],
+   "hash": [
+    "builtin_function_or_method",
+    "<built-in function hash>",
+    "hash"
+   ],
+   "hex": [
+    "builtin_function_or_method",
+    "<built-in function hex>",
+    "hex"
+   ],
+   "int": [
+    "type",
+    "<class 'int'>",
+    "int"
+   ],
+   "isinstance": [
+    "builtin_function_or_method",
+    "<built-in function isinstance>",
+    "isinstance"
+   ],
+   "issubclass": [
+    "builtin_function_or_method",
+    "<built-in function issubclass>",
+    "issubclass"
+   ],
+   "iter": [
+    "builtin_function_or_method",
+    "<built-in function iter>",
+    "iter"
+   ],
+   "len": [
+    "builtin_function_or_method",
+    "<built-in function len>",
+    "len"
+   ],
+   "list": [
+    "type",
+    "<class 'list'>",
+    "list"
+   ],
+   "map": [
+    "type",
+    "<class 'map'>",
+    "map"
+   ],
+   "max": [
+    "builtin_function_or_method",
+    "<built-in function max>",
+    "max"
+   ],
+   "min": [
+    "builtin_function_or_method",
+    "<built-in function min>",
+    "min"
+   ],
+   "next": [
+    "builtin_function_or_method",
+    "<built-in function next>",
+    "next"
+   ],
+   "object": [
+    "type",
+    "<class 'object'>",
+    "object"
+   ],
+   "oct": [
+    "builtin_function_or_method",
+    "<built-in function oct>",
+    "oct"
+   ],
+   "ord": [
+    "builtin_function_or_method",
+    "<built-in function ord>",
+    "ord"
+   ],
+   "pow": [
+    "builtin_function_or_method",
+    "<built-in function pow>",
+    "pow"
+   ],
+   "print": [
+    "builtin_function_or_method",
+    "<built-in function print>",
+    "print"
+   ],
+   "property": [
+    "type",
+    "<class 'property'>",
+    "property"
+   ],
+   "range": [
+    "type",
+    "<class 'range'>",
+    "range"
+   ],
+   "repr": [
+    "builtin_function_or_method",
+    "<built-in function repr>",
+    "repr"
+   ],
+   "reversed": [
+    "type",
+    "<class 'reversed'>",
+    "reversed"
+   ],
+   "round": [
+    "builtin_function_or_method",
+    "<built-in function round>",
+    "round"
+   ],
+   "set": [
+    "type",
+    "<class 'set'>",
+    "set"
+   ],
+   "setattr": [
+    "builtin_function_or_method",
+    "<built-in function setattr>",
+    "setattr"
+   ],
+   "slice": [
+    "type",
+    "<class 'slice'>",
+    "slice"
+   ],
+   "sorted": [
+    "builtin_function_or_method",
+    "<built-in function sorted>",
+    "sorted"
+   ],
+   "staticmethod": [
+    "type",
+    "<class 'staticmethod'>",
+    "staticmethod"
+   ],
+   "str": [
+    "type",
+    "<class 'str'>",
+    "str"
+   ],
+   "sum": [
+    "builtin_function_or_method",
+    "<built-in function sum>",
+    "sum"
+   ],
+   "super": [
+    "type",
+    "<class 'super'>",
+    "super"
+   ],
+   "tuple": [
+    "type",
+    "<class 'tuple'>",
+    "tuple"
+   ],
+   "type": [
+    "type",
+    "<class 'type'>",
+    "type"
+   ],
+   "vars": [
+    "builtin_function_or_method",
+    "<built-in function vars>",
+    "vars"
+   ],
+   "zip": [
+    "type",
+    "<class 'zip'>",
+    "zip"
+   ]
+  }
+ },
+ "T": {
+  "ArithmeticError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "AssertionError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "AttributeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "BaseException": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "BaseExceptionGroup": [],
+  "BlockingIOError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "BrokenPipeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "BufferError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "BytesWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ChildProcessError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "ConnectionAbortedError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "ConnectionError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "ConnectionRefusedError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "ConnectionResetError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "DeprecationWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "EOFError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "EncodingWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "Exception": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ExceptionGroup": [],
+  "FileExistsError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "FileNotFoundError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "FloatingPointError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "FutureWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "GeneratorExit": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ImportError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ImportWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "IndentationError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "end_lineno",
+   "end_offset",
+   "filename",
+   "lineno",
+   "msg",
+   "offset",
+   "print_file_and_line",
+   "text"
+  ],
+  "IndexError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "InterruptedError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "IsADirectoryError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "KeyError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "KeyboardInterrupt": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "LookupError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "MemoryError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ModuleNotFoundError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "NameError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "NoneType": [],
+  "NotADirectoryError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "NotImplementedError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "OSError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "OverflowError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "PendingDeprecationWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "PermissionError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "ProcessLookupError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "PythonFinalizationError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "RecursionError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ReferenceError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ResourceWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "RuntimeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "RuntimeWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "StopAsyncIteration": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "StopIteration": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "value"
+  ],
+  "SyntaxError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "end_lineno",
+   "end_offset",
+   "filename",
+   "lineno",
+   "msg",
+   "offset",
+   "print_file_and_line",
+   "text"
+  ],
+  "SyntaxWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "SystemError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "SystemExit": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "code"
+  ],
+  "TabError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "end_lineno",
+   "end_offset",
+   "filename",
+   "lineno",
+   "msg",
+   "offset",
+   "print_file_and_line",
+   "text"
+  ],
+  "TimeoutError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "errno",
+   "filename",
+   "filename2",
+   "strerror"
+  ],
+  "TypeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "UnboundLocalError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "UnicodeDecodeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "encoding",
+   "end",
+   "object",
+   "reason",
+   "start"
+  ],
+  "UnicodeEncodeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "encoding",
+   "end",
+   "object",
+   "reason",
+   "start"
+  ],
+  "UnicodeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "UnicodeTranslateError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "end",
+   "object",
+   "reason",
+   "start"
+  ],
+  "UnicodeWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "UserWarning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ValueError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "Warning": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "ZeroDivisionError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "_IncompleteInputError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "end_lineno",
+   "end_offset",
+   "filename",
+   "lineno",
+   "msg",
+   "offset",
+   "print_file_and_line",
+   "text"
+  ],
+  "bool": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__ceil__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__index__",
+   "__init__",
+   "__int__",
+   "__le__",
+   "__lshift__",
+   "__lt__",
+   "__mod__",
+   "__mul__",
+   "__ne__",
+   "__neg__",
+   "__pos__",
+   "__pow__",
+   "__radd__",
+   "__rdivmod__",
+   "__rfloordiv__",
+   "__rlshift__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rrshift__",
+   "__rshift__",
+   "__rsub__",
+   "__rtruediv__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "as_integer_ratio",
+   "bit_count",
+   "bit_length",
+   "conjugate",
+   "denominator",
+   "from_bytes",
+   "imag",
+   "is_integer",
+   "numerator",
+   "real",
+   "to_bytes"
+  ],
+  "bytearray": [
+   "__add__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__iadd__",
+   "__imul__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mul__",
+   "__ne__",
+   "__new__",
+   "__reduce__",
+   "__reduce_ex__",
+   "__repr__",
+   "__rmul__",
+   "__setitem__",
+   "__sizeof__",
+   "__str__",
+   "append",
+   "capitalize",
+   "center",
+   "clear",
+   "copy",
+   "count",
+   "decode",
+   "endswith",
+   "expandtabs",
+   "extend",
+   "find",
+   "fromhex",
+   "hex",
+   "index",
+   "insert",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdigit",
+   "islower",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "pop",
+   "remove",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "resize",
+   "reverse",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "bytes": [
+   "__add__",
+   "__bytes__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mul__",
+   "__ne__",
+   "__new__",
+   "__repr__",
+   "__rmul__",
+   "__str__",
+   "capitalize",
+   "center",
+   "count",
+   "decode",
+   "endswith",
+   "expandtabs",
+   "find",
+   "fromhex",
+   "hex",
+   "index",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdigit",
+   "islower",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "collections.ChainMap": [
+   "__bool__",
+   "__contains__",
+   "__delitem__",
+   "__getitem__",
+   "__iter__",
+   "__len__",
+   "__module__",
+   "__repr__",
+   "__setitem__",
+   "get",
+   "items",
+   "keys",
+   "maps",
+   "new_child",
+   "parents",
+   "values"
+  ],
+  "collections.Counter": [
+   "__add__",
+   "__and__",
+   "__class__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__format__",
+   "__getitem__",
+   "__hash__",
+   "__ior__",
+   "__iter__",
+   "__len__",
+   "__missing__",
+   "__module__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__sizeof__",
+   "__str__",
+   "__sub__",
+   "clear",
+   "copy",
+   "elements",
+   "fromkeys",
+   "get",
+   "items",
+   "keys",
+   "most_common",
+   "pop",
+   "popitem",
+   "setdefault",
+   "subtract",
+   "total",
+   "update",
+   "values"
+  ],
+  "collections.OrderedDict": [
+   "__class__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__format__",
+   "__getitem__",
+   "__hash__",
+   "__ior__",
+   "__iter__",
+   "__len__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__str__",
+   "clear",
+   "copy",
+   "fromkeys",
+   "get",
+   "items",
+   "keys",
+   "move_to_end",
+   "pop",
+   "popitem",
+   "setdefault",
+   "update",
+   "values"
+  ],
+  "collections.defaultdict": [
+   "__class__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__ior__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__missing__",
+   "__module__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__sizeof__",
+   "__str__",
+   "clear",
+   "copy",
+   "default_factory",
+   "fromkeys",
+   "get",
+   "items",
+   "keys",
+   "pop",
+   "popitem",
+   "setdefault",
+   "update",
+   "values"
+  ],
+  "collections.deque": [
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mul__",
+   "__ne__",
+   "__repr__",
+   "__rmul__",
+   "__setitem__",
+   "append",
+   "appendleft",
+   "clear",
+   "copy",
+   "count",
+   "extend",
+   "extendleft",
+   "index",
+   "insert",
+   "maxlen",
+   "pop",
+   "popleft",
+   "remove",
+   "reverse",
+   "rotate"
+  ],
+  "complex": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__le__",
+   "__lt__",
+   "__mul__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__pos__",
+   "__pow__",
+   "__radd__",
+   "__repr__",
+   "__rmul__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "conjugate",
+   "from_number",
+   "imag",
+   "real"
+  ],
+  "copy.Error": [],
+  "datetime.date": [
+   "__add__",
+   "__eq__",
+   "__format__",
+   "__lt__",
+   "__repr__",
+   "__sub__",
+   "ctime",
+   "day",
+   "isoformat",
+   "isoweekday",
+   "month",
+   "replace",
+   "strftime",
+   "weekday",
+   "year"
+  ],
+  "datetime.datetime": [
+   "__add__",
+   "__eq__",
+   "__format__",
+   "__lt__",
+   "__repr__",
+   "__sub__",
+   "astimezone",
+   "ctime",
+   "date",
+   "day",
+   "hour",
+   "isoformat",
+   "microsecond",
+   "minute",
+   "month",
+   "replace",
+   "second",
+   "strftime",
+   "time",
+   "timestamp",
+   "timetuple",
+   "tzinfo",
+   "utctimetuple",
+   "weekday",
+   "year"
+  ],
+  "datetime.time": [],
+  "datetime.timedelta": [
+   "__eq__",
+   "__lt__",
+   "__repr__",
+   "days",
+   "microseconds",
+   "seconds",
+   "total_seconds"
+  ],
+  "datetime.timezone": [
+   "__eq__",
+   "__repr__",
+   "tzname",
+   "utcoffset"
+  ],
+  "decimal.Clamped": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.ConversionSyntax": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Decimal": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__ceil__",
+   "__copy__",
+   "__deepcopy__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mul__",
+   "__ne__",
+   "__neg__",
+   "__pos__",
+   "__radd__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rsub__",
+   "__rtruediv__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "adjusted",
+   "as_integer_ratio",
+   "canonical",
+   "compare",
+   "conjugate",
+   "copy_abs",
+   "copy_negate",
+   "copy_sign",
+   "imag",
+   "is_canonical",
+   "is_finite",
+   "is_infinite",
+   "is_nan",
+   "is_qnan",
+   "is_signed",
+   "is_snan",
+   "is_zero",
+   "quantize",
+   "radix",
+   "real",
+   "to_eng_string"
+  ],
+  "decimal.DecimalException": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.DivisionByZero": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.DivisionImpossible": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.DivisionUndefined": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.FloatOperation": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Inexact": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.InvalidContext": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.InvalidOperation": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Overflow": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Rounded": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Subnormal": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "decimal.Underflow": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args"
+  ],
+  "dict": [
+   "__class__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__ior__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__sizeof__",
+   "__str__",
+   "clear",
+   "copy",
+   "fromkeys",
+   "get",
+   "items",
+   "keys",
+   "pop",
+   "popitem",
+   "setdefault",
+   "update",
+   "values"
+  ],
+  "dict_items": [],
+  "dict_keys": [],
+  "dict_values": [],
+  "float": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__mul__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__pos__",
+   "__pow__",
+   "__radd__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "as_integer_ratio",
+   "conjugate",
+   "from_number",
+   "fromhex",
+   "hex",
+   "imag",
+   "is_integer",
+   "real"
+  ],
+  "fractions.Fraction": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__ceil__",
+   "__complex__",
+   "__copy__",
+   "__deepcopy__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mul__",
+   "__neg__",
+   "__pos__",
+   "__pow__",
+   "__radd__",
+   "__rdivmod__",
+   "__reduce__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "_denominator",
+   "_format_float_style",
+   "_format_general",
+   "_numerator",
+   "_richcmp",
+   "as_integer_ratio",
+   "conjugate",
+   "denominator",
+   "from_decimal",
+   "from_float",
+   "from_number",
+   "imag",
+   "is_integer",
+   "limit_denominator",
+   "numerator",
+   "real"
+  ],
+  "frozenset": [
+   "__and__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__rand__",
+   "__reduce__",
+   "__repr__",
+   "__ror__",
+   "__rsub__",
+   "__rxor__",
+   "__sizeof__",
+   "__sub__",
+   "__xor__",
+   "copy",
+   "difference",
+   "intersection",
+   "isdisjoint",
+   "issubset",
+   "issuperset",
+   "symmetric_difference",
+   "union"
+  ],
+  "function": [
+   "__doc__",
+   "__name__",
+   "__qualname__"
+  ],
+  "generator": [
+   "__init__",
+   "__next__",
+   "close",
+   "send",
+   "throw"
+  ],
+  "int": [
+   "__abs__",
+   "__add__",
+   "__and__",
+   "__bool__",
+   "__ceil__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__index__",
+   "__init__",
+   "__int__",
+   "__invert__",
+   "__le__",
+   "__lshift__",
+   "__lt__",
+   "__mod__",
+   "__mul__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__or__",
+   "__pos__",
+   "__pow__",
+   "__radd__",
+   "__rand__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rlshift__",
+   "__rmod__",
+   "__rmul__",
+   "__ror__",
+   "__round__",
+   "__rpow__",
+   "__rrshift__",
+   "__rshift__",
+   "__rsub__",
+   "__rtruediv__",
+   "__rxor__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "__xor__",
+   "as_integer_ratio",
+   "bit_count",
+   "bit_length",
+   "conjugate",
+   "denominator",
+   "from_bytes",
+   "imag",
+   "is_integer",
+   "numerator",
+   "real",
+   "to_bytes"
+  ],
+  "json.JSONDecodeError": [
+   "__cause__",
+   "__context__",
+   "__str__",
+   "__suppress_context__",
+   "args",
+   "colno",
+   "doc",
+   "lineno",
+   "msg",
+   "pos"
+  ],
+  "json.JSONEncoder": [
+   "default",
+   "encode"
+  ],
+  "list": [
+   "__add__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__iadd__",
+   "__imul__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mul__",
+   "__ne__",
+   "__new__",
+   "__repr__",
+   "__reversed__",
+   "__rmul__",
+   "__setitem__",
+   "__sizeof__",
+   "append",
+   "clear",
+   "copy",
+   "count",
+   "extend",
+   "index",
+   "insert",
+   "pop",
+   "remove",
+   "reverse",
+   "sort"
+  ],
+  "namedtuple": [
+   "__repr__",
+   "_asdict",
+   "_field_defaults",
+   "_fields",
+   "_replace",
+   "count",
+   "index",
+   "linc_x",
+   "linc_y"
+  ],
+  "object": [
+   "__init__"
+  ],
+  "random.Random": [
+   "__module__",
+   "_randbelow",
+   "betavariate",
+   "binomialvariate",
+   "choice",
+   "choices",
+   "expovariate",
+   "gammavariate",
+   "gauss",
+   "gauss_next",
+   "getrandbits",
+   "getstate",
+   "lognormvariate",
+   "normalvariate",
+   "paretovariate",
+   "randbytes",
+   "randint",
+   "random",
+   "randrange",
+   "sample",
+   "seed",
+   "setstate",
+   "shuffle",
+   "triangular",
+   "uniform",
+   "vonmisesvariate",
+   "weibullvariate"
+  ],
+  "range": [
+   "__init__",
+   "count",
+   "index",
+   "start",
+   "step",
+   "stop"
+  ],
+  "re.Match": [
+   "__repr__",
+   "end",
+   "endpos",
+   "group",
+   "groupdict",
+   "groups",
+   "pos",
+   "re",
+   "span",
+   "start",
+   "string"
+  ],
+  "re.Pattern": [
+   "__repr__",
+   "findall",
+   "finditer",
+   "flags",
+   "fullmatch",
+   "match",
+   "pattern",
+   "search",
+   "split",
+   "sub",
+   "subn"
+  ],
+  "re.PatternError": [],
+  "set": [
+   "__and__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__iand__",
+   "__init__",
+   "__ior__",
+   "__isub__",
+   "__iter__",
+   "__ixor__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__rand__",
+   "__reduce__",
+   "__repr__",
+   "__ror__",
+   "__rsub__",
+   "__rxor__",
+   "__sizeof__",
+   "__sub__",
+   "__xor__",
+   "add",
+   "clear",
+   "copy",
+   "difference",
+   "difference_update",
+   "discard",
+   "intersection",
+   "intersection_update",
+   "isdisjoint",
+   "issubset",
+   "issuperset",
+   "pop",
+   "remove",
+   "symmetric_difference",
+   "symmetric_difference_update",
+   "union",
+   "update"
+  ],
+  "str": [
+   "__add__",
+   "__contains__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mod__",
+   "__mul__",
+   "__ne__",
+   "__new__",
+   "__repr__",
+   "__rmul__",
+   "__str__",
+   "capitalize",
+   "casefold",
+   "center",
+   "count",
+   "encode",
+   "endswith",
+   "expandtabs",
+   "find",
+   "format",
+   "format_map",
+   "index",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdecimal",
+   "isdigit",
+   "isidentifier",
+   "islower",
+   "isnumeric",
+   "isprintable",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "string.Template": [],
+  "tuple": [
+   "__add__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mul__",
+   "__ne__",
+   "__new__",
+   "__repr__",
+   "__rmul__",
+   "count",
+   "index"
+  ],
+  "type:ArithmeticError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:AssertionError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:AttributeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:BaseException": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:BaseExceptionGroup": [],
+  "type:BlockingIOError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:BrokenPipeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:BufferError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:BytesWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ChildProcessError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ConnectionAbortedError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ConnectionError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ConnectionRefusedError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ConnectionResetError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:DeprecationWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:EOFError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:EncodingWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:Exception": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ExceptionGroup": [],
+  "type:FileExistsError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:FileNotFoundError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:FloatingPointError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:FutureWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:GeneratorExit": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ImportError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ImportWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:IndentationError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:IndexError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:InterruptedError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:IsADirectoryError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:KeyError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:KeyboardInterrupt": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:LookupError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:MemoryError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ModuleNotFoundError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:NameError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:NotADirectoryError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:NotImplementedError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:OSError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:OverflowError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:PendingDeprecationWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:PermissionError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ProcessLookupError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:PythonFinalizationError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:RecursionError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ReferenceError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ResourceWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:RuntimeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:RuntimeWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:StopAsyncIteration": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:StopIteration": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:SyntaxError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:SyntaxWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:SystemError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:SystemExit": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:TabError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:TimeoutError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:TypeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnboundLocalError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnicodeDecodeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnicodeEncodeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnicodeError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnicodeTranslateError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UnicodeWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:UserWarning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ValueError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:Warning": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:ZeroDivisionError": [
+   "__base__",
+   "__bases__",
+   "__cause__",
+   "__context__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__str__",
+   "__suppress_context__",
+   "__traceback__"
+  ],
+  "type:bool": [
+   "__abs__",
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__bool__",
+   "__ceil__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__index__",
+   "__init__",
+   "__int__",
+   "__le__",
+   "__lshift__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__neg__",
+   "__pos__",
+   "__pow__",
+   "__qualname__",
+   "__radd__",
+   "__rdivmod__",
+   "__rfloordiv__",
+   "__rlshift__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rrshift__",
+   "__rshift__",
+   "__rsub__",
+   "__rtruediv__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "as_integer_ratio",
+   "bit_count",
+   "bit_length",
+   "conjugate",
+   "denominator",
+   "from_bytes",
+   "imag",
+   "is_integer",
+   "numerator",
+   "real",
+   "to_bytes"
+  ],
+  "type:bytearray": [
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__iadd__",
+   "__imul__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__qualname__",
+   "__reduce__",
+   "__reduce_ex__",
+   "__repr__",
+   "__rmul__",
+   "__setitem__",
+   "__sizeof__",
+   "__str__",
+   "append",
+   "capitalize",
+   "center",
+   "clear",
+   "copy",
+   "count",
+   "decode",
+   "endswith",
+   "expandtabs",
+   "extend",
+   "find",
+   "fromhex",
+   "hex",
+   "index",
+   "insert",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdigit",
+   "islower",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "pop",
+   "remove",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "resize",
+   "reverse",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "type:bytes": [
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__bytes__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__qualname__",
+   "__repr__",
+   "__rmul__",
+   "__str__",
+   "capitalize",
+   "center",
+   "count",
+   "decode",
+   "endswith",
+   "expandtabs",
+   "find",
+   "fromhex",
+   "hex",
+   "index",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdigit",
+   "islower",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "type:classmethod": [],
+  "type:collections.ChainMap": [
+   "__bool__",
+   "__contains__",
+   "__delitem__",
+   "__getitem__",
+   "__iter__",
+   "__len__",
+   "__module__",
+   "__name__",
+   "__repr__",
+   "__setitem__",
+   "get",
+   "items",
+   "keys",
+   "new_child",
+   "parents",
+   "values"
+  ],
+  "type:collections.Counter": [
+   "__add__",
+   "__and__",
+   "__contains__",
+   "__getitem__",
+   "__hash__",
+   "__iter__",
+   "__len__",
+   "__missing__",
+   "__module__",
+   "__name__",
+   "__new__",
+   "__or__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__sizeof__",
+   "__sub__",
+   "clear",
+   "copy",
+   "elements",
+   "get",
+   "keys",
+   "most_common",
+   "subtract",
+   "total",
+   "update",
+   "values"
+  ],
+  "type:collections.OrderedDict": [
+   "__contains__",
+   "__eq__",
+   "__getitem__",
+   "__hash__",
+   "__len__",
+   "__module__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__repr__",
+   "clear",
+   "copy",
+   "get",
+   "keys",
+   "move_to_end",
+   "popitem",
+   "values"
+  ],
+  "type:collections.UserDict": [],
+  "type:collections.UserList": [],
+  "type:collections.UserString": [],
+  "type:collections._Link": [],
+  "type:collections._OrderedDictItemsView": [],
+  "type:collections._OrderedDictKeysView": [],
+  "type:collections._OrderedDictValuesView": [],
+  "type:collections._chain": [],
+  "type:collections._deque_iterator": [],
+  "type:collections._itemgetter": [],
+  "type:collections._repeat": [],
+  "type:collections._starmap": [],
+  "type:collections._tuplegetter": [],
+  "type:collections.defaultdict": [
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__hash__",
+   "__ior__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__reversed__",
+   "__setitem__",
+   "__sizeof__"
+  ],
+  "type:collections.deque": [
+   "__hash__",
+   "__name__",
+   "append",
+   "appendleft",
+   "clear",
+   "copy",
+   "count",
+   "extend",
+   "extendleft",
+   "index",
+   "insert",
+   "pop",
+   "popleft",
+   "remove",
+   "reverse",
+   "rotate"
+  ],
+  "type:complex": [
+   "__abs__",
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__bool__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__le__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__pos__",
+   "__pow__",
+   "__qualname__",
+   "__radd__",
+   "__reduce__",
+   "__reduce_ex__",
+   "__repr__",
+   "__rmul__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__sizeof__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "conjugate",
+   "from_number",
+   "imag",
+   "real"
+  ],
+  "type:datetime.date": [
+   "__add__",
+   "__eq__",
+   "__format__",
+   "__lt__",
+   "__name__",
+   "__repr__",
+   "__sub__",
+   "ctime",
+   "isoformat",
+   "isoweekday",
+   "replace",
+   "strftime",
+   "weekday"
+  ],
+  "type:datetime.datetime": [
+   "__add__",
+   "__eq__",
+   "__format__",
+   "__lt__",
+   "__name__",
+   "__repr__",
+   "__sub__",
+   "astimezone",
+   "ctime",
+   "date",
+   "isoformat",
+   "replace",
+   "strftime",
+   "time",
+   "timestamp",
+   "timetuple",
+   "utctimetuple",
+   "weekday"
+  ],
+  "type:datetime.time": [],
+  "type:datetime.timedelta": [
+   "__eq__",
+   "__lt__",
+   "__name__",
+   "__repr__",
+   "total_seconds"
+  ],
+  "type:datetime.timezone": [
+   "__eq__",
+   "__name__",
+   "__repr__",
+   "tzname",
+   "utc",
+   "utcoffset"
+  ],
+  "type:datetime.tzinfo": [],
+  "type:decimal.Context": [],
+  "type:decimal.Decimal": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__ceil__",
+   "__copy__",
+   "__deepcopy__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__neg__",
+   "__pos__",
+   "__qualname__",
+   "__radd__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rsub__",
+   "__rtruediv__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "adjusted",
+   "as_integer_ratio",
+   "canonical",
+   "compare",
+   "conjugate",
+   "copy_abs",
+   "copy_negate",
+   "copy_sign",
+   "from_float",
+   "from_number",
+   "is_canonical",
+   "is_finite",
+   "is_infinite",
+   "is_nan",
+   "is_qnan",
+   "is_signed",
+   "is_snan",
+   "is_zero",
+   "quantize",
+   "radix",
+   "to_eng_string"
+  ],
+  "type:decimal.DecimalTuple": [],
+  "type:dict": [
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__init__",
+   "__ior__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__qualname__",
+   "__repr__",
+   "__reversed__",
+   "__ror__",
+   "__setitem__",
+   "__sizeof__",
+   "clear",
+   "copy",
+   "fromkeys",
+   "get",
+   "items",
+   "keys",
+   "pop",
+   "popitem",
+   "setdefault",
+   "update",
+   "values"
+  ],
+  "type:enumerate": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "type:filter": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "type:float": [
+   "__abs__",
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__bool__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__pos__",
+   "__pow__",
+   "__qualname__",
+   "__radd__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "as_integer_ratio",
+   "conjugate",
+   "from_number",
+   "fromhex",
+   "hex",
+   "imag",
+   "is_integer",
+   "real"
+  ],
+  "type:fractions.Fraction": [
+   "__abs__",
+   "__add__",
+   "__bool__",
+   "__ceil__",
+   "__complex__",
+   "__copy__",
+   "__deepcopy__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__int__",
+   "__le__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mul__",
+   "__name__",
+   "__neg__",
+   "__pos__",
+   "__pow__",
+   "__qualname__",
+   "__radd__",
+   "__rdivmod__",
+   "__reduce__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rmod__",
+   "__rmul__",
+   "__round__",
+   "__rpow__",
+   "__rsub__",
+   "__rtruediv__",
+   "__str__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "_format_float_style",
+   "_format_general",
+   "_richcmp",
+   "as_integer_ratio",
+   "conjugate",
+   "denominator",
+   "from_decimal",
+   "from_float",
+   "from_number",
+   "imag",
+   "is_integer",
+   "limit_denominator",
+   "numerator",
+   "real"
+  ],
+  "type:frozenset": [
+   "__and__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__qualname__",
+   "__rand__",
+   "__reduce__",
+   "__repr__",
+   "__ror__",
+   "__rsub__",
+   "__rxor__",
+   "__sizeof__",
+   "__sub__",
+   "__xor__",
+   "copy",
+   "difference",
+   "intersection",
+   "isdisjoint",
+   "issubset",
+   "issuperset",
+   "symmetric_difference",
+   "union"
+  ],
+  "type:functools.GenericAlias": [],
+  "type:functools.MappingProxyType": [],
+  "type:functools.MethodType": [],
+  "type:functools.RLock": [],
+  "type:functools.UnionType": [],
+  "type:functools._CacheInfo": [],
+  "type:functools._PlaceholderType": [],
+  "type:functools._lru_cache_wrapper": [],
+  "type:functools._singledispatchmethod_get": [],
+  "type:functools.cached_property": [],
+  "type:functools.itemgetter": [],
+  "type:functools.partial": [
+   "__name__"
+  ],
+  "type:functools.partialmethod": [],
+  "type:functools.singledispatchmethod": [],
+  "type:int": [
+   "__abs__",
+   "__add__",
+   "__and__",
+   "__base__",
+   "__bases__",
+   "__bool__",
+   "__ceil__",
+   "__divmod__",
+   "__eq__",
+   "__float__",
+   "__floor__",
+   "__floordiv__",
+   "__format__",
+   "__ge__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__index__",
+   "__init__",
+   "__int__",
+   "__invert__",
+   "__le__",
+   "__lshift__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__neg__",
+   "__new__",
+   "__or__",
+   "__pos__",
+   "__pow__",
+   "__qualname__",
+   "__radd__",
+   "__rand__",
+   "__rdivmod__",
+   "__repr__",
+   "__rfloordiv__",
+   "__rlshift__",
+   "__rmod__",
+   "__rmul__",
+   "__ror__",
+   "__round__",
+   "__rpow__",
+   "__rrshift__",
+   "__rshift__",
+   "__rsub__",
+   "__rtruediv__",
+   "__rxor__",
+   "__sub__",
+   "__truediv__",
+   "__trunc__",
+   "__xor__",
+   "as_integer_ratio",
+   "bit_count",
+   "bit_length",
+   "conjugate",
+   "denominator",
+   "from_bytes",
+   "imag",
+   "is_integer",
+   "numerator",
+   "real",
+   "to_bytes"
+  ],
+  "type:itertools._grouper": [],
+  "type:itertools._tee": [],
+  "type:itertools._tee_dataobject": [],
+  "type:itertools.accumulate": [
+   "__name__"
+  ],
+  "type:itertools.batched": [],
+  "type:itertools.chain": [
+   "__name__"
+  ],
+  "type:itertools.combinations": [
+   "__name__"
+  ],
+  "type:itertools.combinations_with_replacement": [
+   "__name__"
+  ],
+  "type:itertools.compress": [
+   "__name__"
+  ],
+  "type:itertools.count": [
+   "__name__"
+  ],
+  "type:itertools.cycle": [
+   "__name__"
+  ],
+  "type:itertools.dropwhile": [
+   "__name__"
+  ],
+  "type:itertools.filterfalse": [
+   "__name__"
+  ],
+  "type:itertools.groupby": [],
+  "type:itertools.islice": [
+   "__name__"
+  ],
+  "type:itertools.pairwise": [
+   "__name__"
+  ],
+  "type:itertools.permutations": [
+   "__name__"
+  ],
+  "type:itertools.product": [
+   "__name__"
+  ],
+  "type:itertools.repeat": [
+   "__name__"
+  ],
+  "type:itertools.starmap": [
+   "__name__"
+  ],
+  "type:itertools.takewhile": [
+   "__name__"
+  ],
+  "type:itertools.zip_longest": [
+   "__name__"
+  ],
+  "type:json.JSONDecoder": [],
+  "type:json.JSONEncoder": [
+   "__name__",
+   "default",
+   "encode"
+  ],
+  "type:list": [
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__delitem__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__gt__",
+   "__iadd__",
+   "__imul__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__qualname__",
+   "__repr__",
+   "__reversed__",
+   "__rmul__",
+   "__setitem__",
+   "__sizeof__",
+   "append",
+   "clear",
+   "copy",
+   "count",
+   "extend",
+   "index",
+   "insert",
+   "pop",
+   "remove",
+   "reverse",
+   "sort"
+  ],
+  "type:map": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "type:memoryview": [],
+  "type:namedtuple": [
+   "__match_args__",
+   "__name__",
+   "__repr__",
+   "_asdict",
+   "_field_defaults",
+   "_fields",
+   "_replace"
+  ],
+  "type:object": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__"
+  ],
+  "type:operator.attrgetter": [
+   "__name__"
+  ],
+  "type:operator.itemgetter": [
+   "__name__"
+  ],
+  "type:operator.methodcaller": [],
+  "type:property": [
+   "__name__"
+  ],
+  "type:random.Random": [
+   "__module__",
+   "__name__",
+   "_randbelow",
+   "betavariate",
+   "binomialvariate",
+   "choice",
+   "choices",
+   "expovariate",
+   "gammavariate",
+   "gauss",
+   "getrandbits",
+   "getstate",
+   "lognormvariate",
+   "normalvariate",
+   "paretovariate",
+   "randbytes",
+   "randint",
+   "random",
+   "randrange",
+   "sample",
+   "seed",
+   "setstate",
+   "shuffle",
+   "triangular",
+   "uniform",
+   "vonmisesvariate",
+   "weibullvariate"
+  ],
+  "type:random.SystemRandom": [],
+  "type:random._Sequence": [],
+  "type:random._accumulate": [],
+  "type:random._repeat": [],
+  "type:range": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "count",
+   "index",
+   "start",
+   "step",
+   "stop"
+  ],
+  "type:re.Match": [
+   "__name__",
+   "__repr__",
+   "end",
+   "group",
+   "groupdict",
+   "groups",
+   "span",
+   "start"
+  ],
+  "type:re.Pattern": [
+   "__name__",
+   "__repr__",
+   "findall",
+   "finditer",
+   "fullmatch",
+   "match",
+   "search",
+   "split",
+   "sub",
+   "subn"
+  ],
+  "type:re.RegexFlag": [],
+  "type:re.Scanner": [],
+  "type:re._ZeroSentinel": [],
+  "type:reversed": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "type:set": [
+   "__and__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__gt__",
+   "__iand__",
+   "__init__",
+   "__ior__",
+   "__isub__",
+   "__iter__",
+   "__ixor__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__or__",
+   "__qualname__",
+   "__rand__",
+   "__reduce__",
+   "__repr__",
+   "__ror__",
+   "__rsub__",
+   "__rxor__",
+   "__sizeof__",
+   "__sub__",
+   "__xor__",
+   "add",
+   "clear",
+   "copy",
+   "difference",
+   "difference_update",
+   "discard",
+   "intersection",
+   "intersection_update",
+   "isdisjoint",
+   "issubset",
+   "issuperset",
+   "pop",
+   "remove",
+   "symmetric_difference",
+   "symmetric_difference_update",
+   "union",
+   "update"
+  ],
+  "type:slice": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "type:staticmethod": [],
+  "type:str": [
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__eq__",
+   "__format__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__mod__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__qualname__",
+   "__repr__",
+   "__rmul__",
+   "__str__",
+   "capitalize",
+   "casefold",
+   "center",
+   "count",
+   "encode",
+   "endswith",
+   "expandtabs",
+   "find",
+   "format",
+   "format_map",
+   "index",
+   "isalnum",
+   "isalpha",
+   "isascii",
+   "isdecimal",
+   "isdigit",
+   "isidentifier",
+   "islower",
+   "isnumeric",
+   "isprintable",
+   "isspace",
+   "istitle",
+   "isupper",
+   "join",
+   "ljust",
+   "lower",
+   "lstrip",
+   "maketrans",
+   "partition",
+   "removeprefix",
+   "removesuffix",
+   "replace",
+   "rfind",
+   "rindex",
+   "rjust",
+   "rpartition",
+   "rsplit",
+   "rstrip",
+   "split",
+   "splitlines",
+   "startswith",
+   "strip",
+   "swapcase",
+   "title",
+   "translate",
+   "upper",
+   "zfill"
+  ],
+  "type:string.Formatter": [],
+  "type:string.Template": [],
+  "type:super": [],
+  "type:tuple": [
+   "__add__",
+   "__base__",
+   "__bases__",
+   "__contains__",
+   "__eq__",
+   "__ge__",
+   "__getitem__",
+   "__getnewargs__",
+   "__gt__",
+   "__hash__",
+   "__init__",
+   "__iter__",
+   "__le__",
+   "__len__",
+   "__lt__",
+   "__module__",
+   "__mro__",
+   "__mul__",
+   "__name__",
+   "__ne__",
+   "__new__",
+   "__qualname__",
+   "__repr__",
+   "__rmul__",
+   "count",
+   "index"
+  ],
+  "type:type": [
+   "__base__",
+   "__bases__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__"
+  ],
+  "type:types.AsyncGeneratorType": [],
+  "type:types.BuiltinFunctionType": [],
+  "type:types.BuiltinMethodType": [],
+  "type:types.CapsuleType": [],
+  "type:types.CellType": [],
+  "type:types.ClassMethodDescriptorType": [],
+  "type:types.CodeType": [],
+  "type:types.CoroutineType": [
+   "__await__",
+   "__init__",
+   "__module__",
+   "__name__",
+   "close",
+   "send",
+   "throw"
+  ],
+  "type:types.DynamicClassAttribute": [],
+  "type:types.EllipsisType": [],
+  "type:types.FrameType": [],
+  "type:types.FunctionType": [],
+  "type:types.GeneratorType": [],
+  "type:types.GenericAlias": [],
+  "type:types.GetSetDescriptorType": [],
+  "type:types.LambdaType": [],
+  "type:types.MappingProxyType": [],
+  "type:types.MemberDescriptorType": [],
+  "type:types.MethodDescriptorType": [],
+  "type:types.MethodType": [],
+  "type:types.MethodWrapperType": [],
+  "type:types.ModuleType": [],
+  "type:types.NoneType": [],
+  "type:types.NotImplementedType": [],
+  "type:types.SimpleNamespace": [],
+  "type:types.TracebackType": [],
+  "type:types.UnionType": [],
+  "type:types.WrapperDescriptorType": [],
+  "type:types._GeneratorWrapper": [],
+  "type:unicodedata.UCD": [],
+  "type:userclass": [
+   "__base__",
+   "__bases__",
+   "__format__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__"
+  ],
+  "type:zip": [
+   "__base__",
+   "__bases__",
+   "__init__",
+   "__module__",
+   "__mro__",
+   "__name__",
+   "__qualname__",
+   "__repr__",
+   "__str__"
+  ],
+  "types.CoroutineType": [
+   "__await__",
+   "__init__",
+   "__name__",
+   "__qualname__",
+   "close",
+   "cr_await",
+   "cr_origin",
+   "cr_running",
+   "cr_suspended",
+   "send",
+   "throw"
+  ],
+  "types.SimpleNamespace": [],
+  "userinstance": [
+   "__format__",
+   "__init__",
+   "__module__"
+  ]
+ },
+ "T_compile_only": [
+  "type:ArithmeticError",
+  "type:AssertionError",
+  "type:AttributeError",
+  "type:BaseException",
+  "type:BaseExceptionGroup",
+  "type:BlockingIOError",
+  "type:BrokenPipeError",
+  "type:BufferError",
+  "type:BytesWarning",
+  "type:ChildProcessError",
+  "type:ConnectionAbortedError",
+  "type:ConnectionError",
+  "type:ConnectionRefusedError",
+  "type:ConnectionResetError",
+  "type:DeprecationWarning",
+  "type:EOFError",
+  "type:EncodingWarning",
+  "type:Exception",
+  "type:ExceptionGroup",
+  "type:FileExistsError",
+  "type:FileNotFoundError",
+  "type:FloatingPointError",
+  "type:FutureWarning",
+  "type:GeneratorExit",
+  "type:ImportError",
+  "type:ImportWarning",
+  "type:IndentationError",
+  "type:IndexError",
+  "type:InterruptedError",
+  "type:IsADirectoryError",
+  "type:KeyError",
+  "type:KeyboardInterrupt",
+  "type:LookupError",
+  "type:MemoryError",
+  "type:ModuleNotFoundError",
+  "type:NameError",
+  "type:NotADirectoryError",
+  "type:NotImplementedError",
+  "type:OSError",
+  "type:OverflowError",
+  "type:PendingDeprecationWarning",
+  "type:PermissionError",
+  "type:ProcessLookupError",
+  "type:PythonFinalizationError",
+  "type:RecursionError",
+  "type:ReferenceError",
+  "type:ResourceWarning",
+  "type:RuntimeError",
+  "type:RuntimeWarning",
+  "type:StopAsyncIteration",
+  "type:StopIteration",
+  "type:SyntaxError",
+  "type:SyntaxWarning",
+  "type:SystemError",
+  "type:SystemExit",
+  "type:TabError",
+  "type:TimeoutError",
+  "type:TypeError",
+  "type:UnboundLocalError",
+  "type:UnicodeDecodeError",
+  "type:UnicodeEncodeError",
+  "type:UnicodeError",
+  "type:UnicodeTranslateError",
+  "type:UnicodeWarning",
+  "type:UserWarning",
+  "type:ValueError",
+  "type:Warning",
+  "type:ZeroDivisionError"
+ ],
+ "T_genclass": [
+  "itertools.accumulate",
+  "itertools.chain",
+  "itertools.combinations",
+  "itertools.combinations_with_replacement",
+  "itertools.compress",
+  "itertools.count",
+  "itertools.cycle",
+  "itertools.dropwhile",
+  "itertools.filterfalse",
+  "itertools.islice",
+  "itertools.pairwise",
+  "itertools.permutations",
+  "itertools.product",
+  "itertools.repeat",
+  "itertools.starmap",
+  "itertools.takewhile",
+  "itertools.zip_longest"
+ ],
+ "T_probe": {
+  "function": {
+   "__qualname__": 1
+  }
+ },
+ "T_unbuildable": [
+  "BaseExceptionGroup",
+  "ExceptionGroup",
+  "copy.Error",
+  "datetime.time",
+  "dict_items",
+  "dict_keys",
+  "dict_values",
+  "re.PatternError",
+  "string.Template",
+  "type:BaseExceptionGroup",
+  "type:ExceptionGroup",
+  "type:classmethod",
+  "type:collections.UserDict",
+  "type:collections.UserList",
+  "type:collections.UserString",
+  "type:collections._Link",
+  "type:collections._OrderedDictItemsView",
+  "type:collections._OrderedDictKeysView",
+  "type:collections._OrderedDictValuesView",
+  "type:collections._chain",
+  "type:collections._deque_iterator",
+  "type:collections._itemgetter",
+  "type:collections._repeat",
+  "type:collections._starmap",
+  "type:collections._tuplegetter",
+  "type:datetime.time",
+  "type:datetime.tzinfo",
+  "type:decimal.Context",
+  "type:decimal.DecimalTuple",
+  "type:functools.GenericAlias",
+  "type:functools.MappingProxyType",
+  "type:functools.MethodType",
+  "type:functools.RLock",
+  "type:functools.UnionType",
+  "type:functools._CacheInfo",
+  "type:functools._PlaceholderType",
+  "type:functools._lru_cache_wrapper",
+  "type:functools._singledispatchmethod_get",
+  "type:functools.cached_property",
+  "type:functools.itemgetter",
+  "type:functools.partialmethod",
+  "type:functools.singledispatchmethod",
+  "type:itertools._grouper",
+  "type:itertools._tee",
+  "type:itertools._tee_dataobject",
+  "type:itertools.batched",
+  "type:itertools.groupby",
+  "type:json.JSONDecoder",
+  "type:memoryview",
+  "type:operator.methodcaller",
+  "type:random.SystemRandom",
+  "type:random._Sequence",
+  "type:random._accumulate",
+  "type:random._repeat",
+  "type:re.RegexFlag",
+  "type:re.Scanner",
+  "type:re._ZeroSentinel",
+  "type:staticmethod",
+  "type:string.Formatter",
+  "type:string.Template",
+  "type:super",
+  "type:types.AsyncGeneratorType",
+  "type:types.BuiltinFunctionType",
+  "type:types.BuiltinMethodType",
+  "type:types.CapsuleType",
+  "type:types.CellType",
+  "type:types.ClassMethodDescriptorType",
+  "type:types.CodeType",
+  "type:types.DynamicClassAttribute",
+  "type:types.EllipsisType",
+  "type:types.FrameType",
+  "type:types.FunctionType",
+  "type:types.GeneratorType",
+  "type:types.GenericAlias",
+  "type:types.GetSetDescriptorType",
+  "type:types.LambdaType",
+  "type:types.MappingProxyType",
+  "type:types.MemberDescriptorType",
+  "type:types.MethodDescriptorType",
+  "type:types.MethodType",
+  "type:types.MethodWrapperType",
+  "type:types.ModuleType",
+  "type:types.NoneType",
+  "type:types.NotImplementedType",
+  "type:types.SimpleNamespace",
+  "type:types.TracebackType",
+  "type:types.UnionType",
+  "type:types.WrapperDescriptorType",
+  "type:types._GeneratorWrapper",
+  "type:unicodedata.UCD",
+  "types.SimpleNamespace"
+ ],
+ "X": [],
+ "arity": {
+  "A:cmath.cosh": [
+   0,
+   1
+  ],
+  "A:cmath.isclose": [
+   0,
+   2
+  ],
+  "A:cmath.isfinite": [
+   0,
+   1
+  ],
+  "A:cmath.isinf": [
+   0,
+   1
+  ],
+  "A:cmath.isnan": [
+   0,
+   1
+  ],
+  "A:cmath.log": [
+   0,
+   2
+  ],
+  "A:cmath.log10": [
+   0,
+   1
+  ],
+  "A:cmath.phase": [
+   0,
+   1
+  ],
+  "A:cmath.polar": [
+   0,
+   1
+  ],
+  "A:cmath.sinh": [
+   0,
+   1
+  ],
+  "A:cmath.sqrt": [
+   0,
+   1
+  ],
+  "A:cmath.tan": [
+   0,
+   1
+  ],
+  "A:cmath.tanh": [
+   0,
+   1
+  ],
+  "A:collections.Counter": [
+   0,
+   1
+  ],
+  "A:collections.deque": [
+   0,
+   2
+  ],
+  "A:collections.namedtuple": [
+   0,
+   2
+  ],
+  "A:copy.copy": [
+   1,
+   1
+  ],
+  "A:copy.deepcopy": [
+   1,
+   3
+  ],
+  "A:fractions.Fraction": [
+   0,
+   2
+  ],
+  "A:functools.lru_cache": [
+   0,
+   2
+  ],
+  "A:functools.total_ordering": [
+   0,
+   1
+  ],
+  "A:heapq.heapify": [
+   0,
+   1
+  ],
+  "A:heapq.heappop": [
+   0,
+   1
+  ],
+  "A:heapq.heappush": [
+   0,
+   2
+  ],
+  "A:heapq.heappushpop": [
+   0,
+   2
+  ],
+  "A:heapq.heapreplace": [
+   2,
+   2
+  ],
+  "A:itertools.accumulate": [
+   0,
+   2
+  ],
+  "A:itertools.combinations": [
+   0,
+   2
+  ],
+  "A:itertools.combinations_with_replacement": [
+   0,
+   2
+  ],
+  "A:itertools.compress": [
+   0,
+   2
+  ],
+  "A:itertools.cycle": [
+   0,
+   1
+  ],
+  "A:itertools.dropwhile": [
+   0,
+   2
+  ],
+  "A:itertools.filterfalse": [
+   0,
+   2
+  ],
+  "A:itertools.pairwise": [
+   0,
+   1
+  ],
+  "A:itertools.permutations": [
+   0,
+   2
+  ],
+  "A:itertools.repeat": [
+   0,
+   2
+  ],
+  "A:itertools.starmap": [
+   0,
+   2
+  ],
+  "A:itertools.takewhile": [
+   0,
+   2
+  ],
+  "A:itertools.tee": [
+   0,
+   2
+  ],
+  "A:json.JSONEncoder": [
+   0,
+   0
+  ],
+  "A:json.dumps": [
+   1,
+   1
+  ],
+  "A:math.acos": [
+   0,
+   1
+  ],
+  "A:math.acosh": [
+   0,
+   1
+  ],
+  "A:math.asin": [
+   0,
+   1
+  ],
+  "A:math.asinh": [
+   0,
+   1
+  ],
+  "A:math.atan": [
+   0,
+   1
+  ],
+  "A:math.atan2": [
+   0,
+   2
+  ],
+  "A:math.atanh": [
+   0,
+   1
+  ],
+  "A:math.ceil": [
+   0,
+   1
+  ],
+  "A:math.comb": [
+   0,
+   2
+  ],
+  "A:math.copysign": [
+   0,
+   2
+  ],
+  "A:math.cos": [
+   0,
+   1
+  ],
+  "A:math.cosh": [
+   0,
+   1
+  ],
+  "A:math.degrees": [
+   0,
+   1
+  ],
+  "A:math.exp": [
+   0,
+   1
+  ],
+  "A:math.expm1": [
+   0,
+   1
+  ],
+  "A:math.fabs": [
+   0,
+   1
+  ],
+  "A:math.floor": [
+   0,
+   1
+  ],
+  "A:math.fmod": [
+   0,
+   2
+  ],
+  "A:math.fsum": [
+   0,
+   1
+  ],
+  "A:math.isclose": [
+   0,
+   2
+  ],
+  "A:math.isfinite": [
+   0,
+   1
+  ],
+  "A:math.isinf": [
+   0,
+   1
+  ],
+  "A:math.isnan": [
+   0,
+   1
+  ],
+  "A:math.log": [
+   0,
+   2
+  ],
+  "A:math.log10": [
+   0,
+   1
+  ],
+  "A:math.log1p": [
+   0,
+   1
+  ],
+  "A:math.log2": [
+   0,
+   1
+  ],
+  "A:math.prod": [
+   0,
+   1
+  ],
+  "A:math.radians": [
+   0,
+   1
+  ],
+  "A:math.sin": [
+   0,
+   1
+  ],
+  "A:math.sinh": [
+   0,
+   1
+  ],
+  "A:math.tan": [
+   0,
+   1
+  ],
+  "A:math.tanh": [
+   0,
+   1
+  ],
+  "A:math.trunc": [
+   0,
+   1
+  ],
+  "A:operator.abs": [
+   0,
+   1
+  ],
+  "A:operator.add": [
+   0,
+   2
+  ],
+  "A:operator.concat": [
+   0,
+   2
+  ],
+  "A:operator.contains": [
+   2,
+   2
+  ],
+  "A:operator.eq": [
+   2,
+   2
+  ],
+  "A:operator.floordiv": [
+   0,
+   2
+  ],
+  "A:operator.ge": [
+   0,
+   2
+  ],
+  "A:operator.getitem": [
+   0,
+   2
+  ],
+  "A:operator.gt": [
+   0,
+   2
+  ],
+  "A:operator.le": [
+   0,
+   2
+  ],
+  "A:operator.lt": [
+   0,
+   2
+  ],
+  "A:operator.mod": [
+   0,
+   2
+  ],
+  "A:operator.mul": [
+   0,
+   2
+  ],
+  "A:operator.ne": [
+   2,
+   2
+  ],
+  "A:operator.neg": [
+   0,
+   1
+  ],
+  "A:operator.not_": [
+   1,
+   1
+  ],
+  "A:operator.pos": [
+   0,
+   1
+  ],
+  "A:operator.pow": [
+   0,
+   2
+  ],
+  "A:operator.sub": [
+   0,
+   2
+  ],
+  "A:operator.truediv": [
+   0,
+   2
+  ],
+  "A:operator.truth": [
+   1,
+   1
+  ],
+  "A:random.getstate": [
+   0,
+   0
+  ],
+  "A:re.Match": [
+   0,
+   0
+  ],
+  "A:re.compile": [
+   0,
+   2
+  ],
+  "A:re.escape": [
+   0,
+   1
+  ],
+  "A:re.findall": [
+   2,
+   null
+  ],
+  "A:re.finditer": [
+   2,
+   null
+  ],
+  "A:re.fullmatch": [
+   2,
+   null
+  ],
+  "A:re.match": [
+   2,
+   null
+  ],
+  "A:re.search": [
+   2,
+   null
+  ],
+  "A:sys.exc_info": [
+   0,
+   0
+  ],
+  "A:sys.exception": [
+   0,
+   0
+  ],
+  "A:sys.intern": [
+   0,
+   1
+  ],
+  "A:types.CoroutineType": [
+   0,
+   0
+  ],
+  "A:types.coroutine": [
+   0,
+   1
+  ],
+  "B:builtins.all": [
+   0,
+   1
+  ],
+  "B:builtins.any": [
+   0,
+   1
+  ],
+  "B:builtins.ascii": [
+   1,
+   1
+  ],
+  "B:builtins.bin": [
+   0,
+   1
+  ],
+  "B:builtins.bool": [
+   0,
+   1
+  ],
+  "B:builtins.callable": [
+   1,
+   1
+  ],
+  "B:builtins.chr": [
+   0,
+   1
+  ],
+  "B:builtins.divmod": [
+   0,
+   2
+  ],
+  "B:builtins.format": [
+   1,
+   null
+  ],
+  "B:builtins.frozenset": [
+   0,
+   1
+  ],
+  "B:builtins.hasattr": [
+   0,
+   2
+  ],
+  "B:builtins.hex": [
+   0,
+   1
+  ],
+  "B:builtins.list": [
+   0,
+   1
+  ],
+  "B:builtins.oct": [
+   0,
+   1
+  ],
+  "B:builtins.ord": [
+   0,
+   1
+  ],
+  "B:builtins.pow": [
+   0,
+   3
+  ],
+  "B:builtins.repr": [
+   1,
+   1
+  ],
+  "B:builtins.set": [
+   0,
+   1
+  ],
+  "B:builtins.setattr": [
+   3,
+   null
+  ],
+  "B:builtins.sorted": [
+   0,
+   1
+  ],
+  "B:builtins.tuple": [
+   0,
+   1
+  ]
+ },
+ "arity_facade": {
+  "A:cmath.cosh": [
+   0,
+   1
+  ],
+  "A:cmath.isclose": [
+   0,
+   2
+  ],
+  "A:cmath.isfinite": [
+   0,
+   1
+  ],
+  "A:cmath.isinf": [
+   0,
+   1
+  ],
+  "A:cmath.isnan": [
+   0,
+   1
+  ],
+  "A:cmath.log": [
+   0,
+   2
+  ],
+  "A:cmath.log10": [
+   0,
+   1
+  ],
+  "A:cmath.phase": [
+   0,
+   1
+  ],
+  "A:cmath.polar": [
+   0,
+   1
+  ],
+  "A:cmath.sinh": [
+   0,
+   1
+  ],
+  "A:cmath.sqrt": [
+   0,
+   1
+  ],
+  "A:cmath.tan": [
+   0,
+   1
+  ],
+  "A:cmath.tanh": [
+   0,
+   1
+  ],
+  "A:collections.namedtuple": [
+   0,
+   2
+  ],
+  "A:copy.copy": [
+   1,
+   1
+  ],
+  "A:copy.deepcopy": [
+   1,
+   3
+  ],
+  "A:functools.lru_cache": [
+   0,
+   2
+  ],
+  "A:functools.total_ordering": [
+   0,
+   1
+  ],
+  "A:heapq.heapify": [
+   0,
+   1
+  ],
+  "A:heapq.heappop": [
+   0,
+   1
+  ],
+  "A:heapq.heappush": [
+   0,
+   2
+  ],
+  "A:heapq.heappushpop": [
+   0,
+   2
+  ],
+  "A:heapq.heapreplace": [
+   2,
+   2
+  ],
+  "A:itertools.accumulate": [
+   0,
+   2
+  ],
+  "A:itertools.combinations": [
+   0,
+   2
+  ],
+  "A:itertools.combinations_with_replacement": [
+   0,
+   2
+  ],
+  "A:itertools.compress": [
+   0,
+   2
+  ],
+  "A:itertools.cycle": [
+   0,
+   1
+  ],
+  "A:itertools.dropwhile": [
+   0,
+   2
+  ],
+  "A:itertools.filterfalse": [
+   0,
+   2
+  ],
+  "A:itertools.pairwise": [
+   0,
+   1
+  ],
+  "A:itertools.permutations": [
+   0,
+   2
+  ],
+  "A:itertools.repeat": [
+   0,
+   2
+  ],
+  "A:itertools.starmap": [
+   0,
+   2
+  ],
+  "A:itertools.takewhile": [
+   0,
+   2
+  ],
+  "A:itertools.tee": [
+   0,
+   2
+  ],
+  "A:json.dumps": [
+   1,
+   1
+  ],
+  "A:math.acos": [
+   0,
+   1
+  ],
+  "A:math.acosh": [
+   0,
+   1
+  ],
+  "A:math.asin": [
+   0,
+   1
+  ],
+  "A:math.asinh": [
+   0,
+   1
+  ],
+  "A:math.atan": [
+   0,
+   1
+  ],
+  "A:math.atan2": [
+   0,
+   2
+  ],
+  "A:math.atanh": [
+   0,
+   1
+  ],
+  "A:math.ceil": [
+   0,
+   1
+  ],
+  "A:math.comb": [
+   0,
+   2
+  ],
+  "A:math.copysign": [
+   0,
+   2
+  ],
+  "A:math.cos": [
+   0,
+   1
+  ],
+  "A:math.cosh": [
+   0,
+   1
+  ],
+  "A:math.degrees": [
+   0,
+   1
+  ],
+  "A:math.exp": [
+   0,
+   1
+  ],
+  "A:math.expm1": [
+   0,
+   1
+  ],
+  "A:math.fabs": [
+   0,
+   1
+  ],
+  "A:math.floor": [
+   0,
+   1
+  ],
+  "A:math.fmod": [
+   0,
+   2
+  ],
+  "A:math.fsum": [
+   0,
+   1
+  ],
+  "A:math.isclose": [
+   0,
+   2
+  ],
+  "A:math.isfinite": [
+   0,
+   1
+  ],
+  "A:math.isinf": [
+   0,
+   1
+  ],
+  "A:math.isnan": [
+   0,
+   1
+  ],
+  "A:math.log": [
+   0,
+   2
+  ],
+  "A:math.log10": [
+   0,
+   1
+  ],
+  "A:math.log1p": [
+   0,
+   1
+  ],
+  "A:math.log2": [
+   0,
+   1
+  ],
+  "A:math.prod": [
+   0,
+   1
+  ],
+  "A:math.radians": [
+   0,
+   1
+  ],
+  "A:math.sin": [
+   0,
+   1
+  ],
+  "A:math.sinh": [
+   0,
+   1
+  ],
+  "A:math.tan": [
+   0,
+   1
+  ],
+  "A:math.tanh": [
+   0,
+   1
+  ],
+  "A:math.trunc": [
+   0,
+   1
+  ],
+  "A:operator.abs": [
+   0,
+   1
+  ],
+  "A:operator.add": [
+   0,
+   2
+  ],
+  "A:operator.concat": [
+   0,
+   2
+  ],
+  "A:operator.contains": [
+   2,
+   2
+  ],
+  "A:operator.eq": [
+   2,
+   2
+  ],
+  "A:operator.floordiv": [
+   0,
+   2
+  ],
+  "A:operator.ge": [
+   0,
+   2
+  ],
+  "A:operator.getitem": [
+   0,
+   2
+  ],
+  "A:operator.gt": [
+   0,
+   2
+  ],
+  "A:operator.le": [
+   0,
+   2
+  ],
+  "A:operator.lt": [
+   0,
+   2
+  ],
+  "A:operator.mod": [
+   0,
+   2
+  ],
+  "A:operator.mul": [
+   0,
+   2
+  ],
+  "A:operator.ne": [
+   2,
+   2
+  ],
+  "A:operator.neg": [
+   0,
+   1
+  ],
+  "A:operator.not_": [
+   1,
+   1
+  ],
+  "A:operator.pos": [
+   0,
+   1
+  ],
+  "A:operator.pow": [
+   0,
+   2
+  ],
+  "A:operator.sub": [
+   0,
+   2
+  ],
+  "A:operator.truediv": [
+   0,
+   2
+  ],
+  "A:operator.truth": [
+   1,
+   1
+  ],
+  "A:random.getstate": [
+   0,
+   0
+  ],
+  "A:re.compile": [
+   0,
+   2
+  ],
+  "A:re.escape": [
+   0,
+   1
+  ],
+  "A:re.findall": [
+   2,
+   null
+  ],
+  "A:re.finditer": [
+   2,
+   null
+  ],
+  "A:re.fullmatch": [
+   2,
+   null
+  ],
+  "A:re.match": [
+   2,
+   null
+  ],
+  "A:re.search": [
+   2,
+   null
+  ],
+  "A:sys.exc_info": [
+   0,
+   0
+  ],
+  "A:sys.exception": [
+   0,
+   0
+  ],
+  "A:sys.intern": [
+   0,
+   1
+  ],
+  "A:types.coroutine": [
+   0,
+   1
+  ]
+ },
+ "arity_oracle": {
+  "A:bisect.bisect": [
+   2,
+   4
+  ],
+  "A:bisect.bisect_left": [
+   2,
+   4
+  ],
+  "A:bisect.bisect_right": [
+   2,
+   4
+  ],
+  "A:bisect.insort": [
+   2,
+   4
+  ],
+  "A:bisect.insort_left": [
+   2,
+   4
+  ],
+  "A:bisect.insort_right": [
+   2,
+   4
+  ],
+  "A:cmath.cosh": [
+   1,
+   1
+  ],
+  "A:cmath.isclose": [
+   2,
+   2
+  ],
+  "A:cmath.isfinite": [
+   1,
+   1
+  ],
+  "A:cmath.isinf": [
+   1,
+   1
+  ],
+  "A:cmath.isnan": [
+   1,
+   1
+  ],
+  "A:cmath.log": [
+   1,
+   2
+  ],
+  "A:cmath.log10": [
+   1,
+   1
+  ],
+  "A:cmath.phase": [
+   1,
+   1
+  ],
+  "A:cmath.polar": [
+   1,
+   1
+  ],
+  "A:cmath.sinh": [
+   1,
+   1
+  ],
+  "A:cmath.sqrt": [
+   1,
+   1
+  ],
+  "A:cmath.tan": [
+   1,
+   1
+  ],
+  "A:cmath.tanh": [
+   1,
+   1
+  ],
+  "A:collections.Counter": [
+   0,
+   1
+  ],
+  "A:collections.OrderedDict": [
+   0,
+   1
+  ],
+  "A:collections.defaultdict": [
+   0,
+   2
+  ],
+  "A:collections.deque": [
+   0,
+   2
+  ],
+  "A:collections.namedtuple": [
+   2,
+   2
+  ],
+  "A:copy.copy": [
+   1,
+   1
+  ],
+  "A:copy.deepcopy": [
+   1,
+   3
+  ],
+  "A:datetime.date": [
+   3,
+   3
+  ],
+  "A:datetime.datetime": [
+   3,
+   null
+  ],
+  "A:datetime.timezone": [
+   1,
+   2
+  ],
+  "A:decimal.Decimal": [
+   0,
+   2
+  ],
+  "A:fractions.Fraction": [
+   0,
+   2
+  ],
+  "A:functools.cache": [
+   1,
+   1
+  ],
+  "A:functools.cmp_to_key": [
+   1,
+   1
+  ],
+  "A:functools.lru_cache": [
+   0,
+   2
+  ],
+  "A:functools.partial": [
+   1,
+   null
+  ],
+  "A:functools.reduce": [
+   2,
+   3
+  ],
+  "A:functools.total_ordering": [
+   1,
+   1
+  ],
+  "A:functools.wraps": [
+   1,
+   3
+  ],
+  "A:heapq.heapify": [
+   1,
+   1
+  ],
+  "A:heapq.heappop": [
+   1,
+   1
+  ],
+  "A:heapq.heappush": [
+   2,
+   2
+  ],
+  "A:heapq.heappushpop": [
+   2,
+   2
+  ],
+  "A:heapq.heapreplace": [
+   2,
+   2
+  ],
+  "A:heapq.nlargest": [
+   2,
+   3
+  ],
+  "A:heapq.nsmallest": [
+   2,
+   3
+  ],
+  "A:itertools.accumulate": [
+   1,
+   2
+  ],
+  "A:itertools.combinations": [
+   2,
+   2
+  ],
+  "A:itertools.combinations_with_replacement": [
+   2,
+   2
+  ],
+  "A:itertools.compress": [
+   2,
+   2
+  ],
+  "A:itertools.count": [
+   0,
+   2
+  ],
+  "A:itertools.cycle": [
+   1,
+   1
+  ],
+  "A:itertools.dropwhile": [
+   2,
+   2
+  ],
+  "A:itertools.filterfalse": [
+   2,
+   2
+  ],
+  "A:itertools.islice": [
+   2,
+   4
+  ],
+  "A:itertools.pairwise": [
+   1,
+   1
+  ],
+  "A:itertools.permutations": [
+   1,
+   2
+  ],
+  "A:itertools.repeat": [
+   1,
+   2
+  ],
+  "A:itertools.starmap": [
+   2,
+   2
+  ],
+  "A:itertools.takewhile": [
+   2,
+   2
+  ],
+  "A:itertools.tee": [
+   1,
+   2
+  ],
+  "A:json.JSONDecodeError": [
+   3,
+   3
+  ],
+  "A:json.JSONEncoder": [
+   0,
+   0
+  ],
+  "A:json.dump": [
+   2,
+   2
+  ],
+  "A:json.dumps": [
+   1,
+   1
+  ],
+  "A:json.load": [
+   1,
+   1
+  ],
+  "A:json.loads": [
+   1,
+   1
+  ],
+  "A:math.acos": [
+   1,
+   1
+  ],
+  "A:math.acosh": [
+   1,
+   1
+  ],
+  "A:math.asin": [
+   1,
+   1
+  ],
+  "A:math.asinh": [
+   1,
+   1
+  ],
+  "A:math.atan": [
+   1,
+   1
+  ],
+  "A:math.atan2": [
+   2,
+   2
+  ],
+  "A:math.atanh": [
+   1,
+   1
+  ],
+  "A:math.ceil": [
+   1,
+   1
+  ],
+  "A:math.comb": [
+   2,
+   2
+  ],
+  "A:math.copysign": [
+   2,
+   2
+  ],
+  "A:math.cos": [
+   1,
+   1
+  ],
+  "A:math.cosh": [
+   1,
+   1
+  ],
+  "A:math.degrees": [
+   1,
+   1
+  ],
+  "A:math.exp": [
+   1,
+   1
+  ],
+  "A:math.expm1": [
+   1,
+   1
+  ],
+  "A:math.fabs": [
+   1,
+   1
+  ],
+  "A:math.floor": [
+   1,
+   1
+  ],
+  "A:math.fmod": [
+   2,
+   2
+  ],
+  "A:math.fsum": [
+   1,
+   1
+  ],
+  "A:math.isclose": [
+   2,
+   2
+  ],
+  "A:math.isfinite": [
+   1,
+   1
+  ],
+  "A:math.isinf": [
+   1,
+   1
+  ],
+  "A:math.isnan": [
+   1,
+   1
+  ],
+  "A:math.isqrt": [
+   1,
+   1
+  ],
+  "A:math.log": [
+   1,
+   2
+  ],
+  "A:math.log10": [
+   1,
+   1
+  ],
+  "A:math.log1p": [
+   1,
+   1
+  ],
+  "A:math.log2": [
+   1,
+   1
+  ],
+  "A:math.pow": [
+   2,
+   2
+  ],
+  "A:math.prod": [
+   1,
+   1
+  ],
+  "A:math.radians": [
+   1,
+   1
+  ],
+  "A:math.sin": [
+   1,
+   1
+  ],
+  "A:math.sinh": [
+   1,
+   1
+  ],
+  "A:math.sqrt": [
+   1,
+   1
+  ],
+  "A:math.tan": [
+   1,
+   1
+  ],
+  "A:math.tanh": [
+   1,
+   1
+  ],
+  "A:math.trunc": [
+   1,
+   1
+  ],
+  "A:operator.abs": [
+   1,
+   1
+  ],
+  "A:operator.add": [
+   2,
+   2
+  ],
+  "A:operator.attrgetter": [
+   1,
+   null
+  ],
+  "A:operator.concat": [
+   2,
+   2
+  ],
+  "A:operator.contains": [
+   2,
+   2
+  ],
+  "A:operator.eq": [
+   2,
+   2
+  ],
+  "A:operator.floordiv": [
+   2,
+   2
+  ],
+  "A:operator.ge": [
+   2,
+   2
+  ],
+  "A:operator.getitem": [
+   2,
+   2
+  ],
+  "A:operator.gt": [
+   2,
+   2
+  ],
+  "A:operator.itemgetter": [
+   1,
+   null
+  ],
+  "A:operator.le": [
+   2,
+   2
+  ],
+  "A:operator.length_hint": [
+   1,
+   2
+  ],
+  "A:operator.lt": [
+   2,
+   2
+  ],
+  "A:operator.mod": [
+   2,
+   2
+  ],
+  "A:operator.mul": [
+   2,
+   2
+  ],
+  "A:operator.ne": [
+   2,
+   2
+  ],
+  "A:operator.neg": [
+   1,
+   1
+  ],
+  "A:operator.not_": [
+   1,
+   1
+  ],
+  "A:operator.pos": [
+   1,
+   1
+  ],
+  "A:operator.pow": [
+   2,
+   2
+  ],
+  "A:operator.sub": [
+   2,
+   2
+  ],
+  "A:operator.truediv": [
+   2,
+   2
+  ],
+  "A:operator.truth": [
+   1,
+   1
+  ],
+  "A:random.Random": [
+   0,
+   1
+  ],
+  "A:random.betavariate": [
+   2,
+   2
+  ],
+  "A:random.choice": [
+   1,
+   1
+  ],
+  "A:random.choices": [
+   1,
+   2
+  ],
+  "A:random.expovariate": [
+   0,
+   1
+  ],
+  "A:random.gammavariate": [
+   2,
+   2
+  ],
+  "A:random.gauss": [
+   0,
+   2
+  ],
+  "A:random.getrandbits": [
+   1,
+   1
+  ],
+  "A:random.getstate": [
+   0,
+   0
+  ],
+  "A:random.lognormvariate": [
+   2,
+   2
+  ],
+  "A:random.normalvariate": [
+   0,
+   2
+  ],
+  "A:random.paretovariate": [
+   1,
+   1
+  ],
+  "A:random.randbytes": [
+   1,
+   1
+  ],
+  "A:random.randint": [
+   2,
+   2
+  ],
+  "A:random.random": [
+   0,
+   0
+  ],
+  "A:random.randrange": [
+   1,
+   3
+  ],
+  "A:random.sample": [
+   2,
+   2
+  ],
+  "A:random.seed": [
+   0,
+   2
+  ],
+  "A:random.setstate": [
+   1,
+   1
+  ],
+  "A:random.shuffle": [
+   1,
+   1
+  ],
+  "A:random.triangular": [
+   0,
+   3
+  ],
+  "A:random.uniform": [
+   2,
+   2
+  ],
+  "A:random.vonmisesvariate": [
+   2,
+   2
+  ],
+  "A:random.weibullvariate": [
+   2,
+   2
+  ],
+  "A:re.Match": [
+   0,
+   0
+  ],
+  "A:re.Pattern": [
+   0,
+   0
+  ],
+  "A:re.compile": [
+   1,
+   2
+  ],
+  "A:re.escape": [
+   1,
+   1
+  ],
+  "A:re.findall": [
+   2,
+   3
+  ],
+  "A:re.finditer": [
+   2,
+   3
+  ],
+  "A:re.fullmatch": [
+   2,
+   3
+  ],
+  "A:re.match": [
+   2,
+   3
+  ],
+  "A:re.search": [
+   2,
+   3
+  ],
+  "A:re.split": [
+   2,
+   4
+  ],
+  "A:re.sub": [
+   3,
+   5
+  ],
+  "A:re.subn": [
+   3,
+   5
+  ],
+  "A:sys.exc_info": [
+   0,
+   0
+  ],
+  "A:sys.exception": [
+   0,
+   0
+  ],
+  "A:sys.exit": [
+   0,
+   1
+  ],
+  "A:sys.get_int_max_str_digits": [
+   0,
+   0
+  ],
+  "A:sys.intern": [
+   1,
+   1
+  ],
+  "A:sys.set_int_max_str_digits": [
+   1,
+   1
+  ],
+  "A:types.CoroutineType": [
+   0,
+   0
+  ],
+  "A:types.coroutine": [
+   1,
+   1
+  ],
+  "A:unicodedata.is_normalized": [
+   2,
+   2
+  ],
+  "A:unicodedata.normalize": [
+   2,
+   2
+  ],
+  "B:builtins.UnicodeDecodeError": [
+   5,
+   5
+  ],
+  "B:builtins.UnicodeEncodeError": [
+   5,
+   5
+  ],
+  "B:builtins.UnicodeTranslateError": [
+   4,
+   4
+  ],
+  "B:builtins.abs": [
+   1,
+   1
+  ],
+  "B:builtins.all": [
+   1,
+   1
+  ],
+  "B:builtins.any": [
+   1,
+   1
+  ],
+  "B:builtins.ascii": [
+   1,
+   1
+  ],
+  "B:builtins.bin": [
+   1,
+   1
+  ],
+  "B:builtins.bool": [
+   0,
+   1
+  ],
+  "B:builtins.bytearray": [
+   0,
+   3
+  ],
+  "B:builtins.bytes": [
+   0,
+   3
+  ],
+  "B:builtins.callable": [
+   1,
+   1
+  ],
+  "B:builtins.chr": [
+   1,
+   1
+  ],
+  "B:builtins.classmethod": [
+   1,
+   1
+  ],
+  "B:builtins.complex": [
+   0,
+   2
+  ],
+  "B:builtins.delattr": [
+   2,
+   2
+  ],
+  "B:builtins.dict": [
+   0,
+   1
+  ],
+  "B:builtins.dir": [
+   0,
+   1
+  ],
+  "B:builtins.divmod": [
+   2,
+   2
+  ],
+  "B:builtins.enumerate": [
+   1,
+   2
+  ],
+  "B:builtins.filter": [
+   2,
+   2
+  ],
+  "B:builtins.float": [
+   0,
+   1
+  ],
+  "B:builtins.format": [
+   1,
+   2
+  ],
+  "B:builtins.frozenset": [
+   0,
+   1
+  ],
+  "B:builtins.getattr": [
+   2,
+   3
+  ],
+  "B:builtins.hasattr": [
+   2,
+   2
+  ],
+  "B:builtins.hash": [
+   1,
+   1
+  ],
+  "B:builtins.hex": [
+   1,
+   1
+  ],
+  "B:builtins.int": [
+   0,
+   2
+  ],
+  "B:builtins.isinstance": [
+   2,
+   2
+  ],
+  "B:builtins.issubclass": [
+   2,
+   2
+  ],
+  "B:builtins.iter": [
+   1,
+   2
+  ],
+  "B:builtins.len": [
+   1,
+   1
+  ],
+  "B:builtins.list": [
+   0,
+   1
+  ],
+  "B:builtins.map": [
+   2,
+   null
+  ],
+  "B:builtins.max": [
+   1,
+   null
+  ],
+  "B:builtins.min": [
+   1,
+   null
+  ],
+  "B:builtins.next": [
+   1,
+   2
+  ],
+  "B:builtins.object": [
+   0,
+   0
+  ],
+  "B:builtins.oct": [
+   1,
+   1
+  ],
+  "B:builtins.ord": [
+   1,
+   1
+  ],
+  "B:builtins.pow": [
+   2,
+   3
+  ],
+  "B:builtins.property": [
+   0,
+   4
+  ],
+  "B:builtins.range": [
+   1,
+   3
+  ],
+  "B:builtins.repr": [
+   1,
+   1
+  ],
+  "B:builtins.reversed": [
+   1,
+   1
+  ],
+  "B:builtins.round": [
+   1,
+   2
+  ],
+  "B:builtins.set": [
+   0,
+   1
+  ],
+  "B:builtins.setattr": [
+   3,
+   3
+  ],
+  "B:builtins.slice": [
+   1,
+   3
+  ],
+  "B:builtins.sorted": [
+   1,
+   1
+  ],
+  "B:builtins.staticmethod": [
+   1,
+   1
+  ],
+  "B:builtins.str": [
+   0,
+   3
+  ],
+  "B:builtins.sum": [
+   1,
+   2
+  ],
+  "B:builtins.super": [
+   0,
+   2
+  ],
+  "B:builtins.tuple": [
+   0,
+   1
+  ],
+  "B:builtins.vars": [
+   0,
+   1
+  ]
+ },
+ "arity_run": {
+  "A:collections.Counter": [
+   0,
+   1
+  ],
+  "A:collections.deque": [
+   0,
+   2
+  ],
+  "A:fractions.Fraction": [
+   0,
+   2
+  ],
+  "A:json.JSONEncoder": [
+   0,
+   0
+  ],
+  "A:re.Match": [
+   0,
+   0
+  ],
+  "A:types.CoroutineType": [
+   0,
+   0
+  ],
+  "B:builtins.all": [
+   0,
+   1
+  ],
+  "B:builtins.any": [
+   0,
+   1
+  ],
+  "B:builtins.ascii": [
+   1,
+   1
+  ],
+  "B:builtins.bin": [
+   0,
+   1
+  ],
+  "B:builtins.bool": [
+   0,
+   1
+  ],
+  "B:builtins.callable": [
+   1,
+   1
+  ],
+  "B:builtins.chr": [
+   0,
+   1
+  ],
+  "B:builtins.divmod": [
+   0,
+   2
+  ],
+  "B:builtins.format": [
+   1,
+   null
+  ],
+  "B:builtins.frozenset": [
+   0,
+   1
+  ],
+  "B:builtins.hasattr": [
+   0,
+   2
+  ],
+  "B:builtins.hex": [
+   0,
+   1
+  ],
+  "B:builtins.list": [
+   0,
+   1
+  ],
+  "B:builtins.oct": [
+   0,
+   1
+  ],
+  "B:builtins.ord": [
+   0,
+   1
+  ],
+  "B:builtins.pow": [
+   0,
+   3
+  ],
+  "B:builtins.repr": [
+   1,
+   1
+  ],
+  "B:builtins.set": [
+   0,
+   1
+  ],
+  "B:builtins.setattr": [
+   3,
+   null
+  ],
+  "B:builtins.sorted": [
+   0,
+   1
+  ],
+  "B:builtins.tuple": [
+   0,
+   1
+  ]
+ },
+ "dir_refused": [
+  "BlockingIOError",
+  "BrokenPipeError",
+  "ChildProcessError",
+  "ConnectionAbortedError",
+  "ConnectionError",
+  "ConnectionRefusedError",
+  "ConnectionResetError",
+  "FileExistsError",
+  "FileNotFoundError",
+  "InterruptedError",
+  "IsADirectoryError",
+  "NotADirectoryError",
+  "OSError",
+  "PermissionError",
+  "ProcessLookupError",
+  "TimeoutError",
+  "collections.ChainMap",
+  "collections.Counter",
+  "decimal.ConversionSyntax",
+  "decimal.DecimalException",
+  "decimal.InvalidOperation",
+  "fractions.Fraction",
+  "json.JSONDecodeError",
+  "json.JSONEncoder",
+  "namedtuple",
+  "type:BlockingIOError",
+  "type:BrokenPipeError",
+  "type:ChildProcessError",
+  "type:ConnectionAbortedError",
+  "type:ConnectionError",
+  "type:ConnectionRefusedError",
+  "type:ConnectionResetError",
+  "type:FileExistsError",
+  "type:FileNotFoundError",
+  "type:InterruptedError",
+  "type:IsADirectoryError",
+  "type:NotADirectoryError",
+  "type:OSError",
+  "type:PermissionError",
+  "type:ProcessLookupError",
+  "type:TimeoutError",
+  "type:collections.ChainMap",
+  "type:collections.Counter",
+  "type:collections.defaultdict",
+  "type:collections.deque",
+  "type:datetime.timezone",
+  "type:decimal.Decimal",
+  "type:enumerate",
+  "type:filter",
+  "type:fractions.Fraction",
+  "type:functools.partial",
+  "type:itertools.accumulate",
+  "type:itertools.chain",
+  "type:itertools.combinations",
+  "type:itertools.combinations_with_replacement",
+  "type:itertools.compress",
+  "type:itertools.count",
+  "type:itertools.cycle",
+  "type:itertools.dropwhile",
+  "type:itertools.filterfalse",
+  "type:itertools.groupby",
+  "type:itertools.islice",
+  "type:itertools.pairwise",
+  "type:itertools.permutations",
+  "type:itertools.product",
+  "type:itertools.repeat",
+  "type:itertools.starmap",
+  "type:itertools.takewhile",
+  "type:itertools.zip_longest",
+  "type:json.JSONEncoder",
+  "type:map",
+  "type:namedtuple",
+  "type:operator.attrgetter",
+  "type:operator.itemgetter",
+  "type:property",
+  "type:random.Random",
+  "type:re.Match",
+  "type:re.Pattern",
+  "type:reversed",
+  "type:slice",
+  "type:type",
+  "type:types.CoroutineType",
+  "type:zip"
+ ],
+ "evicted": {
+  "A:cmath.acos": "VAL-SILENT A:cmath:acos:C1.4 [compile]",
+  "A:cmath.acosh": "VAL-SILENT A:cmath:acosh:C1.4 [compile]",
+  "A:cmath.asin": "VAL-SILENT A:cmath:asin:C1.4 [compile]",
+  "A:cmath.asinh": "VAL-SILENT A:cmath:asinh:C1.z22 [compile]",
+  "A:cmath.atan": "VAL-SILENT A:cmath:atan:C1.z0 [compile]",
+  "A:cmath.atanh": "VAL-SILENT A:cmath:atanh:C1.z0 [compile]",
+  "A:cmath.cos": "VAL-SILENT A:cmath:cos:C1.z22 [compile]",
+  "A:cmath.exp": "VAL-SILENT A:cmath:exp:C1.z21 [compile]",
+  "A:cmath.rect": "VAL-SILENT A:cmath:rect:C2.1.3 [compile]",
+  "A:cmath.sin": "VAL-SILENT A:cmath:sin:C1.4 [compile]",
+  "A:datetime.time": "VAL-SILENT A:datetime:time:C1.8 [compile]",
+  "A:itertools.groupby": "VAL-SILENT A:itertools:groupby:C1.10 [compile]",
+  "A:math.factorial": "VAL-HANG A:math:factorial:CT.8 [compile]",
+  "A:math.perm": "VAL-HANG A:math:perm:CT.8 [compile]",
+  "A:random.binomialvariate": "VAL-HANG A:random:binomialvariate:CT.7 [compile]",
+  "A:sys.version": "A:sys:version:P2 [compile]",
+  "B:builtins.bin": "B:builtins:bin:P1 [compile]",
+  "B:builtins.classmethod": "B:builtins:classmethod:P1 [compile]",
+  "B:builtins.hex": "B:builtins:hex:P1 [compile]",
+  "B:builtins.isinstance": "B:builtins:isinstance:P1 [compile]",
+  "B:builtins.issubclass": "B:builtins:issubclass:P1 [compile]",
+  "B:builtins.oct": "B:builtins:oct:P1 [compile]",
+  "B:builtins.staticmethod": "B:builtins:staticmethod:P1 [compile]",
+  "B:builtins.super": "B:builtins:super:P1 [compile]",
+  "K:-.collections.ChainMap": "K:-:collections.ChainMap:KS2 [compile]",
+  "K:-.collections.defaultdict": "K:-:collections.defaultdict:KS2 [compile]",
+  "K:-.collections.deque": "K:-:collections.deque:KI1 [compile]",
+  "K:-.datetime.date": "K:-:datetime.date:KI4 [compile]",
+  "K:-.datetime.datetime": "K:-:datetime.datetime:KS2 [compile]",
+  "K:-.datetime.time": "K:-:datetime.time:KI7 [compile]",
+  "K:-.datetime.timedelta": "K:-:datetime.timedelta:KI4 [compile]",
+  "K:-.datetime.timezone": "K:-:datetime.timezone:P0 [compile]",
+  "K:-.fractions.Fraction": "K:-:fractions.Fraction:KS2 [compile]",
+  "K:-.random.Random": "K:-:random.Random:KS2 [compile]",
+  "K:-.re.Match": "K:-:re.Match:P0 [compile]",
+  "K:-.re.Pattern": "K:-:re.Pattern:P0 [compile]",
+  "K:-.types.CoroutineType": "K:-:types.CoroutineType:P0 [compile]",
+  "T:AttributeError.name": "T:AttributeError:name:P2 [compile]",
+  "T:BlockingIOError.__dir__": "T:BlockingIOError:__dir__:P5 [compile]",
+  "T:BrokenPipeError.__dir__": "T:BrokenPipeError:__dir__:P5 [compile]",
+  "T:ChildProcessError.__dir__": "T:ChildProcessError:__dir__:P5 [compile]",
+  "T:ConnectionAbortedError.__dir__": "T:ConnectionAbortedError:__dir__:P5 [compile]",
+  "T:ConnectionError.__dir__": "T:ConnectionError:__dir__:P5 [compile]",
+  "T:ConnectionRefusedError.__dir__": "T:ConnectionRefusedError:__dir__:P5 [compile]",
+  "T:ConnectionResetError.__dir__": "T:ConnectionResetError:__dir__:P5 [compile]",
+  "T:FileExistsError.__dir__": "T:FileExistsError:__dir__:P5 [compile]",
+  "T:FileNotFoundError.__dir__": "T:FileNotFoundError:__dir__:P5 [compile]",
+  "T:ImportError.name": "T:ImportError:name:P2 [compile]",
+  "T:InterruptedError.__dir__": "T:InterruptedError:__dir__:P5 [compile]",
+  "T:IsADirectoryError.__dir__": "T:IsADirectoryError:__dir__:P5 [compile]",
+  "T:ModuleNotFoundError.name": "T:ModuleNotFoundError:name:P2 [compile]",
+  "T:NameError.name": "T:NameError:name:P2 [compile]",
+  "T:NotADirectoryError.__dir__": "T:NotADirectoryError:__dir__:P5 [compile]",
+  "T:OSError.__dir__": "T:OSError:__dir__:P5 [compile]",
+  "T:PermissionError.__dir__": "T:PermissionError:__dir__:P5 [compile]",
+  "T:ProcessLookupError.__dir__": "T:ProcessLookupError:__dir__:P5 [compile]",
+  "T:TimeoutError.__dir__": "T:TimeoutError:__dir__:P5 [compile]",
+  "T:TypeError.__class__": "T:TypeError:__class__:XC [compile]",
+  "T:UnboundLocalError.name": "T:UnboundLocalError:name:P2 [compile]",
+  "T:collections.ChainMap.__dir__": "T:collections.ChainMap:__dir__:P5 [compile]",
+  "T:collections.Counter.__dir__": "T:collections.Counter:__dir__:P5 [compile]",
+  "T:decimal.ConversionSyntax.__dir__": "T:decimal.ConversionSyntax:__dir__:P5 [compile]",
+  "T:decimal.DecimalException.__dir__": "T:decimal.DecimalException:__dir__:P5 [compile]",
+  "T:decimal.InvalidOperation.__dir__": "T:decimal.InvalidOperation:__dir__:P5 [compile]",
+  "T:fractions.Fraction.__dir__": "T:fractions.Fraction:__dir__:P5 [compile]",
+  "T:instance_itertools.groupby.__next__": "T:instance_itertools.groupby:__next__:N [compile]",
+  "T:json.JSONDecodeError.__dir__": "T:json.JSONDecodeError:__dir__:P5 [compile]",
+  "T:json.JSONEncoder.__dir__": "T:json.JSONEncoder:__dir__:P5 [compile]",
+  "T:namedtuple.__dir__": "T:namedtuple:__dir__:P5 [compile]",
+  "T:type:AttributeError.name": "T:type_AttributeError:name:P2 [compile]",
+  "T:type:BlockingIOError.__dir__": "T:type_BlockingIOError:__dir__:P5 [compile]",
+  "T:type:BrokenPipeError.__dir__": "T:type_BrokenPipeError:__dir__:P5 [compile]",
+  "T:type:ChildProcessError.__dir__": "T:type_ChildProcessError:__dir__:P5 [compile]",
+  "T:type:ConnectionAbortedError.__dir__": "T:type_ConnectionAbortedError:__dir__:P5 [compile]",
+  "T:type:ConnectionError.__dir__": "T:type_ConnectionError:__dir__:P5 [compile]",
+  "T:type:ConnectionRefusedError.__dir__": "T:type_ConnectionRefusedError:__dir__:P5 [compile]",
+  "T:type:ConnectionResetError.__dir__": "T:type_ConnectionResetError:__dir__:P5 [compile]",
+  "T:type:EnvironmentError.__dir__": "T:type_EnvironmentError:__dir__:P5 [compile]",
+  "T:type:FileExistsError.__dir__": "T:type_FileExistsError:__dir__:P5 [compile]",
+  "T:type:FileNotFoundError.__dir__": "T:type_FileNotFoundError:__dir__:P5 [compile]",
+  "T:type:IOError.__dir__": "T:type_IOError:__dir__:P5 [compile]",
+  "T:type:ImportError.name": "T:type_ImportError:name:P2 [compile]",
+  "T:type:InterruptedError.__dir__": "T:type_InterruptedError:__dir__:P5 [compile]",
+  "T:type:IsADirectoryError.__dir__": "T:type_IsADirectoryError:__dir__:P5 [compile]",
+  "T:type:ModuleNotFoundError.name": "T:type_ModuleNotFoundError:name:P2 [compile]",
+  "T:type:NameError.name": "T:type_NameError:name:P2 [compile]",
+  "T:type:NotADirectoryError.__dir__": "T:type_NotADirectoryError:__dir__:P5 [compile]",
+  "T:type:OSError.__dir__": "T:type_OSError:__dir__:P5 [compile]",
+  "T:type:PermissionError.__dir__": "T:type_PermissionError:__dir__:P5 [compile]",
+  "T:type:ProcessLookupError.__dir__": "T:type_ProcessLookupError:__dir__:P5 [compile]",
+  "T:type:TimeoutError.__dir__": "T:type_TimeoutError:__dir__:P5 [compile]",
+  "T:type:UnboundLocalError.name": "T:type_UnboundLocalError:name:P2 [compile]",
+  "T:type:bytearray.__hash__": "T:type_bytearray:__hash__:P2 [compile]",
+  "T:type:collections.ChainMap.__class__": "T:type_collections.ChainMap:__class__:XC [compile]",
+  "T:type:collections.ChainMap.__dir__": "T:type_collections.ChainMap:__dir__:P5 [compile]",
+  "T:type:collections.Counter.__dir__": "T:type_collections.Counter:__dir__:P5 [compile]",
+  "T:type:collections.OrderedDict.fromkeys": "T:type_collections.OrderedDict:fromkeys:P11 [compile]",
+  "T:type:collections.defaultdict.__dir__": "T:type_collections.defaultdict:__dir__:P5 [compile]",
+  "T:type:collections.deque.__dir__": "T:type_collections.deque:__dir__:P5 [compile]",
+  "T:type:datetime.date.fromisoformat": "T:type_datetime.date:fromisoformat:P11 [compile]",
+  "T:type:datetime.date.today": "T:type_datetime.date:today:P11 [compile]",
+  "T:type:datetime.datetime.fromisoformat": "T:type_datetime.datetime:fromisoformat:P11 [compile]",
+  "T:type:datetime.datetime.fromtimestamp": "T:type_datetime.datetime:fromtimestamp:P11 [compile]",
+  "T:type:datetime.datetime.now": "T:type_datetime.datetime:now:P11 [compile]",
+  "T:type:datetime.datetime.strptime": "T:type_datetime.datetime:strptime:P11 [compile]",
+  "T:type:datetime.datetime.today": "T:type_datetime.datetime:today:P11 [compile]",
+  "T:type:datetime.datetime.utcnow": "T:type_datetime.datetime:utcnow:P11 [compile]",
+  "T:type:datetime.timedelta.days": "T:type_datetime.timedelta:days:P2 [compile]",
+  "T:type:datetime.timedelta.microseconds": "T:type_datetime.timedelta:microseconds:P2 [compile]",
+  "T:type:datetime.timedelta.seconds": "T:type_datetime.timedelta:seconds:P2 [compile]",
+  "T:type:datetime.timezone.__dir__": "T:type_datetime.timezone:__dir__:P5 [compile]",
+  "T:type:decimal.Decimal.__dir__": "T:type_decimal.Decimal:__dir__:P5 [compile]",
+  "T:type:decimal.Decimal.__pow__": "T:type_decimal.Decimal:__pow__:P2 [compile]",
+  "T:type:decimal.Decimal.__rpow__": "T:type_decimal.Decimal:__rpow__:P2 [compile]",
+  "T:type:decimal.Decimal.as_tuple": "T:type_decimal.Decimal:as_tuple:P2 [compile]",
+  "T:type:decimal.Decimal.compare_signal": "T:type_decimal.Decimal:compare_signal:P2 [compile]",
+  "T:type:decimal.Decimal.compare_total": "T:type_decimal.Decimal:compare_total:P2 [compile]",
+  "T:type:decimal.Decimal.compare_total_mag": "T:type_decimal.Decimal:compare_total_mag:P2 [compile]",
+  "T:type:decimal.Decimal.exp": "T:type_decimal.Decimal:exp:P2 [compile]",
+  "T:type:decimal.Decimal.fma": "T:type_decimal.Decimal:fma:P2 [compile]",
+  "T:type:decimal.Decimal.imag": "T:type_decimal.Decimal:imag:P2 [compile]",
+  "T:type:decimal.Decimal.is_normal": "T:type_decimal.Decimal:is_normal:P2 [compile]",
+  "T:type:decimal.Decimal.is_subnormal": "T:type_decimal.Decimal:is_subnormal:P2 [compile]",
+  "T:type:decimal.Decimal.ln": "T:type_decimal.Decimal:ln:P2 [compile]",
+  "T:type:decimal.Decimal.log10": "T:type_decimal.Decimal:log10:P2 [compile]",
+  "T:type:decimal.Decimal.logb": "T:type_decimal.Decimal:logb:P2 [compile]",
+  "T:type:decimal.Decimal.logical_and": "T:type_decimal.Decimal:logical_and:P2 [compile]",
+  "T:type:decimal.Decimal.logical_invert": "T:type_decimal.Decimal:logical_invert:P2 [compile]",
+  "T:type:decimal.Decimal.logical_or": "T:type_decimal.Decimal:logical_or:P2 [compile]",
+  "T:type:decimal.Decimal.logical_xor": "T:type_decimal.Decimal:logical_xor:P2 [compile]",
+  "T:type:decimal.Decimal.max": "T:type_decimal.Decimal:max:P2 [compile]",
+  "T:type:decimal.Decimal.max_mag": "T:type_decimal.Decimal:max_mag:P2 [compile]",
+  "T:type:decimal.Decimal.min": "T:type_decimal.Decimal:min:P2 [compile]",
+  "T:type:decimal.Decimal.min_mag": "T:type_decimal.Decimal:min_mag:P2 [compile]",
+  "T:type:decimal.Decimal.next_minus": "T:type_decimal.Decimal:next_minus:P2 [compile]",
+  "T:type:decimal.Decimal.next_plus": "T:type_decimal.Decimal:next_plus:P2 [compile]",
+  "T:type:decimal.Decimal.next_toward": "T:type_decimal.Decimal:next_toward:P2 [compile]",
+  "T:type:decimal.Decimal.normalize": "T:type_decimal.Decimal:normalize:P2 [compile]",
+  "T:type:decimal.Decimal.number_class": "T:type_decimal.Decimal:number_class:P2 [compile]",
+  "T:type:decimal.Decimal.real": "T:type_decimal.Decimal:real:P2 [compile]",
+  "T:type:decimal.Decimal.remainder_near": "T:type_decimal.Decimal:remainder_near:P2 [compile]",
+  "T:type:decimal.Decimal.rotate": "T:type_decimal.Decimal:rotate:P2 [compile]",
+  "T:type:decimal.Decimal.same_quantum": "T:type_decimal.Decimal:same_quantum:P2 [compile]",
+  "T:type:decimal.Decimal.scaleb": "T:type_decimal.Decimal:scaleb:P2 [compile]",
+  "T:type:decimal.Decimal.shift": "T:type_decimal.Decimal:shift:P2 [compile]",
+  "T:type:decimal.Decimal.sqrt": "T:type_decimal.Decimal:sqrt:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral": "T:type_decimal.Decimal:to_integral:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral_exact": "T:type_decimal.Decimal:to_integral_exact:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral_value": "T:type_decimal.Decimal:to_integral_value:P2 [compile]",
+  "T:type:dict.__hash__": "T:type_dict:__hash__:P2 [compile]",
+  "T:type:enumerate.__dir__": "T:type_enumerate:__dir__:P5 [compile]",
+  "T:type:filter.__dir__": "T:type_filter:__dir__:P5 [compile]",
+  "T:type:fractions.Fraction.__class__": "T:type_fractions.Fraction:__class__:XC [compile]",
+  "T:type:fractions.Fraction.__dir__": "T:type_fractions.Fraction:__dir__:P5 [compile]",
+  "T:type:fractions.Fraction._denominator": "T:type_fractions.Fraction:_denominator:P2 [compile]",
+  "T:type:fractions.Fraction._numerator": "T:type_fractions.Fraction:_numerator:P2 [compile]",
+  "T:type:functools.partial.__dir__": "T:type_functools.partial:__dir__:P5 [compile]",
+  "T:type:itertools.accumulate.__dir__": "T:type_itertools.accumulate:__dir__:P5 [compile]",
+  "T:type:itertools.chain.__dir__": "T:type_itertools.chain:__dir__:P5 [compile]",
+  "T:type:itertools.chain.from_iterable": "T:type_itertools.chain:from_iterable:P11 [compile]",
+  "T:type:itertools.combinations.__dir__": "T:type_itertools.combinations:__dir__:P5 [compile]",
+  "T:type:itertools.combinations_with_replacement.__dir__": "T:type_itertools.combinations_with_replacement:__dir__:P5 [compile]",
+  "T:type:itertools.compress.__dir__": "T:type_itertools.compress:__dir__:P5 [compile]",
+  "T:type:itertools.count.__dir__": "T:type_itertools.count:__dir__:P5 [compile]",
+  "T:type:itertools.cycle.__dir__": "T:type_itertools.cycle:__dir__:P5 [compile]",
+  "T:type:itertools.dropwhile.__dir__": "T:type_itertools.dropwhile:__dir__:P5 [compile]",
+  "T:type:itertools.filterfalse.__dir__": "T:type_itertools.filterfalse:__dir__:P5 [compile]",
+  "T:type:itertools.groupby.__dir__": "T:type_itertools.groupby:__dir__:P5 [compile]",
+  "T:type:itertools.islice.__dir__": "T:type_itertools.islice:__dir__:P5 [compile]",
+  "T:type:itertools.pairwise.__dir__": "T:type_itertools.pairwise:__dir__:P5 [compile]",
+  "T:type:itertools.permutations.__dir__": "T:type_itertools.permutations:__dir__:P5 [compile]",
+  "T:type:itertools.product.__dir__": "T:type_itertools.product:__dir__:P5 [compile]",
+  "T:type:itertools.repeat.__dir__": "T:type_itertools.repeat:__dir__:P5 [compile]",
+  "T:type:itertools.starmap.__dir__": "T:type_itertools.starmap:__dir__:P5 [compile]",
+  "T:type:itertools.takewhile.__dir__": "T:type_itertools.takewhile:__dir__:P5 [compile]",
+  "T:type:itertools.zip_longest.__dir__": "T:type_itertools.zip_longest:__dir__:P5 [compile]",
+  "T:type:json.JSONEncoder.__dir__": "T:type_json.JSONEncoder:__dir__:P5 [compile]",
+  "T:type:list.__hash__": "T:type_list:__hash__:P2 [compile]",
+  "T:type:map.__dir__": "T:type_map:__dir__:P5 [compile]",
+  "T:type:namedtuple.__dir__": "T:type_namedtuple:__dir__:P5 [compile]",
+  "T:type:operator.attrgetter.__dir__": "T:type_operator.attrgetter:__dir__:P5 [compile]",
+  "T:type:operator.itemgetter.__dir__": "T:type_operator.itemgetter:__dir__:P5 [compile]",
+  "T:type:property.__dir__": "T:type_property:__dir__:P5 [compile]",
+  "T:type:random.Random.__dir__": "T:type_random.Random:__dir__:P5 [compile]",
+  "T:type:re.Match.__dir__": "T:type_re.Match:__dir__:P5 [compile]",
+  "T:type:re.Match.endpos": "T:type_re.Match:endpos:P2 [compile]",
+  "T:type:re.Pattern.__dir__": "T:type_re.Pattern:__dir__:P5 [compile]",
+  "T:type:reversed.__dir__": "T:type_reversed:__dir__:P5 [compile]",
+  "T:type:set.__hash__": "T:type_set:__hash__:P2 [compile]",
+  "T:type:slice.__dir__": "T:type_slice:__dir__:P5 [compile]",
+  "T:type:type.__dir__": "T:type_type:__dir__:P5 [compile]",
+  "T:type:types.CoroutineType.__dir__": "T:type_types.CoroutineType:__dir__:P5 [compile]",
+  "T:type:types.CoroutineType.cr_await": "T:type_types.CoroutineType:cr_await:P2 [compile]",
+  "T:type:types.CoroutineType.cr_code": "T:type_types.CoroutineType:cr_code:P2 [compile]",
+  "T:type:types.CoroutineType.cr_frame": "T:type_types.CoroutineType:cr_frame:P2 [compile]",
+  "T:type:types.CoroutineType.cr_origin": "T:type_types.CoroutineType:cr_origin:P2 [compile]",
+  "T:type:types.CoroutineType.cr_running": "T:type_types.CoroutineType:cr_running:P2 [compile]",
+  "T:type:types.CoroutineType.cr_suspended": "T:type_types.CoroutineType:cr_suspended:P2 [compile]",
+  "T:type:zip.__dir__": "T:type_zip:__dir__:P5 [compile]"
+ },
+ "evidence": {
+  "binary_sha256": "4b06b699aa83ddbda0e0f9ebce4aa946eb564a33103d85d6b872d6704a28f914",
+  "case_lanes": 380415,
+  "counts": {
+   "EQUAL": 80316,
+   "EVICT": 4,
+   "EXACT": 404,
+   "NOT-EXECUTED": 28,
+   "REFUSED": 91718,
+   "THIRD-ANSWER": 10
+  },
+  "runtime_sha256": "09ec7f866516b8c10e7c9b879a9dca0da3fce839ff6aedf966257613fae2a58c"
+ },
+ "host_only": [
+  "__defineGetter__",
+  "__defineSetter__",
+  "__lookupGetter__",
+  "__lookupSetter__",
+  "anchor",
+  "at",
+  "big",
+  "blink",
+  "bold",
+  "charAt",
+  "charCodeAt",
+  "codePointAt",
+  "copyWithin",
+  "delete",
+  "endsWith",
+  "entries",
+  "every",
+  "fill",
+  "filter",
+  "findIndex",
+  "findLast",
+  "findLastIndex",
+  "fixed",
+  "flat",
+  "flatMap",
+  "fontcolor",
+  "fontsize",
+  "forEach",
+  "has",
+  "hasOwnProperty",
+  "includes",
+  "isDisjointFrom",
+  "isPrototypeOf",
+  "isSubsetOf",
+  "isSupersetOf",
+  "isWellFormed",
+  "italics",
+  "lastIndexOf",
+  "link",
+  "localeCompare",
+  "map",
+  "matchAll",
+  "padEnd",
+  "padStart",
+  "propertyIsEnumerable",
+  "push",
+  "reduceRight",
+  "replaceAll",
+  "set",
+  "slice",
+  "small",
+  "some",
+  "splice",
+  "startsWith",
+  "strike",
+  "subarray",
+  "substr",
+  "substring",
+  "sup",
+  "symmetricDifference",
+  "toExponential",
+  "toFixed",
+  "toLocaleLowerCase",
+  "toLocaleString",
+  "toLocaleUpperCase",
+  "toLowerCase",
+  "toPrecision",
+  "toReversed",
+  "toSorted",
+  "toSpliced",
+  "toString",
+  "toUpperCase",
+  "toWellFormed",
+  "trim",
+  "trimEnd",
+  "trimLeft",
+  "trimRight",
+  "trimStart",
+  "unshift",
+  "valueOf",
+  "with"
+ ],
+ "host_value_protos": {
+  "bool": [
+   "Boolean"
+  ],
+  "bytearray": [
+   "Uint8Array",
+   "Object.getPrototypeOf(Uint8Array)"
+  ],
+  "bytes": [
+   "Uint8Array",
+   "Object.getPrototypeOf(Uint8Array)"
+  ],
+  "dict": [
+   "Object",
+   "Map"
+  ],
+  "float": [
+   "Number"
+  ],
+  "frozenset": [
+   "Set"
+  ],
+  "int": [
+   "Number"
+  ],
+  "list": [
+   "Array"
+  ],
+  "range": [
+   "Array"
+  ],
+  "set": [
+   "Set"
+  ],
+  "str": [
+   "String"
+  ],
+  "tuple": [
+   "Array"
+  ]
+ },
+ "python": "3.14.7",
+ "refused_domains": {
+  "A:re.*#bytes": "a bytes pattern or subject (#554)"
+ },
+ "version": 1
+}

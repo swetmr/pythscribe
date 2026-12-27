@@ -1,0 +1,30 @@
+[3, 1, 2, [0], 'a', -1]
+[0, '', None, [], {}, (), 0.0]
+[] [1] ['a']
+['a'] ['a', ' ', 'b'] [5]
+[1, 2, 4, 5, 7, 8] [0, 3, 6, 9]
+3 [-2, -1, 1, 2]
+[1, 2, 3] [3, 2, 1] 1 3
+7 -7
+[3, 2, 1]
+[1, 2] [3, 2]
+[1, 2, 3] [3, 2, 1]
+[1, 2, 1] [1, 3, 6]
+1 3 3
+2 3 2 1
+1 2
+None [0, 1, 2, 3] None [0, 1, 2, 3]
+[('a', 1), ('y', 1), ('b', 3), ('z', 4), ('c', 5)]
+ValueError lo must be non-negative
+TypeError 'float' object cannot be interpreted as an integer
+TypeError 'int' object is not callable
+constructed
+checking 1
+checking 2
+checking 3
+[2, 3]
+2 dflt
+[1, 2, 3]
+3 [1, 3] 5
+AttributeError 'tuple' object has no attribute 'insert'
+AttributeError 'str' object has no attribute 'insert'

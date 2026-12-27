@@ -13,6 +13,14 @@ as a DETERMINISTIC generated corpus and, per program, diffs
     * the shipped `pyths --target js+wasm` output, on TWO channels:
         - `glue`   — the generated entry (what a user calls: marshalling + the exact
                      JS-twin re-run on overflow/trap),
+        - `exact`  — the glue's INTERNAL `__pyx$<name>` entry, i.e. what the compiled
+                     module exports and what compiled Python importers bind (B2: the
+                     exact-repr rule, an unboxed integer Number IS a Python int). Its
+                     reference is plain CPython on the ORIGINAL calls (never the
+                     host-float view the `glue` arm uses). Paired control:
+                     `--mutant exact-via-public` routes this arm through the glue's
+                     PUBLIC `<name>` (the host-float rule); integer-valued float rows
+                     must go RED and the ratchet must exit non-zero.
         - `direct` — the raw `.wasm` export with NO twin (run_wasm_direct.mjs), so a
                      trap or a wrong value in the EMITTED CODE cannot be masked by the
                      twin returning the CPython answer (dual-track masking).
@@ -32,9 +40,40 @@ a baseline row that turned GREEN is stale (the fix must shrink the baseline — 
 grown corpus fails until `--update-baseline` is run deliberately — never in CI).
 There is NO skip flag.
 
+#493a M0 (the net made a REAL gate; plan §1.1–1.3, validation V3):
+  * Normalisation is TYPE-EXACT: every arm tags the ACTUAL Python type under the declared
+    type (`bool:True` under `int`, `int:5` under `float`, …; the ONE rule is
+    `encoding_fixture.json`, asserted by the CPython arm AND the node arm at start-up).
+  * A 4th arm `pip`: the shipped pythscribe path (wasmtime via `ServerKernel`, through the
+    decorator's `run_server`; `pip_arm.py`).
+  * Families `repr_sinks` (return / if-expression / and-or / slot / list-literal × Bool,
+    Int, Float × boundary values) and `repr_boundary` (mismatched-repr arguments).
+  * `baseline.json` carries a `tags` map: every known-RED row names the milestone that must
+    remove it (`#493a-M<k>`, `#493b`, `NEW-B`, or a pre-existing issue). An untagged RED
+    row fails the ratchet.
+  * `--mutant collapse-return` (validation NC17): the ORACLE-side paired control — CPython's
+    value is collapsed to the annotated type before comparison. At M0 the `#493a-M1` rows
+    turn GREEN while still in the baseline (STALE → non-zero); after M1 they turn RED
+    (REGRESSION → non-zero). `--legacy-norm` restores the pre-M0 declared-type `norm`,
+    under which the mutant changes nothing — the driver `tests/pythscribe/
+    test_wasm_net_gate.py` asserts both, so F1's fix is provably load-bearing.
+
 Run from the repo root (needs target/{release,debug}/pyths[.exe], node, the oracle):
-    python tests/differential/wasm_net/wasm_net.py [--only FAMILY] [--update-baseline]
-Env: PYTHS_BIN, PYTHS_ORACLE_PYTHON (e.g. "py -3.14"), WASM_NET_SCRATCH.
+    python tests/differential/wasm_net/wasm_net.py [--only FAMILY] [--update-baseline]   (sweep18: --only /
+        --update-baseline / --dump-corpus / --severity-from-report need WASM_NET_NO_VERDICT=1)
+        [--mutant collapse-return] [--legacy-norm] [--report FILE] [--dump-corpus DIR]
+Env: PYTHS_BIN, PYTHS_ORACLE_PYTHON (e.g. "py -3.14"), WASM_NET_SCRATCH,
+     WASM_NET_TEST_FAULT (a `test-faults` codegen fault passed to every js+wasm compile; PYTHS_BIN
+     must then be the `--features test-faults` build — a paired-control lever only).
+
+#515 r4 (the operator class as an EXHAUSTIVE generated gate): every unary operator
+(`- + ~ not`) x {int, float, bool}; every binary operator (`+ - * / // % ** & | ^ << >> @`, the
+six comparisons, `and`/`or`, the chain) x every ORDERED pair of {int, float, bool}; every
+augmented operator x every ordered pair, on a Name target AND a list-element target (family
+`augop`). No operator x type cell is skipped: a pair with no WASM lowering (`~` of a float, a
+bitwise / shift with a float operand, `@` of anything) is a row whose expected outcome is
+"refused" (CPython runs); an admitted row that differs from CPython is RED. Values carry the
+edges (0, +-1, negatives, 2**53, the i64 range ends, nan / +-inf / -0.0, True / False).
 """
 from __future__ import annotations
 
@@ -47,6 +86,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -58,9 +98,35 @@ PYTHS = Path(os.environ.get("PYTHS_BIN") or next(
     str(ROOT / "target" / "release" / _EXE),
 ))
 ORACLE = shlex.split(os.environ.get("PYTHS_ORACLE_PYTHON", "python"))
+sys.path.insert(0, str(ROOT / "tests" / "differential"))
+from oracle_python import oracle_env  # noqa: E402  (THE oracle env pin, #490s r5)
 RUNTIME_INDEX = (ROOT / "runtime" / "src" / "index.js").resolve()
 SCRATCH = Path(os.environ.get("WASM_NET_SCRATCH") or (HERE / ".scratch"))
+
+
+def pip_cache_dir() -> Path:
+    """The pip arm's compile-on-first-call cache, at a SHORT path. The cache nests
+    <version>/<key>/<hash>/<module name> below it; under a deep scratch (pytest's tmp_path)
+    the longest corpus names crossed Windows MAX_PATH, the cache write raised OSError, and
+    the binding fell back to Python (a spurious `refused(pip)` STALE row). One dir per run,
+    removed at exit."""
+    global _PIP_CACHE
+    if _PIP_CACHE is None:
+        import atexit
+        import tempfile
+
+        _PIP_CACHE = Path(tempfile.mkdtemp(prefix="wnpc"))
+        atexit.register(shutil.rmtree, _PIP_CACHE, True)
+    return _PIP_CACHE
+
+
+_PIP_CACHE: Path | None = None
+# #515 r4: the paired-control lever (a `test-faults` pyths only; never set in a gate run).
+# G3 M0 paired-control lever: cap the per-arm mismatch notes (the pre-M0 truncation was 3).
+NOTES_CAP = int(os.environ["WASM_NET_NOTES_CAP"]) if os.environ.get("WASM_NET_NOTES_CAP") else None
+FAULT_ARGS = ["--test-fault", os.environ["WASM_NET_TEST_FAULT"]] if os.environ.get("WASM_NET_TEST_FAULT") else []
 BASELINE = HERE / "baseline.json"
+REPORT_NOTES = 6  # G3 M0: only the PRINTED report is capped; Row.notes keeps every mismatch
 DETERMINISM_N = 24
 
 # ----------------------------------------------------------------------------- corpus
@@ -123,6 +189,27 @@ def enc(v):
     raise TypeError(type(v))
 
 
+_SAFE_INT = 2**53 - 1
+
+
+def _host_float(v, ty: str):
+    """USER DECISION (locked 2026-10-09): at the JS-host glue a plain JS Number for a `float` /
+    `list[float]` param IS a Python float. The harness passes an encoded safe int (a decimal string
+    within +-(2**53-1)) as a plain Number (`run_module.mjs::jsInt`), so for the GLUE arm the CPython
+    reference of that argument is `float(v)`. A bool, a BigInt-range int and every other value are
+    unchanged (they stay a repr mismatch at the glue)."""
+    if ty == "list[float]" and isinstance(v, list):
+        return [_host_float(e, "float") for e in v]
+    if ty == "float" and isinstance(v, str) and v.lstrip("-").isdigit() and abs(int(v)) <= _SAFE_INT:
+        return enc(float(int(v)))
+    return v
+
+
+def host_float_calls(fn) -> list[list]:
+    """The glue arm's view of `fn.calls` under the host-float rule (`_host_float` per argument)."""
+    return [[_host_float(a, t) for a, t in zip(call, fn.params)] for call in fn.calls]
+
+
 def calls_of(*value_lists):
     out = []
 
@@ -139,6 +226,8 @@ def calls_of(*value_lists):
 
 ARITH = [("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**")]
 BITS = [("bitand", "&"), ("bitor", "|"), ("bitxor", "^"), ("shl", "<<"), ("shr", ">>")]
+MATMUL = [("matmul", "@")]
+NUM_TYPES = ("int", "float", "bool")
 CMPS = [("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">=")]
 LOGIC = [("and", "and"), ("or", "or")]
 
@@ -173,19 +262,32 @@ def binop_family() -> list[Module]:
                     calls = calls_of(v1, v2)
                 lines.append(f"def op_{nm}(a: {t1}, b: {t2}) -> {ret}:\n    return a {sym} b\n")
                 fns.append(Fn(f"op_{nm}", [t1, t2], ret, calls))
-            if "float" not in (t1, t2):
-                for nm, sym in BITS:
-                    ret = "int"
-                    b = SHIFT_RHS if (nm in ("shl", "shr") and t2 == "int") else v2
-                    lines.append(f"def op_{nm}(a: {t1}, b: {t2}) -> {ret}:\n    return a {sym} b\n")
-                    fns.append(Fn(f"op_{nm}", [t1, t2], ret, calls_of(v1, b)))
+            # #515 r4: EVERY pair, the float ones included (CPython TypeError: the lowering must
+            # refuse; before r4 `x & 1` of a float returned the right operand), and `@` on every
+            # pair (no numeric matmul exists; before r4 `n @ 2` returned 2).
+            for nm, sym in BITS + MATMUL:
+                ret = "int"
+                b = SHIFT_RHS if (nm in ("shl", "shr") and t2 == "int") else v2
+                has_row = nm != "matmul" and "float" not in (t1, t2)
+                lines.append(f"def op_{nm}(a: {t1}, b: {t2}) -> {ret}:\n    return a {sym} b\n")
+                fns.append(Fn(f"op_{nm}", [t1, t2], ret, calls_of(v1, b), expect_wasm=True if has_row else None))
+            # #515 r4: the SAME operators through a result-type-INDEPENDENT sink, `float(a op b)`, so a
+            # row is never masked by its return annotation (pre-r4, `op_bitand(a: float, b: int) -> int`
+            # was refused by the return-repr rule while `x & 1` under `-> float` was admitted and wrong).
+            for nm, sym in ARITH + BITS + MATMUL:
+                a_, b_, keep = augop_calls(nm, t1, t2)
+                pairs = [(x, y) for x in a_ for y in b_ if keep is None or keep(x, y)]
+                lines.append(f"def v_{nm}(a: {t1}, b: {t2}) -> float:\n    return float(a {sym} b)\n")
+                fns.append(Fn(f"v_{nm}", [t1, t2], "float", [[enc(x), enc(y)] for x, y in pairs], expect_wasm=None))
             for nm, sym in CMPS:
                 lines.append(f"def op_{nm}(a: {t1}, b: {t2}) -> bool:\n    return a {sym} b\n")
                 fns.append(Fn(f"op_{nm}", [t1, t2], "bool", calls_of(v1, v2)))
             for nm, sym in LOGIC:
                 ret = t1 if same else join_num(t1, t2)
                 lines.append(f"def op_{nm}(a: {t1}, b: {t2}) -> {ret}:\n    return a {sym} b\n")
-                fns.append(Fn(f"op_{nm}", [t1, t2], ret, calls_of(v1, v2)))
+                # #493a D1 (M1): `a and/or b` over DISTINCT reprs is `Mixed` in value position and
+                # is refused (never lowered); refusal is acceptable, an admitted row is value-checked.
+                fns.append(Fn(f"op_{nm}", [t1, t2], ret, calls_of(v1, v2), expect_wasm=True if same else None))
             # Chained comparison over the pair (middle operand is a plain name).
             lines.append(f"def op_chain(a: {t1}, b: {t2}, c: {t1}) -> bool:\n    return a < b <= c\n")
             fns.append(Fn("op_chain", [t1, t2, t1], "bool", calls_of(VALS_SMALL[t1], VALS_SMALL[t2], VALS_SMALL[t1][:4])))
@@ -221,12 +323,62 @@ def unop_family() -> list[Module]:
             Fn("u_truth_while", [t], "int", calls_of(VALS[t])),
             Fn("u_truth_assert", [t], "int", calls_of(VALS[t])),
             Fn("u_truth_ifexp", [t], "int", calls_of(VALS[t])),
-            Fn("u_bool_ret", [t], "bool", calls_of(VALS[t])),
+            # #493a D2 (M1): `return a` of an int/float under `-> bool` is a return-repr mismatch
+            # (the repr_sinks shape): refused, never converted; refusal is acceptable (NEW-W10).
+            Fn("u_bool_ret", [t], "bool", calls_of(VALS[t]), expect_wasm=True if t == "bool" else None),
         ]
-        if t != "float":
-            lines.append(f"def u_invert(a: {t}) -> int:\n    return ~a\n")
-            fns.append(Fn("u_invert", [t], "int", calls_of(VALS[t])))
+        # #515 r4: `~` of a float too (CPython TypeError; before r4 it returned the operand).
+        lines.append(f"def u_invert(a: {t}) -> int:\n    return ~a\n")
+        fns.append(Fn("u_invert", [t], "int", calls_of(VALS[t]), expect_wasm=True if t != "float" else None))
+        # the result-type-independent sink (see binop_family)
+        for nm, sym in (("neg", "-"), ("pos", "+"), ("invert", "~"), ("not", "not ")):
+            lines.append(f"def v_{nm}(a: {t}) -> float:\n    return float({sym}a)\n")
+            fns.append(Fn(f"v_{nm}", [t], "float", calls_of(VALS[t]), expect_wasm=None))
         mods.append(Module("unop", f"unop_{t}", "\n".join(lines), fns))
+    return mods
+
+
+def augop_calls(nm, t1, t2):
+    """The value domain of `a <op>= b` (the binop family's per-operator rule)."""
+    same = t1 == t2
+    v1 = VALS[t1] if same else VALS_SMALL[t1]
+    v2 = VALS[t2] if same else VALS_SMALL[t2]
+    if nm == "pow":
+        if "float" in (t1, t2):
+            a = FLOAT_POW_BASE if t1 == "float" else VALS_SMALL[t1]
+            b = FLOAT_POW_EXP if t2 == "float" else POW_EXP_INT
+        else:
+            a = INT_SMALL if t1 == "int" else BOOL_VALS
+            b = POW_EXP_INT if t2 == "int" else BOOL_VALS
+        # a negative base with a fractional exponent is complex (outside the kernel domain)
+        return a, b, lambda x, y: not (float(x) < 0 and isinstance(y, float) and y != int(y))
+    if nm in ("shl", "shr") and t2 == "int":
+        return v1, SHIFT_RHS, None
+    return v1, v2, None
+
+
+def augop_family() -> list[Module]:
+    """#515 r4: every augmented operator x every ordered pair of {int, float, bool}, on a Name
+    target (`a op= b; return a`, annotated with the target's type) and on a list-element target (`xs[0] op= b; return xs[0]`, the
+    list read back after the call). A result whose type is not the target slot's is refused (the
+    A2 bind), a pair with no operator row is refused (the table); every admitted row must equal
+    CPython."""
+    mods = []
+    for t1 in NUM_TYPES:
+        for t2 in NUM_TYPES:
+            lines, fns = [], []
+            for nm, sym in ARITH + BITS + MATMUL:
+                # The TARGET's type: an admitted row stores a result of exactly that type (A2 bind),
+                # so the annotation never masks a row (a TypeError row is not refused by it).
+                ret = t1
+                a, b, keep = augop_calls(nm, t1, t2)
+                lines.append(f"def a_{nm}(a: {t1}, b: {t2}) -> {ret}:\n    a {sym}= b\n    return a\n")
+                lines.append(f"def l_{nm}(xs: list[{t1}], b: {t2}) -> {ret}:\n    xs[0] {sym}= b\n    return xs[0]\n")
+                pairs = [(x, y) for x in a for y in b if keep is None or keep(x, y)]
+                fns.append(Fn(f"a_{nm}", [t1, t2], ret, [[enc(x), enc(y)] for x, y in pairs], expect_wasm=None))
+                fns.append(Fn(f"l_{nm}", [f"list[{t1}]", t2], ret, [[enc([x]), enc(y)] for x, y in pairs],
+                              expect_wasm=None))
+            mods.append(Module("augop", f"augop_{t1}_{t2}", "\n".join(lines), fns))
     return mods
 
 
@@ -426,8 +578,8 @@ def sc_chain_bump_tail(xs: list[int], k: int) -> bool:
         Fn("sc_value_and_f", ["float", "float"], "float", calls_of(FLOAT_VALS, FLOAT_VALS)),
         Fn("sc_value_or_f", ["float", "float"], "float", calls_of(FLOAT_VALS, FLOAT_VALS)),
         Fn("bump", ["list[int]"], "int", calls_of([[0], [5]])),
-        Fn("sc_and_bump", ["list[int]", "bool"], "int", calls_of([[0], [5]], BOOL_VALS)),
-        Fn("sc_or_bump", ["list[int]", "bool"], "int", calls_of([[0], [5]], BOOL_VALS)),
+        Fn("sc_and_bump", ["list[int]", "bool"], "int", calls_of([[0], [5]], BOOL_VALS), expect_wasm=None),  # D1: bool⊔int is Mixed
+        Fn("sc_or_bump", ["list[int]", "bool"], "int", calls_of([[0], [5]], BOOL_VALS), expect_wasm=None),  # D1: bool⊔int is Mixed
         Fn("sc_chain_bump", ["list[int]"], "bool", calls_of([[0], [5], [99]])),
         Fn("sc_chain_bump_tail", ["list[int]", "int"], "bool", calls_of([[0], [5]], [-1, 1])),
     ]
@@ -628,6 +780,12 @@ def math_floor(x: float) -> int:
 def math_fabs(x: float) -> float:
     return math.fabs(x)
 
+def math_floor_int(a: int) -> int:
+    return math.floor(a)
+
+def math_ceil_int(a: int) -> int:
+    return math.ceil(a)
+
 def bool_ret(a: int, b: int) -> bool:
     return a < b
 
@@ -663,6 +821,9 @@ def augassign_all(a: int, b: int) -> int:
         Fn("math_sqrt", ["float"], "float", calls_of([0.0, 4.0, 2.0, -1.0, math.inf, math.nan])),
         Fn("math_floor", ["float"], "int", calls_of([0.0, 2.5, -2.5, 1e300, math.inf, math.nan])),
         Fn("math_fabs", ["float"], "float", calls_of(FLOAT_VALS)),
+        # #493a M3 review B2: C.9 of an Int is the identity (never the f64 double-rounding)
+        Fn("math_floor_int", ["int"], "int", calls_of([0, -3, 2**53 + 1, -(2**53) - 1])),
+        Fn("math_ceil_int", ["int"], "int", calls_of([0, -3, 2**53 + 1, -(2**53) - 1])),
         Fn("bool_ret", ["int", "int"], "bool", calls_of(INT_SMALL, INT_SMALL)),
         Fn("none_ret", ["list[int]"], "None", calls_of([[0, 0], [5]])),
         Fn("index_load", ["list[float]", "int"], "float", calls_of([[1.5, -0.0, math.nan], []], [0, 1, 2, 3, -1, 2**40])),
@@ -850,6 +1011,76 @@ def use_filter(xs: list[int]) -> int:
             shadow_reimport, shadow_infer]
 
 
+def repr_sinks_family() -> list[Module]:
+    """#493a (requirements §4B, plan 1.3): every VALUE SINK where a numeric repr can be
+    collapsed to the declared type — return / if-expression arm / and-or operand / local
+    slot / list literal / list store — × {Bool, Int, Float} × boundary values (2^53±1,
+    -0.0, nan, ±inf). CPython keeps the actual type (`return a` under `-> float` returns
+    the int); a compiler that converts at the sink is visible under the type-exact norm.
+    One module per function: a sink the validity pass demotes must not drag a sibling
+    down with it (#474 class). Admission may refuse or admit any of them (the row
+    measures whichever lane runs), so `expect_wasm=None`."""
+    ints = [0, 1, -1, 2**53 - 1, 2**53, 2**53 + 1, 2**62, -(2**63)]
+    floats = [0.0, -0.0, 1.0, 2.5, 9007199254740993.0, math.nan, math.inf, -math.inf]
+    bools = [True, False]
+    shapes = [
+        ("ret_int_as_float", "def ret_int_as_float(a: int) -> float:\n    return a\n", ["int"], "float", calls_of(ints)),
+        ("ret_bool_as_int", "def ret_bool_as_int(b: bool) -> int:\n    return b\n", ["bool"], "int", calls_of(bools)),
+        ("ret_bool_as_float", "def ret_bool_as_float(b: bool) -> float:\n    return b\n", ["bool"], "float", calls_of(bools)),
+        ("ret_float_as_int", "def ret_float_as_int(x: float) -> int:\n    return x\n", ["float"], "int", calls_of(floats)),
+        ("ret_int_as_bool", "def ret_int_as_bool(a: int) -> bool:\n    return a\n", ["int"], "bool", calls_of(ints)),
+        ("ifexp_int_float", "def ifexp_int_float(c: bool, a: int, x: float) -> float:\n    return a if c else x\n", ["bool", "int", "float"], "float", calls_of(bools, ints[:5], floats[:4])),
+        ("ifexp_bool_int", "def ifexp_bool_int(c: bool, b: bool, a: int) -> int:\n    return b if c else a\n", ["bool", "bool", "int"], "int", calls_of(bools, bools, ints[:4])),
+        ("or_int_float", "def or_int_float(a: int, x: float) -> float:\n    return a or x\n", ["int", "float"], "float", calls_of(ints[:5], floats[:5])),
+        ("and_bool_int", "def and_bool_int(b: bool, a: int) -> int:\n    return b and a\n", ["bool", "int"], "int", calls_of(bools, ints[:5])),
+        ("slot_int_into_float", "def slot_int_into_float(a: int) -> float:\n    x: float = a\n    return x\n", ["int"], "float", calls_of(ints)),
+        ("slot_join_float_int", "def slot_join_float_int(a: int, x: float) -> float:\n    y = x\n    y = a\n    return y\n", ["int", "float"], "float", calls_of(ints[:5], floats[:3])),
+        ("slot_join_bool_int", "def slot_join_bool_int(b: bool, a: int) -> int:\n    y = a\n    y = b\n    return y\n", ["bool", "int"], "int", calls_of(bools, ints[:4])),
+        ("list_lit_int_float", "def list_lit_int_float(a: int, x: float) -> float:\n    xs = [a, x]\n    return xs[0]\n", ["int", "float"], "float", calls_of(ints[:5], floats[:3])),
+        ("list_lit_bool_int", "def list_lit_bool_int(b: bool, a: int) -> int:\n    xs = [b, a]\n    return xs[0]\n", ["bool", "int"], "int", calls_of(bools, ints[:4])),
+        ("list_store_bool_into_int", "def list_store_bool_into_int(xs: list[int], b: bool) -> int:\n    xs[0] = b\n    return xs[0]\n", ["list[int]", "bool"], "int", calls_of([[0, 5]], bools)),
+        ("list_store_int_into_float", "def list_store_int_into_float(xs: list[float], a: int) -> float:\n    xs[0] = a\n    return xs[0]\n", ["list[float]", "int"], "float", calls_of([[0.0, 2.5]], ints[:6])),
+    ]
+    return [Module("repr_sinks", name, src, [Fn(name, params, ret, calls, expect_wasm=None)])
+            for name, src, params, ret, calls in shapes]
+
+
+def repr_boundary_family() -> list[Module]:
+    """#493a (requirements §4E, plan 1.3): MISMATCHED-repr ARGUMENTS — a bool to an `int`
+    param, an int or bool to a `float` param, an int / float to a `bool` param, and the same
+    per list element. CPython is type-preserving (`id_int(True)` is `True`); each shipped
+    boundary (glue, pip, direct) shows what it does with the value. The functions are the
+    identity, so the row isolates the boundary."""
+    src = '''
+def id_int(a: int) -> int:
+    return a
+
+def id_float(x: float) -> float:
+    return x
+
+def id_bool(b: bool) -> bool:
+    return b
+
+def id_list_int(xs: list[int]) -> int:
+    return xs[0]
+
+def id_list_float(xs: list[float]) -> float:
+    return xs[0]
+
+def id_list_bool(xs: list[bool]) -> bool:
+    return xs[0]
+'''
+    fns = [
+        Fn("id_int", ["int"], "int", calls_of([5, True, False, 1.0, 2.5, math.nan, 2**53 + 1])),
+        Fn("id_float", ["float"], "float", calls_of([2.5, -0.0, 1, True, 2**53 + 1, 0])),
+        Fn("id_bool", ["bool"], "bool", calls_of([True, 1, 0, 2, 1.0, 2.5])),
+        Fn("id_list_int", ["list[int]"], "int", calls_of([[True, 1], [1.0, 2], [2**53 + 1]])),
+        Fn("id_list_float", ["list[float]"], "float", calls_of([[1, 2.5], [True, 0.0], [2**53 + 1]])),
+        Fn("id_list_bool", ["list[bool]"], "bool", calls_of([[1, 0], [2, True], [1.0, False]])),
+    ]
+    return [Module("repr_boundary", "repr_boundary", src, fns)]
+
+
 def refusal_family() -> list[Module]:
     """Shapes admission REFUSES (they stay on the JS path): the net confirms the refusal
     and that the JS path matches CPython."""
@@ -886,11 +1117,308 @@ DETERMINISM_MODULES["stmts_shape"] = (
 )
 
 
+def a3_cells_family() -> list[Module]:
+    """#493a A-M3b (gate reconciliation): the A3 scalar op table's GUARD cells, driven through the
+    shipped path with the inputs that take each guard (the reach run's executed evidence for the
+    `numrepr_cells.rs` lowering, and value rows for wasm_net). Every input's reference is CPython 3.14.
+    Finite `**` / `math.pow` / `math.exp` / `math.log` values are restricted to exactly-representable
+    results (the CR oracle and the host agree), so a row here tests the GUARD, not the #534 value source.
+      * D5p (C.23): the ordered special-value sequence of float `**`, builtin `pow` (D10), `math.pow`;
+        C.11 `0 ** -k`; the `**` overflow sub-row ((-1e308) ** 1.5 -> OverflowError, never channel R);
+      * D5b (C.10): the `math.*` domain / overflow raises, each function's guard;
+      * the raise cells inside `try` (`except ValueError` / `OverflowError`, 4.3; a `**` under a handler
+        that catches ZeroDivisionError is refused by the pre-existing division-in-try rule, so `try_pow`
+        lets the ZeroDivisionError rows propagate);
+      * the Bool unary / builtin cells (`-b`, `~b`, `+b`, `abs(b)`, `int(b)`, `float(b)`) and the
+        i64-min channel-O arms of `-a` / `abs(a)`.
+      * `a3_noerr` / `a3_range`: error-free modules, so the `needs_errors` scan reaches its A-M3b
+        `math.*` arm (both spellings) and the G3 range-step arm; the two-argument host `atan2`, the
+        bare `from math import` alias, `math.floor/ceil` of a bool, bool `range` bounds, `for`/`else`.
+    C.19's channel R `complex-result` stays with the in-crate controls (`numrepr_controls_m3b.rs`): its
+    CPython reference is a complex, which no lane encodes."""
+    pow_src = '''
+import math
+
+def f_pow(x: float, y: float) -> float:
+    return x ** y
+
+def b_pow(x: float, y: float) -> float:
+    return pow(x, y)
+
+def m_pow(x: float, y: float) -> float:
+    return math.pow(x, y)
+
+def fi_pow(x: float, k: int) -> float:
+    return x ** k
+
+def i_pow(a: int, k: int) -> int:
+    return a ** k
+
+def try_pow(x: float, y: float) -> float:
+    try:
+        v = x ** y
+    except OverflowError:
+        v = -3.0
+    return v
+
+def try_mpow(x: float, y: float) -> float:
+    try:
+        v = math.pow(x, y)
+    except ValueError:
+        v = -2.0
+    except OverflowError:
+        v = -3.0
+    return v
+'''
+    nan, inf = math.nan, math.inf
+    # (x, y) pairs: step 1 (y == +-0), 2a (x nan), 2b (y nan, x == 1 / x != 1), 3 (y +-inf, |x| <, ==, > 1),
+    # 4 (x +-inf, y > 0 / < 0, odd / even integral y, fractional y), 5a (0 ** negative), 5b (negative base,
+    # fractional finite y: OverflowError only when the modulus overflows), 5c (finite x finite overflow),
+    # and exactly-representable finite values.
+    pairs = [(2.0, 0.0), (nan, -0.0), (nan, 2.0), (1.0, nan), (2.0, nan), (0.5, inf), (2.0, inf), (-1.0, inf),
+             (1.0, -inf), (0.5, -inf), (2.0, -inf), (0.0, -inf), (-inf, 0.5), (-inf, 3.0), (-inf, -3.0),
+             (-inf, 2.0), (inf, -2.0), (inf, 0.5), (0.0, -1.0), (-0.0, -3.0), (0.0, 2.0), (-1e308, 1.5),
+             (1e308, 2.0), (-1e308, 3.0), (-8.0, 2.0), (4.0, 0.5), (2.0, 3.0), (-2.0, 3.0), (2.0, -1.0)]
+    # math.pow: the same sequence; 5a/5b are ValueError (no complex, no ZeroDivisionError)
+    m_pairs = pairs + [(-8.0, 0.5)]
+    fi = [(2.0, 0), (nan, 0), (inf, -1), (-inf, 3), (0.0, -1), (-0.0, -3), (1e308, 2), (-2.0, 3), (0.5, -2)]
+    ii = [(0, -1), (0, -3), (0, 0), (0, 2), (2, 10), (-3, 3)]
+    enc_pairs = lambda ps: [[enc(x), enc(y)] for x, y in ps]
+    pow_mod = Module("a3_cells", "a3_pow", pow_src, [
+        Fn("f_pow", ["float", "float"], "float", enc_pairs(pairs)),
+        Fn("b_pow", ["float", "float"], "float", enc_pairs(pairs)),
+        Fn("m_pow", ["float", "float"], "float", enc_pairs(m_pairs)),
+        Fn("fi_pow", ["float", "int"], "float", enc_pairs(fi)),
+        # `int ** int` is exact Int only for k >= 0; a negative k is the 0 ** -k raise (C.11) or a
+        # float result outside the Int repr (channel O, the twin answers): admission decides
+        Fn("i_pow", ["int", "int"], "int", enc_pairs(ii), expect_wasm=None),
+        Fn("try_pow", ["float", "float"], "float", enc_pairs(pairs)),
+        Fn("try_mpow", ["float", "float"], "float", enc_pairs(m_pairs)),
+    ])
+
+    math_src = '''
+import math
+
+def g_sqrt(x: float) -> float:
+    return math.sqrt(x)
+
+def g_log(x: float) -> float:
+    return math.log(x)
+
+def g_log2(x: float) -> float:
+    return math.log2(x)
+
+def g_log10(x: float) -> float:
+    return math.log10(x)
+
+def g_sin(x: float) -> float:
+    return math.sin(x)
+
+def g_cos(x: float) -> float:
+    return math.cos(x)
+
+def g_tan(x: float) -> float:
+    return math.tan(x)
+
+def g_asin(x: float) -> float:
+    return math.asin(x)
+
+def g_acos(x: float) -> float:
+    return math.acos(x)
+
+def g_exp(x: float) -> float:
+    return math.exp(x)
+
+def g_sqrt_int(a: int) -> float:
+    return math.sqrt(a)
+
+def try_sqrt(x: float) -> float:
+    try:
+        v = math.sqrt(x)
+    except ValueError:
+        v = -1.0
+    return v
+
+def try_log(x: float) -> float:
+    try:
+        v = math.log(x)
+    except ValueError:
+        v = -1.0
+    return v
+
+def try_exp(x: float) -> float:
+    try:
+        v = math.exp(x)
+    except OverflowError:
+        v = -1.0
+    return v
+'''
+    math_mod = Module("a3_cells", "a3_math", math_src, [
+        Fn("g_sqrt", ["float"], "float", calls_of([4.0, 0.0, -0.0, -1.0, inf, -inf, nan])),
+        Fn("g_log", ["float"], "float", calls_of([1.0, 0.0, -0.0, -1.0, inf, -inf, nan])),
+        Fn("g_log2", ["float"], "float", calls_of([8.0, 1.0, 0.0, -2.0, inf, nan])),
+        Fn("g_log10", ["float"], "float", calls_of([100.0, 1.0, 0.0, -10.0, inf, nan])),
+        Fn("g_sin", ["float"], "float", calls_of([0.0, -0.0, inf, -inf, nan])),
+        Fn("g_cos", ["float"], "float", calls_of([0.0, inf, -inf, nan])),
+        Fn("g_tan", ["float"], "float", calls_of([0.0, -0.0, inf, -inf, nan])),
+        Fn("g_asin", ["float"], "float", calls_of([0.0, 1.0, -1.0, 1.5, -2.0, inf, nan])),
+        Fn("g_acos", ["float"], "float", calls_of([1.0, 1.5, -2.0, inf, nan])),
+        Fn("g_exp", ["float"], "float", calls_of([0.0, -inf, inf, 1000.0, -1000.0, nan])),
+        Fn("g_sqrt_int", ["int"], "float", calls_of([0, 4, -1, 2**52])),
+        Fn("try_sqrt", ["float"], "float", calls_of([4.0, -1.0, nan])),
+        Fn("try_log", ["float"], "float", calls_of([1.0, 0.0, -1.0])),
+        Fn("try_exp", ["float"], "float", calls_of([0.0, 1000.0, inf])),
+    ])
+
+    unary_src = '''
+def u_neg_b(b: bool) -> int:
+    return -b
+
+def u_inv_b(b: bool) -> int:
+    return ~b
+
+def u_pos_b(b: bool) -> int:
+    return +b
+
+def u_not_f(x: float) -> bool:
+    return not x
+
+def u_neg_i(a: int) -> int:
+    return -a
+
+def u_inv_i(a: int) -> int:
+    return ~a
+
+def u_neg_lit() -> int:
+    return -9223372036854775807 - 1
+
+def bi_abs_b(b: bool) -> int:
+    return abs(b)
+
+def bi_abs_i(a: int) -> int:
+    return abs(a)
+
+def bi_abs_f(x: float) -> float:
+    return abs(x)
+
+def bi_int_b(b: bool) -> int:
+    return int(b)
+
+def bi_float_b(b: bool) -> float:
+    return float(b)
+
+def bi_float_i(a: int) -> float:
+    return float(a)
+
+def bi_int_f(x: float) -> int:
+    return int(x)
+'''
+    i64 = [0, 7, -7, 2**63 - 1, -(2**63)]
+    unary_mod = Module("a3_cells", "a3_unary", unary_src, [
+        Fn("u_neg_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("u_inv_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("u_pos_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("u_not_f", ["float"], "bool", calls_of([0.0, -0.0, 1.5, nan, inf])),
+        Fn("u_neg_i", ["int"], "int", calls_of(i64)),
+        Fn("u_inv_i", ["int"], "int", calls_of(i64)),
+        Fn("u_neg_lit", [], "int", [[]]),
+        Fn("bi_abs_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("bi_abs_i", ["int"], "int", calls_of(i64)),
+        Fn("bi_abs_f", ["float"], "float", calls_of([-0.0, -2.5, -inf, nan])),
+        Fn("bi_int_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("bi_float_b", ["bool"], "float", calls_of(BOOL_VALS)),
+        Fn("bi_float_i", ["int"], "float", calls_of([0, -7, 2**53 + 1, 2**63 - 1])),
+        Fn("bi_int_f", ["float"], "int", calls_of([0.0, -2.5, 1e18, 1e19, inf, nan])),
+    ])
+    # The `needs_errors` scan (`emit_module`) reaches its A-M3b `math.*` arm (`body_has_a3_raise_call`:
+    # the `math.f(...)` and the `from math import f` spellings) and the G3 range-step arm only when
+    # no function of the module raises, divides or uses `try`; every module above has one, so these
+    # two modules are error-free. `n_both` holds both spellings (the scan stops at the first function
+    # that answers); `atan2` is the two-argument host arm, `floor`/`ceil` of a bool the C.9 extend.
+    noerr_src = '''
+import math
+from math import sqrt, atan2
+
+def n_both(x: float) -> float:
+    return math.sqrt(x) + sqrt(x)
+
+def n_atan2(y: float, x: float) -> float:
+    return atan2(y, x)
+
+def n_matan2(y: float, x: float) -> float:
+    return math.atan2(y, x)
+
+def n_atan(x: float) -> float:
+    return math.atan(x)
+
+def n_floor_b(b: bool) -> int:
+    return math.floor(b)
+
+def n_ceil_b(b: bool) -> int:
+    return math.ceil(b)
+'''
+    noerr_mod = Module("a3_cells", "a3_noerr", noerr_src, [
+        Fn("n_both", ["float"], "float", calls_of([0.0, 4.0, 16.0, inf, nan])),
+        Fn("n_atan2", ["float", "float"], "float", calls_of([0.0, -0.0, 1.0], [1.0, -1.0, 0.0])),
+        Fn("n_matan2", ["float", "float"], "float", calls_of([0.0, 1.0], [1.0, -1.0])),
+        Fn("n_atan", ["float"], "float", calls_of([0.0, -0.0, inf, -inf, nan])),
+        Fn("n_floor_b", ["bool"], "int", calls_of(BOOL_VALS)),
+        Fn("n_ceil_b", ["bool"], "int", calls_of(BOOL_VALS)),
+    ])
+    range_src = '''
+def rs_step(n: int, s: int) -> int:
+    t = 0
+    for i in range(0, n, s):
+        t += i
+    return t
+
+def rs_bool(b: bool, n: int) -> int:
+    t = 0
+    for i in range(b, n):
+        t += i
+    return t
+
+def rs_bstep(n: int, b: bool) -> int:
+    t = 0
+    for i in range(0, n, b):
+        t += i
+    return t
+
+def for_else(n: int, k: int) -> int:
+    t = 0
+    for i in range(n):
+        if i == k:
+            break
+        t += i
+    else:
+        t += 100
+    return t
+'''
+    range_mod = Module("a3_cells", "a3_range", range_src, [
+        Fn("rs_step", ["int", "int"], "int", calls_of([0, 5, -5, 7], [1, 2, -1, -2, 3, 0])),
+        Fn("rs_bool", ["bool", "int"], "int", calls_of(BOOL_VALS, [0, 1, 4]), expect_wasm=None),
+        Fn("rs_bstep", ["int", "bool"], "int", calls_of([0, 4], BOOL_VALS), expect_wasm=None),
+        Fn("for_else", ["int", "int"], "int", calls_of([0, 3, 5], [-1, 2])),
+    ])
+    return [pow_mod, math_mod, unary_mod, noerr_mod, range_mod]
+
+
 def corpus(only: str | None) -> list[Module]:
-    mods = (binop_family() + unop_family() + listcmp_family() + shortcircuit_family() + writeback_family()
-            + writeback_refusal_family() + arity_family() + stmts_family() + shadow_family() + refusal_family())
+    mods = (binop_family() + unop_family() + augop_family() + listcmp_family() + shortcircuit_family() + writeback_family()
+            + writeback_refusal_family() + arity_family() + stmts_family() + shadow_family() + refusal_family()
+            + repr_sinks_family() + repr_boundary_family() + a3_cells_family())
+    import domain_gen  # G2: the DERIVED obligation family (spec 29-09-26 P2); lazy: it imports this module
+    mods = mods + domain_gen.domain_family(PYTHS)
     if only:
         mods = [m for m in mods if m.family == only or m.name == only]
+    # WASM_NET_DROP_ROW=<module>::<fn>: the row-count-pin control of the gate driver
+    # (test_wasm_net_gate.py test 4) — a corpus that lost a row must fail the ratchet.
+    drop = os.environ.get("WASM_NET_DROP_ROW")
+    if drop:
+        mname, fname = drop.split("::", 1)
+        for m in mods:
+            if m.name == mname:
+                m.fns = [f for f in m.fns if f.name != fname]
     return mods
 
 
@@ -907,6 +1435,9 @@ def rewire(path: Path) -> None:
     (the same rewiring the Livermore lane does), so the JS arms run against the shipped
     runtime copy without an npm install."""
     js = path.read_text(encoding="utf-8")
+    # #534 C6: the CR link prologue is a side-effect import (`import "pyths-runtime/crm/<f>";`);
+    # normalise it to the `from` form so the rewrite below resolves it like every other subpath
+    js = re.sub(r'^import "pyths-runtime/', 'import {} from "pyths-runtime/', js, flags=re.M)
     js = re.sub(r'from\s+["\']pyths-runtime["\']', f'from "{RUNTIME_INDEX.as_uri()}"', js)
 
     def sub(m):
@@ -914,6 +1445,9 @@ def rewire(path: Path) -> None:
         return f'from "{target.as_uri()}"'
 
     js = re.sub(r'from\s+["\']pyths-runtime/([\w/.-]+)["\']', sub, js)
+    # G3 M0 (3): count the glue's settleCall reroutes to the exact JS twin (`__twin = true` is set
+    # only inside the fallback closure), so each outcome records the arm that produced it.
+    js = js.replace("__twin = true;", "__twin = true; globalThis.__wasmNetTwin = (globalThis.__wasmNetTwin || 0) + 1;")
     path.write_text(js, encoding="utf-8")
 
 
@@ -957,7 +1491,7 @@ def compile_wasm_repeated(src: Path, scratch: Path, name: str) -> tuple[Path | N
     seen = []
     for k in range(DETERMINISM_REPEATS):
         out = scratch / f"{name}.w{k}.js"
-        r = run([str(PYTHS), "compile", str(src), "--target", "js+wasm", "-o", str(out), "--verbose"], env=env)
+        r = run([str(PYTHS), *FAULT_ARGS, "compile", str(src), "--target", "js+wasm", "-o", str(out), "--verbose"], env=env)
         log = ANSI.sub("", (r.stdout or "") + (r.stderr or ""))
         wasm = out.with_suffix(".wasm")
         ok = r.returncode == 0 and out.exists()
@@ -979,8 +1513,8 @@ def compile_wasm_repeated(src: Path, scratch: Path, name: str) -> tuple[Path | N
     return best[3], best[4], note
 
 
-def arm_json(cmd, cwd) -> dict | str:
-    r = run(cmd, cwd=cwd)
+def arm_json(cmd, cwd, env=None) -> dict | str:
+    r = run(cmd, cwd=cwd, env=env)
     if r.returncode != 0:
         return f"arm-failed: {r.stderr.strip()[:300]}"
     try:
@@ -1017,10 +1551,38 @@ class Row:
     # arm must not hide a NEW direct-arm failure), and pins the ovf / kind-gap counts
     # (opus r1/SF5: an `ovf` skip or a trap-for-exception degrade must not grow silently).
     state: dict = field(default_factory=dict)
+    # G3 M0 (N5): per arm, the sorted set of arms that EXECUTED the mismatching calls
+    # (`wasm` / `twin` / `plain-js` / `cpython`), read from the settle outcome, never inferred
+    # from the lane name: a twin-produced mismatch on the glue lane is a JS-arm row.
+    exec: dict = field(default_factory=dict)
+    # G3 M0 (6) / Q1: the R6 column -- per call index (str), the host-CPython bits wherever the
+    # host value differs from the CR reference the oracle answers with (`cpython_arm.py` `r6`).
+    # Persisted in the report, G3_SILENT.md and the baseline; never compared (the CR value is).
+    r6: dict = field(default_factory=dict)
+
+
+def exec_arm(lane: str, o: dict, admitted: bool) -> str:
+    """G3 M0 (3) arm attribution: which arm PRODUCED this outcome. js: the plain-JS backend;
+    direct: the raw WASM export; glue: `plain-js` when the function is not admitted to WASM, else
+    `twin` when the glue's settleCall rerouted to the exact JS twin (the harness-instrumented
+    `__twin` reroute, `run_module.mjs`), else `wasm`; exact: the same rule (the glue's internal
+    `__pyx$<name>` settles through the same settleCall; a non-admitted function is plain JS); pip: `cpython` when the shipped binding ran
+    the Python body for this call (OD1(a) / refusal; `pip_arm.py`), else `wasm`."""
+    if o.get("kind") == "hang":
+        return "watchdog"  # the worker was killed: no settle outcome to read the arm from
+    if lane == "js":
+        return "plain-js"
+    if lane == "direct":
+        return "wasm"
+    if lane in ("glue", "exact"):
+        return "plain-js" if not admitted else ("twin" if o.get("arm") == "twin" else "wasm")
+    return o.get("arm", "wasm")
 
 
 def evaluate(mod: Module, py: dict, js: dict | str, glue: dict | str, direct: dict | str,
-             skipped: dict[str, str], compile_fail: dict[str, str], det_note: str | None) -> list[Row]:
+             skipped: dict[str, str], compile_fail: dict[str, str], det_note: str | None,
+             pip: dict | str = "not-run", py_host: dict | None = None,
+             exact: dict | str = "not-run", admitted: set[str] | None = None) -> list[Row]:
     rows = []
     if det_note is not None:
         rows.append(Row(f"{mod.name}::__determinism", True, {"compile": f"x{DETERMINISM_REPEATS}"}, [det_note],
@@ -1033,8 +1595,18 @@ def evaluate(mod: Module, py: dict, js: dict | str, glue: dict | str, direct: di
         arms: dict[str, str] = {}
         state: dict[str, dict] = {}
         notes: list[str] = []
+        execs: dict[str, list[str]] = {}
         red = False
-        for arm, res in (("js", js), ("glue", glue), ("direct", direct)):
+        for arm, res in (("js", js), ("glue", glue), ("exact", exact), ("direct", direct), ("pip", pip)):
+            if arm == "pip" and isinstance(res, dict) and (outs := res.get(fn.name)) is not None \
+                    and all(o["kind"] == "not-exported" for o in outs):
+                # The pip refusal (not eligible, or a helper the per-function kernel source
+                # cannot see): the shipped path ran the Python body. Never a value row; the
+                # STATUS is pinned by the ratchet so a lane change is visible.
+                arms[arm] = "refused(pip)"
+                state[arm] = {"status": "refused(pip)", "ovf": 0, "gaps": 0}
+                notes.append(f"pip: fallback — {outs[0].get('reason', '')}")
+                continue
             if arm in compile_fail:
                 arms[arm] = "compile-fail"
                 state[arm] = {"status": "compile-fail", "ovf": 0, "gaps": 0}
@@ -1070,20 +1642,37 @@ def evaluate(mod: Module, py: dict, js: dict | str, glue: dict | str, direct: di
             mism = 0
             gaps = 0
             ovf = 0
+            bnd = 0
+            hang = 0
             first = []
-            for i, (p, o) in enumerate(zip(py[fn.name], outs)):
+            ran: set[str] = set()
+            # the glue arm's reference is CPython on the host-float view of the calls (`_host_float`);
+            # the `exact` arm (the compiled module's `__pyx$` entry) is held to plain CPython
+            ref = py_host if (arm == "glue" and py_host is not None) else py
+            for i, (p, o) in enumerate(zip(ref[fn.name], outs)):
                 if o is None:
                     o = {"kind": "missing", "exc": "no outcome recorded"}
                 if arm == "direct" and o["kind"] == "ovf":
                     ovf += 1
                     continue  # by contract the twin answers; the glue arm checks it
+                if arm == "direct" and o["kind"] == "boundary":
+                    # #493a M2: a mismatched-repr argument never reaches the raw export on any
+                    # shipped path (each boundary refuses it); the glue/pip/edge arms check it
+                    bnd += 1
+                    continue
                 ok, note = same(p, o)
                 if note == "kind-gap":
                     gaps += 1
                 if not ok:
                     mism += 1
-                    if len(first) < 3:
+                    if o.get("kind") == "hang":
+                        hang += 1     # #597: pinned per arm -- a hang that REPLACES a value mismatch is visible
+                    # G3 M0 (2): EVERY mismatch note is kept (the severity classifier reads the full
+                    # set; only the printed report is capped). WASM_NET_NOTES_CAP is the paired
+                    # control's lever (the pre-M0 first-3 truncation).
+                    if NOTES_CAP is None or len(first) < NOTES_CAP:
                         first.append(f"call#{i} {fn.calls[i]}: {note}")
+                    ran.add(exec_arm(arm, o, admitted is None or fn.name in admitted))
             if len(py[fn.name]) != len(outs):
                 mism += 1
                 first.append(f"call-count {len(py[fn.name])} != {len(outs)}")
@@ -1092,13 +1681,63 @@ def evaluate(mod: Module, py: dict, js: dict | str, glue: dict | str, direct: di
                 tag += f" (kind-gap {gaps})"
             if ovf:
                 tag += f" (ovf->twin {ovf})"
+            if bnd:
+                tag += f" (boundary {bnd})"
             arms[arm] = tag
             state[arm] = {"status": "ok" if mism == 0 else "RED", "ovf": ovf, "gaps": gaps, "mism": mism}
+            if bnd:
+                state[arm]["bnd"] = bnd  # #493a M2: pinned like ovf (a boundary skip must not grow silently)
+            if hang:
+                state[arm]["hang"] = hang  # #597: pinned like ovf (a load-induced hang must not flip SILENT->LOUD unseen)
             if mism:
                 red = True
                 notes.extend(f"{arm}: {f}" for f in first)
-        rows.append(Row(rid, red, arms, notes, state))
+                execs[arm] = sorted(ran) if ran else ["structural"]
+        for arm, st in state.items():
+            if st["status"] in WORSE and arm not in execs:
+                # a structural RED (compile-fail / arm-failed / missing / REFUSED): the arm that
+                # failed is the lane itself
+                execs[arm] = ["structural"]
+        r6 = {str(i): list(p["r6"]) for i, p in enumerate(py.get(fn.name) or [])
+              if isinstance(p, dict) and p.get("r6")}
+        rows.append(Row(rid, red, arms, notes, state, execs, r6))
     return rows
+
+
+# #597 (S-D): a `hang` is the watchdog's verdict that a call did not return within CALL_TIMEOUT_MS, which machine load
+# can cause. Before a row is classified, every hung call of an arm is re-run ONCE, alone (a sub-spec of only the hung
+# calls, after the arm's own run), at HANG_RERUN_FACTOR x the per-call budget: a call that now completes is scored on
+# its real outcome; one that hangs again is a hang (the `rerun` field records which). Call order inside the sub-spec
+# keeps the original order; each call already runs on a fresh instance after a hang (watchdog.mjs).
+HANG_RERUN_FACTOR = 2
+
+
+def rerun_hangs(cmd: list, spec_path: Path, res, cwd: str, env: dict | None = None):
+    if not isinstance(res, dict):
+        return res
+    hung = {fn: [i for i, o in enumerate(outs or []) if isinstance(o, dict) and o.get("kind") == "hang"]
+            for fn, outs in res.items()}
+    hung = {fn: ix for fn, ix in hung.items() if ix}
+    if not hung:
+        return res
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    sub = {"functions": {fn: {**spec["functions"][fn], "calls": [spec["functions"][fn]["calls"][i] for i in ix]}
+                         for fn, ix in hung.items()}}
+    sub_path = spec_path.with_name(spec_path.stem + ".hang-rerun.json")
+    sub_path.write_text(json.dumps(sub), encoding="utf-8")
+    budget = int(os.environ.get("WASM_NET_CALL_TIMEOUT_MS") or 4000) * HANG_RERUN_FACTOR
+    again = arm_json([str(sub_path) if str(a) == str(spec_path) else a for a in cmd], cwd=cwd,
+                     env={**(env if env is not None else os.environ), "WASM_NET_CALL_TIMEOUT_MS": str(budget)})
+    out = {fn: list(outs) for fn, outs in res.items()}
+    for fn, ix in hung.items():
+        new = again.get(fn) if isinstance(again, dict) else None
+        for k, i in enumerate(ix):
+            o = new[k] if isinstance(new, list) and k < len(new) and isinstance(new[k], dict) else None
+            if o is None or o.get("kind") == "hang":
+                out[fn][i] = {**res[fn][i], "rerun": "hang"}
+            else:
+                out[fn][i] = {**o, "rerun": "completed"}
+    return out
 
 
 def run_module(mod: Module, scratch: Path) -> list[Row]:
@@ -1109,31 +1748,56 @@ def run_module(mod: Module, scratch: Path) -> list[Row]:
     spec = scratch / f"{mod.name}.spec.json"
     spec.write_text(json.dumps({"functions": {f.name: {"params": f.params, "ret": f.ret, "calls": f.calls, "alias": f.alias} for f in mod.fns}}), encoding="utf-8")
 
-    py = arm_json([*ORACLE, str(HERE / "cpython_arm.py"), str(src), str(spec)], cwd=str(ROOT))
+    py = arm_json([*ORACLE, str(HERE / "cpython_arm.py"), str(src), str(spec)], cwd=str(ROOT), env=oracle_env())
     if isinstance(py, str):
         return [Row(f"{mod.name}::{f.name}", True, {"cpython": "arm-failed"}, [py]) for f in mod.fns]
+    # The glue arm's CPython reference under the host-float rule: run only when some call changes.
+    py_host = None
+    if any(host_float_calls(f) != f.calls for f in mod.fns):
+        hspec = scratch / f"{mod.name}.host.spec.json"
+        hspec.write_text(json.dumps({"functions": {f.name: {"params": f.params, "ret": f.ret, "calls": host_float_calls(f), "alias": f.alias} for f in mod.fns}}), encoding="utf-8")
+        py_host = arm_json([*ORACLE, str(HERE / "cpython_arm.py"), str(src), str(hspec)], cwd=str(ROOT), env=oracle_env())
+        if isinstance(py_host, str):
+            return [Row(f"{mod.name}::{f.name}", True, {"cpython-host": "arm-failed"}, [py_host]) for f in mod.fns]
+
+    # The pip arm (#493a M0): the shipped pythscribe path, THIS interpreter (the pip-gate venv
+    # carries pythscribe's deps), the in-tree package, the net's own `pyths`, a fresh JIT cache.
+    pip_env = {**os.environ,
+               "PYTHONPATH": str(ROOT) + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else ""),
+               "PYTHSCRIBE_PYTHS": str(PYTHS), "PYTHSCRIBE_CACHE": str(pip_cache_dir())}
+    pip = arm_json([sys.executable, str(HERE / "pip_arm.py"), str(src), str(spec), str(scratch / "pip" / mod.name)],
+                   cwd=str(ROOT), env=pip_env)
 
     compile_fail: dict[str, str] = {}
     js_out = scratch / f"{mod.name}.js.js"
     ok, log = compile_module(src, "js", js_out)
     if not ok:
         compile_fail["js"] = log.strip().splitlines()[-1] if log.strip() else "compile failed"
-    js = arm_json(["node", str(HERE / "run_module.mjs"), str(js_out), str(spec)], cwd=str(scratch)) if ok else "compile-fail"
+    js = (rerun_hangs(c := ["node", str(HERE / "run_module.mjs"), str(js_out), str(spec)], spec,
+                      arm_json(c, cwd=str(scratch)), str(scratch)) if ok else "compile-fail")
 
     w_out, log, det_note = compile_wasm_repeated(src, scratch, mod.name)
     skipped = wasm_skipped(log)
     if w_out is None:
         tail = [ln for ln in log.strip().splitlines() if ln.strip()]
-        compile_fail["glue"] = compile_fail["direct"] = (tail[0] + " | " + tail[-1]) if tail else "compile failed"
-        glue = direct = "compile-fail"
+        compile_fail["glue"] = compile_fail["exact"] = compile_fail["direct"] = (tail[0] + " | " + tail[-1]) if tail else "compile failed"
+        glue = exact = direct = "compile-fail"
     else:
-        glue = arm_json(["node", str(HERE / "run_module.mjs"), str(w_out), str(spec)], cwd=str(scratch))
+        c = ["node", str(HERE / "run_module.mjs"), str(w_out), str(spec)]
+        glue = rerun_hangs(c, spec, arm_json(c, cwd=str(scratch)), str(scratch))
+        # the exact arm: the glue's internal `__pyx$<name>` (the compiled module's export), plain
+        # CPython reference. The paired control routes it through the PUBLIC host-rule entry.
+        exact_mode = "exact-via-public" if os.environ.get("WASM_NET_MUTANT") == "exact-via-public" else "exact"
+        c = ["node", str(HERE / "run_module.mjs"), str(w_out), str(spec), exact_mode]
+        exact = rerun_hangs(c, spec, arm_json(c, cwd=str(scratch)), str(scratch))
         wasm = w_out.with_suffix(".wasm")
         if wasm.exists():
-            direct = arm_json(["node", str(HERE / "run_wasm_direct.mjs"), str(wasm), str(spec)], cwd=str(scratch))
+            c = ["node", str(HERE / "run_wasm_direct.mjs"), str(wasm), str(spec)]
+            direct = rerun_hangs(c, spec, arm_json(c, cwd=str(scratch)), str(scratch))
         else:
             direct = {f.name: [{"kind": "not-exported"} for _ in f.calls] for f in mod.fns}
-    return evaluate(mod, py, js, glue, direct, skipped, compile_fail, det_note)
+    admitted = wasm_admitted(log) if w_out is not None else set()
+    return evaluate(mod, py, js, glue, direct, skipped, compile_fail, det_note, pip, py_host, exact, admitted)
 
 
 def determinism_rows(scratch: Path) -> list[Row]:
@@ -1182,6 +1846,34 @@ def load_baseline() -> dict:
 
 
 WORSE = ("RED", "REFUSED", "compile-fail", "arm-failed", "missing")
+# The per-arm counts the ratchet pins (a growth is a REGRESSION, a shrink is STALE). #597: `hang` -- a call the
+# watchdog killed (after its one serial re-run, `rerun_hangs`) is pinned per arm, so a hang that takes the place of a
+# value mismatch (SILENT-VALUE -> LOUD, same `mism`) cannot pass unnoticed.
+RATCHET_COUNTS = ("ovf", "gaps", "mism", "bnd", "hang")
+
+
+def d3_severity(notes: list[str]) -> str:
+    """G3 M0 (2): the severity of a RED row from its FULL mismatch-note set (worst wins):
+    SILENT-VALUE = a value differs with no error on either side (`value a != b`, `lists-after`);
+    SILENT-MISSING-RAISE = CPython raises and the target RETURNS a value (`err(X) != ok(v)`: a
+    wrong answer nobody sees, e.g. float `/0 -> inf`; F2(b)); LOUD = an extra raise
+    (`ok(v) != err(X)`), a differing exception kind, a hang, or a structural arm failure."""
+    if any(("value " in n and " != " in n) or "lists-after" in n for n in notes):
+        return "SILENT-VALUE"
+    if any(re.search(r"err\([^)]*\) != ok\(", n) for n in notes):
+        return "SILENT-MISSING-RAISE"
+    loud = any(("kind " in n and " != " in n) or "err(" in n or "ok(" in n or "call-count" in n
+               or "missing" in n or "failed" in n or "timed out" in n or "hang" in n.lower()
+               or "refused" in n or "REFUSED" in n or "compile" in n for n in notes)
+    return "LOUD" if loud else "UNCLASSIFIED"
+
+
+def d3_severity_legacy(notes: list[str]) -> str:
+    """The pre-G3 classifier (a missing raise counted LOUD) -- kept ONLY as the paired control of
+    the severity drill (`g3_classes.severity_drill`), never used for a verdict."""
+    if any(("value " in n and " != " in n) or "lists-after" in n for n in notes):
+        return "SILENT"
+    return "LOUD"
 
 
 def ratchet(rows: list[Row], n_calls: int, base: dict) -> list[str]:
@@ -1213,12 +1905,19 @@ def ratchet(rows: list[Row], n_calls: int, base: dict) -> list[str]:
                     regress.append(f"{rid}[{arm}] {p['status']} -> {cur['status']}")
             # ovf / kind-gap / MISMATCH counts are pinned (opus r2/NEW-6: a known-RED arm
             # must not absorb new failures — `RED 3/40` growing to `RED 40/40` is a regression).
-            for k in ("ovf", "gaps", "mism"):
+            for k in RATCHET_COUNTS:
                 if cur.get(k, 0) > p.get(k, 0):
                     regress.append(f"{rid}[{arm}] {k} {p.get(k, 0)} -> {cur.get(k, 0)}")
                 elif cur.get(k, 0) < p.get(k, 0):
                     stale.append(f"{rid}[{arm}] {k} {p.get(k, 0)} -> {cur.get(k, 0)}")
     missing = sorted(i for i in old if i not in now)
+    # #493a M0: every known-RED row carries a TAG naming the milestone / issue that removes
+    # it (`#493a-M<k>`, `#493b`, `NEW-B`, `#<issue>`); an untagged RED row is a failure, so a
+    # newly RED row can only be pinned deliberately AND classified.
+    tags = base.get("tags", {})
+    untagged = sorted(r.id for r in rows if r.red and tags.get(r.id, "UNTAGGED") == "UNTAGGED")
+    if untagged:
+        problems.append(f"UNTAGGED — {len(untagged)} RED row(s) without a `tags` entry in the baseline: {untagged[:40]}")
     if regress:
         problems.append(f"REGRESSION — {len(regress)} arm(s) worse than the baseline: {regress[:40]}")
     if stale:
@@ -1233,11 +1932,72 @@ def ratchet(rows: list[Row], n_calls: int, base: dict) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    # sweep18: no prefix abbreviation (`--upd` / `--on` were `--update-baseline` / `--only`)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                 allow_abbrev=False)
     ap.add_argument("--only", help="run one family or module (dev aid; the ratchet is NOT evaluated)")
     ap.add_argument("--update-baseline", action="store_true", help="rewrite baseline.json from this run (deliberate, never in CI)")
     ap.add_argument("--report", help="write the full JSON report here")
+    ap.add_argument("--jobs", type=int, default=1, metavar="N",
+                    help="run N modules at a time; same rows, same order, same verdict (each module starts its own processes)")
+    ap.add_argument("--mutant", choices=["collapse-return", "exact-via-public"],
+                    help="paired controls (the ratchet must exit non-zero): `collapse-return` (NC17) — the ORACLE collapses "
+                         "CPython's value to the annotated type before comparison; `exact-via-public` — the `exact` arm calls "
+                         "the glue's PUBLIC host-rule `<name>` instead of `__pyx$<name>` (integer-valued float rows go RED)")
+    ap.add_argument("--legacy-norm", action="store_true",
+                    help="NC17 harness lever: the pre-M0 declared-type normalisation in every arm (under it the mutant changes nothing)")
+    ap.add_argument("--dump-corpus", metavar="DIR", help="write every corpus module as <DIR>/<name>.ps and exit (the Rust numrepr_agreement corpus)")
+    ap.add_argument("--severity-from-report", metavar="REPORT",
+                    help="rewrite ONLY baseline.json's `d3_severity` map (SILENT/LOUD per RED generated row) from a --report of this corpus and exit")
     args = ap.parse_args()
+    # sweep18: a mode that writes or narrows instead of judging (no ratchet verdict) exits 0 by design, so it can
+    # never be what a gate line runs: it is refused unless the caller acknowledges it is not a verdict run
+    no_verdict = [f for f, on in (("--only", args.only), ("--update-baseline", args.update_baseline),
+                                  ("--dump-corpus", args.dump_corpus), ("--severity-from-report", args.severity_from_report))
+                  if on]
+    if no_verdict and os.environ.get("WASM_NET_NO_VERDICT") != "1":
+        print(f"[wasm_net] REFUSED: {', '.join(no_verdict)} gives no ratchet verdict; a gate run judges the whole corpus. "
+              "Set WASM_NET_NO_VERDICT=1 for a deliberate dev / re-pin run.", file=sys.stderr)
+        return 2
+
+    if args.severity_from_report:
+        rep = json.loads(Path(args.severity_from_report).read_text(encoding="utf-8"))
+        base = load_baseline()
+        # only rows PINNED RED in the baseline (`tags`): a transient RED (e.g. a load-induced watchdog hang) is not classified
+        sev = {r["id"]: d3_severity(r["notes"]) for r in rep["rows"] if r["red"] and r["id"].startswith("dom_") and r["id"] in base.get("tags", {})}
+        base["d3_severity"] = dict(sorted(sev.items()))
+        base.setdefault("_d3_severity_note", "SILENT = a value differs with no error (the worse class: a wrong answer nobody sees); "
+                        "LOUD = the exception kind differs or a raise is missing/extra, or the arm failed. Computed by "
+                        "wasm_net.d3_severity from the RED row's mismatch notes; refreshed by --update-baseline and "
+                        "--severity-from-report. G3 fixes and D5 quarantine prioritise SILENT first.")
+        BASELINE.write_text(json.dumps(base, indent=1) + "\n", encoding="utf-8", newline="\n")
+        from collections import Counter
+        print(f"[wasm_net] d3_severity written for {len(sev)} RED generated rows: {dict(Counter(sev.values()))}")
+        return 0
+
+    if args.dump_corpus:
+        d = Path(args.dump_corpus)
+        d.mkdir(parents=True, exist_ok=True)
+        for mod in corpus(None):
+            (d / f"{mod.name}.ps").write_text(mod.source.lstrip("\n"), encoding="utf-8", newline="\n")
+        for name, source in DETERMINISM_MODULES.items():
+            (d / f"det_{name}.ps").write_text(source, encoding="utf-8", newline="\n")
+        # the v0.2.5-M4 Numba-admission kernels (plan M0 exit, N2): the `*_SRC = """…"""`
+        # blocks of tests/pythscribe/test_m4_numba_admission.py, verbatim
+        numba = (ROOT / "tests" / "pythscribe" / "test_m4_numba_admission.py").read_text(encoding="utf-8")
+        n_numba = 0
+        for m in re.finditer(r'^([A-Z_]+)_SRC = """\\?\n(.*?)^"""', numba, re.M | re.S):
+            (d / f"numba_{m.group(1).lower()}.ps").write_text(m.group(2), encoding="utf-8", newline="\n")
+            n_numba += 1
+        print(f"[wasm_net] corpus dumped to {d}: {len(corpus(None))} modules, {len(DETERMINISM_MODULES)} determinism modules, {n_numba} numba kernels")
+        return 0
+    if args.mutant:
+        if args.update_baseline:
+            print("[wasm_net] --mutant and --update-baseline are exclusive", file=sys.stderr)
+            return 2
+        os.environ["WASM_NET_MUTANT"] = args.mutant
+    if args.legacy_norm:
+        os.environ["WASM_NET_LEGACY_NORM"] = "1"
 
     if not Path(PYTHS).exists():
         print(f"[wasm_net] pyths binary not found: {PYTHS}", file=sys.stderr)
@@ -1245,56 +2005,111 @@ def main() -> int:
     if not shutil.which("node"):
         print("[wasm_net] node not on PATH", file=sys.stderr)
         return 2
-    probe = run([*ORACLE, "--version"])
+    probe = run([*ORACLE, "--version"], env=oracle_env())
     if probe.returncode != 0:
         print(f"[wasm_net] oracle not runnable: {' '.join(ORACLE)}", file=sys.stderr)
         return 2
+    # The ONE encoding rule (encoding_fixture.json) is asserted by every side before any row
+    # runs: the oracle interpreter, this interpreter (the pip arm) and node. A drift is exit 2.
+    fixture = HERE / "encoding_fixture.json"
+    for who, cmd in (("oracle", [*ORACLE, str(HERE / "cpython_arm.py"), "--check-fixture"]),
+                     ("pip", [sys.executable, str(HERE / "cpython_arm.py"), "--check-fixture"]),
+                     ("node", ["node", str(HERE / "run_module.mjs"), "--check-fixture", str(fixture)])):
+        env = {k: v for k, v in os.environ.items() if k != "WASM_NET_LEGACY_NORM"}  # the fixture pins the type-exact rule
+        if who == "oracle":
+            env = oracle_env(env)
+        r = run(cmd, cwd=str(ROOT), env=env)
+        if r.returncode != 0:
+            print(f"[wasm_net] encoding fixture check FAILED on the {who} side:\n{r.stderr.strip()}\n{r.stdout.strip()}", file=sys.stderr)
+            return 2
     ver = run([str(PYTHS), "--version"]).stdout.strip()
     sha = run(["git", "rev-parse", "--short", "HEAD"], cwd=str(ROOT)).stdout.strip()
-    print(f"[wasm_net] pyths={ver} ({PYTHS}) git={sha} oracle={' '.join(ORACLE)} -> {probe.stdout.strip()}")
+    # S7: the provenance names the COMMITTED head; a run over uncommitted tracked changes says so
+    if run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=str(ROOT)).stdout.strip():
+        sha += "+dirty"
+    print(f"[wasm_net] pyths={ver} ({PYTHS}) git={sha} oracle={' '.join(ORACLE)} -> {probe.stdout.strip()} "
+          f"mutant={args.mutant or '-'} legacy_norm={args.legacy_norm}")
 
     if SCRATCH.exists():
         shutil.rmtree(SCRATCH)
     SCRATCH.mkdir(parents=True)
 
-    rows: list[Row] = []
     mods = corpus(args.only)
-    for mod in mods:
-        rows.extend(run_module(mod, SCRATCH))
+    work = [lambda mod=mod: run_module(mod, SCRATCH) for mod in mods]
     if not args.only or args.only == "determinism":
-        rows.extend(determinism_rows(SCRATCH))
+        work.append(lambda: determinism_rows(SCRATCH))
+    pip_cache_dir()     # one per run, created before the threads share it
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        rows: list[Row] = [r for part in pool.map(lambda f: f(), work) for r in part]
 
     n_calls = sum(len(f.calls) for m in mods for f in m.fns)
     red = [r for r in rows if r.red]
-    print(f"[wasm_net] {len(rows)} rows ({len(mods)} modules, {n_calls} calls x 3 arms): {len(rows) - len(red)} green / {len(red)} RED")
+    # G2 (V2 c/e): every admitted op-table row has its generated obligation in THIS run
+    import domain_gen
+    dom_problems = domain_gen.obligation_check({r.id: r for r in rows}, PYTHS) if (not args.only or args.only == "domain") else []
+    for p in dom_problems:
+        print(f"[wasm_net] FAIL: {p}")
+    print(f"[wasm_net] {len(rows)} rows ({len(mods)} modules, {n_calls} calls x 5 arms): {len(rows) - len(red)} green / {len(red)} RED")
     for r in rows:
         mark = "RED  " if r.red else "ok   "
         print(f"  {mark}{r.id:40s} {r.arms}")
-        for n in r.notes:
+        for n in r.notes[:REPORT_NOTES]:
             print(f"        - {n}")
+        if len(r.notes) > REPORT_NOTES:
+            print(f"        - ... {len(r.notes) - REPORT_NOTES} more (all kept in --report)")
 
     if args.report:
-        Path(args.report).write_text(json.dumps({"pyths": ver, "git": sha, "rows": [r.__dict__ for r in rows]}, indent=1), encoding="utf-8")
+        Path(args.report).write_text(json.dumps({"pyths": ver, "git": sha, "oracle": f"{' '.join(ORACLE)} -> {probe.stdout.strip()}",
+                                                 "mutant": args.mutant, "legacy_norm": args.legacy_norm,
+                                                 "red_rows": sorted(r.id for r in red),
+                                                 "rows": [r.__dict__ for r in rows]}, indent=1), encoding="utf-8")
 
     if args.only:
         print("[wasm_net] --only: ratchet not evaluated")
-        return 1 if red else 0
+        return 1 if red or dom_problems else 0
 
     base = load_baseline()
+    if dom_problems and args.update_baseline:
+        print("[wasm_net] refusing --update-baseline: the derived-obligation check is RED", file=sys.stderr)
+        return 1
     if args.update_baseline:
         old_state = base.get("state", {})
+        old_tags = base.get("tags", {})
         state = {}
+        tags = {}
         for r in rows:
             entry = {"arms": r.state}
             if r.red:
                 entry["note"] = old_state.get(r.id, {}).get("note", "NEW: unclassified — annotate with the issue")
+                # a tag is carried over; a NEW red row gets the placeholder, which the ratchet
+                # does not accept (`UNTAGGED`) until it is classified by hand
+                # a GENERATED (G2 `dom_*`) row is classified by its D3 class (domain_gen.d3_tag); G3 closes it
+                tags[r.id] = old_tags.get(r.id) or (domain_gen.d3_tag(r.id) if r.id.startswith("dom_") else "UNTAGGED")
             state[r.id] = entry
-        out = {"_note": base.get("_note", ""), "rows": len(rows), "calls": n_calls, "state": state}
-        BASELINE.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-        print(f"[wasm_net] baseline updated: rows={len(rows)} calls={n_calls} red={len(red)}")
+        # the SILENT/LOUD field of every RED generated row (G3/D5 prioritise on it; see d3_severity)
+        severity = {r.id: d3_severity(r.notes) for r in rows if r.red and r.id.startswith("dom_")}
+        import g3_classes
+        g3 = g3_classes.g3_rows(rows, tags)
+        out = {"_note": base.get("_note", ""), "rows": len(rows), "calls": n_calls, "tags": tags, "state": state,
+               "d3_severity": dict(sorted(severity.items())), "g3": g3,
+               "quarantine": base.get("quarantine", {}),
+               # G3 M0 (6): the R6 host-CPython column (informational: the CR value is the oracle)
+               "r6": {r.id: r.r6 for r in rows if r.r6}}
+        # every other `_`-prefixed meta key (e.g. `_tags_note`) is carried over, never dropped
+        out.update({k: v for k, v in base.items() if k.startswith("_") and k not in out})
+        BASELINE.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
+        # #597 (S-C): G3_SILENT.md is written from the SAME in-memory rows as the baseline's `g3` -- ONE report; every
+        # ratchet run checks the committed pair agrees (g3_classes.md_drift)
+        g3_classes.write_md({"pyths": ver, "git": sha, "oracle": f"{' '.join(ORACLE)} -> {probe.stdout.strip()}",
+                             "rows": [r.__dict__ for r in rows]}, tags, g3_classes.G3_MD)
+        placeholders = sorted(k for k, v in tags.items() if v == "UNTAGGED")
+        print(f"[wasm_net] baseline updated: rows={len(rows)} calls={n_calls} red={len(red)} untagged={len(placeholders)}")
+        for k in placeholders:
+            print(f"  UNTAGGED {k}")
         return 0
 
-    problems = ratchet(rows, n_calls, base)
+    import g3_classes
+    problems = dom_problems + ratchet(rows, n_calls, base) + g3_classes.gate(rows, base)
     for p in problems:
         print(f"[wasm_net] FAIL: {p}")
     if not problems:

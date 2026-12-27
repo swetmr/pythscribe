@@ -1,0 +1,2452 @@
+{
+ "base_commit": "79b1dd0c",
+ "note": "automatic routing (no --target) of every A.11 corpus program, recorded by the BASE compiler",
+ "programs": {
+  "autotester/arguments.ps": {
+   "run": "js"
+  },
+  "autotester/attribs_by_name.ps": {
+   "run": "js"
+  },
+  "autotester/builtin_super.ps": {
+   "run": "js"
+  },
+  "autotester/byte_arrays.ps": {
+   "run": "js"
+  },
+  "autotester/callable_test.ps": {
+   "run": "js"
+  },
+  "autotester/classes.ps": {
+   "run": "js"
+  },
+  "autotester/complex_numbers.ps": {
+   "run": "js"
+  },
+  "autotester/conditional_expressions.ps": {
+   "f": "js",
+   "run": "js"
+  },
+  "autotester/control_structures.ps": {
+   "run": "js"
+  },
+  "autotester/dashed_numbers.ps": {
+   "run": "js"
+  },
+  "autotester/data_classes.ps": {
+   "getQ": "js",
+   "run": "js"
+  },
+  "autotester/data_structures.ps": {
+   "run": "js"
+  },
+  "autotester/decorators.ps": {
+   "run": "js"
+  },
+  "autotester/dict_comprehensions.ps": {
+   "run": "js"
+  },
+  "autotester/dictionaries.ps": {
+   "run": "js"
+  },
+  "autotester/docstrings.ps": {
+   "run": "js"
+  },
+  "autotester/exceptions.ps": {
+   "run": "js",
+   "test1": "wasm",
+   "test2": "js"
+  },
+  "autotester/executable_comments.ps": {
+   "run": "js"
+  },
+  "autotester/extended_slices.ps": {
+   "indices": "js",
+   "run": "js"
+  },
+  "autotester/fstrings.ps": {
+   "run": "js"
+  },
+  "autotester/general_functions.ps": {
+   "run": "js"
+  },
+  "autotester/indices_and_slices.ps": {
+   "run": "js"
+  },
+  "autotester/iterators_and_generators.ps": {
+   "exhaustableGenerator": "js",
+   "run": "js"
+  },
+  "autotester/lambda_functions.ps": {
+   "run": "js"
+  },
+  "autotester/list_comprehensions.ps": {
+   "run": "js"
+  },
+  "autotester/local_classes.ps": {
+   "run": "js"
+  },
+  "autotester/metaclasses.ps": {
+   "compile": "refused"
+  },
+  "autotester/method_and_class_decorators.ps": {
+   "run": "js"
+  },
+  "autotester/module_builtin.ps": {
+   "canonizeString": "js",
+   "canonizeStringList": "js",
+   "run": "js"
+  },
+  "autotester/module_cmath.ps": {
+   "compile": "refused"
+  },
+  "autotester/module_collections.ps": {
+   "run": "js"
+  },
+  "autotester/module_copy.ps": {
+   "run": "js"
+  },
+  "autotester/module_datetime.ps": {
+   "fix_time": "js",
+   "run": "js"
+  },
+  "autotester/module_itertools.ps": {
+   "compile": "refused"
+  },
+  "autotester/module_math.ps": {
+   "_check": "js",
+   "run": "js"
+  },
+  "autotester/module_unicodedata.ps": {
+   "run": "js"
+  },
+  "autotester/nonlocals.ps": {
+   "run": "js"
+  },
+  "autotester/operator_overloading.ps": {
+   "g": "js",
+   "run": "js"
+  },
+  "autotester/properties.ps": {
+   "run": "js"
+  },
+  "autotester/proxies.ps": {
+   "compile": "refused"
+  },
+  "autotester/reprtest.ps": {
+   "run": "js"
+  },
+  "autotester/set_comprehensions.ps": {
+   "run": "js"
+  },
+  "autotester/simple_and_augmented_assignment.ps": {
+   "run": "js"
+  },
+  "autotester/string_format.ps": {
+   "run": "js"
+  },
+  "autotester/transducers.ps": {
+   "run": "js"
+  },
+  "autotester/truthyness.ps": {
+   "run": "js"
+  },
+  "autotester/tuple_assignment.ps": {
+   "run": "js"
+  },
+  "micropython/basics/0prelim.py": {},
+  "micropython/basics/andor.py": {},
+  "micropython/basics/annotate_var.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_add.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_construct.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_construct2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_construct_endian.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_int_repr.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_intbig.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/array_limits_intbig.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/assign1.py": {},
+  "micropython/basics/assign_expr.py": {
+   "f": "js",
+   "foo": "js"
+  },
+  "micropython/basics/assign_expr_scope.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/assign_expr_syntaxerror.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/async_await.py": {
+   "abinary": "js"
+  },
+  "micropython/basics/async_await2.py": {
+   "f": "js",
+   "wait": "js"
+  },
+  "micropython/basics/async_def.py": {
+   "dec": "js",
+   "foo": "js"
+  },
+  "micropython/basics/async_for.py": {
+   "coro0": "js",
+   "coro1": "js",
+   "coro2": "js",
+   "coro3": "js",
+   "run_coro": "js"
+  },
+  "micropython/basics/async_for2.py": {
+   "coro": "js",
+   "f": "js"
+  },
+  "micropython/basics/async_syntaxerror.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/async_with.py": {
+   "f": "js",
+   "g": "js",
+   "h": "js"
+  },
+  "micropython/basics/async_with2.py": {
+   "coro": "js",
+   "f": "js"
+  },
+  "micropython/basics/async_with_break.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js"
+  },
+  "micropython/basics/async_with_return.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js"
+  },
+  "micropython/basics/attrtuple1.py": {},
+  "micropython/basics/bool1.py": {},
+  "micropython/basics/boundmeth1.py": {},
+  "micropython/basics/break.py": {},
+  "micropython/basics/builtin_abs.py": {},
+  "micropython/basics/builtin_abs_intbig.py": {},
+  "micropython/basics/builtin_allany.py": {},
+  "micropython/basics/builtin_bin.py": {},
+  "micropython/basics/builtin_bin_intbig.py": {},
+  "micropython/basics/builtin_callable.py": {
+   "f": "wasm"
+  },
+  "micropython/basics/builtin_chr.py": {},
+  "micropython/basics/builtin_compile.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_delattr.py": {},
+  "micropython/basics/builtin_dir.py": {},
+  "micropython/basics/builtin_divmod.py": {},
+  "micropython/basics/builtin_divmod_intbig.py": {},
+  "micropython/basics/builtin_ellipsis.py": {},
+  "micropython/basics/builtin_enumerate.py": {},
+  "micropython/basics/builtin_eval.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_eval_buffer.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_eval_error.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_exec.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_exec_buffer.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_filter.py": {},
+  "micropython/basics/builtin_getattr.py": {},
+  "micropython/basics/builtin_hasattr.py": {},
+  "micropython/basics/builtin_hash.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_hash_gen.py": {
+   "gen": "js"
+  },
+  "micropython/basics/builtin_hash_intbig.py": {},
+  "micropython/basics/builtin_hex.py": {},
+  "micropython/basics/builtin_hex_intbig.py": {},
+  "micropython/basics/builtin_id.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_issubclass.py": {},
+  "micropython/basics/builtin_len1.py": {},
+  "micropython/basics/builtin_len_user.py": {},
+  "micropython/basics/builtin_locals.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_map.py": {},
+  "micropython/basics/builtin_minmax.py": {},
+  "micropython/basics/builtin_next_arg2.py": {
+   "gen": "js"
+  },
+  "micropython/basics/builtin_oct.py": {},
+  "micropython/basics/builtin_oct_intbig.py": {},
+  "micropython/basics/builtin_ord.py": {},
+  "micropython/basics/builtin_override.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_pow.py": {},
+  "micropython/basics/builtin_pow3.py": {},
+  "micropython/basics/builtin_pow3_intbig.py": {},
+  "micropython/basics/builtin_print.py": {},
+  "micropython/basics/builtin_property.py": {},
+  "micropython/basics/builtin_property_inherit.py": {},
+  "micropython/basics/builtin_range.py": {},
+  "micropython/basics/builtin_range_attrs.py": {},
+  "micropython/basics/builtin_range_binop.py": {},
+  "micropython/basics/builtin_range_maxsize.py": {},
+  "micropython/basics/builtin_reversed.py": {},
+  "micropython/basics/builtin_round.py": {},
+  "micropython/basics/builtin_round_int.py": {},
+  "micropython/basics/builtin_round_intbig.py": {},
+  "micropython/basics/builtin_setattr.py": {},
+  "micropython/basics/builtin_slice.py": {},
+  "micropython/basics/builtin_sorted.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_str_hex.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_sum.py": {},
+  "micropython/basics/builtin_super.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/builtin_type.py": {},
+  "micropython/basics/builtin_zip.py": {},
+  "micropython/basics/bytearray1.py": {},
+  "micropython/basics/bytearray_add.py": {},
+  "micropython/basics/bytearray_append.py": {},
+  "micropython/basics/bytearray_byte_operations.py": {},
+  "micropython/basics/bytearray_center.py": {},
+  "micropython/basics/bytearray_construct.py": {},
+  "micropython/basics/bytearray_construct_array.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytearray_construct_endian.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytearray_count.py": {},
+  "micropython/basics/bytearray_decode.py": {},
+  "micropython/basics/bytearray_intbig.py": {},
+  "micropython/basics/bytearray_partition.py": {},
+  "micropython/basics/bytearray_slice_assign.py": {},
+  "micropython/basics/bytes.py": {},
+  "micropython/basics/bytes_add.py": {},
+  "micropython/basics/bytes_add_array.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_add_bytearray.py": {},
+  "micropython/basics/bytes_add_endian.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_center.py": {},
+  "micropython/basics/bytes_compare.py": {},
+  "micropython/basics/bytes_compare2.py": {},
+  "micropython/basics/bytes_compare3.py": {},
+  "micropython/basics/bytes_compare_array.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_compare_bytearray.py": {},
+  "micropython/basics/bytes_construct.py": {},
+  "micropython/basics/bytes_construct_array.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_construct_bytearray.py": {},
+  "micropython/basics/bytes_construct_endian.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_construct_intbig.py": {},
+  "micropython/basics/bytes_count.py": {
+   "t": "js"
+  },
+  "micropython/basics/bytes_escape_unicode.py": {},
+  "micropython/basics/bytes_find.py": {},
+  "micropython/basics/bytes_format_modulo.py": {},
+  "micropython/basics/bytes_gen.py": {
+   "gen": "js"
+  },
+  "micropython/basics/bytes_index.py": {},
+  "micropython/basics/bytes_large.py": {},
+  "micropython/basics/bytes_mult.py": {},
+  "micropython/basics/bytes_partition.py": {},
+  "micropython/basics/bytes_replace.py": {},
+  "micropython/basics/bytes_split.py": {},
+  "micropython/basics/bytes_strip.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/bytes_subscr.py": {},
+  "micropython/basics/class1.py": {
+   "go": "js"
+  },
+  "micropython/basics/class2.py": {},
+  "micropython/basics/class3.py": {},
+  "micropython/basics/class_bases.py": {},
+  "micropython/basics/class_bind_self.py": {
+   "make_closure": "js"
+  },
+  "micropython/basics/class_binop.py": {},
+  "micropython/basics/class_call.py": {},
+  "micropython/basics/class_contains.py": {},
+  "micropython/basics/class_delattr_setattr.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_descriptor.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_dict.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_emptybases.py": {},
+  "micropython/basics/class_getattr.py": {},
+  "micropython/basics/class_inherit1.py": {},
+  "micropython/basics/class_inherit_mul.py": {},
+  "micropython/basics/class_inplace_op.py": {},
+  "micropython/basics/class_inplace_op2.py": {},
+  "micropython/basics/class_instance_override.py": {},
+  "micropython/basics/class_item.py": {},
+  "micropython/basics/class_misc.py": {},
+  "micropython/basics/class_new.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_notimpl.py": {},
+  "micropython/basics/class_number.py": {},
+  "micropython/basics/class_ordereddict.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_reverse_op.py": {},
+  "micropython/basics/class_setname_hazard.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_setname_hazard_rand.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_staticclassmethod.py": {},
+  "micropython/basics/class_store.py": {},
+  "micropython/basics/class_store_class.py": {},
+  "micropython/basics/class_str.py": {},
+  "micropython/basics/class_super.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/class_super_aslocal.py": {},
+  "micropython/basics/class_super_closure.py": {},
+  "micropython/basics/class_super_multinherit.py": {},
+  "micropython/basics/class_super_object.py": {},
+  "micropython/basics/class_use_other.py": {},
+  "micropython/basics/closure1.py": {
+   "f": "js"
+  },
+  "micropython/basics/closure2.py": {
+   "f": "js"
+  },
+  "micropython/basics/closure_defargs.py": {
+   "f": "js"
+  },
+  "micropython/basics/closure_manyvars.py": {
+   "f": "js"
+  },
+  "micropython/basics/closure_namedarg.py": {
+   "f": "js"
+  },
+  "micropython/basics/compare_multi.py": {},
+  "micropython/basics/comprehension1.py": {
+   "f": "js"
+  },
+  "micropython/basics/containment.py": {},
+  "micropython/basics/continue.py": {},
+  "micropython/basics/decorator.py": {
+   "dec": "js",
+   "dec_arg": "js",
+   "f": "js",
+   "g": "js"
+  },
+  "micropython/basics/del_attr.py": {},
+  "micropython/basics/del_deref.py": {
+   "f": "js"
+  },
+  "micropython/basics/del_global.py": {
+   "do_del": "js"
+  },
+  "micropython/basics/del_local.py": {
+   "f": "js",
+   "g": "js"
+  },
+  "micropython/basics/del_name.py": {},
+  "micropython/basics/del_subscr.py": {},
+  "micropython/basics/deque1.py": {},
+  "micropython/basics/deque2.py": {},
+  "micropython/basics/deque_slice.py": {},
+  "micropython/basics/dict1.py": {},
+  "micropython/basics/dict2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/dict_clear.py": {},
+  "micropython/basics/dict_construct.py": {},
+  "micropython/basics/dict_copy.py": {},
+  "micropython/basics/dict_del.py": {},
+  "micropython/basics/dict_from_iter.py": {},
+  "micropython/basics/dict_fromkeys.py": {},
+  "micropython/basics/dict_fromkeys2.py": {},
+  "micropython/basics/dict_get.py": {},
+  "micropython/basics/dict_intern.py": {},
+  "micropython/basics/dict_iterator.py": {},
+  "micropython/basics/dict_pop.py": {},
+  "micropython/basics/dict_popitem.py": {},
+  "micropython/basics/dict_setdefault.py": {},
+  "micropython/basics/dict_specialmeth.py": {},
+  "micropython/basics/dict_union.py": {
+   "print_sorted_dict": "js",
+   "test_union": "js"
+  },
+  "micropython/basics/dict_update.py": {},
+  "micropython/basics/dict_views.py": {},
+  "micropython/basics/equal.py": {},
+  "micropython/basics/equal_class.py": {},
+  "micropython/basics/errno1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/except_match_tuple.py": {},
+  "micropython/basics/exception1.py": {},
+  "micropython/basics/exception_chain.py": {},
+  "micropython/basics/exceptpoly.py": {},
+  "micropython/basics/exceptpoly2.py": {},
+  "micropython/basics/floordivide.py": {},
+  "micropython/basics/floordivide_intbig.py": {},
+  "micropython/basics/for1.py": {
+   "f": "js"
+  },
+  "micropython/basics/for2.py": {},
+  "micropython/basics/for3.py": {},
+  "micropython/basics/for_break.py": {
+   "bar": "js",
+   "foo": "js"
+  },
+  "micropython/basics/for_else.py": {},
+  "micropython/basics/for_range.py": {},
+  "micropython/basics/for_return.py": {
+   "f": "js"
+  },
+  "micropython/basics/frozenset1.py": {},
+  "micropython/basics/frozenset_add.py": {},
+  "micropython/basics/frozenset_binop.py": {},
+  "micropython/basics/frozenset_copy.py": {},
+  "micropython/basics/frozenset_difference.py": {},
+  "micropython/basics/frozenset_set.py": {},
+  "micropython/basics/fun1.py": {
+   "f": "js"
+  },
+  "micropython/basics/fun2.py": {
+   "f": "js",
+   "g": "js"
+  },
+  "micropython/basics/fun3.py": {
+   "fun": "js"
+  },
+  "micropython/basics/fun_annotations.py": {
+   "foo": "js"
+  },
+  "micropython/basics/fun_calldblstar.py": {
+   "f": "js",
+   "f1": "js"
+  },
+  "micropython/basics/fun_calldblstar2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_calldblstar3.py": {
+   "foo": "js"
+  },
+  "micropython/basics/fun_calldblstar4.py": {
+   "f": "js"
+  },
+  "micropython/basics/fun_callstar.py": {
+   "foo": "js"
+  },
+  "micropython/basics/fun_callstardblstar.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_code.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_code_colines.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_code_full.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_code_lnotab.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_defargs.py": {
+   "f": "js",
+   "fun1": "js",
+   "fun2": "js"
+  },
+  "micropython/basics/fun_defargs2.py": {
+   "foo": "js",
+   "foo2": "js"
+  },
+  "micropython/basics/fun_error.py": {},
+  "micropython/basics/fun_error2.py": {},
+  "micropython/basics/fun_globals.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/fun_kwargs.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js"
+  },
+  "micropython/basics/fun_kwonly.py": {
+   "f": "js"
+  },
+  "micropython/basics/fun_kwonlydef.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js",
+   "f4": "js",
+   "f5": "js"
+  },
+  "micropython/basics/fun_kwvarargs.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js",
+   "f4": "js",
+   "f5": "js",
+   "print_ret": "js"
+  },
+  "micropython/basics/fun_largestate.py": {
+   "f": "wasm",
+   "g": "wasm",
+   "h": "wasm"
+  },
+  "micropython/basics/fun_name.py": {
+   "Fun": "wasm",
+   "outer": "js"
+  },
+  "micropython/basics/fun_str.py": {
+   "f": "wasm"
+  },
+  "micropython/basics/fun_varargs.py": {
+   "f1": "js",
+   "f2": "js",
+   "f3": "js",
+   "f4": "js",
+   "f5": "js"
+  },
+  "micropython/basics/gc1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/gen_yield_from.py": {
+   "gen": "js",
+   "gen2": "js",
+   "gen7": "js",
+   "gen8": "js"
+  },
+  "micropython/basics/gen_yield_from_close.py": {
+   "gen": "js",
+   "gen2": "js",
+   "gen3": "js",
+   "gen4": "js",
+   "gen5": "js",
+   "gen6": "js",
+   "gen7": "js",
+   "gen8": "js",
+   "gen9": "js"
+  },
+  "micropython/basics/gen_yield_from_ducktype.py": {
+   "gen": "js",
+   "gen2": "js",
+   "gen3": "js",
+   "gen4": "js"
+  },
+  "micropython/basics/gen_yield_from_exc.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_executing.py": {
+   "f": "js"
+  },
+  "micropython/basics/gen_yield_from_iter.py": {
+   "gen": "js",
+   "gen2": "js",
+   "gen3": "js"
+  },
+  "micropython/basics/gen_yield_from_pending.py": {
+   "main": "js",
+   "noop_task": "js",
+   "raise_task": "js"
+  },
+  "micropython/basics/gen_yield_from_send.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_stopped.py": {
+   "gen": "js",
+   "run": "js"
+  },
+  "micropython/basics/gen_yield_from_throw.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_throw2.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_throw3.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_throw_multi_arg.py": {
+   "gen": "js",
+   "gen2": "js"
+  },
+  "micropython/basics/gen_yield_from_throw_repeat.py": {
+   "gen": "js",
+   "yielder": "js"
+  },
+  "micropython/basics/generator1.py": {
+   "f": "js"
+  },
+  "micropython/basics/generator2.py": {},
+  "micropython/basics/generator_args.py": {
+   "g": "js",
+   "gen": "js"
+  },
+  "micropython/basics/generator_close.py": {
+   "gen1": "js",
+   "gen2": "js",
+   "gen3": "js"
+  },
+  "micropython/basics/generator_closure.py": {
+   "f": "js",
+   "genc": "js"
+  },
+  "micropython/basics/generator_exc.py": {
+   "gen": "js",
+   "gen2": "js",
+   "gen3": "js"
+  },
+  "micropython/basics/generator_name.py": {
+   "Fun": "js"
+  },
+  "micropython/basics/generator_return.py": {
+   "gen": "js"
+  },
+  "micropython/basics/generator_send.py": {
+   "f": "js",
+   "f2": "js"
+  },
+  "micropython/basics/generator_throw.py": {
+   "gen": "js"
+  },
+  "micropython/basics/generator_throw_multi_arg.py": {
+   "gen": "js"
+  },
+  "micropython/basics/generator_throw_nested.py": {
+   "gen": "js"
+  },
+  "micropython/basics/generator_throw_repeat.py": {
+   "gen": "js"
+  },
+  "micropython/basics/getattr.py": {},
+  "micropython/basics/getitem.py": {},
+  "micropython/basics/globals_del.py": {
+   "_f": "js",
+   "_g": "js"
+  },
+  "micropython/basics/ifcond.py": {
+   "f": "js"
+  },
+  "micropython/basics/ifexpr.py": {
+   "f": "js"
+  },
+  "micropython/basics/import_instance_method.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/import_star_nonmodule.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/int1.py": {
+   "test": "js"
+  },
+  "micropython/basics/int2.py": {},
+  "micropython/basics/int_64_basics.py": {},
+  "micropython/basics/int_big1.py": {},
+  "micropython/basics/int_big_add.py": {},
+  "micropython/basics/int_big_and.py": {},
+  "micropython/basics/int_big_and2.py": {},
+  "micropython/basics/int_big_and3.py": {},
+  "micropython/basics/int_big_cmp.py": {},
+  "micropython/basics/int_big_div.py": {},
+  "micropython/basics/int_big_error.py": {},
+  "micropython/basics/int_big_lshift.py": {},
+  "micropython/basics/int_big_mod.py": {},
+  "micropython/basics/int_big_mul.py": {},
+  "micropython/basics/int_big_or.py": {},
+  "micropython/basics/int_big_or2.py": {},
+  "micropython/basics/int_big_or3.py": {},
+  "micropython/basics/int_big_pow.py": {},
+  "micropython/basics/int_big_rshift.py": {},
+  "micropython/basics/int_big_unary.py": {},
+  "micropython/basics/int_big_xor.py": {},
+  "micropython/basics/int_big_xor2.py": {},
+  "micropython/basics/int_big_xor3.py": {},
+  "micropython/basics/int_big_zeroone.py": {},
+  "micropython/basics/int_bytes.py": {},
+  "micropython/basics/int_bytes_int64.py": {},
+  "micropython/basics/int_bytes_intbig.py": {},
+  "micropython/basics/int_bytes_optional_args_cp311.py": {},
+  "micropython/basics/int_constfolding.py": {},
+  "micropython/basics/int_constfolding_intbig.py": {},
+  "micropython/basics/int_divmod.py": {},
+  "micropython/basics/int_divmod_intbig.py": {},
+  "micropython/basics/int_divzero.py": {},
+  "micropython/basics/int_intbig.py": {},
+  "micropython/basics/int_parse.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/int_small.py": {},
+  "micropython/basics/io_bytesio_cow.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/io_bytesio_ext.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/io_iobase.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/io_stringio1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/io_stringio_base.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/io_stringio_with.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/is_isnot.py": {},
+  "micropython/basics/is_isnot_literal.py": {},
+  "micropython/basics/iter0.py": {},
+  "micropython/basics/iter1.py": {},
+  "micropython/basics/iter2.py": {},
+  "micropython/basics/iter_of_iter.py": {},
+  "micropython/basics/lambda1.py": {},
+  "micropython/basics/lambda_defargs.py": {},
+  "micropython/basics/lexer.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/list1.py": {},
+  "micropython/basics/list_clear.py": {},
+  "micropython/basics/list_compare.py": {},
+  "micropython/basics/list_copy.py": {},
+  "micropython/basics/list_count.py": {},
+  "micropython/basics/list_extend.py": {},
+  "micropython/basics/list_index.py": {},
+  "micropython/basics/list_insert.py": {},
+  "micropython/basics/list_mult.py": {},
+  "micropython/basics/list_pop.py": {},
+  "micropython/basics/list_remove.py": {},
+  "micropython/basics/list_reverse.py": {},
+  "micropython/basics/list_slice.py": {},
+  "micropython/basics/list_slice_3arg.py": {},
+  "micropython/basics/list_slice_assign.py": {},
+  "micropython/basics/list_slice_assign_grow.py": {},
+  "micropython/basics/list_sort.py": {},
+  "micropython/basics/list_sum.py": {},
+  "micropython/basics/logic_constfolding.py": {
+   "f_false": "js",
+   "f_true": "js"
+  },
+  "micropython/basics/memoryview1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/memoryview2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/memoryview_gc.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/memoryview_intbig.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/memoryview_itemsize.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/memoryview_slice_assign.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/module1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/module2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/module_dict.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/namedtuple1.py": {},
+  "micropython/basics/namedtuple_asdict.py": {},
+  "micropython/basics/object1.py": {},
+  "micropython/basics/object_dict.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/object_new.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/op_error.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/op_error_bytearray.py": {},
+  "micropython/basics/op_error_intbig.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/op_error_literal.py": {},
+  "micropython/basics/op_error_memoryview.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/op_precedence.py": {},
+  "micropython/basics/ordereddict1.py": {},
+  "micropython/basics/ordereddict_eq.py": {},
+  "micropython/basics/ordereddict_fromkeys.py": {},
+  "micropython/basics/python34.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/python36.py": {},
+  "micropython/basics/return1.py": {
+   "f": "js",
+   "g": "js"
+  },
+  "micropython/basics/scope.py": {
+   "f": "js"
+  },
+  "micropython/basics/scope_class.py": {
+   "test1": "js",
+   "test2": "js",
+   "test3": "js",
+   "test4": "js",
+   "test5": "js"
+  },
+  "micropython/basics/scope_implicit.py": {
+   "f": "js"
+  },
+  "micropython/basics/self_type_check.py": {},
+  "micropython/basics/seq_unpack.py": {},
+  "micropython/basics/set_add.py": {},
+  "micropython/basics/set_basic.py": {},
+  "micropython/basics/set_binop.py": {},
+  "micropython/basics/set_clear.py": {},
+  "micropython/basics/set_comprehension.py": {},
+  "micropython/basics/set_containment.py": {},
+  "micropython/basics/set_copy.py": {},
+  "micropython/basics/set_difference.py": {},
+  "micropython/basics/set_discard.py": {},
+  "micropython/basics/set_intersection.py": {},
+  "micropython/basics/set_isdisjoint.py": {},
+  "micropython/basics/set_isfooset.py": {},
+  "micropython/basics/set_iter.py": {},
+  "micropython/basics/set_iter_of_iter.py": {},
+  "micropython/basics/set_pop.py": {},
+  "micropython/basics/set_remove.py": {},
+  "micropython/basics/set_specialmeth.py": {},
+  "micropython/basics/set_symmetric_difference.py": {},
+  "micropython/basics/set_type.py": {},
+  "micropython/basics/set_union.py": {},
+  "micropython/basics/set_unop.py": {},
+  "micropython/basics/set_update.py": {},
+  "micropython/basics/slice_attrs.py": {},
+  "micropython/basics/slice_indices.py": {},
+  "micropython/basics/slice_intbig.py": {},
+  "micropython/basics/slice_op.py": {},
+  "micropython/basics/slice_optimise.py": {},
+  "micropython/basics/slots_bool_len.py": {},
+  "micropython/basics/special_comparisons.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/special_comparisons2.py": {},
+  "micropython/basics/special_methods.py": {},
+  "micropython/basics/special_methods2.py": {},
+  "micropython/basics/special_methods_intbig.py": {},
+  "micropython/basics/stopiteration.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string1.py": {},
+  "micropython/basics/string_center.py": {},
+  "micropython/basics/string_compare.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_count.py": {
+   "t": "js"
+  },
+  "micropython/basics/string_cr_conversion.py": {},
+  "micropython/basics/string_crlf_conversion.py": {},
+  "micropython/basics/string_endswith.py": {},
+  "micropython/basics/string_escape.py": {},
+  "micropython/basics/string_escape_invalid.py": {},
+  "micropython/basics/string_find.py": {},
+  "micropython/basics/string_format.py": {
+   "test": "js"
+  },
+  "micropython/basics/string_format2.py": {
+   "test": "js",
+   "test_fmt": "js"
+  },
+  "micropython/basics/string_format_cp310.py": {
+   "test": "js"
+  },
+  "micropython/basics/string_format_error.py": {},
+  "micropython/basics/string_format_intbig.py": {
+   "test": "js"
+  },
+  "micropython/basics/string_format_modulo.py": {},
+  "micropython/basics/string_format_modulo_int.py": {},
+  "micropython/basics/string_format_sep.py": {},
+  "micropython/basics/string_fstring.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_fstring_debug.py": {
+   "f": "js",
+   "g": "js",
+   "h": "js"
+  },
+  "micropython/basics/string_fstring_invalid.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_fstring_nested.py": {},
+  "micropython/basics/string_fstring_nested_py312.py": {},
+  "micropython/basics/string_index.py": {},
+  "micropython/basics/string_istest.py": {},
+  "micropython/basics/string_join.py": {},
+  "micropython/basics/string_large.py": {},
+  "micropython/basics/string_module_tstring.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_mult.py": {},
+  "micropython/basics/string_partition.py": {},
+  "micropython/basics/string_replace.py": {},
+  "micropython/basics/string_repr.py": {},
+  "micropython/basics/string_rfind.py": {},
+  "micropython/basics/string_rindex.py": {},
+  "micropython/basics/string_rpartition.py": {},
+  "micropython/basics/string_rsplit.py": {},
+  "micropython/basics/string_slice.py": {},
+  "micropython/basics/string_split.py": {},
+  "micropython/basics/string_splitlines.py": {},
+  "micropython/basics/string_startswith.py": {},
+  "micropython/basics/string_strip.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_basic.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_basic1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_constructor.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_constructor1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_errors1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_format1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_interpolation1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_operations.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_parser1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_tstring_whitespace.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/string_upperlow.py": {},
+  "micropython/basics/struct1.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/struct1_intbig.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/struct2.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/struct_endian.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/subclass_classmethod.py": {},
+  "micropython/basics/subclass_native1.py": {},
+  "micropython/basics/subclass_native2_list.py": {},
+  "micropython/basics/subclass_native2_tuple.py": {},
+  "micropython/basics/subclass_native3.py": {
+   "gen": "js"
+  },
+  "micropython/basics/subclass_native4.py": {},
+  "micropython/basics/subclass_native5.py": {},
+  "micropython/basics/subclass_native_buffer.py": {},
+  "micropython/basics/subclass_native_cmp.py": {},
+  "micropython/basics/subclass_native_containment.py": {},
+  "micropython/basics/subclass_native_exc_new.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/subclass_native_init.py": {},
+  "micropython/basics/subclass_native_iter.py": {},
+  "micropython/basics/subclass_native_specmeth.py": {},
+  "micropython/basics/subclass_native_str.py": {},
+  "micropython/basics/syntaxerror.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/syntaxerror_return.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/sys1.py": {},
+  "micropython/basics/sys_exit.py": {},
+  "micropython/basics/sys_getsizeof.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/sys_path.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/sys_stdio.py": {},
+  "micropython/basics/sys_stdio_buffer.py": {},
+  "micropython/basics/sys_tracebacklimit.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/true_value.py": {},
+  "micropython/basics/try1.py": {},
+  "micropython/basics/try2.py": {
+   "func1": "js",
+   "func2": "js"
+  },
+  "micropython/basics/try3.py": {
+   "f": "js"
+  },
+  "micropython/basics/try4.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_as_var.py": {},
+  "micropython/basics/try_continue.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_else.py": {},
+  "micropython/basics/try_else_finally.py": {},
+  "micropython/basics/try_error.py": {},
+  "micropython/basics/try_finally1.py": {
+   "func": "js",
+   "func2": "js"
+  },
+  "micropython/basics/try_finally2.py": {
+   "f1": "js",
+   "f2": "js",
+   "test1": "js",
+   "test2": "js"
+  },
+  "micropython/basics/try_finally_break.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_finally_break2.py": {
+   "foo": "js"
+  },
+  "micropython/basics/try_finally_continue.py": {
+   "foo": "js"
+  },
+  "micropython/basics/try_finally_loops.py": {
+   "f": "js",
+   "g": "js"
+  },
+  "micropython/basics/try_finally_return.py": {
+   "f": "js",
+   "func1": "js",
+   "func2": "js",
+   "func3": "js"
+  },
+  "micropython/basics/try_finally_return2.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_finally_return3.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_finally_return4.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_finally_return5.py": {
+   "foo": "js"
+  },
+  "micropython/basics/try_reraise.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_reraise2.py": {
+   "f": "js"
+  },
+  "micropython/basics/try_return.py": {
+   "f": "js"
+  },
+  "micropython/basics/tuple1.py": {},
+  "micropython/basics/tuple_compare.py": {},
+  "micropython/basics/tuple_count.py": {},
+  "micropython/basics/tuple_index.py": {},
+  "micropython/basics/tuple_mult.py": {},
+  "micropython/basics/tuple_slice.py": {},
+  "micropython/basics/tuple_subclass.py": {},
+  "micropython/basics/types1.py": {},
+  "micropython/basics/types2.py": {},
+  "micropython/basics/unary_op.py": {},
+  "micropython/basics/unboundlocal.py": {
+   "check": "js",
+   "f1": "js",
+   "f2": "js"
+  },
+  "micropython/basics/unpack1.py": {},
+  "micropython/basics/weakref_callback_exception.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/weakref_finalize_basic.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/weakref_finalize_collect.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/weakref_multiple_refs.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/weakref_ref_basic.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/weakref_ref_collect.py": {
+   "compile": "refused"
+  },
+  "micropython/basics/while1.py": {},
+  "micropython/basics/while_cond.py": {},
+  "micropython/basics/while_nest_exc.py": {},
+  "micropython/basics/with1.py": {},
+  "micropython/basics/with_break.py": {},
+  "micropython/basics/with_continue.py": {},
+  "micropython/basics/with_raise.py": {},
+  "micropython/basics/with_return.py": {
+   "f": "js",
+   "foo": "js"
+  },
+  "micropython/unicode/ascii.py": {},
+  "micropython/unicode/bytes_decode_ignore.py": {},
+  "micropython/unicode/bytes_decode_replace.py": {},
+  "micropython/unicode/str_center.py": {},
+  "micropython/unicode/str_from_buffer_errors.py": {
+   "compile": "refused"
+  },
+  "micropython/unicode/str_from_buffer_snapshot.py": {
+   "compile": "refused"
+  },
+  "micropython/unicode/str_from_bytearray.py": {},
+  "micropython/unicode/unicode.py": {
+   "compile": "refused"
+  },
+  "micropython/unicode/unicode_char_format.py": {},
+  "micropython/unicode/unicode_char_format_fstring.py": {},
+  "micropython/unicode/unicode_chr.py": {},
+  "micropython/unicode/unicode_id.py": {
+   "\u03b1": "js"
+  },
+  "micropython/unicode/unicode_index.py": {},
+  "micropython/unicode/unicode_iter.py": {},
+  "micropython/unicode/unicode_ord.py": {},
+  "micropython/unicode/unicode_pos.py": {},
+  "micropython/unicode/unicode_slice.py": {},
+  "micropython/unicode/unicode_str_format.py": {},
+  "micropython/unicode/unicode_str_modulo.py": {},
+  "micropython/unicode/unicode_subscr.py": {},
+  "micropython/unicode/unicode_ure.py": {
+   "print_spans": "js"
+  },
+  "nuitka_basics/AssertsTest.py": {
+   "testAssert1": "js",
+   "testAssert2": "js",
+   "testAssert3": "js"
+  },
+  "nuitka_basics/AssignmentsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/AssignmentsTest32.py": {},
+  "nuitka_basics/BranchingTest.py": {
+   "branchingFunction": "js",
+   "dontOptimizeSideEffects": "js",
+   "dontOptimizeTruthCheck": "js",
+   "optimizationVictim": "js"
+  },
+  "nuitka_basics/BuiltinOverload.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/BuiltinSuperTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/BuiltinsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ClassMinimalTest.py": {},
+  "nuitka_basics/ClassesTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ClassesTest32.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ClassesTest34.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ComparisonChainsTest.py": {
+   "compareDigitsFirstFalse": "js",
+   "compareDigitsSecondFalse": "js",
+   "compareDigitsSuccess": "js",
+   "contraction_with_chain": "js",
+   "function_lambda_with_chain": "js",
+   "function_torture_is": "js",
+   "generator_function_with_chain": "js",
+   "genexpr_with_chain": "js",
+   "inOperatorChain": "js",
+   "side_effect": "js",
+   "side_effect_comparisons": "js",
+   "simple_comparisons": "js"
+  },
+  "nuitka_basics/ConstantsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ConstantsTest27.py": {},
+  "nuitka_basics/DecoratorsTest.py": {
+   "deco_returner1": "js",
+   "deco_returner2": "js",
+   "decorator1": "js",
+   "decorator2": "js",
+   "function1": "js",
+   "function2": "js",
+   "function3": "js"
+  },
+  "nuitka_basics/DefaultParametersTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/DoubleDeletionsTest.py": {
+   "someFunction": "js"
+  },
+  "nuitka_basics/EmptyModuleTest.py": {},
+  "nuitka_basics/ExceptionRaisingTest32.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ExceptionRaisingTest33.py": {
+   "yieldExceptionInteraction": "js"
+  },
+  "nuitka_basics/ExtremeClosureTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/FunctionObjectsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/FunctionsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/FunctionsTest32.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/FutureTest32.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/GeneratorExpressionsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/GlobalStatementTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ImportingTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/InplaceOperationsTest.py": {},
+  "nuitka_basics/InspectionTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/InspectionTest_35.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/InspectionTest_36.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/LambdasTest.py": {
+   "lambdaContainer": "js",
+   "lambdaDirectCall": "js",
+   "lambdaGenerator": "js"
+  },
+  "nuitka_basics/LateClosureAssignmentTest.py": {
+   "ClosureLocalizerFunction": "js",
+   "changingClosure": "js",
+   "closureTest1": "js",
+   "closureTest2": "js",
+   "closureTest3": "js",
+   "function": "wasm",
+   "scopeTest4": "js"
+  },
+  "nuitka_basics/ListContractionsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/LoopingTest.py": {
+   "cond": "js",
+   "loopingFunction": "js"
+  },
+  "nuitka_basics/MainProgramsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ModuleAttributesTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/OperatorsTest.py": {},
+  "nuitka_basics/OrderChecksTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/OrderChecksTest27.py": {
+   "raiseOrderCheck": "js",
+   "setOrderCheck": "js"
+  },
+  "nuitka_basics/ParameterErrorsTest.py": {
+   "functionNoParameters": "wasm",
+   "functionOneParameter": "js",
+   "functionPosBothStarArgs": "js",
+   "functionTwoParameters": "js",
+   "functionWithDefaults": "js",
+   "functionwithTwoArgsOneDefaulted": "js"
+  },
+  "nuitka_basics/ParameterErrorsTest32.py": {
+   "kwfunc": "js",
+   "kwfunc2": "js",
+   "kwfuncdefaulted": "js"
+  },
+  "nuitka_basics/PrintFutureTest.py": {},
+  "nuitka_basics/RecursionTest.py": {
+   "recurse": "js"
+  },
+  "nuitka_basics/SlotsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/ThreadedGeneratorsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/TrickAssignmentsTest32.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/TrickAssignmentsTest35.py": {
+   "someFunctionThatReturnsDeletedValueViaInplaceMaxtrixMult": "js",
+   "someFunctionThatReturnsDeletedValueViaMaxtrixMult": "js"
+  },
+  "nuitka_basics/TryContinueFinallyTest.py": {
+   "tryForBreakFinallyTest": "js",
+   "tryForContinueFinallyTest": "js",
+   "tryWhileBreakFinallyTest": "js",
+   "tryWhileContinueFinallyTest": "js"
+  },
+  "nuitka_basics/TryExceptContinueTest.py": {
+   "tryForExceptBreakTest": "js",
+   "tryForExceptContinueTest": "js",
+   "tryWhileExceptBreakTest": "js",
+   "tryWhileExceptContinueTest": "js"
+  },
+  "nuitka_basics/TryExceptFinallyTest.py": {
+   "one": "js",
+   "tryScope1": "js",
+   "tryScope2": "js",
+   "tryScope3": "js",
+   "tryScope4": "js",
+   "tryScope5": "js"
+  },
+  "nuitka_basics/TryExceptFramesTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/TryReturnFinallyTest.py": {
+   "eight": "js",
+   "nine": "js",
+   "raisy1": "js",
+   "raisy2": "js",
+   "raisy3": "js",
+   "returnInFinally": "js",
+   "returnInTried": "js"
+  },
+  "nuitka_basics/TryYieldFinallyTest.py": {
+   "tryBreakFinallyTest": "js",
+   "tryContinueFinallyTest": "js",
+   "tryFinallyAfterYield": "js",
+   "tryReturnExceptYield": "js",
+   "tryReturnFinallyYield": "js",
+   "tryStopIterationExceptYield": "js"
+  },
+  "nuitka_basics/UnicodeTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/UnpackingTest35.py": {
+   "dictUnpacking": "js",
+   "dictUnpackingError": "js",
+   "listUnpacking": "js",
+   "listUnpackingError": "js",
+   "setUnpacking": "js",
+   "setUnpackingError": "js",
+   "tupleUnpacking": "js",
+   "tupleUnpackingError": "js"
+  },
+  "nuitka_basics/VarargsTest.py": {
+   "dict_args_function": "js",
+   "list_args_function": "js",
+   "list_dict_args_function": "js",
+   "plain_dict_args_function": "js",
+   "plain_list_args_function": "js",
+   "plain_list_dict_args_function": "js"
+  },
+  "nuitka_basics/WithStatementsTest.py": {
+   "compile": "refused"
+  },
+  "nuitka_basics/YieldFromTest33.py": {
+   "compile": "refused"
+  },
+  "p2w_golden/assert_statements.py": {
+   "is_positive": "js",
+   "validate": "js"
+  },
+  "p2w_golden/assign.py": {},
+  "p2w_golden/async.py": {
+   "f": "js"
+  },
+  "p2w_golden/boolean_logic.py": {
+   "is_valid": "js",
+   "returns_false": "js",
+   "returns_true": "js"
+  },
+  "p2w_golden/boolean_none.py": {
+   "bool_str": "js",
+   "greet": "js"
+  },
+  "p2w_golden/builtin_functions.py": {
+   "my_func": "wasm"
+  },
+  "p2w_golden/builtins_extended.py": {
+   "double": "js",
+   "is_even": "js",
+   "process": "js"
+  },
+  "p2w_golden/builtins_introspection.py": {
+   "compile": "refused"
+  },
+  "p2w_golden/builtins_iteration_simple.py": {},
+  "p2w_golden/builtins_iteration_tools.py": {},
+  "p2w_golden/builtins_map_filter_edge.py": {
+   "is_even": "js",
+   "is_positive": "js",
+   "square": "js",
+   "try_int": "js"
+  },
+  "p2w_golden/builtins_map_filter_simple.py": {
+   "is_even": "js",
+   "is_positive": "js",
+   "square": "js"
+  },
+  "p2w_golden/builtins_numeric_extra.py": {},
+  "p2w_golden/builtins_numeric_simple.py": {},
+  "p2w_golden/builtins_string_conversions.py": {},
+  "p2w_golden/bytes_encoding.py": {},
+  "p2w_golden/bytes_literals.py": {},
+  "p2w_golden/bytes_methods.py": {},
+  "p2w_golden/chained_assignment.py": {},
+  "p2w_golden/chained_calls.py": {
+   "make_adder": "js",
+   "make_multiplier": "js"
+  },
+  "p2w_golden/class.py": {},
+  "p2w_golden/class_advanced.py": {},
+  "p2w_golden/class_hierarchy.py": {},
+  "p2w_golden/class_inherit_super.py": {},
+  "p2w_golden/class_property.py": {},
+  "p2w_golden/class_property_basic.py": {},
+  "p2w_golden/class_special_methods.py": {},
+  "p2w_golden/class_staticclassmethod.py": {},
+  "p2w_golden/class_super.py": {
+   "compile": "refused"
+  },
+  "p2w_golden/closures_nested.py": {
+   "add1": "js",
+   "compose": "js",
+   "make_adder": "js",
+   "make_filter": "js",
+   "make_greeter": "js",
+   "make_linear": "js",
+   "make_multiplier": "js",
+   "mul2": "js",
+   "outer": "js"
+  },
+  "p2w_golden/comparison_types.py": {
+   "bool_str": "js"
+  },
+  "p2w_golden/comprehensions.py": {
+   "double": "js"
+  },
+  "p2w_golden/comprehensions_advanced.py": {
+   "double": "js",
+   "increment": "js",
+   "square": "js"
+  },
+  "p2w_golden/constant_folding.py": {},
+  "p2w_golden/constructors_advanced.py": {},
+  "p2w_golden/context_manager.py": {},
+  "p2w_golden/context_managers.py": {},
+  "p2w_golden/control_flow.py": {},
+  "p2w_golden/control_flow_advanced.py": {
+   "classify": "js",
+   "find_first_even": "js",
+   "find_pair": "js",
+   "sum_until_limit": "js"
+  },
+  "p2w_golden/decorators.py": {
+   "add": "js",
+   "add_exclaim": "js",
+   "add_greeting": "js",
+   "double_result": "js",
+   "get_name": "js",
+   "get_value": "js",
+   "make_counter": "js",
+   "passthrough": "js",
+   "say_hello": "js",
+   "simple_decorator": "js",
+   "sum_all": "js"
+  },
+  "p2w_golden/decorators_basic.py": {
+   "add": "js",
+   "add_exclaim": "js",
+   "add_greeting": "js",
+   "counter_decorator": "js",
+   "do_nothing": "js",
+   "get_name": "js",
+   "log_call": "js",
+   "say_hello": "js",
+   "simple_decorator": "js"
+  },
+  "p2w_golden/del_statements.py": {
+   "test_del_var": "js"
+  },
+  "p2w_golden/dict_construct.py": {},
+  "p2w_golden/dict_methods.py": {},
+  "p2w_golden/dict_set_edge_cases.py": {},
+  "p2w_golden/dict_unpacking.py": {
+   "greet": "js"
+  },
+  "p2w_golden/ellipsis.py": {
+   "check_ellipsis": "js",
+   "func_with_sentinel": "js",
+   "not_implemented_yet": "js"
+  },
+  "p2w_golden/exception_chaining.py": {
+   "clean_raise": "js",
+   "custom_chain": "js",
+   "inner": "wasm",
+   "level1": "wasm",
+   "level2": "js",
+   "level3": "js",
+   "load_config": "js",
+   "outer": "js",
+   "process_value": "js"
+  },
+  "p2w_golden/exception_chaining_simple.py": {
+   "clean_raise": "js",
+   "inner": "wasm",
+   "level1": "wasm",
+   "level2": "js",
+   "level3": "js",
+   "load_config": "js",
+   "outer": "js",
+   "process_value": "js"
+  },
+  "p2w_golden/exception_patterns.py": {
+   "inner": "wasm",
+   "level1": "js",
+   "level2": "js",
+   "level3": "wasm",
+   "maybe_fail": "js",
+   "multi_except": "js",
+   "outer": "js",
+   "return_from_except": "js",
+   "return_from_try": "js"
+  },
+  "p2w_golden/exceptions.py": {
+   "check_positive": "js",
+   "might_fail": "js",
+   "risky": "js"
+  },
+  "p2w_golden/fstring_formatting.py": {},
+  "p2w_golden/fstrings.py": {
+   "double": "js"
+  },
+  "p2w_golden/function_args.py": {
+   "add": "js",
+   "add_one": "js",
+   "append_to": "js",
+   "apply_twice": "js",
+   "create_point": "js",
+   "factorial": "js",
+   "fib": "js",
+   "greet": "js",
+   "is_even": "js",
+   "is_odd": "js",
+   "make_linear": "js",
+   "make_multiplier": "js",
+   "many_args": "js",
+   "outer": "js",
+   "person": "js",
+   "power": "js"
+  },
+  "p2w_golden/functions.py": {
+   "f": "js",
+   "g": "js",
+   "h": "js"
+  },
+  "p2w_golden/generator_expr.py": {},
+  "p2w_golden/generator_protocol.py": {
+   "accumulator": "js",
+   "cleanup_gen": "js",
+   "continues_after_throw": "js",
+   "echo": "js",
+   "resilient": "js",
+   "simple_gen": "js"
+  },
+  "p2w_golden/generators.py": {
+   "chain": "js",
+   "count": "js",
+   "evens": "js",
+   "gen1": "js",
+   "gen2": "js",
+   "multi": "js"
+  },
+  "p2w_golden/global_nonlocal.py": {
+   "closure_readonly": "js",
+   "increment": "js",
+   "level1": "js",
+   "make_counter": "js",
+   "modify_both": "js",
+   "multi_nonlocal": "js",
+   "outer": "js",
+   "shadow_test": "js",
+   "test_shadowing": "js"
+  },
+  "p2w_golden/hash_collections.py": {},
+  "p2w_golden/int_base.py": {},
+  "p2w_golden/isinstance_classes.py": {},
+  "p2w_golden/isinstance_comprehensive.py": {},
+  "p2w_golden/iteration_patterns.py": {
+   "sum_range": "js"
+  },
+  "p2w_golden/js_object_methods.py": {},
+  "p2w_golden/kwargs_call.py": {
+   "add": "js",
+   "greet": "js",
+   "info": "js"
+  },
+  "p2w_golden/lambda.py": {},
+  "p2w_golden/large_integers.py": {},
+  "p2w_golden/list_array_backed.py": {},
+  "p2w_golden/list_edge_cases.py": {},
+  "p2w_golden/list_methods.py": {},
+  "p2w_golden/listcomp_basic.py": {},
+  "p2w_golden/lists.py": {},
+  "p2w_golden/match_statements.py": {
+   "analyze_point": "js",
+   "classify": "js",
+   "describe_number": "js",
+   "handle_command": "js",
+   "handle_list": "js",
+   "is_weekend": "js",
+   "parse_color": "js",
+   "process": "js"
+  },
+  "p2w_golden/matmult.py": {},
+  "p2w_golden/minmax_mixed.py": {},
+  "p2w_golden/native_types_test.py": {
+   "test_f64_arithmetic": "js",
+   "test_f64_loop": "js",
+   "test_i32_arithmetic": "js",
+   "test_i32_loop": "js"
+  },
+  "p2w_golden/negative_indexing.py": {
+   "get_last": "js",
+   "safe_get": "js"
+  },
+  "p2w_golden/numeric_edge_cases.py": {},
+  "p2w_golden/operators.py": {
+   "bool_str": "js"
+  },
+  "p2w_golden/print.py": {},
+  "p2w_golden/print_advanced.py": {},
+  "p2w_golden/repr_types.py": {
+   "returns_none": "wasm"
+  },
+  "p2w_golden/reserved_words.py": {
+   "outer": "js",
+   "process": "js"
+  },
+  "p2w_golden/scope.py": {
+   "accumulate": "js",
+   "increment": "js",
+   "level1": "js",
+   "local_value": "js",
+   "make_counter": "js",
+   "modify_both": "js",
+   "outer": "js",
+   "outer2": "js",
+   "print_message": "js",
+   "shadow": "js"
+  },
+  "p2w_golden/set_literals.py": {},
+  "p2w_golden/slices.py": {},
+  "p2w_golden/sort_advanced.py": {},
+  "p2w_golden/sorted_comprehensive.py": {},
+  "p2w_golden/sorted_numbers.py": {},
+  "p2w_golden/special_methods.py": {},
+  "p2w_golden/starred.py": {},
+  "p2w_golden/string_methods.py": {},
+  "p2w_golden/string_operations.py": {},
+  "p2w_golden/strings.py": {},
+  "p2w_golden/super_explicit.py": {},
+  "p2w_golden/tuples.py": {
+   "get_coords": "js"
+  },
+  "p2w_golden/type_annotations.py": {
+   "add_ints": "wasm",
+   "calculate": "wasm",
+   "circle_area": "wasm",
+   "compare_ints": "wasm",
+   "concat_strings": "js",
+   "get_length": "js",
+   "greet": "js",
+   "greet_optional": "js",
+   "is_valid": "wasm",
+   "parse_int": "js",
+   "process_text": "js",
+   "repeat_str": "js",
+   "stringify": "js"
+  },
+  "p2w_golden/type_builtin.py": {},
+  "p2w_golden/type_constructors.py": {},
+  "p2w_golden/type_conversions.py": {},
+  "p2w_golden/unpacking_advanced.py": {
+   "add": "js",
+   "get_stats": "js",
+   "greet": "js"
+  },
+  "p2w_golden/walrus.py": {},
+  "p2w_golden/walrus_patterns.py": {
+   "compute": "js",
+   "expensive": "js"
+  },
+  "rustpython/3.1.2.13.py": {},
+  "rustpython/3.1.2.16.py": {},
+  "rustpython/3.1.2.18.py": {},
+  "rustpython/3.1.2.19.py": {},
+  "rustpython/3.1.3.2.py": {},
+  "rustpython/3.1.3.4.py": {},
+  "rustpython/3.1.3.5.py": {},
+  "rustpython/builtin___main__.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_abs.py": {},
+  "rustpython/builtin_all.py": {},
+  "rustpython/builtin_any.py": {},
+  "rustpython/builtin_ascii.py": {},
+  "rustpython/builtin_bin.py": {},
+  "rustpython/builtin_bool.py": {
+   "check": "js"
+  },
+  "rustpython/builtin_bytearray.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_bytes.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_callable.py": {
+   "f": "wasm"
+  },
+  "rustpython/builtin_chr.py": {},
+  "rustpython/builtin_compile.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_complex.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_dict.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_dict_union.py": {
+   "test_dunion_ior0": "js",
+   "test_dunion_or0": "js",
+   "test_dunion_or1": "js",
+   "test_dunion_other_types": "js",
+   "test_dunion_ror0": "js"
+  },
+  "rustpython/builtin_dir.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_divmod.py": {
+   "signbit": "js"
+  },
+  "rustpython/builtin_ellipsis.py": {},
+  "rustpython/builtin_enumerate.py": {},
+  "rustpython/builtin_eval.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_exceptions.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_exec.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_exit.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_filter.py": {
+   "predicate": "js"
+  },
+  "rustpython/builtin_float.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_format.py": {
+   "test_format_parse_error_messages": "js",
+   "test_zero_padding": "js"
+  },
+  "rustpython/builtin_hash.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_hex.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_int.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_isinstance.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_issubclass.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_iter.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_len.py": {},
+  "rustpython/builtin_list.py": {
+   "bad_del_1": "js",
+   "bad_del_2": "js",
+   "bad_iter_assign": "js",
+   "f": "js",
+   "iadd_int": "js",
+   "iadd_slice": "js",
+   "must_assign_iter_to_slice": "js",
+   "no_zero_step_set": "js",
+   "set_index_out_of_bounds_high": "js",
+   "set_index_out_of_bounds_low": "js",
+   "stepped_slice_assign_too_big": "js",
+   "stepped_slice_assign_too_small": "js",
+   "test_pop": "js"
+  },
+  "rustpython/builtin_locals.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_map.py": {
+   "mapping": "js"
+  },
+  "rustpython/builtin_mappingproxy.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_max.py": {},
+  "rustpython/builtin_memoryview.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_min.py": {},
+  "rustpython/builtin_none.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_object.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_optional_attr.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_ord.py": {},
+  "rustpython/builtin_posixshmem.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_pow.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_print.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_property.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_range.py": {},
+  "rustpython/builtin_reversed.py": {},
+  "rustpython/builtin_round.py": {},
+  "rustpython/builtin_set.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_signature.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_str.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_str_encode.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_str_subclass.py": {},
+  "rustpython/builtin_str_unicode.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_str_unicode_slice.py": {
+   "expect_index_error": "js",
+   "stepped": "js",
+   "test_slice_bounds": "js"
+  },
+  "rustpython/builtin_super.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_thread.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_tuple.py": {},
+  "rustpython/builtin_type.py": {
+   "compile": "refused"
+  },
+  "rustpython/builtin_type_bases.py": {},
+  "rustpython/builtin_type_mro.py": {},
+  "rustpython/builtin_zip.py": {},
+  "rustpython/builtins_module.py": {
+   "compile": "refused"
+  },
+  "rustpython/cli_int_max_str_digits.py": {
+   "compile": "refused"
+  },
+  "rustpython/code_co_consts.py": {
+   "compile": "refused"
+  },
+  "rustpython/example_fizzbuzz.py": {
+   "fizzbuzz": "js"
+  },
+  "rustpython/example_interactive.py": {
+   "compile": "refused"
+  },
+  "rustpython/forbidden_instantiation.py": {
+   "compile": "refused"
+  },
+  "rustpython/frozen.py": {
+   "compile": "refused"
+  },
+  "rustpython/import_file.py": {
+   "compile": "refused"
+  },
+  "rustpython/import_name.py": {
+   "import_func": "js"
+  },
+  "rustpython/import_star.py": {},
+  "rustpython/import_target.py": {
+   "func": "js",
+   "other_func": "js"
+  },
+  "rustpython/index_overflow.py": {
+   "expect_cannot_fit_index_error": "js"
+  },
+  "rustpython/jit.py": {
+   "bar": "js",
+   "baz": "js",
+   "foo": "js",
+   "tests": "js"
+  },
+  "rustpython/operator_arithmetic.py": {},
+  "rustpython/operator_cast.py": {},
+  "rustpython/operator_comparison.py": {
+   "compile": "refused"
+  },
+  "rustpython/operator_div.py": {},
+  "rustpython/operator_inplace.py": {},
+  "rustpython/operator_membership.py": {},
+  "rustpython/protocol_callable.py": {},
+  "rustpython/protocol_index_bad.py": {
+   "compile": "refused"
+  },
+  "rustpython/protocol_iterable.py": {
+   "test_container": "js"
+  },
+  "rustpython/protocol_iternext.py": {},
+  "rustpython/recursion.py": {},
+  "rustpython/sandbox_smoke.py": {
+   "compile": "refused"
+  },
+  "rustpython/scope_lambda.py": {},
+  "rustpython/stdlib_abc.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_abc_number.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_array.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ast.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_asyncio.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_atexit.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_binascii.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_bisect.py": {
+   "counting_key": "js",
+   "sizes_and_tags": "js"
+  },
+  "rustpython/stdlib_codecs_wide.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_collections.py": {},
+  "rustpython/stdlib_collections_deque.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_contextvars.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_csv.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ctypes.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ctypes_byvalue.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ctypes_calls.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ctypes_from_buffer.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_datetime.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_dis.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_functools.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_gc.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_hashlib.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_imp.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_io_bytesio.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_io_stringio.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_itertools.py": {
+   "assert_matches_seq": "js"
+  },
+  "rustpython/stdlib_json.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_logging.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_lzma.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_marshal.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_math.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_mmap.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_multiprocessing_condition.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_multiprocessing_fork_sharer.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_multiprocessing_sharedctypes.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_operator.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_pwd.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_queue_signal.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_random.py": {},
+  "rustpython/stdlib_re.py": {
+   "test_findall_group_that_did_not_participate": "js"
+  },
+  "rustpython/stdlib_select.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_signal.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_socket_fork_accept.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_sqlite.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_ssl_short_recv.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_string.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_struct.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_subinterpreters.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_sys.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_sys_getframe.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_termios.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_thread_native_id.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_contextvars.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_current_frames.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_gc_fork.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_gc_frame_race.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_generator.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_itertools_cycle.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_itertools_tee.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_set_repr.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_threading_type_cache.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_time.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_traceback.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_types.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_typing.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_unicode_shared.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_warnings.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_weakref.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_xml.py": {
+   "compile": "refused"
+  },
+  "rustpython/stdlib_zlib.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_annotations.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_annotations_locals.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_assignment.py": {
+   "a": "js",
+   "g": "js"
+  },
+  "rustpython/syntax_async.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_async_comprehension.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_attr.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_call_nested.py": {
+   "sum": "js",
+   "total": "js"
+  },
+  "rustpython/syntax_class.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_comma.py": {},
+  "rustpython/syntax_comment.py": {
+   "foo": "js"
+  },
+  "rustpython/syntax_comprehension.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_decimal.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_decorator.py": {
+   "add": "js",
+   "add3": "js",
+   "f": "js",
+   "func": "js",
+   "logged": "js"
+  },
+  "rustpython/syntax_del.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_doc.py": {
+   "f1": "js",
+   "f2": "js"
+  },
+  "rustpython/syntax_for.py": {},
+  "rustpython/syntax_forbidden_name.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_fstring.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_function.py": {
+   "kwargs_are_variable": "js",
+   "no_args": "wasm",
+   "one_arg": "js",
+   "one_default_arg": "js",
+   "one_normal_one_default_arg": "js",
+   "two_pos": "js"
+  },
+  "rustpython/syntax_function2.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_function_args.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_funky.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_generator.py": {
+   "a": "js",
+   "binary": "js",
+   "catch_exception": "js",
+   "g2": "js",
+   "g3": "js",
+   "g4": "js",
+   "g5": "js",
+   "make_numbers": "js",
+   "p": "js",
+   "wrapper": "js",
+   "writer": "js"
+  },
+  "rustpython/syntax_global_nonlocal.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_if.py": {},
+  "rustpython/syntax_if_expression.py": {
+   "func1": "js",
+   "func2": "js",
+   "ret": "js"
+  },
+  "rustpython/syntax_indent.py": {
+   "weird_indentation": "js"
+  },
+  "rustpython/syntax_invalid.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_literal.py": {},
+  "rustpython/syntax_match.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_metaclass.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_nested_control_flow.py": {
+   "foo": "js",
+   "primes": "js"
+  },
+  "rustpython/syntax_short_circuit_bool.py": {},
+  "rustpython/syntax_short_circuit_evaluations.py": {},
+  "rustpython/syntax_slice.py": {},
+  "rustpython/syntax_statement.py": {},
+  "rustpython/syntax_try.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_type_hint.py": {
+   "compile": "refused"
+  },
+  "rustpython/syntax_while.py": {},
+  "rustpython/syntax_with.py": {
+   "foo": "js"
+  },
+  "rustpython/vm_argument_errors.py": {
+   "compile": "refused"
+  },
+  "rustpython/vm_frame_locals.py": {
+   "compile": "refused"
+  },
+  "rustpython/vm_specialization.py": {
+   "compile": "refused"
+  }
+ },
+ "pyths_version": "pyths 0.2.10",
+ "recorded_at": "65149cbe",
+ "schema": "a4-routing-table/1"
+}

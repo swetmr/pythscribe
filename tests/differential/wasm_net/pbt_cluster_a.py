@@ -42,7 +42,23 @@ sys.path.insert(0, str(HERE))
 import cpython_arm  # noqa: E402  (the oracle's normalization)
 import wasm_net  # noqa: E402
 
-MAX = int(os.environ.get("HYPOTHESIS_MAX", "40"))
+MAX_FLOOR = 1
+
+
+def example_budget(raw: str | None) -> int:
+    """HYPOTHESIS_MAX (default 40), refused below MAX_FLOOR or when it is not an integer: a budget that can reach 0
+    examples would let both phases run nothing. main() also counts the examples each phase EXECUTED."""
+    try:
+        n = int("40" if raw is None else raw)
+    except ValueError:
+        raise SystemExit(f"[pbt_cluster_a] EXAMPLE BUDGET RED: HYPOTHESIS_MAX={raw!r} is not an integer")
+    if n < MAX_FLOOR:
+        raise SystemExit(f"[pbt_cluster_a] EXAMPLE BUDGET RED: HYPOTHESIS_MAX={n} is below the floor {MAX_FLOOR}")
+    return n
+
+
+MAX = example_budget(os.environ.get("HYPOTHESIS_MAX"))
+EXECUTED = {"fixed": 0, "generated": 0}   # examples each phase actually ran (main() requires >= MAX)
 SCRATCH = Path(tempfile.mkdtemp(prefix="pbt_cluster_a_"))
 
 FIXED_SRC = '''
@@ -186,8 +202,9 @@ def compile_direct(src: str, name: str) -> Path:
     log = wasm_net.ANSI.sub("", (r.stdout or "") + (r.stderr or ""))
     assert r.returncode == 0, log
     wasm = out.with_suffix(".wasm")
-    assert wasm.exists(), log
-    return wasm
+    # #493a M1: every function may be refused at compile time (A2/D2) -> no .wasm at all; each call
+    # then counts as refused (it runs on CPython / the twin), never compared against a lowering.
+    return wasm if wasm.exists() else None
 
 
 def run_direct(wasm: Path, spec: dict) -> dict:
@@ -215,7 +232,16 @@ def load_module(src: str, name: str):
     return ns
 
 
-def check_batch(mod_ns, wasm: Path, calls_by_fn: dict[str, list[list]], specs: dict) -> None:
+# #493a M1: calls compared against the WASM lowering vs calls whose function the compiler REFUSED
+# (A2/D2: CPython-or-refuse; a refused function runs on CPython / the twin, which is exact). The run
+# must compare SOME calls (anti-vacuity, asserted in main()).
+STATS = {"compared": 0, "refused": 0}
+
+
+def check_batch(mod_ns, wasm: Path | None, calls_by_fn: dict[str, list[list]], specs: dict) -> None:
+    if wasm is None:
+        STATS["refused"] += sum(len(c) for c in calls_by_fn.values())
+        return
     spec = {"functions": {n: {"params": specs[n][0], "ret": specs[n][1], "calls": calls}
                           for n, calls in calls_by_fn.items()}}
     direct = run_direct(wasm, spec)
@@ -226,8 +252,29 @@ def check_batch(mod_ns, wasm: Path, calls_by_fn: dict[str, list[list]], specs: d
             o = direct[n][i]
             if o["kind"] == "ovf":
                 continue  # the documented twin re-run; not a lowering property
+            if o["kind"] == "not-exported":
+                STATS["refused"] += 1  # refused at compile time (A2/D2): runs on CPython / the twin
+                continue
+            STATS["compared"] += 1
             ok, note = wasm_net.same(p, o)
+            # #493a M1: NO tolerance (the M0 `TRACKED_W2` bool-under-int record is deleted): D2 makes
+            # the collapse unreachable, so a bool VALUE under `-> int` is a plain failure.
             assert ok, f"{n}{args}: CPython {p} vs WASM-direct {o} ({note})"
+
+
+def assert_phase_compared(phase: str, compared: int) -> None:
+    """The per-phase anti-vacuity check (paired control: `_nc_phase_vacuity` below goes RED on 0)."""
+    assert compared > 0, f"phase {phase!r}: no call reached the WASM lowering (vacuous): {STATS}"
+
+
+def _nc_phase_vacuity() -> None:
+    """Paired negative control: a phase with 0 compared calls must FAIL the per-phase check even when
+    the run total is positive."""
+    try:
+        assert_phase_compared("control", 0)
+    except AssertionError:
+        return
+    raise AssertionError("NC: a vacuous phase (0 compared) passed the per-phase anti-vacuity check")
 
 
 _FIXED_WASM = None
@@ -248,6 +295,7 @@ batch_strategy = st.fixed_dictionaries({n: st.lists(s[2], min_size=8, max_size=2
 @settings(max_examples=MAX, deadline=None, suppress_health_check=list(HealthCheck))
 @given(batch_strategy)
 def test_fixed_shapes(batch):
+    EXECUTED["fixed"] += 1
     wasm, ns = fixed()
     calls = {n: [[wasm_net.enc(a) for a in args] for args in tuples] for n, tuples in batch.items()}
     check_batch(ns, wasm, calls, SPECS)
@@ -294,14 +342,18 @@ gen_batch = st.tuples(
 @settings(max_examples=MAX, deadline=None, suppress_health_check=list(HealthCheck))
 @given(gen_batch)
 def test_generated_expressions(batch):
+    EXECUTED["generated"] += 1
     exprs, inputs = batch
     lines = []
     specs = {}
     for k, e in enumerate(exprs):
-        # `and`/`or` over ints and bools yield an int-or-bool VALUE (never a list here);
-        # a bool result is normalized under the declared int ("True" -> "1").
-        lines.append(f"def g{k}(xs: list[int], a: int, b: int, c: int) -> int:\n    return {e}\n")
-        specs[f"g{k}"] = (["list[int]", "int", "int", "int"], "int", None)
+        # `and`/`or` over ints and bools yield an int-or-bool VALUE (never a list here). #493a M1:
+        # each expression is emitted under BOTH `-> int` and `-> bool`; D2 admits exactly the one
+        # whose annotation is the expression's repr (a mixed join is refused under both), and the
+        # type-exact norm compares the admitted one's value AND type with CPython's.
+        for suf, ret in (("i", "int"), ("b", "bool")):
+            lines.append(f"def g{k}{suf}(xs: list[int], a: int, b: int, c: int) -> {ret}:\n    return {e}\n")
+            specs[f"g{k}{suf}"] = (["list[int]", "int", "int", "int"], ret, None)
     src = "\n".join(lines)
     tag = f"gen_{random.randrange(1 << 30):08x}"
     wasm = compile_direct(src, tag)
@@ -311,14 +363,33 @@ def test_generated_expressions(batch):
 
 
 def main() -> int:
+    _nc_phase_vacuity()
     if not Path(wasm_net.PYTHS).exists() or not shutil.which("node"):
         print("[pbt_cluster_a] pyths binary or node missing", file=sys.stderr)
         return 2
     print(f"[pbt_cluster_a] pyths={wasm_net.PYTHS} max_examples={MAX} python={sys.version.split()[0]}")
-    test_fixed_shapes()
-    print(f"[pbt_cluster_a] fixed shapes: {MAX} batches x {len(SPECS)} functions x 8..24 inputs — no divergence")
-    test_generated_expressions()
-    print(f"[pbt_cluster_a] generated expressions: {MAX} batches x 6..14 exprs x 6..12 inputs — no divergence")
+    # anti-vacuity (#493a M1; per PHASE since the M1 review): EACH phase must compare some calls with
+    # the lowering. A run-total `compared > 0` let one phase be wholly refused (vacuous) while the
+    # other carried the count.
+    phase_compared = {}
+    for phase, key, run_phase, blurb in (
+        ("fixed shapes", "fixed", test_fixed_shapes, f"{MAX} batches x {len(SPECS)} functions x 8..24 inputs"),
+        ("generated expressions", "generated", test_generated_expressions, f"{MAX} batches x 6..14 exprs x 6..12 inputs"),
+    ):
+        before = STATS["compared"]
+        run_phase()
+        phase_compared[phase] = STATS["compared"] - before
+        # the example count, not only the call count: a phase that ran fewer examples than its budget was narrowed
+        assert EXECUTED[key] >= MAX, f"phase {phase!r}: EXAMPLE COUNT RED: {EXECUTED[key]} of {MAX} examples executed"
+        assert_phase_compared(phase, phase_compared[phase])
+        print(f"[pbt_cluster_a] {phase}: {blurb} — no divergence ({EXECUTED[key]} examples, "
+              f"{phase_compared[phase]} calls compared)")
+    # paired control: with the M0 tolerance gone, the W2 collapse (a bool VALUE surfaced as the int)
+    # is a mismatch under the type-exact norm, so check_batch's assert would fail on it
+    ok_row = lambda v: {"kind": "ok", "value": v, "lists": {}}  # noqa: E731
+    for p, o in (("bool:False", "0"), ("bool:True", "1")):
+        assert not wasm_net.same(ok_row(p), ok_row(o))[0], (p, o)
+    print(f"[pbt_cluster_a] calls compared with the lowering: {STATS['compared']}; refused at compile time (A2/D2, run on CPython): {STATS['refused']}")
     shutil.rmtree(SCRATCH, ignore_errors=True)
     return 0
 

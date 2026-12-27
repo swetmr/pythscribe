@@ -56,6 +56,12 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .._proc import run_text
+
+# wasm-opt echoes the paths it was given as the bytes it received (the ANSI code page on Windows), so its output is
+# decoded with "replace": a byte that is not UTF-8 never stops the read.
+_WASM_OPT_ERRORS = "replace"
+
 __all__ = [
     "WASM_OPT_ENV", "NO_WASM_OPT_NAME", "OPTIMIZER_NONE", "PRESERVED_SECTIONS", "NO_VALIDATOR_ERROR",
     "NO_VALIDATOR_DOCTOR_LINE", "WASM_OPT_FEATURE_FLAGS", "Optimizer", "OptimizerRecord", "resolve_wasm_opt",
@@ -78,14 +84,21 @@ OPTIMIZER_NONE = "none"
 # WASM feature flags appended to EVERY wasm-opt invocation -- a VERBATIM mirror of
 # `crates/pyths_codegen_wasm/src/optimize.rs::WASM_OPT_FEATURE_FLAGS` (the F10 drift gate parses that
 # constant out of the Rust source and compares). `--enable-mutable-globals`: the compiler exports
-# MUTABLE globals (`__ovf`/`__heap_ptr`/`__err_code`, read+reset by the JS FFI per call); binaryen
+# MUTABLE globals (`__ovf`/`__heap_ptr`/`__err_code`/`__refuse`, read+reset by the JS FFI per call); binaryen
 # builds that do not enable the feature by default (version_105 = Ubuntu jammy's apt build) refuse the
 # module -- `[wasm-validator error in module] unexpected true: Exported global cannot be mutable, on
 # global$0` -- while version_116+/123 enable it by default (the flag is then a byte-identical no-op).
 WASM_OPT_FEATURE_FLAGS = ("--enable-mutable-globals",)
 # Custom sections the pass must carry across the optimizer round-trip byte-for-byte: the compiler's
-# ownership marker (`optimize.rs::GENERATED_SECTION_NAME`) and the M2.1 ABI section.
-PRESERVED_SECTIONS = ("pythscribe.generated", "pyths.abi")
+# ownership marker (`optimize.rs::GENERATED_SECTION_NAME`), the M2.1 ABI section, and the binding inventory the
+# loader reads to run a function as WASM (#634, `bindings.rs::BINDINGS_SECTION_NAME`; read at
+# `_binding_proof.py` `custom_sections(data, b"pyths.bindings")`). Every section a loader reads must be here:
+# `tests/pythscribe/test_preserved_sections_sink.py` records the names the loaders read and requires them listed.
+# #534: `pythscribe.notices` is deliberately NOT here. This list means "the original carries exactly one, the
+# result must too" (0 -> refused); with the one finalize order the splice that writes the notices runs
+# AFTER this optimizer, so the section never exists here (requirements §4.2 named it a belt; a belt
+# with this contract would refuse every optimization).
+PRESERVED_SECTIONS = ("pythscribe.generated", "pyths.abi", "pyths.bindings")
 # The one sentence the three surfaces (manifest error, doctor line, README) must carry (rev-7 SF-D).
 TAB_PATH_SENTENCE = (
     "optimized output is adopted only when a validator is installed: `pip install wasmtime` (it ships "
@@ -247,7 +260,7 @@ def _probe_version(path: Path) -> tuple[str | None, str | None]:
     SPAWNS; the Python side needs the version for the identity, so an unparseable/failed probe is
     'not usable' (the build proceeds unoptimized with the reason recorded)."""
     try:
-        out = subprocess.run([str(path), "--version"], capture_output=True, text=True, check=False, timeout=30)
+        out = run_text([str(path), "--version"], errors=_WASM_OPT_ERRORS, capture_output=True, check=False, timeout=30)
     except (OSError, subprocess.SubprocessError) as e:
         return None, f"{PROGRAM} at {path} failed its --version probe ({type(e).__name__}: {e})"
     text = (out.stdout or "") + (out.stderr or "")
@@ -424,38 +437,72 @@ def _rmtree_retry(d: Path) -> bool:
 
 
 class _Refused(Exception):
-    """The candidate is not adopted; the message is the manifest's `optimizer.error`."""
+    """The candidate is not adopted; the message is the manifest's `optimizer.error`. `reason_id` is
+    the section rule's verdict-table spelling (`refuse:<reason_id>`), None for non-section refusals."""
+
+    def __init__(self, message: str, reason_id: str | None = None):
+        super().__init__(message)
+        self.reason_id = reason_id
+
+
+def _payload(raw: bytes) -> bytes:
+    """The PAYLOAD of one raw custom section (id + size + name + payload): the bytes after the name.
+    The one equality of the section rule (the LEB-encoded header is not compared)."""
+    _, i = _read_leb128_u32(raw, 1)
+    n, j = _read_leb128_u32(raw, i)
+    return raw[j + n :]
+
+
+def _preserve_sections(original: bytes, candidate: bytes) -> bytes:
+    """Spine 2.7a §1.7: THE section rule -- the second copy of `optimize.rs::preserve_sections`, bound
+    to it by ONE committed verdict table over ONE fixture set (`tests/fixtures/abi_optimizer_verdicts.json`).
+    Per PRESERVED_SECTIONS name, in order: the ORIGINAL must carry exactly one (0 -> refused
+    `input-missing`, >=2 -> `input-duplicate`: the compiler emitted it wrong, never fixed here); a
+    candidate with 0 gets the ORIGINAL's raw section re-appended; 1 with an equal PAYLOAD is kept; 1
+    with a different payload -> `altered`; >=2 -> `duplicate`. No constant section is ever appended
+    (the `pyths.abi` payload carries per-module `exports` rows). Returns the FINAL bytes; raises
+    `_Refused` (with `.reason_id`) otherwise. Sections are COUNTED, never collapsed into a dict (a
+    dict keeps one of two same-named sections -- the published-duplicate bug)."""
+    from ..runtime import status as _status  # lazy, as build/__init__.py does (the fault registry)
+
+    collapse = _status._fault() == "duplicate_section_collapsed"  # the M-C negative control (tests only)
+    try:
+        in_sections = custom_sections(original)
+    except _Malformed as e:
+        raise _Refused(f"the compiled module is malformed before optimization ({e}); not optimized", "malformed") from e
+    try:
+        out_sections = custom_sections(candidate)
+    except _Malformed as e:
+        raise _Refused(f"{PROGRAM} output is not a well-formed WebAssembly module ({e})", "malformed") from e
+    if collapse:
+        in_sections, out_sections = list(dict(in_sections).items()), list(dict(out_sections).items())
+    final = bytearray(candidate)
+    for name in PRESERVED_SECTIONS:
+        ins = [raw for (n, raw) in in_sections if n == name]
+        if not ins:
+            raise _Refused(f"the compiled module carries no `{name}` custom section (the compiler emitted it wrong); not optimized", "input-missing")
+        if len(ins) > 1:
+            raise _Refused(f"the compiled module carries {len(ins)} `{name}` custom sections (ambiguous); not optimized", "input-duplicate")
+        outs = [raw for (n, raw) in out_sections if n == name]
+        if not outs:
+            final += ins[0]  # re-append the ORIGINAL's own section INTO the tmp candidate, as optimize.rs does
+        elif len(outs) > 1:
+            raise _Refused(f"{PROGRAM} output carries {len(outs)} `{name}` custom sections (ambiguous); output refused", "duplicate")
+        elif _payload(outs[0]) != _payload(ins[0]):
+            raise _Refused(f"{PROGRAM} altered the `{name}` custom section; output refused", "altered")
+    return bytes(final)
 
 
 def _assemble_candidate(original: bytes, out_path: Path) -> bytes:
-    """(a) exit 0 already checked; (b) size > 0; (c) every preserved custom section present and
-    byte-equal to the input's, re-appended into the candidate if the optimizer stripped it. Returns
-    the FINAL candidate bytes (what the validator sees and what is published)."""
+    """(a) exit 0 already checked; (b) size > 0; (c) the ONE section rule (`_preserve_sections`).
+    Returns the FINAL candidate bytes (what the validator sees and what is published)."""
     try:
         candidate = out_path.read_bytes()
     except OSError as e:
         raise _Refused(f"{PROGRAM} produced no readable output ({e})") from e
     if not candidate:
         raise _Refused(f"{PROGRAM} produced an empty output")
-    try:
-        in_sections = dict(custom_sections(original))
-    except _Malformed as e:
-        raise _Refused(f"the compiled module is malformed before optimization ({e}); not optimized") from e
-    try:
-        out_sections = dict(custom_sections(candidate))
-    except _Malformed as e:
-        raise _Refused(f"{PROGRAM} output is not a well-formed WebAssembly module ({e})") from e
-    final = bytearray(candidate)
-    for name in PRESERVED_SECTIONS:
-        raw = in_sections.get(name)
-        if raw is None:
-            continue
-        got = out_sections.get(name)
-        if got is None:
-            final += raw  # re-append INTO the tmp candidate, exactly as optimize.rs does
-        elif got != raw:
-            raise _Refused(f"{PROGRAM} altered the `{name}` custom section; output refused")
-    return bytes(final)
+    return _preserve_sections(original, candidate)
 
 
 def optimize_artifact_wasm(wasm_path: Path, adir: Path, optimizer: Optimizer) -> OptimizerRecord:
@@ -475,7 +522,7 @@ def optimize_artifact_wasm(wasm_path: Path, adir: Path, optimizer: Optimizer) ->
         out = tmp / "out.wasm"
         cmd = wasm_opt_argv(optimizer.path, wasm_path, out)  # the ONE argv builder (mirrors optimize.rs)
         try:
-            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=OPTIMIZER_TIMEOUT_S)
+            proc = run_text(cmd, errors=_WASM_OPT_ERRORS, capture_output=True, check=False, timeout=OPTIMIZER_TIMEOUT_S)
         except subprocess.TimeoutExpired:
             raise _Refused(f"{PROGRAM} timed out after {OPTIMIZER_TIMEOUT_S:g}s and was killed; output discarded") from None
         except (OSError, subprocess.SubprocessError) as e:

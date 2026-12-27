@@ -31,8 +31,11 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const CASES_PATH = path.join(__dirname, "cases.json");
 const SCRATCH = path.join(REPO_ROOT, "target", "jsinterop");
-const PYTHS_BIN = path.join(REPO_ROOT, "target", "release",
+const PYTHS_BIN = process.env.PYTHS_BIN || path.join(REPO_ROOT, "target", "release",
     process.platform === "win32" ? "pyths.exe" : "pyths");
+// #518 (GT2): the case COUNT is pinned -- an empty or shrunk cases.json used to pass GREEN (`0 pass / 0 total`).
+// Update it ONLY with a deliberate cases.json change (the paired control: tests/pythscribe/test_gt2_waiver_pairings.py).
+const EXPECTED_CASES = 52;
 const RUNTIME_INDEX = path.resolve(REPO_ROOT, "runtime", "src", "index.js");
 const RUNTIME_ASYNCIO = path.resolve(REPO_ROOT, "runtime", "asyncio.js");
 const RUNTIME_STDLIB_DIR = path.resolve(REPO_ROOT, "runtime", "src", "stdlib");
@@ -49,6 +52,9 @@ function rewireImports(jsSource) {
             const url = pathToFileURL(path.join(RUNTIME_STDLIB_DIR, `${mod}.js`)).href;
             return `from "${url}"`;
         })
+        // #534 C6: the link prologue and the never-inline runtime modules (crm/<f>, crm_link, refused)
+        .replace(/(import\s+|from\s+)["']pyths-runtime\/(crm\/[a-z0-9_]+|crm_link|refused)["']/g, (_m, kw, sub) =>
+            `${kw}"${pathToFileURL(path.join(path.dirname(RUNTIME_INDEX), `${sub}.js`)).href}"`)
         .replace(/from\s+["']pyths-runtime["']/g,          `from "${runtimeUrl}"`);
 }
 
@@ -79,6 +85,11 @@ const showMode = args[0] === "--show";
 const filter = new Set(showMode ? args.slice(1) : args);
 
 const cases = JSON.parse(await fs.readFile(CASES_PATH, "utf8"));
+if (!showMode && !filter.size && (!Array.isArray(cases) || cases.length !== EXPECTED_CASES)) {
+    console.log(`[jsinterop] CASE COUNT: cases.json holds ${Array.isArray(cases) ? cases.length : "a non-array"}, `
+        + `run.mjs pins EXPECTED_CASES=${EXPECTED_CASES} -- update the pin ONLY with a deliberate cases.json change`);
+    process.exit(1);
+}
 let pass = 0, fail = 0;
 const failures = [];
 
@@ -107,7 +118,11 @@ for (const c of cases) {
     else { fail++; failures.push({ id: c.id, expected, actual: r.out }); }
 }
 
-console.log(`[jsinterop] ${pass} pass / ${pass + fail} total`);
+if (!showMode && pass + fail === 0) {
+    console.log(`[jsinterop] the run selected no case (filter: ${[...filter].join(" ")}) -- refusing a vacuous pass`);
+    process.exit(1);
+}
+console.log(`[jsinterop] ${pass} pass / ${pass + fail} total` + (filter.size ? " (FILTERED: not the gate verdict)" : ""));
 for (const f of failures) {
     if (f.why) console.log(`  - ${f.id}: ${f.why.split("\n")[0]}`);
     else {

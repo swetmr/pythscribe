@@ -61,9 +61,6 @@ const CORPUS: &[(&str, &str, &str)] = &[
     // abs(complex) are FLOATS in CPython (re-tagged at the read surface).
     ("complex_boxed_float", "print(complex(8.0), complex(8.0, 2.0), 8.0 + 2j, 8.0 * 2j)", "(8+0j) (8+2j) (8+2j) 16j\n"),
     ("complex_attrs_abs", "z = 8.0 + 0j\nprint(z.real, z.imag, abs(3.0 + 4.0j), [abs(3.0 + 4.0j)])", "8.0 0.0 5.0 [5.0]\n"),
-    // Review should-fix: random.Random INSTANCE methods carry the float tag
-    // like the module-level fns (uniform(5,5) is 5.0, not int 5).
-    ("random_instance_float", "import random\nr = random.Random(0)\nprint(r.uniform(5, 5), [r.uniform(2, 2)], r.randint(1, 1))", "5.0 [2.0] 1\n"),
     // Option A blocker regression rows, salvaged TRIMMED to the int-ness
     // claims (a bytes element is a native-Number int under B — no change
     // needed). The dropped sub-parts (bytes negative index, subsequence
@@ -143,7 +140,7 @@ const CORPUS: &[(&str, &str, &str)] = &[
     // #453 (reserved internal codegen names): user variables named exactly like
     // the comprehension/genexp internals (`__result`, `__comp_it`, `__gen_it`)
     // must keep resolving to the USER binding inside the loop-path IIFE —
-    // fresh_temp mints a collision-proof temp instead. CPython goldens.
+    // #jstmp: temps live in the `$` namespace (js_temps::js_temp). CPython goldens.
     ("user_result_var_comp", "__result = 100\nvals = [__result + x for x in [1, 2] for y in [3]]\nprint(vals)\nprint(__result)", "[101, 102]\n100\n"),
     ("user_comp_it_var", "__comp_it = 5\nvals = [x + __comp_it for x in [1, 2] for y in [3]]\nprint(vals)", "[6, 7]\n"),
     ("user_gen_it_var", "__gen_it = 10\ng = (x + __gen_it for x in [1, 2])\nprint(list(g))", "[11, 12]\n"),
@@ -230,7 +227,38 @@ const CORPUS: &[(&str, &str, &str)] = &[
     ("bytes_methods_extracted", "b = b\"banana\"\nm = b.count\nprint(m(b\"an\"), m(97, 2))\nf = b.find\nprint(f(b\"na\"))\ns = bytearray(b\"banana\").startswith\nprint(s(b\"ban\"))\ni = b.index\nprint(i(b\"an\"))\nbc = bytearray(b\"banana\").count\nprint(bc(98))", "2 2\n2\nTrue\n1\n1\n"),
     ("bytes_write_error_kinds", "def t(f):\n    try:\n        f()\n        print(\"NOERR\")\n    except Exception as e:\n        print(type(e).__name__ + \":\", e)\ndef w1():\n    bb = b\"abc\"\n    bb[0] = 65\nt(w1)\ndef w2():\n    bb = b\"abc\"\n    bb[1:2] = b\"X\"\nt(w2)\ndef w3():\n    z = bytearray(b\"abcdef\")\n    z[::2] = b\"XY\"\nt(w3)\ndef w4():\n    z = bytearray(b\"abc\")\n    z[0:2] = \"xy\"\nt(w4)\ndef w5():\n    z = bytearray(b\"abc\")\n    z[0:2] = [300]\nt(w5)\ndef w6():\n    z = bytearray(b\"abc\")\n    z[10] = 1\nt(w6)\ndef w7():\n    z = bytearray(b\"abc\")\n    z[0] = 300\nt(w7)", "TypeError: 'bytes' object does not support item assignment\nTypeError: 'bytes' object does not support item assignment\nValueError: attempt to assign bytes of size 2 to extended slice of size 3\nTypeError: can assign only bytes, buffers, or iterables of ints in range(0, 256)\nValueError: byte must be in range(0, 256)\nIndexError: bytearray index out of range\nValueError: byte must be in range(0, 256)\n"),
     ("bytes_method_error_kinds", "b = b\"banana\"\ndef t(f):\n    try:\n        f()\n        print(\"NOERR\")\n    except Exception as e:\n        print(type(e).__name__ + \":\", e)\nt(lambda: b.count(\"x\"))\nt(lambda: b.count(300))\nt(lambda: b.index(b\"zz\"))\nt(lambda: b.startswith(\"ba\"))\nt(lambda: b.startswith(98))\nt(lambda: b.find(1.5))", "TypeError: argument should be integer or bytes-like object, not 'str'\nValueError: byte must be in range(0, 256)\nValueError: subsection not found\nTypeError: startswith first arg must be bytes or a tuple of bytes, not str\nTypeError: startswith first arg must be bytes or a tuple of bytes, not int\nTypeError: argument should be integer or bytes-like object, not 'float'\n"),
+    // 609a paired flip: back from REFUSED_UNTIL_LIFTED (the seeded MT19937 landed). Original intent
+    // (review should-fix): random.Random INSTANCE methods carry the float tag like the module-level
+    // fns (uniform(5,5) is 5.0); the second line pins CPython's exact seed-0 stream.
+    ("random_instance_float", "import random
+r = random.Random(0)
+print(r.uniform(5, 5), [r.uniform(2, 2)], r.randint(1, 1))
+r = random.Random(0)
+print(r.random(), r.randint(1, 10**30), r.choice('abc'), r.sample(range(10), 3))", "5.0 [2.0] 1
+0.8444218515250481 33321113934853222010955844781 b [8, 7, 6]
+"),
 ];
+
+// Rows whose program is a deliberate v0.2.10 compile-time refusal. Kept (with
+// their CPython golden) rather than deleted: each flips back into CORPUS when
+// its boundary lifts (609a moved `random_instance_float` back: the seeded
+// MT19937 landed). Empty today; the loud-refusal assertion below stays the
+// mechanism for the next lift.
+const REFUSED_UNTIL_LIFTED: &[(&str, &str, &str, &str)] = &[];
+
+#[test]
+fn refused_rows_are_loud_compile_time_refusals() {
+    for (name, src, _cpython, boundary) in REFUSED_UNTIL_LIFTED {
+        let module = pyths_parser::parse(src).expect("parse");
+        let out = pyths_codegen_js::codegen_inline_checked(&module);
+        assert!(
+            out.errors.iter().any(|e| e.contains(boundary)),
+            "{name}: expected the {boundary} compile-time refusal (did the boundary lift? \
+             then move the row back into CORPUS); errors: {:?}",
+            out.errors
+        );
+    }
+}
 
 /// Compile each (name, src, expected) row inline, run under node, and return
 /// the failure descriptions (empty = all rows byte-identical to CPython).
@@ -924,6 +952,12 @@ fn test_specially_lowered_builtins_shadow_matrix() {
                 "\"\"\"mod doc\"\"\"\ndef f():\n    __doc__ = \"local\"\n    return __doc__\nprint(f(), __doc__)",
                 "local mod doc\n",
             ),
+            // #538: the module-name read is `__main__` for the entry module
+            // (node runs the compiled file directly here); a local shadow wins.
+            "__name__" => (
+                "def f():\n    __name__ = \"local\"\n    return __name__\nprint(f(), __name__)",
+                "local __main__\n",
+            ),
             "type" => (
                 // local `type` shadow wins inside f; module-level `type(x) == int`
                 // fast path fires only because `type`/`int` are unshadowed there.
@@ -974,7 +1008,7 @@ fn test_unlisted_fast_path_name_panics() {
 /// #491 CROSS-EMITTER paired control (CELL model): a user `def` shadowing a builtin
 /// is routed to WASM (in `wasm_functions`), while its CALLER is demoted to JS. The
 /// JS module owns a builtin-initialized CELL (`export let abs = pyAbs;`), the def's
-/// source position rebinds it to the hidden glue import (`abs = __wasm$abs;`), and
+/// source position rebinds it to the hidden glue import (`abs = $wasm_abs;`), and
 /// the demoted caller reads the cell (`abs(x)`) — never a baked `pyAbs(x)` call.
 /// On revert (the base emit-order authority) the caller emits `pyAbs(x)` → RED.
 ///
@@ -1017,16 +1051,21 @@ fn test_wasm_routed_shadow_wins_in_demoted_js_caller() {
             "#491 cross-emitter: demoted JS caller lowered `{name}` to a baked runtime \
              builtin CALL `{runtime_builtin}(` instead of reading the cell.\nJS:\n{js}"
         );
+        // (the builtin's first-class value: the runtime function, or its counted wrapper `__lincBV` when the table
+        // entry has run-time arity bounds)
         assert!(
-            js.contains(&format!("export let {name} = {runtime_builtin};")),
+            js.contains(&format!("export let {name} = {runtime_builtin};"))
+                || js.contains(&format!(
+                    "export let {name} = __lincBV(\"{name}\", {runtime_builtin});"
+                )),
             "expected the builtin-initialized cell for `{name}`.\nJS:\n{js}"
         );
         assert!(
-            js.contains(&format!("{name} = __wasm${name};")),
+            js.contains(&format!("{name} = $wasm_{name};")),
             "expected the def's source position to rebind the cell to the glue export.\nJS:\n{js}"
         );
         assert!(
-            js.contains(&format!("{name} as __wasm${name} }}")),
+            js.contains(&format!("{name} as $wasm_{name} }}")),
             "expected the glue import under the hidden alias.\nJS:\n{js}"
         );
         assert!(
@@ -1061,7 +1100,7 @@ fn test_order_aware_forward_ref_uses_builtin_before_def() {
         .find("abs((-5))")
         .expect("the forward-ref call reads the cell");
     let rebind = js
-        .find("abs = __wasm$abs;")
+        .find("abs = $wasm_abs;")
         .expect("the def position rebinds the cell");
     let second = js.find("abs(3)").expect("the post-def call reads the cell");
     assert!(
@@ -1276,7 +1315,7 @@ fn test_class_body_global_write_emits_module_cell_write_not_class_attr() {
     let module = pyths_parser::parse(src).expect("parse");
     let js = pyths_codegen_js::codegen_inline(&module);
     assert!(
-        !js.contains("__pyClassAttr(C, \"abs\""),
+        !js.contains("__pyClassAttr($cls_0, \"abs\""),
         "a class-body `global abs` write must NOT install a class attribute.\nJS:\n{js}"
     );
     assert!(
@@ -1284,7 +1323,7 @@ fn test_class_body_global_write_emits_module_cell_write_not_class_attr() {
         "the class-body `global abs` write must be a bare write to the module cell.\nJS:\n{js}"
     );
     assert!(
-        js.contains("__pyClassAttr(C, \"k\", 1)"),
+        js.contains("__pyClassAttr($cls_0, \"k\", 1)"),
         "the non-global sibling stays a class attribute.\nJS:\n{js}"
     );
 }
@@ -1388,7 +1427,8 @@ fn test_nested_global_capture_emits_renamed_local_and_bare_cell_write() {
         "the enclosing local must be renamed throughout `outer`.\nJS:\n{js}"
     );
     assert!(
-        js.contains("    function inner() {\n        abs = 7;\n    }"),
+        // (A.11 R25: the def's O(1) arity prologue precedes the body)
+        js.contains("    function inner() {\n        if (arguments.length !== 0) __pyArityErr(\"inner\", [], 0, 0, arguments.length, 0, false);\n        abs = 7;\n    }"),
         "the nested `global abs` write must stay a BARE module-cell write.\nJS:\n{js}"
     );
     assert!(
@@ -1396,7 +1436,8 @@ fn test_nested_global_capture_emits_renamed_local_and_bare_cell_write() {
         "the module cell must exist under the user name.\nJS:\n{js}"
     );
     assert!(
-        js.contains("function kw(abs$l1, y") && js.contains("kw.__pyparams__ = [\"abs\", \"y\"];"),
+        js.contains("function kw(abs$l1, y")
+            && js.contains("__pyOwnMade(kw).__pyparams__ = [\"abs\", \"y\"];"),
         "a renamed PARAM keeps its Python name in __pyparams__.\nJS:\n{js}"
     );
     // OVER-FIX guard: no nested `global` → no rename at all.
@@ -1558,22 +1599,29 @@ fn test_global_target_arms_emit_bare_outer_writes() {
     let module = pyths_parser::parse(src).expect("parse");
     let js = pyths_codegen_js::codegen_inline(&module);
     assert!(
-        js.contains("for (abs of [11, 22]) {") && !js.contains("const abs of"),
+        js.contains("for (abs of __pyNewMadeL([11, 22])) {") && !js.contains("const abs of"),
         "the global for-target must be a BARE write of the module cell.\nJS:\n{js}"
     );
     assert!(
-        js.contains("let d;") && js.contains("for ([c, d] of ") && !js.contains("const [c, d]"),
+        // #610: the item is unpacked through __pyUnpack, then the pattern's
+        // names are written bare (`c` the module cell, `d` the wrapper's `let`)
+        js.contains("let d;")
+            && js.contains("); c = $unpack")
+            && js.contains("[0]; d = $unpack")
+            && !js.contains("const c = $unpack")
+            && !js.contains("const d = $unpack"),
         "a MIXED tuple target declares the fresh element and writes the pattern bare.\nJS:\n{js}"
     );
     assert!(
-        js.contains("i = __ri_") && !js.contains("let i = __ri_"),
+        js.contains("i = $ri_") && !js.contains("let i = $ri_"),
         "the range fast path must write the global bare.\nJS:\n{js}"
     );
     assert!(
-        js.contains("e = __exc;")
-            && !js.contains("let e = __exc;")
+        js.contains("e = $exc;")
+            && !js.contains("let e = $exc;")
             && js.contains("} finally {")
-            && js.contains("e = undefined;"),
+            // (A.11 C1: the handler-exit unbind stores the unbound sentinel)
+            && js.contains("e = __UNBOUND;"),
         "`except … as e` under `global e` is a bare write + handler-exit unbind.\nJS:\n{js}"
     );
     assert!(
@@ -1585,7 +1633,7 @@ fn test_global_target_arms_emit_bare_outer_writes() {
         "SF1 must NOT fire for a name with a module binder.\nJS:\n{js}"
     );
     assert!(
-        js.contains("for (const j of [1, 2]) {"),
+        js.contains("for (const j of __pyNewMadeL([1, 2])) {"),
         "OVER-FIX guard: a plain for-target keeps its per-iteration const.\nJS:\n{js}"
     );
     // Annotated `global` name: CPython SyntaxError → a loud codegen diagnostic here.
@@ -1606,9 +1654,11 @@ fn test_global_target_arms_emit_bare_outer_writes() {
 /// diagnostic — `codegen_errors` non-empty (fails `pyths compile`) — never a silent
 /// `let os = {}` capture of the nested `global os` write. The aliased twin compiles
 /// clean (over-fix guard). Mutation M14 (the refusal scan off) → no diagnostic → fails.
+// (A.11 cheap batch: the fixture is an npm-style dotted module -- `os.path` is now a
+// #536 compile-time refusal before the collision check runs.)
 #[test]
 fn test_dotted_import_head_collision_is_refused_loudly() {
-    let src = "def outer():\n    import os.path\n    def inner():\n        global os\n        os = 7\n    inner()\n    return type(os).__name__\nprint(outer())\n";
+    let src = "def outer():\n    import pkg_a.sub\n    def inner():\n        global pkg_a\n        pkg_a = 7\n    inner()\n    return type(pkg_a).__name__\nprint(outer())\n";
     let module = pyths_parser::parse(src).expect("parse");
     let mut gen = pyths_codegen_js::JsCodegen::new();
     gen.emit_module(&module);
@@ -1616,10 +1666,10 @@ fn test_dotted_import_head_collision_is_refused_loudly() {
     assert!(
         errors
             .iter()
-            .any(|e| e.contains("`import os.path` inside `outer`") && e.contains("global os")),
+            .any(|e| e.contains("`import pkg_a.sub` inside `outer`") && e.contains("global pkg_a")),
         "the dotted-import head collision must be refused: {errors:?}"
     );
-    let src = "def outer():\n    import os.path as p\n    def inner():\n        global os\n        os = 7\n    inner()\n    return p\nprint(outer())\n";
+    let src = "def outer():\n    import pkg_a.sub as p\n    def inner():\n        global pkg_a\n        pkg_a = 7\n    inner()\n    return p\nprint(outer())\n";
     let module = pyths_parser::parse(src).expect("parse");
     let mut gen = pyths_codegen_js::JsCodegen::new();
     gen.emit_module(&module);
@@ -1713,33 +1763,35 @@ fn test_match_guard_emits_bind_then_guard_shape() {
     let src = "r = 0\ndef cap(v):\n    global r\n    match v:\n        case [1, r] if r > 5:\n            pass\n        case [1, r]:\n            r = r + 1000\n";
     let module = pyths_parser::parse(src).expect("parse");
     let js = pyths_codegen_js::codegen(&module);
-    let bind = js.find("r = __match0[1];").expect("capture write present");
-    let guard = js.find("if ((r > 5))").expect("guard test present");
+    let bind = js.find("r = $match0[1];").expect("capture write present");
+    // #737: the capture `r` is a second binding of the module `r = 0` (any value), so the guard
+    // compares through `pyGt` (`do_richcompare`), not the bare `>` of a one-kind number
+    let guard = js.find("if (pyGt(r, 5))").expect("guard test present");
     assert!(
         bind < guard,
         "the capture must be bound BEFORE the guard is evaluated:\n{js}"
     );
     assert!(
-        !js.contains("&& ((r > 5))") && !js.contains("&& (r > 5)"),
+        !js.contains("&& pyGt(r, 5)") && !js.contains("&& (pyGt(r, 5))"),
         "the guard must not be folded into the pattern condition:\n{js}"
     );
     assert!(
-        js.contains("__match0_done: {")
-            && js.contains("break __match0_done;")
+        js.contains("$match0_done: {")
+            && js.contains("break $match0_done;")
             && !js.contains("} else if ("),
         "a guarded match is a fall-through labeled block, not an else-if chain:\n{js}"
     );
     assert!(
-        !js.contains("let r = __match0[1];"),
+        !js.contains("let r = $match0[1];"),
         "#491: the `global r` capture must stay a bare module-cell write:\n{js}"
     );
     // OVER-FIX guard: a guard-free match keeps the byte-shape chain.
     let module = pyths_parser::parse("match v:\n    case 1:\n        print(1)\n    case [a, b]:\n        print(a, b)\n    case _:\n        print(0)\n").expect("parse");
     let js = pyths_codegen_js::codegen(&module);
     assert!(
-        js.contains("} else if ((Array.isArray(__match0)")
+        js.contains("} else if ((Array.isArray($match0)")
             && js.contains("} else if (true) {")
-            && !js.contains("__match0_done"),
+            && !js.contains("$match0_done"),
         "a guard-free match keeps the if / else-if chain:\n{js}"
     );
 }
@@ -1749,7 +1801,7 @@ fn test_match_guard_emits_bind_then_guard_shape() {
 ///
 /// #501: an OR-pattern bound its captures from the FIRST alternative's structure
 /// whatever alternative matched — `case [x, 1] | [1, x]` on `[1, 7]` bound
-/// `x = __match[0]` = 1 (CPython 7). Now each alternative re-tests and binds its
+/// `x = $match[0]` = 1 (CPython 7). Now each alternative re-tests and binds its
 /// OWN captures; the shared guard/body run once after (bind→guard→body, #500).
 /// Rows: same-name-different-position (both alternatives), a guard reading the
 /// capture, 3 alternatives, a NESTED OR inside an alternative, star / mapping
@@ -1830,8 +1882,8 @@ fn test_match_or_alternative_and_param_capture_match_cpython() {
 ///
 /// * #501 — an OR that binds pre-declares `let x;` ONCE at the case-block level,
 ///   then every alternative re-tests and bare-writes its OWN slot (`if (<A>) {
-///   x = __match0[0]; } else { x = __match0[1]; }`); the old first-alternative
-///   `let x = __match0[0];` is gone. MUTANT (bind from `alternatives.first()`
+///   x = $match0[0]; } else { x = $match0[1]; }`); the old first-alternative
+///   `let x = $match0[0];` is gone. MUTANT (bind from `alternatives.first()`
 ///   again) → this is RED and `or_same_name_different_position` prints `5 1 -1`.
 /// * #502 — a capture of a PARAM name is a bare write of the param (no `let x`
 ///   anywhere in the function). MUTANT (drop `|| ctx.params.contains(&n)` in
@@ -1848,7 +1900,8 @@ fn test_match_or_and_param_capture_emit_shape() {
     let js = pyths_codegen_js::codegen(&module);
     // The case condition is `if (((<A>) || (<B>)))`; the inner dispatch re-tests
     // `if ((<A>))` — so A's structural test appears exactly twice.
-    let alt_a = "(Array.isArray(__match0) && __match0.length === 2 && __match0[1] === 1)";
+    // (609c r1 B4: the literal sub-pattern compares through `__pyMatchEq`, CPython's `==`)
+    let alt_a = "(Array.isArray($match0) && $match0.length === 2 && __pyMatchEq($match0[1], 1))";
     assert_eq!(
         js.matches(alt_a).count(),
         2,
@@ -1856,7 +1909,7 @@ fn test_match_or_and_param_capture_emit_shape() {
     );
     assert!(
         js.contains(&format!(
-            "        if ({alt_a}) {{\n            x = __match0[0];"
+            "        if ({alt_a}) {{\n            x = $match0[0];"
         )),
         "alternative A's re-test guards A's own bind:\n{js}"
     );
@@ -1864,21 +1917,21 @@ fn test_match_or_and_param_capture_emit_shape() {
         .find("let x;")
         .expect("the OR pre-declares `let x;` once");
     let bind_a = js
-        .find("x = __match0[0];")
+        .find("x = $match0[0];")
         .expect("alternative A binds its slot");
     let bind_b = js
-        .find("x = __match0[1];")
+        .find("x = $match0[1];")
         .expect("alternative B binds its slot");
     assert!(
         decl < bind_a && bind_a < bind_b,
         "declare, then A's bind, then B's bind:\n{js}"
     );
     assert!(
-        js.contains("} else {\n            x = __match0[1];"),
+        js.contains("} else {\n            x = $match0[1];"),
         "the last alternative binds under a plain else:\n{js}"
     );
     assert!(
-        !js.contains("let x = __match0[0];") && js.matches("let x").count() == 1,
+        !js.contains("let x = $match0[0];") && js.matches("let x").count() == 1,
         "no first-alternative `let x = …` bind remains:\n{js}"
     );
     // #502 — function param and method param.
@@ -1888,13 +1941,13 @@ fn test_match_or_and_param_capture_emit_shape() {
     .expect("parse");
     let js = pyths_codegen_js::codegen(&module);
     assert!(
-        js.contains("x = __match0[1];") && !js.contains("let x"),
+        js.contains("x = $match0[1];") && !js.contains("let x"),
         "a param-name capture is a bare write of the param, never a shadowing `let`:\n{js}"
     );
     let module = pyths_parser::parse("class C:\n    def m(self, v, x):\n        match v:\n            case [1, x]:\n                pass\n        return x\n").expect("parse");
     let js = pyths_codegen_js::codegen(&module);
     assert!(
-        js.contains("x = __match0[1];") && !js.contains("let x"),
+        js.contains("x = $match0[1];") && !js.contains("let x"),
         "a METHOD param-name capture is a bare write of the param:\n{js}"
     );
     // OVER-FIX guards.
@@ -1902,7 +1955,7 @@ fn test_match_or_and_param_capture_emit_shape() {
         .expect("parse");
     let js = pyths_codegen_js::codegen(&module);
     assert!(
-        js.contains("__match0 === 200 || __match0 === 201")
+        js.contains("($match0 === 200 || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, 200))) || ($match0 === 201 || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, 201)))") // 609c r1 B4 / r2 / r3: CPython `==`, the fast exits inline
             && !js.contains("let ")
             && js.matches("if (").count() == 1,
         "a non-binding OR is byte-identical (no pre-declare, no inner dispatch):\n{js}"
@@ -1910,7 +1963,7 @@ fn test_match_or_and_param_capture_emit_shape() {
     let module = pyths_parser::parse("def never(v):\n    match v:\n        case [1, z]:\n            return z\n    return \"no\"\n").expect("parse");
     let js = pyths_codegen_js::codegen(&module);
     assert!(
-        js.contains("let z = __match0[1];"),
+        js.contains("let z = $match0[1];"),
         "a never-reused capture keeps its case-block `let`:\n{js}"
     );
 }

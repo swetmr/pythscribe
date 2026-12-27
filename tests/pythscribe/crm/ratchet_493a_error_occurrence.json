@@ -1,0 +1,20 @@
+{
+ "owner": "#493a (specs/23-09-26-lib-493a-scalar-numeric-repr: the D5b / D5p raising cells)",
+ "spec": "#534 r1 S4",
+ "tiers": [
+  "S",
+  "T",
+  "R"
+ ],
+ "rows_driven": 47304,
+ "listed_tiers": [
+  "S",
+  "T"
+ ],
+ "rows": [],
+ "digested": {
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "n": 0,
+  "classes": {}
+ }
+}

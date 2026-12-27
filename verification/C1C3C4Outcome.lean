@@ -1050,6 +1050,80 @@ example : (evalTgt shippedW (.arith .ofdiv (.pfloat 2) (.pint 0))).msg
   rw [(preservationC1C3C4.2.2 (.arith .ofdiv (.pfloat 2) (.pint 0)) (by decide)).2]
   rfl
 
+/-! ## `KeyError.__str__` — the slot the `.keyError` message is read through (jsc1 round 5)
+
+    The shipped runtime computes `str(e)` of a `KeyError` in the class's own `__str__` slot
+    (`runtime.js` `KeyError.__str__`, a port of CPython `Objects/exceptions.c` `KeyError_str`),
+    resolved along the class's MRO — also for a class that reaches `KeyError` only through its
+    MRO (`class M(ValueError, KeyError)`). The model's `.keyError` message
+    (`MessageData.keyError k`, the SPOT above) is that slot's one-argument branch: stated here
+    as a definition with CPython's argument-count branches, tied to the message authority by
+    theorems, with the false world (the slot `BaseException` would give) refuted. Shipping
+    binding: `message_shipped_binding.py` witnesses `key_str_slot_*` observe `str(e)` THROUGH
+    the shipped slot (subscript, direct, subclass, MRO-only, two arguments). -/
+
+/-- One exception argument, as the two texts CPython can show for it. -/
+structure ExcArg where
+  str : String
+  repr : String
+deriving DecidableEq, Repr
+
+/-- A `str` argument `k`: `str(k) = k`, `repr(k) = 'k'` (quote-free keys, the message table's domain). -/
+def strArg (k : String) : ExcArg := ⟨k, "'" ++ k ++ "'"⟩
+
+/-- The items of a tuple repr, `", "`-joined (structural, so it unfolds by `simp`). -/
+def joinComma : List String → String
+  | [] => ""
+  | [x] => x
+  | x :: xs => x ++ ", " ++ joinComma xs
+
+/-- `BaseException_str` (exceptions.c): no argument → `""`; one → `str(arg)`; several → the
+    args tuple's repr. -/
+def baseExcStr : List ExcArg → String
+  | [] => ""
+  | [a] => a.str
+  | as => "(" ++ joinComma (as.map (·.repr)) ++ ")"
+
+/-- `KeyError_str` (exceptions.c): exactly one argument → `repr(arg)`; otherwise
+    `BaseException_str`. -/
+def keyErrorStr : List ExcArg → String
+  | [a] => a.repr
+  | as => baseExcStr as
+
+/-- The `.keyError` message of the outcome model IS the slot on the raised key: every statement
+    above that carries `MessageData.keyError k` describes what the shipped slot computes. -/
+theorem keyError_msg_is_slot (k : String) : keyErrorStr [strArg k] = MessageData.keyError k := rfl
+
+/-- The fall-through branch on two `str` arguments is the message table's `exc_args_pair`. -/
+theorem keyErrorStr_pair (a b : String) :
+    keyErrorStr [strArg a, strArg b] = MessageData.excArgsPair a b := by
+  -- the table's literals, split into the atoms the slot concatenates
+  have h1 : ("('" : String) = "(" ++ "'" := by decide
+  have h2 : ("', '" : String) = "'" ++ (", " ++ "'") := by decide
+  have h3 : ("')" : String) = "'" ++ ")" := by decide
+  simp only [keyErrorStr, baseExcStr, joinComma, strArg, MessageData.excArgsPair, List.map, h1, h2, h3,
+    String.append_assoc]
+
+/-- No argument: the empty text (both slots agree). -/
+theorem keyErrorStr_nil : keyErrorStr [] = "" := rfl
+
+/-- FALSE WORLD: a `KeyError` whose `__str__` is the one inherited from `BaseException` (what a
+    class whose prototype chain misses `KeyError` showed before the slot had an MRO position)
+    does NOT give the `.keyError` message — on EVERY key. -/
+theorem baseExcStr_stub_fails (k : String) : baseExcStr [strArg k] ≠ MessageData.keyError k := by
+  intro h
+  have hl := congrArg String.length h
+  have hq : ("'" : String).length = 1 := by decide
+  simp only [baseExcStr, strArg, MessageData.keyError, String.length_append, hq] at hl
+  omega
+
+-- pins (the shipped witnesses' literals)
+#guard keyErrorStr [strArg "z"] = "'z'"
+#guard keyErrorStr [strArg "a", strArg "b"] = "('a', 'b')"
+#guard keyErrorStr [] = ""
+#guard baseExcStr [strArg "z"] = "z"
+#guard (evalTgt shippedW (.subscr (.vdict [("a", 1)]) (.vstr "z"))).msg = keyErrorStr [strArg "z"]
+
 /-! ## Axiom pins (per-declaration; ⊆ {propext, Classical.choice, Quot.sound},
     no native-decide escape) -/
 
@@ -1104,5 +1178,45 @@ example : (evalTgt shippedW (.arith .ofdiv (.pfloat 2) (.pint 0))).msg
 /-- info: 'C1C3C4Outcome.legacy312_arith_kind_blind' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms legacy312_arith_kind_blind
+
+/-! ### The truthiness test's exceptional outcome: its kind and its message
+
+`PythExpandVerify.pyBoolM` gives the outcome of a truthiness test (`PyTruth`). In this file's vocabulary
+the `.overflow` outcome is an `OverflowError` whose text is the message table's `overflow_index` -- the
+text the shipped runtime's length-result rule raises with and CPython's `PyNumber_AsSsize_t` produces.
+The table's `bool_len_overflow_*` witnesses run it through the shipped binary and the oracle. -/
+
+/-- The error a truthiness outcome carries (`none`: the test answered a boolean). -/
+def truthErr : PyTruth → Option (Exc × String)
+  | .val _ => none
+  | .overflow => some (.overflow, MessageData.overflowIndex)
+
+/-- The shipped `pyBool` raises `OverflowError` with the `overflow_index` text on EXACTLY the objects
+    whose `__len__` result is past `Py_ssize_t`, and on no other modeled value. -/
+theorem pyBool_err_iff (v : PyValue) :
+    truthErr (pyBoolM v) = some (.overflow, MessageData.overflowIndex)
+      ↔ ∃ k, v = .lenObj k ∧ pyLenMax < k := by
+  rw [← pyBool_overflow_iff]
+  cases h : pyBoolM v <;> simp [truthErr]
+
+/-- FALSE WORLD: the total-boolean model raises on NO value ... -/
+theorem pyBool_total_stub_never_raises (v : PyValue) : truthErr (pyBoolTotalStub v) = none := by
+  cases v <;> simp [pyBoolTotalStub, pyBoolM, truthErr]
+
+/-- ... so it does not carry Python's error: at `__len__` = 2^63 Python raises and the stub does not. -/
+theorem pyBool_total_stub_err_fails :
+    ¬ (∀ v : PyValue, truthErr (pyBoolTotalStub v) = truthErr (pyTruthPy v)) := by
+  intro h
+  have := h (.lenObj 9223372036854775808)
+  rw [pyBool_total_stub_never_raises] at this
+  simp [pyTruthPy, pyLenOverflows, truthErr] at this
+
+#guard truthErr (pyBoolM (.lenObj 9223372036854775808)) = some (.overflow, "cannot fit 'int' into an index-sized integer")
+#guard truthErr (pyBoolM (.lenObj 9223372036854775807)) = none
+#guard truthErr (pyBoolTotalStub (.lenObj 9223372036854775808)) = none
+
+/-- info: 'C1C3C4Outcome.pyBool_err_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms pyBool_err_iff
 
 end C1C3C4Outcome

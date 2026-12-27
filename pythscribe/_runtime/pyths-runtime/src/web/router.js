@@ -1,5 +1,6 @@
 // PythScribe web module: router
 // Simple client-side routing for single-page applications
+import { __pyExcHost, __pyFnCall } from "../runtime.js"; // THE Python-call authority
 
 let _routes = [];
 let _notFound = null;
@@ -71,10 +72,8 @@ function _dispatch(path) {
 
 function _compilePattern(path) {
     // Convert route patterns like "/users/:id" or "/posts/<slug>" to regex
-    const escaped = path
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        .replace(/:(\w+)/g, "(?<$1>[^/]+)")
-        .replace(/<(\w+)>/g, "(?<$1>[^/]+)");
+    const escaped = (($r) => __pyFnCall(__pyExcHost($r.replace), $r, /<(\w+)>/g, "(?<$1>[^/]+)"))((($r) => __pyFnCall(__pyExcHost($r.replace), $r, /:(\w+)/g, "(?<$1>[^/]+)"))(__pyFnCall(__pyExcHost(path
+        .replace), path, /[.*+?^${}()|[\]\\]/g, "\\$&")));
     return new RegExp(`^${escaped}$`);
 }
 
@@ -85,7 +84,7 @@ export class Router {
     }
 
     route(path, handler) {
-        this._routes.push({ path, handler, pattern: _compilePattern(path) });
+        __pyFnCall(__pyExcHost(this._routes.push), this._routes, { path, handler, pattern: _compilePattern(path) });
         return this;
     }
 
@@ -96,7 +95,7 @@ export class Router {
 
     match(path) {
         for (const r of this._routes) {
-            const m = r.pattern.exec(path);
+            const m = __pyFnCall(__pyExcHost(r.pattern.exec), r.pattern, path);
             if (m) return { handler: r.handler, params: m.groups || {} };
         }
         return this._notFound ? { handler: this._notFound, params: {} } : null;

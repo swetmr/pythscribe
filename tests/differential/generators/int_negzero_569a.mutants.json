@@ -1,0 +1,179 @@
+{
+ "mutants": [
+  {
+   "id": "intbin-no-canon",
+   "file": "runtime/src/operators.js",
+   "anchor": "return r || __intZero(a, b, r); // common fast path",
+   "replacement": "return r; // common fast path",
+   "reason": "__intBin: drop the int-zero rule (main)"
+  },
+  {
+   "id": "intbin-no-negzero-operand",
+   "file": "runtime/src/operators.js",
+   "anchor": "function __intZero(a, b, r) { return Object.is(a, -0) || Object.is(b, -0) ? r : 0; }",
+   "replacement": "function __intZero(a, b, r) { return 0; }",
+   "reason": "__intBin: canonicalise even a -0 operand (28ca9bd2)"
+  },
+  {
+   "id": "intbin-left-only",
+   "file": "runtime/src/operators.js",
+   "anchor": "function __intZero(a, b, r) { return Object.is(a, -0) || Object.is(b, -0) ? r : 0; }",
+   "replacement": "function __intZero(a, b, r) { return Object.is(a, -0) ? r : 0; }",
+   "reason": "__intBin: keep the IEEE result only for a -0 LEFT operand"
+  },
+  {
+   "id": "intbin-right-only",
+   "file": "runtime/src/operators.js",
+   "anchor": "function __intZero(a, b, r) { return Object.is(a, -0) || Object.is(b, -0) ? r : 0; }",
+   "replacement": "function __intZero(a, b, r) { return Object.is(b, -0) ? r : 0; }",
+   "reason": "__intBin: keep the IEEE result only for a -0 RIGHT operand"
+  },
+  {
+   "id": "pyneg-bare",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (typeof a === \"number\") return a === 0 ? 0 : -a;",
+   "replacement": "if (typeof a === \"number\") return -a;",
+   "reason": "pyNeg: bare JS negation of a Number (main)"
+  },
+  {
+   "id": "pyneg-skip-fast",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (typeof a === \"number\") return a === 0 ? 0 : -a;",
+   "replacement": "",
+   "reason": "pyNeg: drop the Number check (falls to the bool / tail arm)"
+  },
+  {
+   "id": "pyneg-zero-keep",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (typeof a === \"number\") return a === 0 ? 0 : -a;",
+   "replacement": "if (typeof a === \"number\") return a === 0 ? a : -a;",
+   "reason": "pyNeg: return the zero itself (keeps a -0)"
+  },
+  {
+   "id": "pyneg-nan-sub",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (typeof a === \"number\") return a === 0 ? 0 : -a;",
+   "replacement": "if (typeof a === \"number\") return a === 0 ? 0 : 0 - a;",
+   "reason": "pyNeg: 0 - a (a NaN keeps its sign)"
+  },
+  {
+   "id": "pyneg-bool",
+   "file": "runtime/src/operators.js",
+   "anchor": "return a === false ? 0 : -a;",
+   "replacement": "return -a;",
+   "reason": "pyNeg: -False is JS -0 (main)"
+  },
+  {
+   "id": "pyint-nocanon",
+   "file": "runtime/src/operators.js",
+   "anchor": "return Number.isSafeInteger(t) ? t + 0 : BigInt(t);",
+   "replacement": "return Number.isSafeInteger(t) ? t : BigInt(t);",
+   "reason": "pyInt: Math.trunc -0 kept (main)"
+  },
+  {
+   "id": "pyint-floor",
+   "file": "runtime/src/operators.js",
+   "anchor": "return Number.isSafeInteger(t) ? t + 0 : BigInt(t);",
+   "replacement": "return Number.isSafeInteger(t) ? Math.floor(x) + 0 : BigInt(t);",
+   "reason": "pyInt: floor instead of trunc"
+  },
+  {
+   "id": "pyint-times1",
+   "file": "runtime/src/operators.js",
+   "anchor": "return Number.isSafeInteger(t) ? t + 0 : BigInt(t);",
+   "replacement": "return Number.isSafeInteger(t) ? t * 1 : BigInt(t);",
+   "reason": "pyInt: `* 1` keeps -0"
+  },
+  {
+   "id": "pyround-floor",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (diff < 0.5) return floor + 0;",
+   "replacement": "if (diff < 0.5) return floor;",
+   "reason": "pyRound 1-arg: Math.floor -0 kept (main)"
+  },
+  {
+   "id": "pyround-floor-sub",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (diff < 0.5) return floor + 0;",
+   "replacement": "if (diff < 0.5) return floor - 0;",
+   "reason": "pyRound 1-arg: `- 0` keeps -0"
+  },
+  {
+   "id": "pyround-nd",
+   "file": "runtime/src/runtime.js",
+   "anchor": ": result + 0; //",
+   "replacement": ": result; //",
+   "reason": "pyRound int ndigits<0: -0 kept (main)"
+  },
+  {
+   "id": "mathround-num",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "return op(x) + 0;",
+   "replacement": "return op(x);",
+   "reason": "__mathRound number arm: -0 kept (main)"
+  },
+  {
+   "id": "mathround-box",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "return op(x.valueOf()) + 0;",
+   "replacement": "return op(x.valueOf());",
+   "reason": "__mathRound boxed-float arm: -0 kept (main)"
+  },
+  {
+   "id": "mathround-double",
+   "file": "runtime/src/stdlib/math.js",
+   "anchor": "return op(__pyAsDouble(x)) + 0;",
+   "replacement": "return op(__pyAsDouble(x));",
+   "reason": "__mathRound __float__ arm: -0 kept (main)"
+  },
+  {
+   "id": "json-scan-top",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": "if (!(v <= 9007199254740991 && v >= -9007199254740991) || (v === 0 && 1 / v < 0)) return 2;",
+   "replacement": "if (!(v <= 9007199254740991 && v >= -9007199254740991)) return 2;",
+   "reason": "__jsonNumScan: a top-level -0 not routed to the token rule"
+  },
+  {
+   "id": "json-scan-arr",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": "        for (let i = 0; i < v.length; i++) {\n            const x = v[i];\n            if (typeof x === \"number\") {\n                if (!(x <= 9007199254740991 && x >= -9007199254740991) || (x === 0 && 1 / x < 0)) return 2;",
+   "replacement": "        for (let i = 0; i < v.length; i++) {\n            const x = v[i];\n            if (typeof x === \"number\") {\n                if (!(x <= 9007199254740991 && x >= -9007199254740991) || false) return 2;",
+   "reason": "__jsonNumScan: a -0 array element not routed"
+  },
+  {
+   "id": "json-scan-obj",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": "        const x = v[key];\n        c++;\n        if (typeof x === \"number\") {\n            if (!(x <= 9007199254740991 && x >= -9007199254740991) || (x === 0 && 1 / x < 0)) return 2;",
+   "replacement": "        const x = v[key];\n        c++;\n        if (typeof x === \"number\") {\n            if (!(x <= 9007199254740991 && x >= -9007199254740991) || false) return 2;",
+   "reason": "__jsonNumScan: a -0 object member not routed"
+  },
+  {
+   "id": "json-patch-cond",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": " || (isFloat && Number.isInteger(v)) || (v === 0 && 1 / v < 0)) {",
+   "replacement": " || (isFloat && Number.isInteger(v))) {",
+   "reason": "__jsonPatch: a -0 token not re-read"
+  },
+  {
+   "id": "json-patch-arr-is",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": "if (!Object.is(y, x)) v[k] = y;",
+   "replacement": "if (y !== x) v[k] = y;",
+   "reason": "__jsonPatch array: 0 !== -0 is false, the int 0 is not written back"
+  },
+  {
+   "id": "json-patch-obj-is",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": "if (!Object.is(y, x)) { // an own",
+   "replacement": "if (y !== x) { // an own",
+   "reason": "__jsonPatch object: the int 0 is not written back"
+  },
+  {
+   "id": "json-token",
+   "file": "runtime/src/stdlib/json.js",
+   "anchor": ": Number(tok) + 0;",
+   "replacement": ": Number(tok);",
+   "reason": "__jsonScalarToken: Number(\"-0\") is -0"
+  }
+ ]
+}

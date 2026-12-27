@@ -1,0 +1,50 @@
+{
+  "about": "The engine's documented host divergences: behaviour CPython itself does not fix across platforms (the CPU, the C compiler or the C library decides it), listed with every platform's behaviour. The documented set is exactly the owner's: which NaN comes back when BOTH operands are NaN, for float + - * / and for math.fmod; nothing else (engine_math_sweep.OWNER_DOCUMENTED_OPS, which refuses a list naming any other operation). Read by engine_math_sweep.two_nan_verdict, the one judge of these cells; docs/known-limitations.md names each entry. An operand choice is 'first' / 'second': that operand's NaN, quietened (sign and payload kept); an operation under a row's 'kept' may also return it unquietened. 'how' says how a row is known: 'measured' (run on that host), 'witness' (a recorded run on that host, listed under witnesses), 'inferred' (not run on that host; the judge then accepts either operand's NaN and nothing else).",
+  "entries": [
+    {
+      "id": "two-nan-propagation",
+      "summary": "Which NaN float + - * / and math.fmod return when BOTH operands are NaN. One NaN operand (quiet or signalling, either sign, either position), every non-NaN result, and every other operation (// % math.atan2 ** min max copysign ...) are NOT covered: each is judged exactly against each host's own CPython.",
+      "cpython": "Objects/floatobject.c float_add / float_sub / float_mul / float_div (C `a op b`: the compiler's operand order and the CPU's NaN rule); Modules/mathmodule.c math_fmod_impl -> the C library's fmod",
+      "ops": ["+", "-", "*", "/", "math.fmod"],
+      "engine": {
+        "+": ["first"], "-": ["first"], "*": ["first"], "/": ["first"], "math.fmod": [],
+        "how": "measured: the derivation's (A) records the engine's result on every two-NaN cell; the same module bits on every host (f64.add / sub / mul / div in operand order). math.fmod is not compiled (refused, engine-op-not-admitted): no engine result is allowed"
+      },
+      "hosts": {
+        "linux-x86_64": {
+          "label": "Linux x86-64, glibc 2.39, CPython 3.14.7, NumPy 2.5.5",
+          "cpython": {"+": ["first"], "-": ["first"], "*": ["first"], "/": ["first"], "math.fmod": ["first"],
+                      "how": "measured"},
+          "numpy": {"+": ["second"], "-": ["first"], "*": ["second"], "/": ["first"], "math.fmod": ["first"],
+                    "how": "measured (math.fmod of a NumPy scalar is CPython's: it converts to a C double)"}
+        },
+        "windows-x86_64": {
+          "label": "Windows x86-64, MSVC build of CPython 3.14.7, UCRT",
+          "cpython": {"+": ["second"], "-": ["first", "second"], "*": ["first", "second"], "/": ["first", "second"],
+                      "math.fmod": ["second"], "kept": ["math.fmod"],
+                      "how": "witness for + (the second NaN) and math.fmod (the UCRT's fmod returns the second NaN, a signalling NaN unquietened); inferred for - * / (not run)"},
+          "numpy": {"+": ["first", "second"], "-": ["first", "second"], "*": ["first", "second"],
+                    "/": ["first", "second"], "math.fmod": ["second"], "kept": ["math.fmod"],
+                    "how": "inferred (not run on Windows); math.fmod of a NumPy scalar is CPython's"}
+        }
+      },
+      "witnesses": [
+        {"host": "windows-x86_64", "implementation": "cpython", "op": "+",
+         "kernel": "def a0(v: float, y: float) -> float:\n    t = str(v)\n    return v + y\n",
+         "operands": ["0x7ff8000000000000", "0xfff8000000000000"], "result": "0xfff8000000000000", "choice": "second",
+         "engine": "0x7ff8000000000000",
+         "source": "CPython 3.14.7 / pandas on Windows x86-64: 12 of the kernel's 625 edge-catalogue pairs differ from the engine, every one a two-NaN cell"},
+        {"host": "linux-x86_64", "implementation": "cpython", "op": "+",
+         "operands": ["0x7ff8000000000000", "0xfff8000000000000"], "result": "0x7ff8000000000000", "choice": "first",
+         "engine": "0x7ff8000000000000", "source": "measured: CPython 3.14.7 on Linux x86-64, glibc 2.39"},
+        {"host": "windows-x86_64", "implementation": "cpython", "op": "math.fmod",
+         "operands": ["0x7ff8000000000000", "0xfff8000000000000"], "result": "0xfff8000000000000", "choice": "second",
+         "source": "a recorded Windows run of math.fmod (quiet NaNs): the UCRT's fmod returns the second NaN"}
+      ]
+    }
+  ],
+  "notes": {
+    "math.fmod": "Not compiled (refused, engine-op-not-admitted): the C library decides its NaN result (which of two NaNs; whether a signalling NaN is quietened). Its two-NaN choice is documented here by the owner's rule (2026-11-13); its one-NaN result is not documented, and no lane computes it.",
+    "not documented": "// % math.atan2 and every other operation: their NaN results are judged exactly. Where another host's C library gives a different NaN (the UCRT's fmod keeps a signalling NaN, returns the second of two NaNs, and gives +inf % y and +inf // y the dividend's sign where glibc gives the x86-64 default NaN), the key is routed, not documented. Another host's CPython outcomes for the operations it takes from the C library are recorded on that host (engine_host_outcomes_<host>.json, host_outcomes.py)."
+  }
+}

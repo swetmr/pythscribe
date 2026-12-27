@@ -1,0 +1,10 @@
+def zdiv(n: int) -> int:
+    total = 0
+    i = 0
+    while i < n:
+        try:
+            total = total + 100 // (i % 3)
+        except ZeroDivisionError:
+            total = total - 1
+        i = i + 1
+    return total

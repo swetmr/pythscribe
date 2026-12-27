@@ -1,0 +1,103 @@
+{
+"_comment": [
+"609c M0 runtime baseline (V8 (iv)): examples/**/*.ps that `pyths run` completes on main"
+],
+"rows": {
+"examples/cloudflare-bench/pythscribe-worker/src/compute.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/demo-app/compute.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/gradio-image-preprocess/__pythscribe__/box_scale/box_scale.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/gradio-image-preprocess/__pythscribe__/downscale_box/downscale_box.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/gradio-image-preprocess/__pythscribe__/downscale_nn/downscale_nn.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/gradio-wasm/__pythscribe__/rms_gain/rms_gain.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/hello/main.ps": {
+"stdout": "c98c24b677eff44860afea6f493bbaec5bb1c4cbb209c6fc2bbb47f66ff2ad31",
+"head": "Hello, World!\n"
+},
+"examples/next-app/app/actions/actions.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/streamlit-callback/__pythscribe__/response/response.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/streamlit-wasm/__pythscribe__/rms_gain/rms_gain.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/count_above/count_above.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/count_vowels/count_vowels.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/dtw_distance/dtw_distance.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/edit_distance/edit_distance.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/is_vowel/is_vowel.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/luhn_ok/luhn_ok.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/mask_digit_runs/mask_digit_runs.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/monthly_payment/monthly_payment.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/pii_scan/pii_scan.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/sobel/sobel.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/spin/spin.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/sum_squares/sum_squares.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/threshold_lum/threshold_lum.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+},
+"examples/wasm-use-cases/__pythscribe__/viterbi/viterbi.ps": {
+"stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+"head": ""
+}
+}
+}

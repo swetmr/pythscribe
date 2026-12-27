@@ -3,8 +3,9 @@
 	// and hands the value back to the Gradio script through the component's value
 	// (the return path). The Python side dispatches {fn, args, bundle, nonce, result:null};
 	// this component imports `bundle` (an ES module whose glue instantiates the .wasm),
-	// calls `fn`, and sets `result` with the IEEE-754 bit pattern of the float (the
-	// authoritative value -- a JSON number would corrupt -0.0/inf/nan), a path marker, and
+	// calls `fn`, and sets `result` with the typed wire of the declared return type (E1; a float as
+	// its IEEE-754 bit pattern -- a JSON number would corrupt -0.0/inf/nan --, an int as a decimal
+	// string -- a JSON number would round past 2**53 --), a path marker, and
 	// the resource-timing evidence that a .wasm was actually fetched in this tab. Everything
 	// written here is CLIENT data; the server re-derives the path marker from its own counter.
 	//
@@ -51,14 +52,6 @@
 	let flow_marker: { path: string; ready: boolean } | null = $state(null);
 	let flow_island: typeof import("./flow_island") | null = null;
 
-	function f64bits(n: number): string {
-		const dv = new DataView(new ArrayBuffer(8));
-		dv.setFloat64(0, n, true);
-		let s = "";
-		for (let i = 0; i < 8; i++) s += dv.getUint8(i).toString(16).padStart(2, "0");
-		return s;
-	}
-
 	/** true iff `payload` is still the value the component holds (guards a stale in-flight run) */
 	function still_current(payload: WasmPayload): boolean {
 		const v = gradio.props.value as WasmPayload | null;
@@ -98,20 +91,28 @@
 			if (typeof f !== "function") {
 				throw new Error(`bundle exports no function named ${payload.fn}`);
 			}
-			const raw = f(...(payload.args as unknown[]));
-			if (typeof raw === "bigint") {
-				// plan §7 watch item: an int result outside 2**53 crosses as BigInt, which the
-				// JSON return path cannot carry. Refuse loudly rather than round.
-				throw new Error("BigInt result cannot cross the Gradio return path (int kernels are not admitted in M0)");
-			}
-			const value = Number(raw); // unboxes the glue's __PyFloatW wrapper for integer-valued floats
+			// E1 r3: the arguments arrive as the typed wires of their DECLARED parameter types (the server's
+			// `_encode_args`); the shim's `decodeArgs` rebuilds the JS values (a canonical-wire violation throws:
+			// the server then runs the Python fallback on the arguments it kept). nanprop r6: `decodeArgs` returns an
+			// ARGUMENT RECORD and `callRecord` reads each field at the call (a NaN never sits in a JS number array).
+			const args = ffi.decodeArgs(payload.param_types as string[], payload.args as unknown[]);
+			const raw = ffi.callRecord(f, args);
+			// E1: the ONE encoder (the shim's `encodeReturn`) turns the glue's return into the typed wire
+			// for the DECLARED return type -- an int as a signed hex string (a BigInt past 2**53 stays exact),
+			// a bool as true/false, None as null, a float as its IEEE-754 bits -- and THROWS on a value that
+			// is not exactly that type (the server then runs the Python fallback). The server rebuilds the
+			// value from `wire` with its own copy of the type; `value` is display-only.
+			const rt = (payload.return_type as string | undefined) ?? "float";
+			const wire = ffi.encodeReturn(rt, raw);
 			if (!still_current(payload)) return; // a newer dispatch superseded this run
 			gradio.props.value = {
 				...payload,
 				error: null,
 				result: {
-					value: Number.isFinite(value) ? value : null,
-					bits: f64bits(value),
+					value: ffi.displayReturn(raw), // display only (JSON-exact or null; a lone surrogate -> U+FFFD)
+					bits: rt === "float" ? (wire as string) : null,
+					wire,
+					return_type: rt,
 					path: "browser-wasm",
 					python_calls: 0,
 					wasm_fetched: wasm_fetched(t_start), // this run's fetches only (same meaning on both paths -- opus r2/NS-11)

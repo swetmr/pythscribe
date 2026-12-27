@@ -207,6 +207,8 @@ const expected = [
     "app/layout.ps",
     "app/page.ps",
     "components/header.ps",
+    "components/counter.ps",
+    "scripts/precompile-client.mjs",
 ];
 for (const f of expected) {
     if (existsSync(join(gen, f))) ok(`generated ${f}`);
@@ -216,7 +218,7 @@ for (const f of expected) {
 // The generated entry (and the other .ps files) must compile with the real
 // binary. Full `npm install` of the scaffold's next/react deps is skipped —
 // compile verification needs only the compiler.
-for (const f of ["app/page.ps", "app/layout.ps", "components/header.ps"]) {
+for (const f of ["app/page.ps", "app/layout.ps", "components/header.ps", "components/counter.ps"]) {
     const c = runBin(PYTHS, ["compile", f, "--stdout"], gen);
     if (c.status === 0) ok(`pyths compile ${f}`);
     else fail(`pyths compile ${f}: ${c.stderr.trim().split("\n")[0]}`);

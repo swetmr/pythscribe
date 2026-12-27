@@ -1,3 +1,7 @@
+# No line-ending conversion, for any file, on any host: every checkout and every commit holds the bytes that were tested,
+# whatever the user's core.autocrlf says. Digests, generated files, byte comparisons and tests that look for "\n" in a
+# source depend on it. The `-text` rules below say the same of single files and why each needs it.
+* -text
 # pythscribe artifacts + built Gradio component: byte-exact on every checkout (the artifact
 # manifest hashes these files; CRLF conversion would invalidate every hash -- review R1/B1).
 examples/**/__pythscribe__/** -text
@@ -48,3 +52,32 @@ pythscribe/LICENSES-MAP.md -text
 npm/pythscribe/package.json -text
 npm/@pythscribe/*/package.json -text
 packages/*/package.json -text
+# Evidence records (spec 25-09-26 unified-evidence-schema, req 5.1/8.4): the schema is sha256-pinned,
+# the JSONL is byte-prefix checked and genesis-hashed, REPORT.md is byte-compared, and assurance/,
+# tools/evidence/ and scripts/evidence_gate.sh must be blob-identical dev<->mirror. Raw bytes on every
+# checkout (a default-autocrlf clone must not convert them). The validator checks these pins (check-attr).
+assurance/** -text
+tools/evidence/** -text
+scripts/evidence_gate.sh -text
+tests/assurance/** -text
+# git documents union's added-line order as unspecified: the validator (first-parent byte-prefix walk)
+# is the authority; a mis-ordered union merge is redone with `python -m tools.evidence.write --merge-from`.
+assurance/evidence.jsonl merge=union
+# spec 19-11-26 INV-30: the v2 evidence-input closure index merges like the ledger (merge mode redoes the order)
+assurance/closure/index.jsonl merge=union
+# A.4-U (spec 25-09-26-lib-full-unicode-strings, MU0): the pinned Unicode blob + manifest and the per-minor divergence
+# lists are byte-compared by their generators' `--check` and sha256-pinned in pythscribe/_pin.py -- raw bytes on every
+# checkout (a default-autocrlf clone must not convert them).
+ucd/** -text
+ucd/*.bin binary
+pythscribe/_semantics_divergence/** -text
+# #534 (CORE-MATH blob): the vendored sources, the blob recipe and the generated layout map are hashed
+# byte-for-byte by crm-source-provenance / crm-blob-reproducible: never convert their line endings.
+third_party/core-math/** -text
+third_party/musl/** -text
+third_party/compiler-rt/** -text
+third_party/vendored.json -text
+scripts/crm/** -text
+crates/pyths_codegen_wasm/src/crm/** -text
+# earlier texts of the ffi shim, compared byte for byte with their commits (tests/pythscribe/_old_shims.py)
+tests/pythscribe/fixtures/old_shims/** -text

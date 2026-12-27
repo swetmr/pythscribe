@@ -1,0 +1,85 @@
+{
+ "schema": "linc-dir-sweep-pins/1",
+ "note": "Cells of tests/linc/dir_sweep.py that are SILENT on origin/main (035ac0e4) and on this branch alike: pre-existing mechanisms outside the hasattr(__dir__) / attribute-name ports. A pinned cell that turns EQUAL is RED until it is unpinned.",
+ "pins": [
+  {
+   "id": "A",
+   "mechanism": "a property that raises AttributeError does not fall back to the class's __getattr__ (CPython Objects/typeobject.c::slot_tp_getattr_hook); every property name, on main too; on a dict / list / Exception base only since n621g/n621h (sweep18b A62 unpinned the none / user / int rows)",
+   "owner": "runtime attribute lookup (pyBoundMethod / __attrLookup)",
+   "remedy": "port",
+   "release": "v0.2.11",
+   "cells": [
+    "has.dict.prop_attrerr_getattr.inherited.inst",
+    "has.dict.prop_attrerr_getattr.inherited.subinst",
+    "has.dict.prop_attrerr_getattr.own.inst",
+    "has.dict.prop_attrerr_getattr.own.subinst",
+    "has.exc.prop_attrerr_getattr.inherited.inst",
+    "has.exc.prop_attrerr_getattr.inherited.subinst",
+    "has.exc.prop_attrerr_getattr.own.inst",
+    "has.exc.prop_attrerr_getattr.own.subinst",
+    "has.list.prop_attrerr_getattr.inherited.inst",
+    "has.list.prop_attrerr_getattr.inherited.subinst",
+    "has.list.prop_attrerr_getattr.own.inst",
+    "has.list.prop_attrerr_getattr.own.subinst"
+   ]
+  },
+  {
+   "id": "B",
+   "mechanism": "__getattr__ of an instance of a list / dict / Exception subclass is not consulted when the lookup misses; on main too",
+   "owner": "runtime attribute lookup (pyBoundMethod / __attrLookup)",
+   "remedy": "port",
+   "release": "v0.2.11",
+   "cells": [
+    "has.dict.getattr_only.inherited.inst",
+    "has.dict.getattr_only.inherited.subinst",
+    "has.dict.getattr_only.own.inst",
+    "has.dict.getattr_only.own.subinst",
+    "has.dict.getattr_ret.inherited.inst",
+    "has.dict.getattr_ret.inherited.subinst",
+    "has.dict.getattr_ret.own.inst",
+    "has.dict.getattr_ret.own.subinst",
+    "has.dict.prop_valerr_getattr.inherited.inst",
+    "has.dict.prop_valerr_getattr.inherited.subinst",
+    "has.dict.prop_valerr_getattr.own.inst",
+    "has.dict.prop_valerr_getattr.own.subinst",
+    "has.exc.getattr_only.inherited.inst",
+    "has.exc.getattr_only.inherited.subinst",
+    "has.exc.getattr_only.own.inst",
+    "has.exc.getattr_only.own.subinst",
+    "has.exc.getattr_ret.inherited.inst",
+    "has.exc.getattr_ret.inherited.subinst",
+    "has.exc.getattr_ret.own.inst",
+    "has.exc.getattr_ret.own.subinst",
+    "has.exc.prop_valerr_getattr.inherited.inst",
+    "has.exc.prop_valerr_getattr.inherited.subinst",
+    "has.exc.prop_valerr_getattr.own.inst",
+    "has.exc.prop_valerr_getattr.own.subinst",
+    "has.list.getattr_only.inherited.inst",
+    "has.list.getattr_only.inherited.subinst",
+    "has.list.getattr_only.own.inst",
+    "has.list.getattr_only.own.subinst",
+    "has.list.getattr_ret.inherited.inst",
+    "has.list.getattr_ret.inherited.subinst",
+    "has.list.getattr_ret.own.inst",
+    "has.list.getattr_ret.own.subinst",
+    "has.list.prop_valerr_getattr.inherited.inst",
+    "has.list.prop_valerr_getattr.inherited.subinst",
+    "has.list.prop_valerr_getattr.own.inst",
+    "has.list.prop_valerr_getattr.own.subinst"
+   ]
+  },
+  {
+   "id": "C",
+   "mechanism": "a property of a dict-subclass instance is read twice by one hasattr (lookup multiplicity); on main too",
+   "owner": "runtime attribute lookup (pyBoundMethod / __attrLookup)",
+   "remedy": "port",
+   "release": "v0.2.11",
+   "cells": [
+    "has.dict.prop_ret.inherited.inst",
+    "has.dict.prop_ret.inherited.subinst",
+    "has.dict.prop_ret.own.inst",
+    "has.dict.prop_ret.own.subinst"
+   ]
+  }
+ ]
+}

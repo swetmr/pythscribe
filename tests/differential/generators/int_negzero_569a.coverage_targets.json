@@ -1,0 +1,11 @@
+{"targets": [
+ {"script": "runtime/src/operators.js", "function": "__intBin"},
+ {"script": "runtime/src/operators.js", "function": "__intZero"},
+ {"script": "runtime/src/operators.js", "function": "pyNeg"},
+ {"script": "runtime/src/operators.js", "function": "pyInt"},
+ {"script": "runtime/src/runtime.js", "function": "pyRound"},
+ {"script": "runtime/src/stdlib/math.js", "function": "__mathRound"},
+ {"script": "runtime/src/stdlib/json.js", "function": "__jsonNumScan"},
+ {"script": "runtime/src/stdlib/json.js", "function": "__jsonPatch"},
+ {"script": "runtime/src/stdlib/json.js", "function": "__jsonScalarToken"}
+]}

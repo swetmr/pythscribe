@@ -424,3 +424,4 @@ test("P8 searchPath resolves an already-.exe/.cmd name regardless of PATHEXT", (
         rmSync(dir, { recursive: true, force: true });
     }
 });
+import "./test-deps-record.mjs";

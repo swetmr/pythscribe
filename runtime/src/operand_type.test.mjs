@@ -24,6 +24,9 @@ import {
     __binOpTypeError, __mulRepCount,
 } from "./operators.js";
 import { pySeq } from "./runtime.js";
+// A.11 R2 (#541): special methods are looked up on the TYPE (CPython), so a protocol
+// object is an instance of a class carrying them -- a plain object literal is a dict.
+const inst = (m) => { class P {} Object.assign(P.prototype, m); return new P(); };
 
 const B = (s) => pyBytesOf([...s].map((c) => c.charCodeAt(0)));
 const BA = (s) => pyBytearrayOf([...s].map((c) => c.charCodeAt(0)));
@@ -281,8 +284,8 @@ test("#469 regression: every already-correct name stays correct in + and &", () 
 
 test("regression: set ops and dunder dispatch untouched", () => {
     assert.equal(pyRepr(pySub(new Set([1, 2]), new Set([1]))), "{2}");
-    const withMul = { __mul__(o) { return `mul:${o}`; } };
+    const withMul = inst({ __mul__(o) { return `mul:${o}`; } });
     assert.equal(pyMul(withMul, "x"), "mul:x");            // user dunder wins over seq check
-    const withRadd = { __radd__(o) { return `radd:${o}`; } };
+    const withRadd = inst({ __radd__(o) { return `radd:${o}`; } });
     assert.equal(pyAdd("s", withRadd), "radd:s");          // reflected dunder wins over gate
 });

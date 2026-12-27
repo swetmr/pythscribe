@@ -4,7 +4,7 @@ Frontend parity from the base wheel + the single `[web-bundled]` extra + `pyths 
 ships its PAIRED NEGATIVE CONTROL (the anti-vacuity paired-control convention); the ones that cannot be exercised by input alone
 (a source mutation) are mutation-verified RED by hand and named in the final report.
 
-  M7-1   base carries no Node; extras-set == {gradio, streamlit, all, test, web-bundled} (0.2.9: NO
+  M7-1   base carries no Node; extras-set == {gradio, streamlit, all, test, web-bundled, pandas, polars} (0.2.9: NO
          `server` extra -- wasmtime is a CORE dependency; a resurrected [server] -> RED)
          (a resurrected [web] or an [optimize] extra -> RED); nodejs-wheel-binaries ONLY under
          web-bundled (never `all`). Control: add nodejs to base deps -> RED (that is a pyproject
@@ -17,10 +17,12 @@ ships its PAIRED NEGATIVE CONTROL (the anti-vacuity paired-control convention); 
   M7-3b  cross-run/cross-major determinism + no lockfile / node_modules; a process.version-writing
          scaffolder mutant -> the tree differs (the parity check catches it).
   M7-4   `pyths dev` exports PYTHS_BIN = the absolute pip compiler (the plugin then selects it).
-         Control: no binary -> PYTHS_BIN unset (the plugin falls back). Full post-hydration DOM
-         parity + the PYTHS_BIN logging-wrapper marker are DEFERRED (tracked pythscribe-dev#507),
-         run neither here nor in the web-parity CI job -- provenance only, and the npm fallback is
-         the byte-identical pinned-V compiler (M6.2 R-NI) so there is no silent-wrong-output path.
+         Control: no binary -> PYTHS_BIN unset (the plugin falls back). The full post-hydration DOM
+         parity + the PYTHS_BIN logging-wrapper marker run in a load-isolated job, not here:
+         `tests/e2e/web_parity/dom_parity.mjs` (each paired control is one `--expect-red` mode; this
+         file pins that the driver and its controls exist). The npm-run commands (install / dev /
+         npm) put the resolved Node first on the child's PATH, so npm scripts (`#!/usr/bin/env node`)
+         run that Node; control: the env without it finds no `node` on a scrubbed PATH.
   M7-5   the three-part §3.2 actionable error for each state, NO traceback. Control: the resolver
          raising past the launcher boundary -> a Traceback -> RED (mutation-verified).
   M7-6   `pyths install` states the npm-registry caveat before spawning. Control: remove it -> RED.
@@ -47,8 +49,10 @@ from pythscribe import _launcher, _web
 SCAFFOLDER = REPO / "pythscribe" / "_web" / "create-pyths-app"
 SCRIPTS = REPO / "scripts"
 NODE = shutil.which("node")
-SKIP_PACKAGING = os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1"
-DECLARED_EXTRAS = {"gradio", "streamlit", "all", "test", "web-bundled"}  # 0.2.9: wasmtime is CORE, no `server` extra
+from _packaging_switch import skip_packaging_if_requested  # noqa: E402  (#518: the ONE reader of the switch)
+# 0.2.9: wasmtime is CORE, no `server` extra. RELPREP2b: + `pandas` / `polars`, the data engine's supported range
+# (RELPREP1 item 1, 95a3bd06; README:126), a reviewed addition like every other name here.
+DECLARED_EXTRAS = {"gradio", "streamlit", "all", "test", "web-bundled", "pandas", "polars"}
 
 
 def _run(args, timeout=120, **kw) -> subprocess.CompletedProcess:
@@ -102,8 +106,7 @@ def test_m7_7_control_bumping_either_side_would_diverge():
 
 @pytest.fixture(scope="module")
 def built_wheel(tmp_path_factory) -> Path:
-    if SKIP_PACKAGING:
-        pytest.skip("packaging gate skipped by env (PYTHSCRIBE_SKIP_PACKAGING=1)")
+    skip_packaging_if_requested()
     out = tmp_path_factory.mktemp("m7whl")
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}  # the build-subprocess gotcha
     p = _run([sys.executable, "-m", "build", "--wheel", "--outdir", str(out), str(REPO)], timeout=600, cwd=str(REPO), env=env)
@@ -295,7 +298,7 @@ def test_m7_5_launcher_boundary_prints_no_traceback(tmp_path):
     exits non-zero, stderr carries the three parts, and there is NO Traceback anywhere. Run as a real
     subprocess with Node scrubbed from PATH (System32 only so python's own DLLs still load)."""
     sys_path = "C:\\Windows\\System32" if os.name == "nt" else "/usr/bin:/bin"
-    env = {**os.environ, "PATH": sys_path, "PYTHONPATH": str(REPO)}
+    env = os.environ | {"PATH": sys_path, "PYTHONPATH": str(REPO)}
     env.pop(_web.PYTHS_NODE_ENV, None)
     r = _run([sys.executable, "-m", "pythscribe._launcher", "new", "x"], env=env, cwd=str(tmp_path), timeout=60)
     assert r.returncode != 0
@@ -323,6 +326,77 @@ def test_m7_6_install_states_the_registry_caveat_before_spawning(monkeypatch, ca
     assert captured["cmd"][-1] == "install"  # it DID go on to spawn npm install
 
 
+# ============================================================ M7-4 npm-run commands run the resolved Node
+
+
+def _fake_node_info(tmp_path: Path):
+    """A vendored-Node stand-in that is FOUND, never run: `shutil.which` resolves it the way the platform resolves
+    a command (Windows: a PATHEXT suffix, `node.exe`; POSIX: the executable bit), so the PATH rows mean the same on
+    every host."""
+    bindir = tmp_path / "vendored-node" / "bin"
+    bindir.mkdir(parents=True)
+    node = bindir / ("node.exe" if os.name == "nt" else "node")
+    node.write_bytes(b"")
+    if os.name != "nt":
+        node.chmod(0o755)  # fixture-launcher-scan: found, never started
+    return _web.NodeInfo(node=node, version="24.0.0", major=24, source="vendored")
+
+
+def test_m7_4_node_child_env_puts_the_resolved_node_first(tmp_path):
+    info = _fake_node_info(tmp_path)
+    scrubbed = os.pathsep.join(["/usr/bin", "/bin", str(info.node.parent)])
+    env = _launcher._node_child_env(info, base={"PATH": scrubbed, "KEEP": "1"})
+    parts = env["PATH"].split(os.pathsep)
+    assert parts[0] == str(info.node.parent) and parts.count(str(info.node.parent)) == 1
+    assert parts[1:] == ["/usr/bin", "/bin"] and env["KEEP"] == "1"
+    # normcase: on Windows `shutil.which` spells the extension as PATHEXT does (`node.EXE`); the file is the same
+    assert os.path.normcase(shutil.which("node", path=env["PATH"])) == os.path.normcase(str(info.node))
+    # control: the inherited env (what npm scripts got before) finds no such node on a node-free PATH
+    assert shutil.which("node", path=os.pathsep.join(["/nonexistent-a", "/nonexistent-b"])) is None
+    assert _launcher._node_child_env(info, base={})["PATH"] == str(info.node.parent)
+
+
+@pytest.mark.parametrize("sub", ["install", "dev", "npm"])
+def test_m7_4_npm_run_commands_spawn_with_the_resolved_node_on_path(sub, tmp_path, monkeypatch):
+    info = _fake_node_info(tmp_path)
+    monkeypatch.setattr(_web, "find_node", lambda: info)
+    monkeypatch.setattr(_web, "find_npm", lambda i: [str(i.node), "npm-cli.js"])
+    monkeypatch.setenv("PATH", os.pathsep.join(["/nonexistent-a", "/nonexistent-b"]))
+    captured = {}
+
+    def fake_spawn(cmd, env=None):
+        captured["cmd"], captured["env"] = cmd, env
+        return 0
+
+    monkeypatch.setattr(_launcher, "_spawn", fake_spawn)
+    assert _launcher.main([sub]) == 0
+    assert captured["env"] is not None, f"pyths {sub} spawned npm with the inherited env"
+    assert captured["env"]["PATH"].split(os.pathsep)[0] == str(info.node.parent)
+    if sub == "dev":  # the PYTHS_BIN export composes with it (unchanged when no compiler resolves)
+        assert captured["env"].get("PYTHS_BIN") == _launcher._dev_child_env(base={}).get("PYTHS_BIN")
+
+
+def test_m7_4_dom_parity_driver_carries_its_controls():
+    """The load-isolated DOM/provenance E2E exists, and every paired control maps to its own reason.
+    A mutant that drops a control (or maps it to GREEN) is RED here."""
+    root = REPO / "tests" / "e2e" / "web_parity"
+    driver = (root / "dom_parity.mjs").read_text(encoding="utf-8")
+    lib = (root / "lib.mjs").read_text(encoding="utf-8")
+    controls = {"scaffold-plant": "scaffold-mismatch", "dom-plant": "dom-mismatch", "npm-route": "marker-empty",
+                "silent-wrapper": "marker-empty", "bogus-bin": "compile-red", "stale-compiler": "compiler-not-head"}
+    for name, reason in controls.items():
+        assert f'"{name}": "{reason}"' in lib, name
+        assert name in driver, name
+    assert "PYTHSCRIBE_PYTHS" in driver and "writeLoggingWrapper" in driver and "markerVerdict" in driver
+    assert "freshnessVerdict" in driver and "BUILD_METADATA" in lib
+    # the scaffold as generated is the island pattern: its route sources are the scaffolder's own
+    scaffolder = (REPO / "packages" / "create-pyths-app" / "index.js").read_text(encoding="utf-8")
+    for rel in ("app/page.ps", "app/layout.ps", "components/counter.ps"):
+        assert f'"{rel}"' in lib, rel
+    assert 'predev: "node scripts/precompile-client.mjs"' in scaffolder
+    assert 'prebuild: "node scripts/precompile-client.mjs"' in scaffolder
+
+
 # ============================================================ M7-3 scaffold parity (vendored)
 
 
@@ -330,7 +404,7 @@ def test_m7_6_install_states_the_registry_caveat_before_spawning(monkeypatch, ca
 def _scaffold(tmp_path):
     def make(where: Path, *, use_launcher: bool, node_env: str | None = None) -> Path:
         where.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, "PYTHONPATH": str(REPO)}
+        env = os.environ | {"PYTHONPATH": str(REPO)}
         if node_env is not None:
             env[_web.PYTHS_NODE_ENV] = node_env
         if use_launcher:
@@ -477,7 +551,7 @@ def test_m7_4_dev_env_exports_absolute_pyths_bin(tmp_path, monkeypatch):
     fake = tmp_path / "pyths-stub"
     fake.write_bytes(b"\x7fELF stub for the test")
     monkeypatch.setenv("PYTHSCRIBE_PYTHS", str(fake))
-    env = _launcher._dev_child_env(base=dict(os.environ))
+    env = _launcher._dev_child_env(base=os.environ.copy())
     assert env.get("PYTHS_BIN") == str(Path(os.path.normpath(fake.resolve())))
 
 

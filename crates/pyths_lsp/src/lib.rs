@@ -263,7 +263,8 @@ impl Server {
             Some(s) => s,
             None => return Vec::new(),
         };
-        let module = match pyths_parser::parse(source) {
+        // The outline shows names as written (`__helper`, not its mangled binding name).
+        let module = match pyths_parser::parse_lossless(source) {
             Ok(m) => m,
             Err(_) => return Vec::new(),
         };
@@ -857,6 +858,29 @@ mod tests {
         assert_eq!(arr[0]["kind"], 12); // Function
         assert_eq!(arr[1]["name"], "Bar");
         assert_eq!(arr[1]["kind"], 5); // Class
+    }
+
+    #[test]
+    fn document_symbols_show_private_method_as_written() {
+        let mut s = Server::new();
+        s.handle(&note(
+            "textDocument/didOpen",
+            json!({
+                "textDocument": {
+                    "uri": "file:///app.ps",
+                    "text": "class Bar:\n    def __helper(self):\n        pass\n",
+                },
+            }),
+        ));
+        let r = s.handle(&req(
+            10,
+            "textDocument/documentSymbol",
+            json!({ "textDocument": { "uri": "file:///app.ps" } }),
+        ));
+        let result = r.response.expect("response");
+        let text = result["result"].to_string();
+        assert!(text.contains("\"__helper\""), "{text}");
+        assert!(!text.contains("_Bar__helper"), "{text}");
     }
 
     #[test]

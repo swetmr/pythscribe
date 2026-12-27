@@ -28,6 +28,8 @@
 
 import "./TwitterApp.css"
 
+import asyncio
+
 from pyths.react import component, use_state, use_effect, use_ref
 from datetime import datetime, timedelta
 
@@ -248,7 +250,7 @@ def TwitterApp(tweets, now_ts, me):
                 set_extra(lambda xs: [x for x in xs if x.id != tid])
                 show_toast("Post failed — rolled back")
 
-        send()
+        asyncio.ensure_future(send())
 
     def toggle_like(t):
         eff = effective(t)

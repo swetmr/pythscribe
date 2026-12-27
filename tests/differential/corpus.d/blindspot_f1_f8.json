@@ -435,19 +435,16 @@
  {
   "id": "bs_f8_hash_list",
   "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)",
-  "expr": "_probe(lambda: hash([1]))",
-  "_skip": "builtin 'hash' unsupported at compile time (loud error, not the F8 silent bare-JS hazard); activate when hash lands (pythscribe-v3.x)"
+  "expr": "_probe(lambda: hash([1]))"
  },
  {
   "id": "bs_f8_hash_dict",
   "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)",
-  "expr": "_probe(lambda: hash({}))",
-  "_skip": "builtin 'hash' unsupported at compile time (loud error, not the F8 silent bare-JS hazard); activate when hash lands (pythscribe-v3.x)"
+  "expr": "_probe(lambda: hash({}))"
  },
  {
   "id": "bs_f8_ok_hash_int_id",
-  "expr": "hash(5) == hash(5)",
-  "_skip": "builtin 'hash' unsupported at compile time (loud error, not the F8 silent bare-JS hazard); activate when hash lands (pythscribe-v3.x)"
+  "expr": "hash(5) == hash(5)"
  },
  {
   "id": "bs_ob_repr_whole_float",

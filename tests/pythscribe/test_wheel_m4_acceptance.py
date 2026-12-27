@@ -445,7 +445,7 @@ def test_a0_native_leg_verdict_requires_allowed_root_and_a_denying_probe(tmp_pat
     if wa.which_on_path():
         r = subprocess.run(cli + ["--probe", f"{sys.executable} -c pass"], capture_output=True, text=True)
         assert r.returncode == 1 and "is on PATH" in r.stdout
-    scrubbed = {**os.environ, "PATH": "C:\\Windows\\System32" if os.name == "nt" else "/usr/bin:/bin"}
+    scrubbed = os.environ | {"PATH": "C:\\Windows\\System32" if os.name == "nt" else "/usr/bin:/bin"}
     # a BROKEN probe (non-zero, not a denial) counts as reachable: fail-closed, never a silent pass
     r = subprocess.run(cli + ["--probe", f"{sys.executable} -c import_no_such_probe_module"], capture_output=True, text=True, env=scrubbed)
     assert r.returncode == 1 and "REACHABLE" in r.stdout, r.stdout
@@ -647,7 +647,7 @@ def test_a6_assemble_rba_pass_and_skipped_check_or_missing_leg_fail(tmp_path):
     rec6 = rba.assemble(m, legs6, env_run())
     assert rec6["targets"][TRIPLES[1]]["steps"]["A1"] == "fail" and rec6["verdict"] == "fail"
     r = subprocess.run([sys.executable, str(SCRIPTS / "assemble_rba.py"), "--manifest", str(_write_json(tmp_path / "m.json", m)), "--legs", str(legs6), "--out", str(tmp_path / "ev" / "R-BA.json")],
-                       capture_output=True, text=True, env={**os.environ, **env_run()})
+                       capture_output=True, text=True, env=os.environ | {**env_run()})
     assert r.returncode == 1 and "R-BA: fail" in r.stdout
 
 
@@ -831,11 +831,19 @@ def test_wf_lint_red_on_a_missing_role_literal_and_a_role_input():
 # ============================================================================ optional: the real wheel through the app-side runner (dev binary present)
 
 
-def test_run_a2_a4_through_the_shipped_path_when_a_wheel_is_buildable(tmp_path):
+def test_run_a2_a4_through_the_shipped_path_when_a_wheel_is_buildable(tmp_path, monkeypatch):
     """Runs scripts/wheel_acceptance.py `run` against a wheel built from THIS checkout (only when the dev compiler
-    is at target/release and wasmtime is importable); otherwise skipped -- the CI legs run it for real."""
+    is at target/release and wasmtime is importable); otherwise skipped -- the CI legs run it for real.
+
+    Every child (build, venv, pip install, run) gets ONE environment isolated from the checkout: no `PYTHONPATH`
+    (pip decides "already installed" from the distributions on `sys.path`, so a checkout's `pythscribe.egg-info`
+    reached through it made `pip install <wheel>` install nothing), no `PYTHSCRIBE_PYTHS` / `PYTHSCRIBE_NO_JIT`. The
+    test runs with `PYTHONPATH` set to the checkout, as a gate that pins it does, so an inherited environment is RED."""
+    monkeypatch.setenv("PYTHONPATH", str(REPO))
     dev = REPO / "target" / "release" / ("pyths.exe" if os.name == "nt" else "pyths")
-    if not dev.is_file() or os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1":
+    from _packaging_switch import skip_packaging_if_requested  # #518: the ONE reader of the switch
+    skip_packaging_if_requested()
+    if not dev.is_file():
         pytest.skip("no dev compiler at target/release (the CI acceptance legs run the shipped path)")
     pytest.importorskip("wasmtime")
     from pythscribe.build._native import host_wheel_tag
@@ -847,9 +855,9 @@ def test_run_a2_a4_through_the_shipped_path_when_a_wheel_is_buildable(tmp_path):
     if not staged.is_file() or staged.read_bytes() != dev.read_bytes():
         shutil.copy2(dev, staged)
     out = tmp_path / "dist"
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    env["PYTHSCRIBE_WHEEL_PLATFORM"] = tag
-    r = subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(out), str(REPO)], capture_output=True, text=True, timeout=900, cwd=str(REPO), env=env)
+    iso = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHSCRIBE_PYTHS", "PYTHSCRIBE_NO_JIT")}
+    r = subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(out), str(REPO)], capture_output=True, text=True, timeout=900,
+                       cwd=str(REPO), env={**iso, "PYTHSCRIBE_WHEEL_PLATFORM": tag})
     assert r.returncode == 0, r.stderr[-2000:]
     [whl] = out.glob("*.whl")
     triple = next(t for t, tg in TRIPLE_TO_TAG.items() if tg == tag)
@@ -859,19 +867,19 @@ def test_run_a2_a4_through_the_shipped_path_when_a_wheel_is_buildable(tmp_path):
     _write_json(tmp_path / "m.json", m)
     assert wa.check_candidate(whl, m, triple) == []
     venv = tmp_path / "venv"
-    subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+    subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, env=iso)
     py = venv / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
     # 0.2.9: BARE install -- wasmtime is a CORE dependency (no `[server]` extra); A3/A4 then prove the server path runs
-    r = subprocess.run([str(py), "-m", "pip", "install", "--quiet", str(whl)], capture_output=True, text=True, timeout=900)
+    r = subprocess.run([str(py), "-m", "pip", "install", "--quiet", str(whl)], capture_output=True, text=True, timeout=900, env=iso)
     assert r.returncode == 0, r.stderr[-2000:]
     cwd = tmp_path / "cwd"
     cwd.mkdir()
     shutil.copy(REPO / "examples" / "hello.py", cwd / "hello.py")
     shutil.copy(SCRIPTS / "wheel_acceptance.py", cwd / "wheel_acceptance.py")
-    penv = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHSCRIBE_PYTHS", "PYTHSCRIBE_NO_JIT")}
-    penv["PATH"] = os.pathsep.join([str(py.parent), "C:\\Windows\\System32" if os.name == "nt" else "/usr/bin:/bin"])
+    penv = {**iso, "PATH": os.pathsep.join([str(py.parent), "C:\\Windows\\System32" if os.name == "nt" else "/usr/bin:/bin"])}
     r = subprocess.run([str(py), str(cwd / "wheel_acceptance.py"), "run", "--manifest", str(tmp_path / "m.json"), "--target", triple, "--checkout", str(REPO),
                         "--hello", str(cwd / "hello.py"), "--out", str(tmp_path / "leg.json")], capture_output=True, text=True, timeout=900, cwd=str(cwd), env=penv)
+    assert r.returncode == 0, ("the acceptance run failed", r.returncode, r.stdout[-1500:], r.stderr[-3000:])
     leg = json.loads((tmp_path / "leg.json").read_text())
     assert r.returncode == 0 and leg["steps"] == {"A1": "pass", "A2": "pass", "A3": "pass", "A4": "pass"}, (r.stdout[-1500:], r.stderr[-1500:], leg.get("problems"))
     assert leg["installed_binary_sha256"] == leg["record_sha256"] == m["targets"][triple]["native_sha256"]

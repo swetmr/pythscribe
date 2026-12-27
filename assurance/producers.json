@@ -1,0 +1,314 @@
+{
+  "registry_version": 5,
+  "producers": {
+    "conformance-harness": {
+      "description": "The external-corpus conformance harness (tests/conformance/harness.py): third-party Python programs compiled by pyths and byte-compared with CPython. One summary per corpus x path x build; one finding per diverging program.",
+      "mechanism": "differential",
+      "ceiling": "tested",
+      "independence_ceiling": "none",
+      "source_paths": [
+        "tests/conformance/harness.py"
+      ],
+      "authorship_allowed": [
+        "external"
+      ],
+      "subject_kinds": [
+        "corpus",
+        "program"
+      ],
+      "record_kinds": [
+        "finding",
+        "summary"
+      ],
+      "finding_verdicts": [
+        "diverges"
+      ],
+      "derivations": [
+        "oracle"
+      ],
+      "classes": [
+        "deterministic"
+      ],
+      "oracles": [
+        {
+          "name": "CPython",
+          "version": "3.14.7"
+        }
+      ],
+      "paths": {
+        "js": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Compiled with `pyths compile --target js` and run under node, the program's stdout and uncaught-exception outcome equal CPython's under the harness normalisation, for the pinned upstream program bytes."
+          ],
+          "subject_binding": "binary"
+        },
+        "run": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Run with `pyths run` through the pinned Transcrypt autotester shim, every testlet check's transcript equals CPython's."
+          ],
+          "subject_binding": "binary"
+        },
+        "wasm": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Compiled with `pyths compile --target js+wasm` and run under node, the program's stdout and uncaught-exception outcome equal CPython's under the harness normalisation, for the pinned upstream program bytes, and at least one function is admitted to WASM."
+          ],
+          "subject_binding": "binary"
+        }
+      },
+      "subjects": [
+        {
+          "id": "autotester",
+          "paths": ["run"]
+        },
+        {
+          "id": "micropython",
+          "paths": ["js", "wasm"]
+        },
+        {
+          "id": "nuitka_basics",
+          "paths": ["js", "wasm"]
+        },
+        {
+          "id": "p2w_golden",
+          "paths": ["js", "wasm"]
+        },
+        {
+          "id": "rustpython",
+          "paths": ["js", "wasm"]
+        }
+      ]
+    },
+    "engine-differential": {
+      "description": "The dataframe-engine differential (A.8): UDFs applied through pandas/polars with engine=wasm versus CPython.",
+      "mechanism": "differential",
+      "ceiling": "tested",
+      "independence_ceiling": "none",
+      "source_paths": [],
+      "authorship_allowed": [
+        "external",
+        "internal"
+      ],
+      "subject_kinds": [
+        "corpus",
+        "udf"
+      ],
+      "record_kinds": [
+        "finding",
+        "summary"
+      ],
+      "finding_verdicts": [
+        "diverges"
+      ],
+      "derivations": [
+        "oracle"
+      ],
+      "classes": [
+        "deterministic"
+      ],
+      "oracles": [
+        {
+          "name": "CPython",
+          "version": "3.14.7"
+        }
+      ],
+      "paths": {
+        "pandas:engine=wasm": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Applied through `pandas` with `engine=wasm`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "binary"
+        },
+        "polars:engine=wasm": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Applied through `polars` with `engine=wasm`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "binary"
+        }
+      },
+      "subjects": []
+    },
+    "lean-whole-tree-gate": {
+      "description": "The whole-tree Lean axiom gate (verification/comparator/whole_tree_axiom_gate.py): every theorem kernel-replayed, axiom footprint within the pin, built module set == source module set. One summary per release cut; non-gating to the tag.",
+      "mechanism": "kernel-replay",
+      "ceiling": "machine-checked",
+      "independence_ceiling": "none",
+      "source_paths": [
+        "verification/AxiomGate.lean",
+        "verification/comparator/whole_tree_axiom_gate.py"
+      ],
+      "authorship_allowed": [
+        "internal"
+      ],
+      "subject_kinds": [
+        "commit"
+      ],
+      "record_kinds": [
+        "summary"
+      ],
+      "finding_verdicts": [],
+      "derivations": [
+        "oracle"
+      ],
+      "classes": [
+        "deterministic"
+      ],
+      "oracles": [
+        {
+          "name": "lean4-kernel",
+          "version": "4.31.0"
+        }
+      ],
+      "paths": {
+        "lean-kernel": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Every theorem and lemma in the Lean source tree is kernel-replayed, its axiom footprint is within the pinned axiom set, and the built module set equals the source module set."
+          ],
+          "subject_binding": "tree"
+        }
+      },
+      "subjects": [
+        {
+          "id": "verification",
+          "paths": [
+            "lean-kernel"
+          ]
+        }
+      ]
+    },
+    "udf-divergence": {
+      "description": "The UDF divergence arm on PythScribe's WASM path: the registered UDFs executed by pythscribe:wasm versus CPython. The third-party engine arms (Numba, Bodo, PySpark) are the separate producer udf-divergence-third-party (codex x1 B1).",
+      "mechanism": "differential",
+      "ceiling": "tested",
+      "independence_ceiling": "none",
+      "source_paths": [],
+      "authorship_allowed": [
+        "external"
+      ],
+      "subject_kinds": [
+        "corpus",
+        "udf"
+      ],
+      "record_kinds": [
+        "finding",
+        "summary"
+      ],
+      "finding_verdicts": [
+        "diverges"
+      ],
+      "derivations": [
+        "oracle"
+      ],
+      "classes": [
+        "deterministic"
+      ],
+      "oracles": [
+        {
+          "name": "CPython",
+          "version": "3.14.7"
+        }
+      ],
+      "paths": {
+        "pythscribe:wasm": {
+          "implementations": [
+            "pythscribe"
+          ],
+          "claims": [
+            "Executed by `pythscribe:wasm`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "binary"
+        }
+      },
+      "subjects": []
+    },
+    "udf-divergence-third-party": {
+      "description": "The third-party engine arms of the UDF divergence study: the same UDFs executed by pinned third-party engines (Numba, Bodo, PySpark) versus CPython. Recorded separately (Q3): implementation = the engine, subject_commit null, subject_binding 'third-party' (identity = engine name + probed version + producer_version + the committed environment lock, req 4.1 item 4b). Never PythScribe's headline.",
+      "mechanism": "differential",
+      "ceiling": "tested",
+      "independence_ceiling": "none",
+      "source_paths": [],
+      "authorship_allowed": [
+        "external"
+      ],
+      "subject_kinds": [
+        "corpus",
+        "udf"
+      ],
+      "record_kinds": [
+        "finding",
+        "summary"
+      ],
+      "finding_verdicts": [
+        "diverges"
+      ],
+      "derivations": [
+        "oracle"
+      ],
+      "classes": [
+        "deterministic"
+      ],
+      "oracles": [
+        {
+          "name": "CPython",
+          "version": "3.14.7"
+        }
+      ],
+      "paths": {
+        "bodo:jit": {
+          "implementations": [
+            "bodo"
+          ],
+          "claims": [
+            "Executed by `bodo:jit`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "third-party"
+        },
+        "numba:njit": {
+          "implementations": [
+            "numba"
+          ],
+          "claims": [
+            "Executed by `numba:njit`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "third-party"
+        },
+        "pyspark:arrow": {
+          "implementations": [
+            "pyspark"
+          ],
+          "claims": [
+            "Executed by `pyspark:arrow`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "third-party"
+        },
+        "pyspark:pickled": {
+          "implementations": [
+            "pyspark"
+          ],
+          "claims": [
+            "Executed by `pyspark:pickled`, the UDF returns, for every registered input, a value equal to CPython's under the registered equality rule, or fails loudly."
+          ],
+          "subject_binding": "third-party"
+        }
+      },
+      "subjects": []
+    }
+  }
+}

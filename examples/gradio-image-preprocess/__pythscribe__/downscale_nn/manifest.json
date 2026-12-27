@@ -1,25 +1,30 @@
 {
   "compiler": {
-    "commit": "e1b3b94baf49c110292ca259b6e9778ac288cb0b",
+    "commit": "a650711c40760e9e70c3c096a0e1c76f7667de79",
+    "crm_blob": "ad02695355913fb2a7b501cf1d69ac3ff8ae13723f68d7ed45f78256418b6567",
     "name": "pyths",
-    "version": "0.2.9"
+    "version": "0.2.10"
   },
   "entry": "downscale_nn.js",
   "files": {
-    "downscale_nn.glue.js": "1dbdb9bd8bf7c379c22445311a91bd74bcb0e0a5b455911c02f3cf0406f5266e",
-    "downscale_nn.js": "5a03e54b9e2dcef22530ff24c999f41cefe1bca5bc8d0800737594bf396e41e7",
+    "downscale_nn.glue.js": "6f4b107a882840d0cb3384cf5070a307164b023c0252adeb0df970757ff603e9",
+    "downscale_nn.js": "d98f3cd4e251f1f5eab51d6b2448b455644c28e30141240a61fc0012b3cd02b7",
     "downscale_nn.ps": "275bf4455ec69c8a3a739fc00755672d374d011ff358e7767677446fc56d86ac",
-    "downscale_nn.wasm": "0903828c376d8664b586d9019764b928469ec838a0b0a8b70a3993b8addf8315",
-    "pyths-runtime/classes.js": "c8b1b2afa3ceccd04e3d594cffae84bd671b90717f6d7c8ec1b8a9ce8df05d28",
+    "downscale_nn.wasm": "25a1696d4b4c2aa99e52b15e6021e3b7c954abf5405648664084e2cb8fe61490",
+    "pyths-runtime/classes.js": "528f39599e0646f6566eb36ae083f2126327493c2156bf57118b6f8b09bbf2c8",
+    "pyths-runtime/crm_link.js": "a72775689cc103d3a942e3fdfa0e3f434910c46c7c97789d97933b134d6b3531",
     "pyths-runtime/index.js": "edb69930116d6587730b7938272ab4c3a49da409d85c42ed8b961bb1603a49da",
-    "pyths-runtime/operators.js": "7ac2973ed1dc2047c77630584b813e169103625130d74fadf99c7868295f3ce3",
-    "pyths-runtime/react.js": "79c85d9599d3a6b7c813d83d538ab225ac0fd8776857f7fdba1512096099df47",
-    "pyths-runtime/runtime.js": "21a474e1f6aa2f959a2101a46be393190a923576fb67e3e78edba39c7ddd0b78",
-    "pyths-runtime/types.js": "b5af591c394a1984715054cd5c8c100ffdc2ea1c6b85e01bf3ae33e2cf1b265b"
+    "pyths-runtime/linc_table.js": "c82c615e57ca7dc123eba7f37532b18fc8b14c91a91b05341a63232dd5bb491a",
+    "pyths-runtime/operators.js": "c89f116187d703f27ea802e2eeabf9930e4c5a419cec9659a9d2051475b1ad27",
+    "pyths-runtime/react.js": "393f85300a2895a27c58b8c0d11612e07e06e203bc783cc1ae8cc37921180e05",
+    "pyths-runtime/refused.js": "e129e18d00d67ed3041c8e39a2ecba9ac484a43df1d5c44de5549663d5a96cfc",
+    "pyths-runtime/runtime.js": "a9e28910c58b6407b53827974ddbd655c7454dd60259276c43f146654f92948b",
+    "pyths-runtime/types.js": "d49c960c6f4cee21e1ba2c0c11822c868f98973bd95bd0f003cb804f094bbd55",
+    "pyths-runtime/ucd.js": "035103f49ebc14125360f0923669bc3deed08065c5e6b65506011deaf871d178"
   },
   "function": "downscale_nn",
   "glue": "downscale_nn.glue.js",
-  "manifest_sha256": "1a4bed63a158b02bd22f96995de2c06ce842d9ac3a8460e53a3fa51b89ed2bae",
+  "manifest_sha256": "2419962f366a50bedce815b41d975ba60d64e1025c256fd21520c0ebc658bb58",
   "optimizer": {
     "applied": false,
     "error": null,

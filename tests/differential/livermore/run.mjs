@@ -12,7 +12,10 @@
 // arithmetic, int-from-float indexing) at kernel scale — the workload the
 // WASM path exists for. For the js+wasm run the harness ALSO asserts the
 // kernel function actually landed in the .wasm artifact (otherwise the
-// "WASM correctness" claim silently degrades to plain JS).
+// "WASM correctness" claim silently degrades to plain JS), and that the call
+// COMPLETED in WASM: the glue's settle step can re-run the exact JS twin after
+// the module ran (a trap, or the `__ovf` flag a value outside i64 sets), and
+// the output is then equal by construction. Counted from the glue itself.
 //
 // Determinism note: kernels use only +,-,*,/,%,//,comparisons and int()
 // — IEEE-754-deterministic on every backend. k22 carries its own exp
@@ -24,7 +27,7 @@ import { spawnSync } from "node:child_process";
 import { promises as fs, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ORACLE_BIN, ORACLE_DISPLAY, oracleArgs } from "../oracle_python.mjs";
+import { ORACLE_DISPLAY, spawnOracle } from "../oracle_python.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -40,10 +43,16 @@ await fs.mkdir(SCRATCH, { recursive: true });
 
 let pythonOk = true;
 try {
-    const r = spawnSync(ORACLE_BIN, oracleArgs(["--version"]), { encoding: "utf8" });
+    const r = spawnOracle(["--version"], { encoding: "utf8" });
     if (r.status !== 0) pythonOk = false;
 } catch { pythonOk = false; }
 if (!pythonOk) {
+    // As tests/differential/run.mjs: under PYTHS_ORACLE_REQUIRED=1 an absent oracle is RED (nothing was compared).
+    if (process.env.PYTHS_ORACLE_REQUIRED === "1") {
+        console.error(`[livermore] oracle CPython (${ORACLE_DISPLAY}) not runnable and PYTHS_ORACLE_REQUIRED=1 — `
+            + `the differential did NOT run; refusing a vacuous pass`);
+        process.exit(1);
+    }
     console.log(`[livermore] oracle CPython (${ORACLE_DISPLAY}) not runnable — skipping`);
     process.exit(0);
 }
@@ -54,9 +63,24 @@ function rewireImports(js) {
 }
 
 function runPython(file) {
-    const r = spawnSync(ORACLE_BIN, oracleArgs([file]), { encoding: "utf8" });
+    const r = spawnOracle([file], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(`python failed: ${r.stderr}`);
     return r.stdout.replace(/\r?\n$/, "");
+}
+
+// Route observer for the js+wasm leg: counts the glue's settleCall entries and its re-runs of the exact JS twin,
+// and reports both on stderr at exit. A glue whose spelling no longer matches is refused (the check fails closed).
+const ROUTE_TAG = "[livermore-route]";
+function observeRoute(glue) {
+    const calls = glue.split("settleCall(__wasm,").length - 1;
+    const twins = glue.split("__twin = true;").length - 1;
+    if (calls === 0 || twins === 0) {
+        throw new Error(`route observer: the glue has ${calls} settleCall(__wasm, sites and ${twins} twin sites`);
+    }
+    return `globalThis.__lvRoute = { calls: 0, twin: 0 };\n`
+        + `process.on("exit", () => process.stderr.write("\\n${ROUTE_TAG} " + JSON.stringify(globalThis.__lvRoute) + "\\n"));\n`
+        + glue.replaceAll("settleCall(__wasm,", "(globalThis.__lvRoute.calls++, settleCall)(__wasm,")
+            .replaceAll("__twin = true;", "__twin = true; globalThis.__lvRoute.twin++;");
 }
 
 function runCompiled(file, id, target) {
@@ -82,12 +106,25 @@ function runCompiled(file, id, target) {
     // #358: the js+wasm glue now embeds exact JS twins which import the
     // runtime — rewire the glue's specifier in place too.
     const glue = outJs.replace(/\.js$/, ".glue.js");
-    try {
-        writeFileSync(glue, rewireImports(readFileSync(glue, "utf8")), "utf8");
-    } catch {}
+    let glueText = null;
+    try { glueText = readFileSync(glue, "utf8"); } catch {}
+    if (glueText !== null) {
+        writeFileSync(glue, target === "js+wasm" ? observeRoute(rewireImports(glueText)) : rewireImports(glueText), "utf8");
+    } else if (target === "js+wasm") {
+        throw new Error("no .glue.js beside the js+wasm output: the route cannot be observed");
+    }
     const node = spawnSync("node", [mjs], { encoding: "utf8", cwd: SCRATCH });
     if (node.status !== 0) throw new Error(`node (${target}) failed: ${node.stderr}`);
-    return node.stdout.replace(/\r?\n$/, "");
+    const out = node.stdout.replace(/\r?\n$/, "");
+    if (target === "js+wasm") {
+        const m = node.stderr.match(/\[livermore-route\] (\{.*\})/);
+        const r = m ? JSON.parse(m[1]) : null;
+        if (!r || r.calls === 0 || r.twin !== 0) {
+            const seen = r ? `${r.calls} call(s), ${r.twin} settled to the JS twin` : "no route record";
+            throw new Error(`the kernel did not complete in WASM (${seen})`);
+        }
+    }
+    return out;
 }
 
 const files = (await fs.readdir(__dirname))

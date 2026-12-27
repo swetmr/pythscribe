@@ -33,15 +33,71 @@ pub fn lex(source: &str) -> Result<Vec<SpannedToken>, LexError> {
     }
 }
 
+/// A.11 C13 (#607) — CPython reads source in UNIVERSAL-NEWLINES mode: `\r\n`,
+/// a bare `\r` and `\n` are all one line terminator. The pipeline handled
+/// `\r\n` (every phase trims/decodes it) but a BARE `\r` reached logos as a
+/// skipped-whitespace character and `split_into_lines` as part of ONE line, so
+/// a CR-only file collapsed into a single comment line and compiled to an
+/// EMPTY program — silent. ONE normalisation at the lexer entry closes the
+/// class for every phase (comment extent, logical lines, indentation,
+/// triple-quoted literal values): each lone `\r` (not followed by `\n`) is
+/// rewritten to `\n` — a byte-for-byte replacement, so every span the lexer
+/// reports stays exact against the caller's original source.
+fn normalise_lone_cr(source: &str) -> std::borrow::Cow<'_, str> {
+    let bytes = source.as_bytes();
+    let needs = bytes
+        .iter()
+        .enumerate()
+        .any(|(i, &b)| b == b'\r' && bytes.get(i + 1) != Some(&b'\n'));
+    if !needs {
+        return std::borrow::Cow::Borrowed(source);
+    }
+    let mut out = bytes.to_vec();
+    for i in 0..out.len() {
+        if out[i] == b'\r' && out.get(i + 1) != Some(&b'\n') {
+            out[i] = b'\n';
+        }
+    }
+    // Only ASCII bytes changed, so the text is still valid UTF-8.
+    std::borrow::Cow::Owned(String::from_utf8(out).expect("CR->LF keeps UTF-8 validity"))
+}
+
 /// Lex source code with error recovery, collecting all errors instead of stopping at the first.
 pub fn lex_recovering(source: &str) -> LexResult {
+    lex_recovering_at_depth(source, 0)
+}
+
+/// Lex the text of an f-string replacement field (`{...}`, also one nested in a format spec), which
+/// is lexed after the `{` that opened it: inside a bracket. A line break there is not a NEWLINE and
+/// the next line's indentation is not measured (CPython 3.14 `Parser/lexer/lexer.c:
+/// tok_get_normal_mode`: the `{` pushes `tok->parenstack`, and with `tok->level > 0` the newline
+/// branch skips to the next line and the indentation block does not run). Comments and `\`
+/// continuations are handled as everywhere else. A closer that matches no opener in the text closes
+/// the field's own bracket, after which NEWLINE is emitted again (the caller rejects the leftover).
+pub fn lex_bracketed(source: &str) -> Result<Vec<SpannedToken>, LexError> {
+    let result = lex_recovering_at_depth(source, 1);
+    match result.errors.into_iter().next() {
+        None => Ok(result.tokens),
+        Some(e) => Err(e),
+    }
+}
+
+fn lex_recovering_at_depth(source: &str, bracket_depth: usize) -> LexResult {
     let mut errors = Vec::new();
+    let source_norm = normalise_lone_cr(source);
+    let source: &str = &source_norm;
 
     // Phase 1: Get raw tokens from logos, recovering from bad characters
-    let (raw_tokens, continuations) = lex_raw_recovering(source, &mut errors);
+    let (raw_tokens, continuations) = lex_raw_recovering(source, bracket_depth == 0, &mut errors);
 
     // Phase 2: Process indentation with recovery
-    let tokens = inject_indentation_recovering(source, raw_tokens, &continuations, &mut errors);
+    let tokens = inject_indentation_recovering(
+        source,
+        raw_tokens,
+        &continuations,
+        bracket_depth,
+        &mut errors,
+    );
 
     LexResult { tokens, errors }
 }
@@ -66,7 +122,13 @@ impl std::fmt::Display for LexError {
 /// rejected as "Unexpected character"). Backslashes inside strings,
 /// f-strings, and comments never reach the error branch (they are part
 /// of those tokens), so any `\` seen here is code-level by construction.
-fn lex_raw_recovering(source: &str, errors: &mut Vec<LexError>) -> (Vec<SpannedToken>, Vec<usize>) {
+/// `file_start`: `source` begins a source file (not the text of a replacement field, which
+/// `lex_bracketed` reads), so a BOM at its byte 0 is the file's encoding mark.
+fn lex_raw_recovering(
+    source: &str,
+    file_start: bool,
+    errors: &mut Vec<LexError>,
+) -> (Vec<SpannedToken>, Vec<usize>) {
     let mut tokens = Vec::new();
     let mut continuations = Vec::new();
     let mut lexer = Token::lexer(source);
@@ -81,7 +143,33 @@ fn lex_raw_recovering(source: &str, errors: &mut Vec<LexError>) -> (Vec<SpannedT
                 }
                 tokens.push(SpannedToken { token, span });
             }
-            Err(()) => {
+            Err(crate::tokens::LexFault::Decode(fault)) => {
+                errors.push(LexError {
+                    message: crate::tokens::decode_fault_message("string literal", &fault),
+                    span: span.clone(),
+                });
+                // The literal still occupies its place (an empty str), so the refusal is the
+                // only diagnostic, not a cascade of parse errors after a missing token.
+                tokens.push(SpannedToken {
+                    token: Token::String_(String::new()),
+                    span,
+                });
+            }
+            Err(
+                fault @ (crate::tokens::LexFault::Prefix(_)
+                | crate::tokens::LexFault::TemplateString),
+            ) => {
+                errors.push(LexError {
+                    message: crate::tokens::prefix_fault_message(&fault).unwrap_or_default(),
+                    span: span.clone(),
+                });
+                // as for a decode fault: the literal still occupies its place
+                tokens.push(SpannedToken {
+                    token: Token::String_(String::new()),
+                    span,
+                });
+            }
+            Err(crate::tokens::LexFault::Other) => {
                 // Check if it's a newline character — logos skips whitespace but not newlines
                 let slice = &source[span.clone()];
                 if slice.contains('\n') || slice.contains('\r') {
@@ -106,8 +194,10 @@ fn lex_raw_recovering(source: &str, errors: &mut Vec<LexError>) -> (Vec<SpannedT
                 // stripped, matching CPython which silently accepts a BOM at the
                 // very start of a source file. Skipping it here (rather than
                 // pre-stripping the source string) keeps every downstream byte
-                // span exact. A BOM anywhere but byte 0 stays an error.
-                if span.start == 0 && slice == "\u{feff}" {
+                // span exact. A BOM anywhere but byte 0 of a FILE stays an error (a replacement
+                // field's text is not a file: `f'{\ufeff1}'` is CPython's "invalid
+                // non-printable character").
+                if file_start && span.start == 0 && slice == "\u{feff}" {
                     continue;
                 }
                 // B11: an integer literal too large for the i128 backing store
@@ -118,6 +208,17 @@ fn lex_raw_recovering(source: &str, errors: &mut Vec<LexError>) -> (Vec<SpannedT
                 // token that began with an ASCII digit but failed to lex is an
                 // out-of-range numeric literal (identifiers can't start with a
                 // digit). See docs/known-limitations.md ("Integer literal range").
+                // I3 (spec 15-10-26-lib-bigint-completion): an integer literal of ANY width is
+                // legal Python; past the i128 store it is carried exactly as its decimal digits.
+                if slice.starts_with(|c: char| c.is_ascii_digit()) {
+                    if let Some(dec) = crate::tokens::wide_int_literal_decimal(slice) {
+                        tokens.push(SpannedToken {
+                            token: Token::BigInteger(dec),
+                            span,
+                        });
+                        continue;
+                    }
+                }
                 if slice.starts_with(|c: char| c.is_ascii_digit()) && slice.len() > 1 {
                     errors.push(LexError {
                         message: format!(
@@ -145,15 +246,17 @@ fn inject_indentation_recovering(
     source: &str,
     raw_tokens: Vec<SpannedToken>,
     continuations: &[usize],
+    initial_bracket_depth: usize,
     errors: &mut Vec<LexError>,
 ) -> Vec<SpannedToken> {
     let mut result = Vec::new();
     let mut indent_stack: Vec<usize> = vec![0]; // Stack of indentation levels
-    let mut bracket_depth: usize = 0; // Inside brackets = implicit line continuation
-                                      // Explicit `\`-continuation: true while the PREVIOUS processed line
-                                      // ended in a continuation backslash — the current line is the same
-                                      // logical line (no INDENT/DEDENT), and the previous line emitted no
-                                      // NEWLINE.
+                                                // Inside brackets = implicit line continuation (starts at 1 for an f-string field's text)
+    let mut bracket_depth: usize = initial_bracket_depth;
+    // Explicit `\`-continuation: true while the PREVIOUS processed line
+    // ended in a continuation backslash — the current line is the same
+    // logical line (no INDENT/DEDENT), and the previous line emitted no
+    // NEWLINE.
     let mut continued_from_prev = false;
 
     // Build a list of byte ranges occupied by multi-line tokens — chiefly
@@ -164,8 +267,10 @@ fn inject_indentation_recovering(
     let multiline_string_ranges: Vec<std::ops::Range<usize>> = raw_tokens
         .iter()
         .filter(|t| {
-            matches!(t.token, Token::String_(_) | Token::FString(_))
-                && t.span.end > t.span.start
+            matches!(
+                t.token,
+                Token::String_(_) | Token::BytesString(_) | Token::FString(_)
+            ) && t.span.end > t.span.start
                 && source.as_bytes()[t.span.start..t.span.end].contains(&b'\n')
         })
         .map(|t| t.span.clone())
@@ -402,6 +507,122 @@ mod tests {
         lex(source).unwrap().into_iter().map(|t| t.token).collect()
     }
 
+    /// A.11 C13 (#607): a bare `\r` is a line terminator (universal newlines).
+    /// Before the fix a CR-only file was ONE comment line → zero tokens.
+    #[test]
+    fn test_bare_cr_is_a_line_terminator() {
+        // CR-only file (mp string_cr_conversion): comment, comment, statement.
+        let src = "# c1\r# c2\rprint(repr(\"\"\"abc\rdef\"\"\"))\r";
+        let toks = token_types(src);
+        assert!(
+            toks.contains(&Token::String_("abc\ndef".into())),
+            "{toks:?}"
+        );
+        assert!(
+            toks.iter()
+                .any(|t| matches!(t, Token::Identifier(n) if n == "print")),
+            "{toks:?}"
+        );
+        // Indentation across bare CRs: a two-line block.
+        assert_eq!(
+            token_types("if x:\r    y = 1\rz = 2\r"),
+            token_types("if x:\n    y = 1\nz = 2\n"),
+        );
+        // Spans are byte-exact against the ORIGINAL (same-length rewrite).
+        let toks = lex("a = 1\rb = 2\r").unwrap();
+        let b = toks
+            .iter()
+            .find(|t| matches!(&t.token, Token::Identifier(n) if n == "b"))
+            .unwrap();
+        assert_eq!(b.span, 6..7);
+        // `\r\n` is untouched (still one terminator, not two).
+        assert_eq!(
+            token_types("a = 1\r\nb = 2\r\n"),
+            token_types("a = 1\nb = 2\n")
+        );
+    }
+
+    /// #603: a str escape whose value is a lone surrogate is refused with its key, code point,
+    /// escape and index; every other code point (U+D7FF, U+E000, U+DD800) decodes as before; raw
+    /// and bytes bodies keep the escape text; a comment is never decoded.
+    #[test]
+    fn test_lone_surrogate_escape_is_a_keyed_refusal() {
+        use crate::tokens::{
+            decode_py_bytes_escapes, decode_py_escapes, DecodeFault, LoneSurrogate,
+        };
+        let ls = |code_point, index, escape: &str| {
+            DecodeFault::LoneSurrogate(LoneSurrogate {
+                code_point,
+                index,
+                escape: escape.to_string(),
+            })
+        };
+        assert_eq!(decode_py_escapes(r"\ud800"), Err(ls(0xD800, 0, r"\ud800")));
+        assert_eq!(decode_py_escapes(r"\uDFFF"), Err(ls(0xDFFF, 0, r"\uDFFF")));
+        assert_eq!(
+            decode_py_escapes(r"a\n\U0000dbffb"),
+            Err(ls(0xDBFF, 2, r"\U0000dbff"))
+        );
+        // the first surrogate is reported (a pair written as two escapes is two code points)
+        assert_eq!(
+            decode_py_escapes(r"\ud83d\ude00"),
+            Err(ls(0xD83D, 0, r"\ud83d"))
+        );
+        assert_eq!(decode_py_escapes(r"\ud7ff").unwrap(), "\u{d7ff}");
+        assert_eq!(decode_py_escapes(r"\U0000e000").unwrap(), "\u{e000}");
+        assert_eq!(decode_py_escapes(r"\U000dd800").unwrap(), "\u{dd800}");
+        assert_eq!(decode_py_escapes(r"\\ud800").unwrap(), r"\ud800");
+        assert_eq!(decode_py_escapes(r"\xd8\330").unwrap(), "\u{d8}\u{d8}");
+        assert_eq!(decode_py_bytes_escapes(r"\ud800"), r"\ud800");
+        let errs = |src: &str| lex_recovering(src).errors;
+        for src in [
+            "s = '\\ud800'\n",
+            "s = \"x\\uDC00\"\n",
+            "s = \"\"\"\\U0000d800\"\"\"\n",
+            "s = '''a\\udfff'''\n",
+        ] {
+            let e = errs(src);
+            assert_eq!(e.len(), 1, "{src:?}: {e:?}");
+            // the span is the whole literal token (`s = ` is 4 bytes)
+            assert_eq!(e[0].span, 4..src.len() - 1, "{src:?}: {e:?}");
+            assert!(
+                e[0].message.starts_with("refusal:lone-surrogate-literal: "),
+                "{e:?}"
+            );
+        }
+        for src in [
+            "s = r'\\ud800'\n",
+            "s = b'\\ud800'\n",
+            "s = '\\U000dd800'\n",
+            "# '\\ud800'\n",
+            "s = '\u{dd800}'\n",
+        ] {
+            assert!(errs(src).is_empty(), "{src:?}");
+        }
+    }
+
+    /// A.11 C14 (#608): `\u`/`\U` are not escapes inside a bytes literal.
+    #[test]
+    fn test_bytes_literal_keeps_unicode_escapes_verbatim() {
+        use crate::tokens::{decode_py_bytes_escapes, decode_py_escapes};
+        assert_eq!(decode_py_bytes_escapes(r"\u1234"), r"\u1234");
+        assert_eq!(decode_py_bytes_escapes(r"\U00012345"), r"\U00012345");
+        assert_eq!(decode_py_bytes_escapes(r"\N{BULLET}"), r"\N{BULLET}");
+        // The shared escapes still decode in bytes (`\x41\101\n` → "AA\n").
+        assert_eq!(decode_py_bytes_escapes(r"\x41\101\n"), "AA\n");
+        // The str decoder is untouched: `\u1234` IS an escape there.
+        assert_eq!(decode_py_escapes(r"\u1234").unwrap(), "\u{1234}");
+        // Through the token: `b"\u1234"` lexes to the six-char verbatim body.
+        assert_eq!(
+            token_types("b\"\\u1234\"\n"),
+            vec![
+                Token::BytesString(r"\u1234".into()),
+                Token::Newline,
+                Token::Eof
+            ],
+        );
+    }
+
     #[test]
     fn test_triple_quoted_crlf_universal_newlines() {
         // A Windows (CRLF) checkout: CPython reads source in universal-newlines
@@ -482,7 +703,7 @@ mod tests {
         );
         assert_eq!(
             token_types("f''"),
-            vec![Token::FString(String::new()), Token::Newline, Token::Eof],
+            vec![Token::FString("".into()), Token::Newline, Token::Eof],
         );
         // Adjacent expression parts and a following plain string.
         assert_eq!(
@@ -698,6 +919,41 @@ mod tests {
         // Should NOT have INDENT/DEDENT inside brackets
         assert!(!tokens.contains(&Token::Indent));
         assert!(!tokens.contains(&Token::Dedent));
+    }
+
+    /// An f-string field's text is lexed inside its `{`: no NEWLINE / INDENT / DEDENT and no
+    /// indentation error, whatever its line breaks, comments and indentation; `lex` on the same
+    /// text (module context) does produce them (the paired control). A closer matching no opener
+    /// closes the field's bracket, after which a line break is a NEWLINE again.
+    #[test]
+    fn test_lex_bracketed_field_context() {
+        let structural = |ts: &[SpannedToken]| {
+            ts.iter()
+                .filter(|t| matches!(t.token, Token::Newline | Token::Indent | Token::Dedent))
+                .count()
+        };
+        for src in [
+            "a\nor b",
+            "a\n        + b",
+            "\n    a\n+ b\n",
+            "a # c } :\n\n# only\n+ b",
+            "a\r\n\t+ b",
+            "(a\n  + b)\n",
+        ] {
+            let ts = lex_bracketed(src).unwrap_or_else(|e| panic!("{src:?}: {e}"));
+            assert_eq!(structural(&ts), 0, "{src:?}: {ts:?}");
+        }
+        assert!(structural(&lex("a\n        + b").unwrap()) > 0);
+        assert!(
+            lex("\n    a\n  + b\n").is_err(),
+            "module context: inconsistent dedent"
+        );
+        let ts = lex_bracketed("a)\n+ b").unwrap();
+        assert_eq!(
+            structural(&ts),
+            2,
+            "a NEWLINE ends each line after the closer: {ts:?}"
+        );
     }
 
     #[test]
@@ -1034,23 +1290,42 @@ mod tests {
         assert!(lex("x = 1\n\u{feff}y = 2\n").is_err());
     }
 
-    // B11: an integer literal beyond the i128 backing store gets a dedicated,
-    // clear diagnostic instead of the misleading "Unexpected character '999…'".
+    // I3 (spec 15-10-26-lib-bigint-completion; was B11's range diagnostic): an integer literal of
+    // ANY width lexes, carried exactly as its decimal digits; every base converts exactly.
     #[test]
-    fn test_over_range_integer_literal_diagnostic() {
-        let over = "9".repeat(45); // ~10^45 ≫ i128::MAX (~1.7·10^38)
-        let src = format!("x = {}\n", over);
-        let result = lex(&src);
-        assert!(result.is_err());
-        let err = result.unwrap_err();
+    fn test_wide_integer_literal_is_exact() {
+        let over = "9".repeat(45); // ~10^45, past i128::MAX (~1.7e38)
+        let toks = lex(&format!("x = {over}\n")).expect("a wide literal lexes");
+        assert!(
+            toks.iter()
+                .any(|t| t.token == Token::BigInteger(over.clone())),
+            "{toks:?}"
+        );
+        // 2**127 is the first decimal past the i128 store
+        let toks = lex("170141183460469231731687303715884105728\n").unwrap();
+        assert_eq!(
+            toks[0].token,
+            Token::BigInteger("170141183460469231731687303715884105728".into())
+        );
+        // hex / octal / binary with `_`, converted to decimal (2**160 - 1, 8**60 - 1, 2**140)
+        let hex = format!("0x_{}", ["ffff"; 10].join("_"));
+        assert_eq!(
+            lex(&format!("{hex}\n")).unwrap()[0].token,
+            Token::BigInteger("1461501637330902918203684832716283019655932542975".into())
+        );
+        assert_eq!(
+            lex(&format!("0o{}\n", "7".repeat(60))).unwrap()[0].token,
+            Token::BigInteger("1532495540865888858358347027150309183618739122183602175".into())
+        );
+        assert_eq!(
+            lex(&format!("0b1{}\n", "0".repeat(140))).unwrap()[0].token,
+            Token::BigInteger("1393796574908163946345982392040522594123776".into())
+        );
+        // an invalid wide literal keeps the diagnostic (a leading zero is a SyntaxError in Python)
+        let err = lex(&format!("x = 0{over}\n")).unwrap_err();
         assert!(
             err.message.contains("exceeds the supported range"),
-            "want range diagnostic, got: {}",
-            err.message
-        );
-        assert!(
-            !err.message.contains("Unexpected character"),
-            "must not surface the misleading generic message: {}",
+            "{}",
             err.message
         );
     }

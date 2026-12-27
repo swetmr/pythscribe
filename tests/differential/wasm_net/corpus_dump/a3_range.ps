@@ -1,0 +1,27 @@
+def rs_step(n: int, s: int) -> int:
+    t = 0
+    for i in range(0, n, s):
+        t += i
+    return t
+
+def rs_bool(b: bool, n: int) -> int:
+    t = 0
+    for i in range(b, n):
+        t += i
+    return t
+
+def rs_bstep(n: int, b: bool) -> int:
+    t = 0
+    for i in range(0, n, b):
+        t += i
+    return t
+
+def for_else(n: int, k: int) -> int:
+    t = 0
+    for i in range(n):
+        if i == k:
+            break
+        t += i
+    else:
+        t += 100
+    return t

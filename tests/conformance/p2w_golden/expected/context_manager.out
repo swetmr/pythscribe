@@ -1,0 +1,21 @@
+Entering test1
+Inside with block, c.name = test1
+c.entered = True
+Exiting test1
+After with, ctx.exited = True
+Got resource: acquired resource
+Resource released
+After with, mgr.resource = None
+Counter enter: 1
+Inside counter block
+Counter exit: 1
+Final count: 1
+Entering outer
+In outer: outer
+Entering inner
+In inner: inner
+Exiting inner
+After inner
+Exiting outer
+After outer
+context_manager tests done

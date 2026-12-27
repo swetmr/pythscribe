@@ -2246,11 +2246,13 @@
   },
   {
     "id": "pi_groupby",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby",
     "expr": "[(k, list(g)) for k, g in groupby('aabbbcc')]"
   },
   {
     "id": "pi_groupby_key",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby",
     "expr": "[(k, list(g)) for k, g in groupby([1, 1, 2, 3, 3], key=lambda x: x % 2)]"
   },
@@ -4677,21 +4679,25 @@
   },
   {
     "id": "groupby_list_keys",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby\nr = [k for k, g in groupby([[1,2],[1,2],[3],[3],[1,2]])]",
     "expr": "r"
   },
   {
     "id": "groupby_counts",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby\nr = [(k, len(list(g))) for k, g in groupby([1,1,2,2,2,1])]",
     "expr": "r"
   },
   {
     "id": "groupby_bool_int",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby\nr = [k for k, g in groupby([True, 1, 1.0, 2])]",
     "expr": "r"
   },
   {
     "id": "groupby_tuple_keys",
+    "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
     "_setup": "from itertools import groupby\nr = [k for k, g in groupby([(1,2),(1,2),(3,4)])]",
     "expr": "r"
   },

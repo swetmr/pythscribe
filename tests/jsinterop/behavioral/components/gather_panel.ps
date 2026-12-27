@@ -28,7 +28,7 @@ def GatherPanel():
         async def go():
             user, score = await asyncio.gather(fetch_user(), fetch_score())
             set_combined(user + ":" + str(score))
-        go()
+        asyncio.ensure_future(go())
 
     use_effect(load, [])
 

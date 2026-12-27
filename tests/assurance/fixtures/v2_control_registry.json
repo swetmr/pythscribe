@@ -1,0 +1,593 @@
+{
+ "about": "The v2 evidence control registry: every row of the validation spec's control table (section 1) with its invariant(s), and the invariants of the requirements (section 4). Pinned here so the public profile, which ships no spec, checks completeness against the same list; under dev the selftest re-derives it from the spec and fails on any difference. Completeness (tools.evidence.factory.completeness) requires an executed RED arm and an executed GREEN arm for every non-exempt control. `added` lists the controls a build adds beyond the spec's rows (here: the round-2 review's blockers); completeness enforces them like the spec's.",
+ "added": {
+  "V29j": [
+   "INV-29"
+  ],
+  "V30m": [
+   "INV-30"
+  ],
+  "V30n": [
+   "INV-30"
+  ],
+  "V30o": [
+   "INV-30",
+   "INV-5"
+  ],
+  "V30p": [
+   "INV-30"
+  ],
+  "V30q": [
+   "INV-30"
+  ],
+  "V30r": [
+   "INV-30"
+  ],
+  "V30s": [
+   "INV-30"
+  ],
+  "V30t": [
+   "INV-30"
+  ],
+  "V3f": [
+   "INV-3",
+   "INV-27"
+  ],
+  "V4k": [
+   "INV-4",
+   "INV-3",
+   "INV-27"
+  ],
+  "V4l": [
+   "INV-4"
+  ]
+ },
+ "controls": {
+  "V10a": [
+   "INV-10",
+   "INV-4"
+  ],
+  "V10b": [
+   "INV-10"
+  ],
+  "V10c": [
+   "INV-10",
+   "INV-25"
+  ],
+  "V10d": [
+   "INV-10",
+   "INV-25"
+  ],
+  "V11a": [
+   "INV-11"
+  ],
+  "V11b": [
+   "INV-11"
+  ],
+  "V12a": [
+   "INV-12"
+  ],
+  "V12b": [
+   "INV-12"
+  ],
+  "V12c": [
+   "INV-12"
+  ],
+  "V12d": [
+   "INV-12",
+   "INV-19"
+  ],
+  "V12e": [
+   "INV-12"
+  ],
+  "V13a": [
+   "INV-13"
+  ],
+  "V13b": [
+   "INV-13"
+  ],
+  "V13c": [
+   "INV-13"
+  ],
+  "V13d": [
+   "INV-13"
+  ],
+  "V13e": [
+   "INV-13",
+   "INV-28"
+  ],
+  "V14a": [
+   "INV-14"
+  ],
+  "V14b": [
+   "INV-14"
+  ],
+  "V14c": [
+   "INV-14"
+  ],
+  "V15a": [
+   "INV-15"
+  ],
+  "V15b": [
+   "INV-15"
+  ],
+  "V15c": [
+   "INV-15",
+   "INV-23"
+  ],
+  "V16a": [
+   "INV-16"
+  ],
+  "V16b": [
+   "INV-16"
+  ],
+  "V16c": [
+   "INV-16"
+  ],
+  "V16d": [
+   "INV-16"
+  ],
+  "V16e": [
+   "INV-16"
+  ],
+  "V16f": [
+   "INV-16"
+  ],
+  "V17a": [
+   "INV-17"
+  ],
+  "V17b": [
+   "INV-17"
+  ],
+  "V17c": [
+   "INV-17"
+  ],
+  "V17d": [
+   "INV-17"
+  ],
+  "V17e": [
+   "INV-17"
+  ],
+  "V18a": [
+   "INV-18"
+  ],
+  "V18b": [
+   "INV-18"
+  ],
+  "V18c": [
+   "INV-18"
+  ],
+  "V18d": [
+   "INV-18"
+  ],
+  "V18e": [
+   "INV-18"
+  ],
+  "V19a": [
+   "INV-19"
+  ],
+  "V19b": [
+   "INV-19"
+  ],
+  "V19c": [
+   "INV-19"
+  ],
+  "V19d": [
+   "INV-19"
+  ],
+  "V19e": [
+   "INV-19",
+   "INV-27"
+  ],
+  "V19f": [
+   "INV-19",
+   "INV-28"
+  ],
+  "V1a": [
+   "INV-1"
+  ],
+  "V1b": [
+   "INV-1"
+  ],
+  "V20a": [
+   "INV-20"
+  ],
+  "V20b": [
+   "INV-20"
+  ],
+  "V20c": [
+   "INV-20"
+  ],
+  "V20d": [
+   "INV-20"
+  ],
+  "V20e": [
+   "INV-20"
+  ],
+  "V21a": [
+   "INV-21"
+  ],
+  "V21b": [
+   "INV-21"
+  ],
+  "V21c": [
+   "INV-21"
+  ],
+  "V21d": [
+   "INV-21"
+  ],
+  "V21e": [
+   "INV-21"
+  ],
+  "V21f": [
+   "INV-21"
+  ],
+  "V21g": [
+   "INV-21"
+  ],
+  "V21h": [
+   "INV-21",
+   "INV-19"
+  ],
+  "V21i": [
+   "INV-21"
+  ],
+  "V21j": [
+   "INV-21"
+  ],
+  "V22a": [
+   "INV-22"
+  ],
+  "V22b": [
+   "INV-22"
+  ],
+  "V22c": [
+   "INV-22"
+  ],
+  "V22d": [
+   "INV-22"
+  ],
+  "V22e": [
+   "INV-22"
+  ],
+  "V23a": [
+   "INV-23"
+  ],
+  "V23b": [
+   "INV-23"
+  ],
+  "V23c": [
+   "INV-23"
+  ],
+  "V23d": [
+   "INV-23"
+  ],
+  "V23e": [
+   "INV-23"
+  ],
+  "V23f": [
+   "INV-23"
+  ],
+  "V24a": [
+   "INV-24"
+  ],
+  "V24b": [
+   "INV-24"
+  ],
+  "V24c": [
+   "INV-24",
+   "INV-4"
+  ],
+  "V25a": [
+   "INV-25"
+  ],
+  "V25b": [
+   "INV-25"
+  ],
+  "V25c": [
+   "INV-25"
+  ],
+  "V25d": [
+   "INV-25"
+  ],
+  "V25e": [
+   "INV-25",
+   "INV-12"
+  ],
+  "V25f": [
+   "INV-25"
+  ],
+  "V25g": [
+   "INV-25",
+   "INV-21"
+  ],
+  "V25h": [
+   "INV-25",
+   "INV-12"
+  ],
+  "V25i": [
+   "INV-25"
+  ],
+  "V25j": [
+   "INV-25"
+  ],
+  "V25k": [
+   "INV-25"
+  ],
+  "V26a": [
+   "INV-26"
+  ],
+  "V26b": [
+   "INV-26"
+  ],
+  "V26c": [
+   "INV-26"
+  ],
+  "V26d": [
+   "INV-26"
+  ],
+  "V27a": [
+   "INV-27"
+  ],
+  "V27b": [
+   "INV-27"
+  ],
+  "V27c": [
+   "INV-27",
+   "INV-21"
+  ],
+  "V27d": [
+   "INV-27",
+   "INV-14"
+  ],
+  "V27e": [
+   "INV-27"
+  ],
+  "V27f": [
+   "INV-27"
+  ],
+  "V28a": [
+   "INV-28"
+  ],
+  "V28b": [
+   "INV-28"
+  ],
+  "V28c": [
+   "INV-28"
+  ],
+  "V29a": [
+   "INV-29"
+  ],
+  "V29b": [
+   "INV-29"
+  ],
+  "V29c": [
+   "INV-29"
+  ],
+  "V29d": [
+   "INV-29"
+  ],
+  "V29e": [
+   "INV-29"
+  ],
+  "V29f": [
+   "INV-29"
+  ],
+  "V29g": [
+   "INV-29",
+   "INV-17"
+  ],
+  "V29h": [
+   "INV-29"
+  ],
+  "V29i": [
+   "INV-29"
+  ],
+  "V2a": [
+   "INV-2"
+  ],
+  "V2b": [
+   "INV-2"
+  ],
+  "V30a": [
+   "INV-30"
+  ],
+  "V30b": [
+   "INV-30"
+  ],
+  "V30c": [
+   "INV-30"
+  ],
+  "V30d": [
+   "INV-30",
+   "INV-21"
+  ],
+  "V30e": [
+   "INV-30"
+  ],
+  "V30f": [
+   "INV-30"
+  ],
+  "V30g": [
+   "INV-30"
+  ],
+  "V30h": [
+   "INV-30",
+   "INV-20"
+  ],
+  "V30j": [
+   "INV-30"
+  ],
+  "V30k": [
+   "INV-30"
+  ],
+  "V30l": [
+   "INV-30"
+  ],
+  "V3a": [
+   "INV-3"
+  ],
+  "V3b": [
+   "INV-3"
+  ],
+  "V3c": [
+   "INV-3"
+  ],
+  "V3d": [
+   "INV-3"
+  ],
+  "V3e": [
+   "INV-3"
+  ],
+  "V4a": [
+   "INV-4"
+  ],
+  "V4b": [
+   "INV-4"
+  ],
+  "V4c": [
+   "INV-4"
+  ],
+  "V4d": [
+   "INV-4"
+  ],
+  "V4e": [
+   "INV-4"
+  ],
+  "V4f": [
+   "INV-4",
+   "INV-24"
+  ],
+  "V4g": [
+   "INV-4"
+  ],
+  "V4h": [
+   "INV-4"
+  ],
+  "V4i": [
+   "INV-4"
+  ],
+  "V4j": [
+   "INV-4",
+   "INV-27"
+  ],
+  "V5a": [
+   "INV-5"
+  ],
+  "V5b": [
+   "INV-5"
+  ],
+  "V5c": [
+   "INV-5"
+  ],
+  "V5d": [
+   "INV-5"
+  ],
+  "V5e": [
+   "INV-5"
+  ],
+  "V6a": [
+   "INV-6"
+  ],
+  "V6b": [
+   "INV-6"
+  ],
+  "V6c": [
+   "INV-6"
+  ],
+  "V6d": [
+   "INV-6"
+  ],
+  "V6e": [
+   "INV-6"
+  ],
+  "V6f": [
+   "INV-6",
+   "INV-12"
+  ],
+  "V6g": [
+   "INV-6"
+  ],
+  "V7a": [
+   "INV-7",
+   "INV-17"
+  ],
+  "V7b": [
+   "INV-7"
+  ],
+  "V7c": [
+   "INV-7",
+   "INV-17"
+  ],
+  "V7d": [
+   "INV-7"
+  ],
+  "V7e": [
+   "INV-7"
+  ],
+  "V7f": [
+   "INV-25",
+   "INV-7"
+  ],
+  "V8a": [
+   "INV-8"
+  ],
+  "V8b": [
+   "INV-8"
+  ],
+  "V8c": [
+   "INV-8"
+  ],
+  "V8d": [
+   "INV-8"
+  ],
+  "V9a": [
+   "INV-9"
+  ],
+  "V9b": [
+   "INV-9"
+  ],
+  "V9c": [
+   "INV-9"
+  ],
+  "V9d": [
+   "INV-9"
+  ]
+ },
+ "exempt": {
+  "V21a": "run outside the selftest: the G8 pytest (tests/assurance/test_evidence_v2.py::test_public_profile_rederives_without_git) validates the real ledger on a no-history snapshot",
+  "V23d": "unconstructible: a view row with an unresolved Severity needs an UNKNOWN-kind summary, which the v1 summary verdict rule forbids (owner decision pending)"
+ },
+ "invariants": [
+  "INV-1",
+  "INV-2",
+  "INV-3",
+  "INV-4",
+  "INV-5",
+  "INV-6",
+  "INV-7",
+  "INV-8",
+  "INV-9",
+  "INV-10",
+  "INV-11",
+  "INV-12",
+  "INV-13",
+  "INV-14",
+  "INV-15",
+  "INV-16",
+  "INV-17",
+  "INV-18",
+  "INV-19",
+  "INV-20",
+  "INV-21",
+  "INV-22",
+  "INV-23",
+  "INV-24",
+  "INV-25",
+  "INV-26",
+  "INV-27",
+  "INV-28",
+  "INV-29",
+  "INV-30"
+ ]
+}

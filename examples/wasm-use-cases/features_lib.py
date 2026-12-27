@@ -3,13 +3,13 @@
 Every number a notebook prints is COMPUTED here from its inputs (seed, sizes, thread count,
 fuel) -- never typed in. `tests/pythscribe/test_full_features_notebook.py` re-derives the
 committed summary from the committed records and checks that changing the inputs changes
-the table (N1/N2, the anti-hardcoding controls).
+the table (the numbers cannot have been typed in).
 
 Each `measure_*` returns a plain-dict RECORD that carries its own inputs; `summarize()` turns
-the records into the use-case table (one row per plan row, with a pass/fail per claim) and
+the records into the use-case table (one row per use case, with a pass/fail per claim) and
 `format_table()` renders it. Records are JSON-serialisable so a notebook can commit them.
 
-Honesty rules baked in (plan §"Where it loses" / positioning guard):
+Honesty rules baked in:
   * the server speedup is against INTERPRETED CPython, reported as such -- never vs NumPy;
   * the vectorised control (`measure_where_it_loses`) reports NumPy WINNING when it does;
   * a sandbox record is only "contained" if BOTH the I/O attempt was refused AND the
@@ -29,6 +29,7 @@ import sys
 import tempfile
 import threading
 import time
+import warnings
 from pathlib import Path
 from typing import Any, Callable
 
@@ -185,7 +186,7 @@ _WASI_IO_MODULE_WAT = """
 
 
 def wasi_io_module_bytes() -> bytes:
-    """The hand-built WASI I/O module, STAMPED with this runtime's `pyths.abi` contract (M2.1): the
+    """The hand-built WASI I/O module, STAMPED with this runtime's `pyths.abi` contract: the
     ABI gate runs before the sandbox's import check, so a module without the section would be
     refused for the wrong reason (ABI) and the sandbox control would never be exercised."""
     import json
@@ -254,7 +255,7 @@ def _spin_without_fuel_needs_external_kill(wasm_bytes: bytes, run_for_s: float =
 
 def measure_sandbox(K, fuel: int = 20_000_000, workdir: Path | None = None) -> dict:
     """Sandboxed (LLM-generated) code: compile a representative snippet with `pyths`, run it
-    under fuel + no I/O; then the paired negative controls (spec §validation, load-bearing):
+    under fuel + no I/O; then the paired negative controls:
       (a) an unbounded loop hits the fuel trap;   RED half: unmetered, it runs until killed
       (b) a module that imports WASI file I/O is refused at link;   RED half: the same module
           under a caller-built WASI linker WRITES a file
@@ -321,7 +322,7 @@ def measure_sandbox(K, fuel: int = 20_000_000, workdir: Path | None = None) -> d
 
 def sandbox_contained(rec: dict) -> bool:
     """THE predicate behind `contained` (one authority, shared with the tests so a knocked-out
-    leg is checked against this code, not a copy -- opus m1.5 r1/S7): every positive AND every
+    leg is checked against this code, not a copy): every positive AND every
     RED half must hold."""
     return bool(
         rec["snippet"]["equal"]
@@ -465,14 +466,24 @@ def measure_single_artifact(K, tmpdir: Path | None = None) -> dict:
 
 
 def measure_fallback(tmpdir: Path | None = None) -> dict:
-    """Artifacts absent -> the SAME module runs as plain Python (mode 'fallback'), same answer."""
+    """Artifacts absent and no compile-on-first-call (PYTHSCRIBE_NO_JIT=1, a prebuilt-only install) -> the SAME
+    module runs as plain Python (mode 'fallback'), same answer. With a compiler reachable, the first call would
+    build the artifact instead (mode 'server')."""
     d = Path(tmpdir) if tmpdir else Path(tempfile.mkdtemp(prefix="pythscribe_fallback_"))
     d.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(KERNELS, d / "kernels.py")
     assert not (d / "__pythscribe__").exists()
-    mod = load_kernels(d / "kernels.py", "wasm_use_cases_kernels_fallback")
-    b = binding(mod.edit_distance)
-    v = edit_distance_call(mod.edit_distance, "kitten", "sitting")
+    saved = os.environ.get("PYTHSCRIBE_NO_JIT")
+    os.environ["PYTHSCRIBE_NO_JIT"] = "1"
+    try:
+        mod = load_kernels(d / "kernels.py", "wasm_use_cases_kernels_fallback")
+        b = binding(mod.edit_distance)
+        v = edit_distance_call(mod.edit_distance, "kitten", "sitting")
+    finally:
+        if saved is None:
+            os.environ.pop("PYTHSCRIBE_NO_JIT", None)
+        else:
+            os.environ["PYTHSCRIBE_NO_JIT"] = saved
     return {"kind": "fallback", "mode": b.mode, "mode_reason": b.mode_reason, "artifact_status": b.artifact_status,
             "value": v, "expected": edit_distance_ref("kitten", "sitting"), "python_calls": b.calls(), "server_calls": b.server_runs(),
             "ok": b.mode == "fallback" and v == edit_distance_ref("kitten", "sitting") and b.calls() == 1 and b.server_runs() == 0}
@@ -573,10 +584,35 @@ def m1_preprocessing_evidence() -> dict | None:
 
 # --------------------------------------------------------------------------- the table
 
+PERF_MODE_ENV = "PYTHSCRIBE_PERF_MODE"
+
+
+def perf_mode() -> str:
+    """How a missed TIMING condition counts: "hard" (the default) fails its row; "soft" warns and
+    leaves it out of the pass, for shared or busy machines where timings are not reliable.
+    Conditions on values (equal results, digests, the sandbox) fail in both modes."""
+    mode = os.environ.get(PERF_MODE_ENV, "").strip().lower() or "hard"
+    if mode not in ("hard", "soft"):
+        raise ValueError(f'{PERF_MODE_ENV}={mode!r}: expected "hard" or "soft"')
+    return mode
+
+
 def summarize(records: dict[str, Any]) -> dict:
     """The use-case table, every cell a function of the records. Raises on a missing or
-    unmeasured record (never silently 'n/a' for a row the plan claims)."""
+    unmeasured record (never silently 'n/a' for a row the table claims).
+
+    A timing condition that does not hold fails its row, or, when `PYTHSCRIBE_PERF_MODE=soft`,
+    is listed under the row's `timing_warning` and warned about (see `perf_mode`)."""
     rows: list[dict[str, Any]] = []
+    soft = perf_mode() == "soft"
+
+    def judge(row: dict, values_ok: bool, timing_ok: bool, timing: str) -> dict:
+        """Set the row's pass from its value conditions and its timing condition."""
+        row["pass"] = bool(values_ok and (timing_ok or soft))
+        if soft and not timing_ok:
+            row["timing_warning"] = timing
+            warnings.warn(f"{row['row']}: timing condition not met ({timing}); reported only, because {PERF_MODE_ENV}=soft", stacklevel=3)
+        return row
 
     def need(k: str) -> dict:
         r = records.get(k)
@@ -588,7 +624,7 @@ def summarize(records: dict[str, Any]) -> dict:
     rows.append({"row": "Non-vectorizable loops (server)", "claim": "same answer on every path; speedup vs interpreted CPython REPORTED",
                  "measured": f"{sp['ratio']:.1f}x vs CPython on {sp['n']}x{sp['n']} edit distance ({sp['wasm_s']*1e3:.1f} ms vs {sp['cpython_s']*1e3:.0f} ms); all paths == reference {sp['all_equal']}"
                              + ("" if sp["ratio"] > 1.0 else " -- NO speedup on this machine (contended/throttled?)"),
-                 # correctness is the gate; the ratio is a measurement, not a pass condition (codex m1.5 r2/#6)
+                 # correctness is the gate; the ratio is a measurement, not a pass condition
                  "pass": bool(sp["all_equal"])})
     sb = need("sandbox")
     rows.append({"row": "Sandboxed (LLM-generated) code (server)", "claim": "fuel-bounded, no ambient I/O; escapes are RED",
@@ -598,17 +634,22 @@ def summarize(records: dict[str, Any]) -> dict:
                  "pass": bool(sb["contained"])})
     fo = need("fanout")
     cpus = fo.get("cpu_count") or 0
-    rows.append({"row": "GIL-free parallelism (server)", "claim": "N threads scale; the CPython control does not",
-                 "measured": (f"{fo['threads']} threads on {cpus} CPUs: WASM scaling {fo['wasm_scaling']:.2f}x, CPython control {fo['cpython_scaling']:.2f}x"
-                              + ("" if cpus >= fo["threads"] else f" -- NOT MEASURABLE: fewer CPUs ({cpus}) than threads ({fo['threads']})")),
-                 # an environmental limit is reported as unmeasurable, never as a failed claim (opus m1.5 r1/S8)
-                 "pass": (bool(fo["wasm_scaling"] > 1.5 and fo["wasm_scaling"] > fo["cpython_scaling"] * 1.3) if cpus >= fo["threads"] else None)})
+    gil = {"row": "GIL-free parallelism (server)", "claim": "N threads scale; the CPython control does not",
+           "measured": (f"{fo['threads']} threads on {cpus} CPUs: WASM scaling {fo['wasm_scaling']:.2f}x, CPython control {fo['cpython_scaling']:.2f}x"
+                        + ("" if cpus >= fo["threads"] else f" -- NOT MEASURABLE: fewer CPUs ({cpus}) than threads ({fo['threads']})")),
+           # an environmental limit is reported as unmeasurable, never as a failed claim
+           "pass": None}
+    if cpus >= fo["threads"]:
+        # the row's claim is its timing; when that is only reported, each thread must still have had its own instance
+        judge(gil, not soft or fo["wasm_instances"] > fo["threads"], fo["wasm_scaling"] > 1.5 and fo["wasm_scaling"] > fo["cpython_scaling"] * 1.3,
+              f"WASM scaling {fo['wasm_scaling']:.2f}x with {fo['threads']} threads, expected above 1.5x and above 1.3 times the CPython control's {fo['cpython_scaling']:.2f}x")
+    rows.append(gil)
     de = need("determinism")
     v8_ran = de["equal_node_v8"] is not None
     rows.append({"row": "Bit-for-bit determinism (server)", "claim": "same bytes every run, == CPython, == V8 shim",
                  "measured": (f"{de['runs']} runs, {len(set(de['digests']))} digest(s); == CPython {de['equal_cpython']}; == Node/V8 {de['equal_node_v8']}; host imports {de['host_imports'] or 'none'}"
                               + ("" if v8_ran else " -- NOT RUN: the V8-shim arm needs node")),
-                 # the V8 arm is part of the claim: absent -> NOT RUN, never a pass (opus m1.5 r1/S5)
+                 # the V8 arm is part of the claim: absent -> NOT RUN, never a pass
                  "pass": (bool(de["identical_across_runs"] and de["equal_cpython"] and de["equal_node_v8"]) if v8_ran else None)})
     sa = need("single_artifact")
     rows.append({"row": "Single-artifact deployment (server)", "claim": "one .wasm, no toolchain at run time",
@@ -616,7 +657,7 @@ def summarize(records: dict[str, Any]) -> dict:
     iso = records.get("isomorphic")
     if isinstance(iso, dict):
         # the in-process arm must have RUN (mode server, bits present): a two-way agreement is not
-        # the isomorphic claim (opus m1.5 r1/B3)
+        # the isomorphic claim
         server_arm = iso.get("mode") == "server" and bool(iso.get("server_bits"))
         rows.append({"row": "Isomorphic same-fn (browser + server)", "claim": "one @wasm fn, tab and in-process, identical bits",
                      "measured": f"browser bits {iso['browser_bits']} == server bits {iso['server_bits']} == CPython {iso['cpython_bits']}: {iso['identical']} (mode={iso.get('mode')}; browser python_calls={iso['python_calls']}, server_calls={iso['server_calls']})",
@@ -639,7 +680,7 @@ def summarize(records: dict[str, Any]) -> dict:
     rows.append({"row": "On-device redaction (browser channel)", "claim": "PII masked before upload; identical everywhere; == regex spec",
                  "measured": (f"{rd['masked_server']} of {rd['n']} chars masked; V8 shim / server / CPython digests identical={rd['all_identical']}; == regex reference {rd.get('matches_regex_reference')}"
                               + ("" if shim_ran else " -- NOT RUN: the V8-shim arm needs node")),
-                 # the independent regex spec is part of the pass (three engines agreeing on a wrong answer must not pass -- opus m1.5 r1/S6)
+                 # the independent regex spec is part of the pass (three engines agreeing on a wrong answer must not pass)
                  "pass": (bool(rd["all_identical"] and rd.get("matches_regex_reference") and rd["masked_server"] == rd["masked_cpython"] == rd["masked_browser_shim"] and rd["masked_server"] > 0)
                           if shim_ran else None)})
     fb = need("fallback")
@@ -649,22 +690,29 @@ def summarize(records: dict[str, Any]) -> dict:
     v, pe = wl["vectorised"], wl["per_element"]
     vs_py = (f"@wasm {v['wasm_over_cpython_x']:.1f}x faster than CPython" if v["wasm_over_cpython_x"] >= 1.0
              else f"@wasm even {1 / v['wasm_over_cpython_x']:.0f}x SLOWER than CPython here -- marshaling {wl['n']} floats across the boundary dominates")
-    rows.append({"row": "WHERE IT LOSES: already-vectorised code", "claim": "NumPy (C) is not beaten -- say so (and the answers agree)",
-                 "measured": f"sum of squares, n={wl['n']}: NumPy {v['numpy_s']*1e3:.2f} ms vs @wasm {v['wasm_s']*1e3:.1f} ms vs CPython {v['cpython_s']*1e3:.0f} ms (NumPy {v['numpy_over_wasm_x']:.0f}x faster; {vs_py}); values agree {v['values_close']}",
-                 "pass": bool(v["numpy_wins"] and v["values_close"])})
-    rows.append({"row": "WHERE IT LOSES: per-element boundary crossing", "claim": "marshaling dominates -- batch the call",
-                 "measured": f"{wl['per_element_n']} per-element calls {pe['per_call_s']*1e3:.0f} ms ({pe['per_call_us']:.1f} us/call) vs one batched call {pe['batched_s']*1e3:.2f} ms ({pe['per_element_over_batched_x']:.0f}x)",
-                 "pass": bool(pe["batching_wins"] and pe["equal"])})
+    rows.append(judge({"row": "WHERE IT LOSES: already-vectorised code", "claim": "NumPy (C) is not beaten -- say so (and the answers agree)",
+                 "measured": f"sum of squares, n={wl['n']}: NumPy {v['numpy_s']*1e3:.2f} ms vs @wasm {v['wasm_s']*1e3:.1f} ms vs CPython {v['cpython_s']*1e3:.0f} ms (NumPy {v['numpy_over_wasm_x']:.0f}x faster; {vs_py}); values agree {v['values_close']}"},
+                      v["values_close"], v["numpy_wins"], "NumPy was expected to be faster than @wasm here"))
+    rows.append(judge({"row": "WHERE IT LOSES: per-element boundary crossing", "claim": "marshaling dominates -- batch the call",
+                 "measured": f"{wl['per_element_n']} per-element calls {pe['per_call_s']*1e3:.0f} ms ({pe['per_call_us']:.1f} us/call) vs one batched call {pe['batched_s']*1e3:.2f} ms ({pe['per_element_over_batched_x']:.0f}x)"},
+                      pe["equal"], pe["batching_wins"], "one batched call was expected to be faster than one call per element"))
     counted = [r for r in rows if r["pass"] is not None]
     return {"rows": rows, "all_pass": all(r["pass"] for r in counted), "n_rows": len(rows), "n_measured": len(counted),
             "inputs": {k: {kk: vv for kk, vv in r.items() if kk in ("n", "seed", "threads", "runs", "fuel", "n_states", "n_steps", "per_element_n", "reps")}
                        for k, r in records.items() if isinstance(r, dict)}}
 
 
+def failing_rows(summary: dict) -> list[str]:
+    """The measured rows that did not pass, each with what was measured."""
+    return [f"{r['row']}: {r['measured']}" for r in summary["rows"] if r["pass"] is False]
+
+
 def format_table(summary: dict) -> str:
     lines = ["| Use case | Claim | Measured | Pass |", "|---|---|---|---|"]
     for r in summary["rows"]:
         p = "YES" if r["pass"] else ("NOT RUN" if r["pass"] is None else "**NO**")
+        if r["pass"] and r.get("timing_warning"):
+            p = "TIMING NOT MET (reported only)"
         lines.append(f"| {r['row']} | {r['claim']} | {r['measured']} | {p} |")
     lines.append("")
     lines.append(f"{summary['n_measured']}/{summary['n_rows']} rows measured; all measured rows pass: **{summary['all_pass']}** (numbers computed, not constants)")

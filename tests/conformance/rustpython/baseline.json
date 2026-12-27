@@ -1,0 +1,882 @@
+{
+  "subject": "pyths 0.2.10",
+  "oracle": "Python 3.14.7",
+  "upstream": {
+    "repo": "https://github.com/RustPython/RustPython",
+    "commit": "afad92bf1b78e33c53b9018fef31233cefcb5225",
+    "path": "extra_tests/snippets/",
+    "license": "MIT"
+  },
+  "counts": {
+    "js": {
+      "match": 48,
+      "deviation": 0,
+      "offwasm": 0,
+      "refuse": 161,
+      "crash": 2,
+      "exc_msg": 0,
+      "diverge": 1,
+      "oracle_error": 0
+    },
+    "wasm": {
+      "match": 1,
+      "deviation": 0,
+      "offwasm": 47,
+      "refuse": 161,
+      "crash": 2,
+      "exc_msg": 0,
+      "diverge": 1,
+      "oracle_error": 0
+    }
+  },
+  "programs": {
+    "3.1.2.13": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.2.16": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.2.18": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.2.19": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.3.2": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.3.4": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "3.1.3.5": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin___main__": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_abs": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_all": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_any": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_ascii": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_bin": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_bool": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_bytearray": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_bytes": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_callable": {
+      "js": "match",
+      "wasm": "match"
+    },
+    "builtin_chr": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_compile": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_complex": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_dict": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_dict_union": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_dir": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_divmod": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_ellipsis": {
+      "js": "crash",
+      "wasm": "crash"
+    },
+    "builtin_enumerate": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_eval": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_exceptions": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_exec": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_exit": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_filter": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_float": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_format": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_hash": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_hex": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_int": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_isinstance": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_issubclass": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_iter": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_len": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_list": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_locals": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_map": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_mappingproxy": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_max": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_memoryview": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_min": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_none": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_object": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_optional_attr": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_ord": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_posixshmem": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_pow": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_print": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_property": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_range": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_reversed": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_round": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_set": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_signature": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_str": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_str_encode": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_str_subclass": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_str_unicode": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_str_unicode_slice": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_super": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_thread": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_tuple": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_type": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_type_bases": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "builtin_type_mro": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtin_zip": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "builtins_module": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "cli_int_max_str_digits": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "code_co_consts": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "example_fizzbuzz": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "example_interactive": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "forbidden_instantiation": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "frozen": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "import_file": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "import_name": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "import_star": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "import_target": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "index_overflow": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "jit": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "operator_arithmetic": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "operator_cast": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "operator_comparison": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "operator_div": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "operator_inplace": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "operator_membership": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "protocol_callable": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "protocol_index_bad": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "protocol_iterable": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "protocol_iternext": {
+      "js": "crash",
+      "wasm": "crash"
+    },
+    "recursion": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "sandbox_smoke": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "scope_lambda": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "stdlib_abc": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_abc_number": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_array": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ast": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_asyncio": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_atexit": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_binascii": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_bisect": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "stdlib_codecs_wide": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_collections": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "stdlib_collections_deque": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_contextvars": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_csv": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ctypes": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ctypes_byvalue": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ctypes_calls": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ctypes_from_buffer": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_datetime": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_dis": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_functools": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_gc": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_hashlib": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_imp": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_io_bytesio": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_io_stringio": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_itertools": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_json": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_logging": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_lzma": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_marshal": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_math": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_mmap": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_multiprocessing_condition": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_multiprocessing_fork_sharer": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_multiprocessing_sharedctypes": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_operator": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_pwd": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_queue_signal": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_random": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "stdlib_re": {
+      "js": "diverge",
+      "wasm": "diverge"
+    },
+    "stdlib_select": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_signal": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_socket_fork_accept": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_sqlite": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_ssl_short_recv": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_string": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_struct": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_subinterpreters": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_sys": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_sys_getframe": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_termios": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_thread_native_id": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_contextvars": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_current_frames": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_gc_fork": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_gc_frame_race": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_generator": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_itertools_cycle": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_itertools_tee": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_set_repr": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_threading_type_cache": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_time": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_traceback": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_types": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_typing": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_unicode_shared": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_warnings": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_weakref": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_xml": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "stdlib_zlib": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_annotations": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_annotations_locals": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_assignment": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_async": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_async_comprehension": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_attr": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_call_nested": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_class": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_comma": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_comment": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_comprehension": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_decimal": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_decorator": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_del": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_doc": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_for": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_forbidden_name": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_fstring": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_function": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_function2": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_function_args": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_funky": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_generator": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_global_nonlocal": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_if": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_if_expression": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_indent": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_invalid": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_literal": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_match": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_metaclass": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_nested_control_flow": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_short_circuit_bool": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_short_circuit_evaluations": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_slice": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_statement": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_try": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_type_hint": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "syntax_while": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "syntax_with": {
+      "js": "match",
+      "wasm": "offwasm"
+    },
+    "vm_argument_errors": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "vm_frame_locals": {
+      "js": "refuse",
+      "wasm": "refuse"
+    },
+    "vm_specialization": {
+      "js": "refuse",
+      "wasm": "refuse"
+    }
+  }
+}

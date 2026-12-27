@@ -1,25 +1,30 @@
 {
   "compiler": {
-    "commit": "e1b3b94baf49c110292ca259b6e9778ac288cb0b",
+    "commit": "a650711c40760e9e70c3c096a0e1c76f7667de79",
+    "crm_blob": "ad02695355913fb2a7b501cf1d69ac3ff8ae13723f68d7ed45f78256418b6567",
     "name": "pyths",
-    "version": "0.2.9"
+    "version": "0.2.10"
   },
   "entry": "mask_digit_runs.js",
   "files": {
-    "mask_digit_runs.glue.js": "72af03a0351119df036305fff3195c6948aa1deb534e31b38a5e9ade01f005d5",
-    "mask_digit_runs.js": "b43f8cfc9d26caa2c1a775920764a5b4471a3d8c0dff8b33e28917a8b4c6357a",
+    "mask_digit_runs.glue.js": "21b58e6ed308d710994effff886a29641e4b37b15324bff73e107cc4d3501160",
+    "mask_digit_runs.js": "1f585420bbf2bad29e28ffc234b4962f75188d54740ff5c74a2663f08a700134",
     "mask_digit_runs.ps": "645b0b6deea6326655d52d14ede6eba19dab81f8d8f606d22eab11924ff8ae8b",
-    "mask_digit_runs.wasm": "02cce50f2d6c699b6dbb125afd27bd42a1823dfebd571ea95c504e9c688237c6",
-    "pyths-runtime/classes.js": "c8b1b2afa3ceccd04e3d594cffae84bd671b90717f6d7c8ec1b8a9ce8df05d28",
+    "mask_digit_runs.wasm": "d3f8531a903b148c2db07f70d391e8dfb1172f4893566863382ebc3ba1ab692f",
+    "pyths-runtime/classes.js": "528f39599e0646f6566eb36ae083f2126327493c2156bf57118b6f8b09bbf2c8",
+    "pyths-runtime/crm_link.js": "a72775689cc103d3a942e3fdfa0e3f434910c46c7c97789d97933b134d6b3531",
     "pyths-runtime/index.js": "edb69930116d6587730b7938272ab4c3a49da409d85c42ed8b961bb1603a49da",
-    "pyths-runtime/operators.js": "7ac2973ed1dc2047c77630584b813e169103625130d74fadf99c7868295f3ce3",
-    "pyths-runtime/react.js": "79c85d9599d3a6b7c813d83d538ab225ac0fd8776857f7fdba1512096099df47",
-    "pyths-runtime/runtime.js": "21a474e1f6aa2f959a2101a46be393190a923576fb67e3e78edba39c7ddd0b78",
-    "pyths-runtime/types.js": "b5af591c394a1984715054cd5c8c100ffdc2ea1c6b85e01bf3ae33e2cf1b265b"
+    "pyths-runtime/linc_table.js": "c82c615e57ca7dc123eba7f37532b18fc8b14c91a91b05341a63232dd5bb491a",
+    "pyths-runtime/operators.js": "c89f116187d703f27ea802e2eeabf9930e4c5a419cec9659a9d2051475b1ad27",
+    "pyths-runtime/react.js": "393f85300a2895a27c58b8c0d11612e07e06e203bc783cc1ae8cc37921180e05",
+    "pyths-runtime/refused.js": "e129e18d00d67ed3041c8e39a2ecba9ac484a43df1d5c44de5549663d5a96cfc",
+    "pyths-runtime/runtime.js": "a9e28910c58b6407b53827974ddbd655c7454dd60259276c43f146654f92948b",
+    "pyths-runtime/types.js": "d49c960c6f4cee21e1ba2c0c11822c868f98973bd95bd0f003cb804f094bbd55",
+    "pyths-runtime/ucd.js": "035103f49ebc14125360f0923669bc3deed08065c5e6b65506011deaf871d178"
   },
   "function": "mask_digit_runs",
   "glue": "mask_digit_runs.glue.js",
-  "manifest_sha256": "95d4e56bc810c3d3590b493b650760583fe05c1bc43ffebe5888e466163ece96",
+  "manifest_sha256": "7cd6ad728e758b5e5e7c4d6fc28e8e6e554fa17a09bd9723dffd66e0e5058de8",
   "optimizer": {
     "applied": false,
     "error": null,

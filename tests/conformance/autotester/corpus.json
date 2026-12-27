@@ -1,0 +1,25 @@
+{
+  "description": "Transcrypt autotester testlets (Apache-2.0), used as PROGRAMS only; CPython is the oracle (E7; A.11a)",
+  "upstream": {
+    "repo": "https://github.com/TranscryptOrg/Transcrypt"
+  },
+  "programs_dir": "testlets",
+  "globs": [
+    "*.ps"
+  ],
+  "expected_count": 47,
+  "scorer": "autotester",
+  "timeout": 45,
+  "vendor": {
+    "repo": "https://github.com/TranscryptOrg/Transcrypt",
+    "commit": "32b216bcd3cb08c81645528c1a108a78be0b2325",
+    "path": "transcrypt/development/automated_tests/transcrypt/<name>/__init__.py (ported: import-strip edits, see each header)",
+    "license": "Apache-2.0",
+    "pinned": {
+      "LICENSE": "LICENSE",
+      "autotester_shim.py": "(our own work — the AutoTester shim)"
+    }
+  },
+  "self_pinned": true,
+  "excluded_testlets": {}
+}

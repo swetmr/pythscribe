@@ -1,0 +1,39 @@
+{
+  "assumptions": {},
+  "assumptions_version": 1,
+  "required": {
+    "conformance-harness/js/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "conformance-harness/run/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "conformance-harness/wasm/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "engine-differential/pandas:engine=wasm/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "engine-differential/polars:engine=wasm/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "lean-whole-tree-gate/lean-kernel/FORMAL_PROOF": {
+      "1": []
+    },
+    "udf-divergence-third-party/bodo:jit/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "udf-divergence-third-party/numba:njit/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "udf-divergence-third-party/pyspark:arrow/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "udf-divergence-third-party/pyspark:pickled/DIFFERENTIAL_TEST": {
+      "1": []
+    },
+    "udf-divergence/pythscribe:wasm/DIFFERENTIAL_TEST": {
+      "1": []
+    }
+  }
+}

@@ -1,5 +1,6 @@
 // PythScribe Runtime — Utility Decorators
 // Provides Pythonic decorator utilities for common patterns.
+import { __pyExcHost, __pyFnCall } from "../runtime.js"; // THE Python-call authority
 
 /**
  * Retry decorator — equivalent to tenacity's @retry.
@@ -20,6 +21,8 @@
  *   on_retry      — Callback(error, attempt) called before each retry
  *   reraise       — Re-throw the last error on failure (default: true)
  */
+import { __pyExcIs } from "../runtime.js";
+
 export function retry(options = {}) {
     const {
         max_attempts = 3,
@@ -35,7 +38,8 @@ export function retry(options = {}) {
     function should_retry(error) {
         if (retry_on === null) return true;
         const types = Array.isArray(retry_on) ? retry_on : [retry_on];
-        return types.some((t) => error instanceof t);
+        // (an `except`-style class match: THE exception-class authority, a class of either runtime copy)
+        return __pyFnCall(__pyExcHost(types.some), types, (t) => __pyExcIs(error, t));
     }
 
     function compute_delay(attempt) {
@@ -63,14 +67,14 @@ export function retry(options = {}) {
                 let last_error;
                 for (let attempt = 1; attempt <= max_attempts; attempt++) {
                     try {
-                        return await fn(...args);
+                        return await __pyExcHost(fn)(...args);
                     } catch (error) {
                         last_error = error;
                         if (attempt === max_attempts || !should_retry(error)) {
                             break;
                         }
                         if (on_retry) {
-                            on_retry(error, attempt);
+                            __pyExcHost(on_retry)(error, attempt);
                         }
                         const wait = compute_delay(attempt);
                         if (wait > 0) {
@@ -94,14 +98,14 @@ export function retry(options = {}) {
                 let last_error;
                 for (let attempt = 1; attempt <= max_attempts; attempt++) {
                     try {
-                        return fn(...args);
+                        return __pyExcHost(fn)(...args);
                     } catch (error) {
                         last_error = error;
                         if (attempt === max_attempts || !should_retry(error)) {
                             break;
                         }
                         if (on_retry) {
-                            on_retry(error, attempt);
+                            __pyExcHost(on_retry)(error, attempt);
                         }
                         const wait = compute_delay(attempt);
                         if (wait > 0) {
@@ -123,14 +127,14 @@ export function retry(options = {}) {
             let last_error;
             for (let attempt = 1; attempt <= max_attempts; attempt++) {
                 try {
-                    return fn(...args);
+                    return __pyExcHost(fn)(...args);
                 } catch (error) {
                     last_error = error;
                     if (attempt === max_attempts || !should_retry(error)) {
                         break;
                     }
                     if (on_retry) {
-                        on_retry(error, attempt);
+                        __pyExcHost(on_retry)(error, attempt);
                     }
                 }
             }

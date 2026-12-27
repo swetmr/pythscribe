@@ -175,8 +175,41 @@ KNOWN_DIVERGENCES = {
     # SEMANTIC name-uniqueness check added by #424 (B12): `def f(a, a)`.
     # Identifier equality across parameters is context-sensitive (a CFG
     # cannot compare two NAME lexemes); name collapsed to 'X' in classify().
-    "duplicate parameter 'X' in function definition":
+    # (callarg1, #793: the message now carries the parameter-list refusal key.)
+    "duplicate parameter 'X' in function definition [parameter-list]":
         "dup-param (#424 B12): duplicate parameter name — semantic, not CFG-expressible",
+    # The parameter-list RULES of CPython's grammar (Grammar/python.gram invalid_parameters /
+    # invalid_lambda_parameters / invalid_star_etc / invalid_kwds), refused by the compiler's one parameter-list
+    # parser since callarg1 (10d1874bf, #792/#793, merged b56270210) with the key [parameter-list]. Each is an
+    # ORDER / COUNT constraint across the whole list (one `*`, `/` before `*`, no default after `*args`, ...) that the
+    # context-free Lark rule does not encode (it derives any sequence of parameter forms); CPython 3.14.7 rejects
+    # every program of each bucket and the flagged list rebuilt as plain Python (winfix1 RCA item 3: 472/472).
+    "`*` may appear only once [parameter-list]":
+        "param-order (#793): a second `*` / `*args` — CPython: '* argument may appear only once'",
+    "`/` must be ahead of `*` [parameter-list]":
+        "param-order (#793): `/` after `*` — CPython: '/ must be ahead of *'",
+    "a `*args` / `**kwargs` parameter cannot have a default value [parameter-list]":
+        "param-order (#793): `*args=` / `**kw=` — CPython: 'var-positional/var-keyword argument cannot have default value'",
+    "at least one parameter must precede `/` [parameter-list]":
+        "param-order (#793): a leading `/` — CPython: 'at least one argument must precede /' (or invalid syntax)",
+    "named parameters must follow a bare `*` [parameter-list]":
+        "param-order (#793): a bare `*` with no named parameter after it — CPython: 'named arguments must follow bare *'",
+    "non-default parameter follows a default parameter [parameter-list]":
+        "param-order (#793): a required positional after a defaulted one — CPython: 'parameter without a default "
+        "follows parameter with a default'",
+    "parameter after **kwargs — the var-keyword parameter must be last [parameter-list]":
+        "param-order (#793): anything after `**kwargs` — CPython: 'arguments cannot follow var-keyword argument'",
+    # The same name given twice as a keyword in one call (`f(a=1, a=2)`, PythScribe `f(=a, =a)`): CPython's compiler
+    # raises 'keyword argument repeated: a' (Python/compile.c). Identifier equality is not CFG-expressible; name
+    # collapsed to 'X' in classify().
+    "keyword argument repeated: X [keyword-repeated]":
+        "dup-keyword (#792): a keyword repeated in one call — semantic, as in CPython's compiler",
+    # SEMANTIC check of match702's keyword class sub-patterns: `case C(c=1, c=2)`. CPython's own grammar accepts
+    # it (`ast.parse` succeeds); its code generator raises the SyntaxError (Python/codegen.c, validate_kwd_attrs:
+    # "attribute name repeated in class pattern: %U"). Identifier equality is not CFG-expressible; name collapsed
+    # to 'X' in classify().
+    "attribute name repeated in class pattern: X":
+        "dup-kwd-attr (match702): a repeated keyword attribute in a class pattern — semantic, as in CPython's codegen",
 }
 
 # ---------------------------------------------------------------------------
@@ -415,8 +448,11 @@ def pyths_syntax_ok(args):
         # the orphaned clause) — sometimes printed BEFORE the root cause.
         # Classify by the root-cause semantic message when one is present
         # anywhere in the output, else by the first Error: line as before.
+        # The parameter-list and repeated-keyword refusals (#792/#793) are the same kind of root cause: the
+        # parameter-list parser returns an error, recovery abandons the enclosing statement, and the cascade
+        # (`Unexpected token: else` for an orphaned `else:`) is printed first (winfix1 RCA item 3).
         _semantic = ("' outside function", "' outside loop",
-                     "duplicate parameter ")
+                     "duplicate parameter ", "[parameter-list]", "[keyword-repeated]")
         msg = ""
         for line in err.splitlines():
             line = line.strip()
@@ -481,6 +517,10 @@ def classify(src, err):
     # name (`duplicate parameter 'match' ...`) — collapse it to X so one
     # semantic defect class does not fan out into a bucket per identifier.
     e = re.sub(r"(duplicate parameter )'[^']*'", r"\1'X'", e)
+    # the same for the repeated keyword attribute of a class pattern (`case C(c=1, c=2)`)
+    e = re.sub(r"(attribute name repeated in class pattern: )\S+", r"\1X", e)
+    # and for the keyword repeated in one call (`f(a=1, a=2)`, #792): one rule, not a bucket per name
+    e = re.sub(r"(keyword argument repeated: )\S+", r"\1X", e)
     return e[:110] or "?"
 
 
@@ -946,7 +986,8 @@ def run_false_rejects(parser, extra_dirs, seed, jobs):
 # ---------------------------------------------------------------------------
 
 def main():
-    ap = argparse.ArgumentParser()
+    # allow_abbrev=False: a prefix (`--fail`, `--skip`) is not silently read as a registered flag
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--generate", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=20260714)
     ap.add_argument("--jobs", type=int, default=max(4, (os.cpu_count() or 4)))
@@ -985,7 +1026,7 @@ def main():
     print("grammar-fuzz — differential summary  (grammar/pyths.lark vs pyths_parser)")
     print("=" * 72)
     fa = rec.get("false_accept")
-    if fa:
+    if fa is not None:
         print(f"\nFALSE ACCEPTS (grammar accepts, authoritative parser rejects)")
         print(f"  generated (grammar-valid) : {fa['generated']}")
         print(f"  render artifacts discarded: {fa['render_artifacts']}")
@@ -1000,7 +1041,7 @@ def main():
                     for ln in repro.strip("\n").split("\n"):
                         print(f"             | {ln}")
     fr = rec.get("false_reject")
-    if fr:
+    if fr is not None:
         print(f"\nFALSE REJECTS (parser accepts, grammar rejects)")
         print(f"  population (base + valid mutants): {fr['population']}"
               f"  [{fr['base_sources']} base, {fr['mutants']} mutants]")
@@ -1025,12 +1066,28 @@ def main():
 
     if args.fail_on_new:
         new = []
-        if fa:
+        # The verdict needs BOTH sides: a side skipped by --skip-false-accept / --skip-false-reject, or asked for
+        # zero derivations, judged nothing, so --fail-on-new can never report OK over it (fail closed).
+        if fa is None:
+            new.append("SKIPPED: the false-accept side did not run (--skip-false-accept); --fail-on-new needs it")
+        if fr is None:
+            new.append("SKIPPED: the false-reject side did not run (--skip-false-reject); --fail-on-new needs it")
+        if args.generate <= 0:
+            new.append(f"SHAPE: --generate {args.generate} requests no derivation")
+        # The run's shape: the false-accept side judged the N derivations it was asked for, and the false-reject
+        # side judged a non-empty parser-valid population. Without these a grammar that derives too few distinct
+        # strings, or a corpus (or an oracle) that leaves nothing eligible, reports no divergence.
+        if fa is not None and fa["generated"] != args.generate:
+            new.append(f"SHAPE: {fa['generated']} grammar-valid derivations judged, {args.generate} requested")
+        if fr is not None and (fr["base_sources"] == 0 or fr["population"] == 0):
+            new.append(f"SHAPE: false-reject population {fr['population']} "
+                       f"({fr['base_sources']} parser-valid base sources)")
+        if fa is not None:
             for sig, cnt in fa["by_signature"].items():
                 allowed = KNOWN_DIVERGENCES.get(sig)
                 if allowed is None:
                     new.append(f"untriaged false-accept signature '{sig}' ({cnt})")
-        if fr and fr["false_rejects"] > 0:
+        if fr is not None and fr["false_rejects"] > 0:
             new.append(f"{fr['false_rejects']} false reject(s) — the grammar must "
                        f"accept every parser-valid program")
         if new:

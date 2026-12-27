@@ -1,0 +1,363 @@
+# A.4-U MU1 paired performance gate (spec 25-09-26-lib-full-unicode-strings; the user's per-refactor merge gate,
+# plan section 9: <= ~1.2x main, "plain ASCII str keeps today's representation and fast path"). Every cell is an
+# ALL-ASCII workload: the ops the user named (len, index, slice, find, split, join, upper/lower, f-strings, ==,
+# hash/dict keys) plus every op MU1 moved onto the tables. Timed by tests/differential/unicode/bench/run_bench.py.
+import json
+_sink = []
+WORDS = ['hello', 'World', 'the quick brown fox', 'jumps over', 'lazy dog 123', 'MiXeD CaSe', 'x' * 40, 'a,b,c,d,e']
+N = 200000
+
+
+def _c_len():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8])
+        _sink.append(n)
+        print('CELL len', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR len', type(e).__name__)
+
+
+def _c_index():
+    try:
+        t0 = performance.now()
+        n = 0
+        s = 'the quick brown fox jumps over the lazy dog'
+        for i in range(N):
+            if s[i % 43] == 'o':
+                n = n + 1
+        _sink.append(n)
+        print('CELL index', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR index', type(e).__name__)
+
+
+def _c_slice():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8][1:6])
+        _sink.append(n)
+        print('CELL slice', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR slice', type(e).__name__)
+
+
+def _c_find():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + WORDS[i % 8].find('o')
+        _sink.append(n)
+        print('CELL find', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR find', type(e).__name__)
+
+
+def _c_split_ws():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8].split())
+        _sink.append(n)
+        print('CELL split_ws', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR split_ws', type(e).__name__)
+
+
+def _c_split_sep():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8].split(','))
+        _sink.append(n)
+        print('CELL split_sep', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR split_sep', type(e).__name__)
+
+
+def _c_join():
+    try:
+        t0 = performance.now()
+        n = 0
+        parts = ['a', 'bb', 'ccc', 'dddd']
+        for i in range(N):
+            n = n + len(','.join(parts))
+        _sink.append(n)
+        print('CELL join', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR join', type(e).__name__)
+
+
+def _c_lower_typed():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            s: str = WORDS[i % 8]
+            n = n + len(s.lower())
+        _sink.append(n)
+        print('CELL lower_typed', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR lower_typed', type(e).__name__)
+
+
+def _c_upper_typed():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            s: str = WORDS[i % 8]
+            n = n + len(s.upper())
+        _sink.append(n)
+        print('CELL upper_typed', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR upper_typed', type(e).__name__)
+
+
+def _c_lower_untyped():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8].lower())
+        _sink.append(n)
+        print('CELL lower_untyped', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR lower_untyped', type(e).__name__)
+
+
+def _c_fstring():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            w = WORDS[i % 8]
+            n = n + len(f'{w}:{i}')
+        _sink.append(n)
+        print('CELL fstring', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR fstring', type(e).__name__)
+
+
+def _c_fstring_spec():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            w = WORDS[i % 8]
+            n = n + len(f'{w:>12}|{i:6d}|{i / 7:.2f}')
+        _sink.append(n)
+        print('CELL fstring_spec', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR fstring_spec', type(e).__name__)
+
+
+def _c_eq():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            if WORDS[i % 8] == WORDS[(i + 3) % 8]:
+                n = n + 1
+            if WORDS[i % 8] == 'hello':
+                n = n + 1
+        _sink.append(n)
+        print('CELL eq', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR eq', type(e).__name__)
+
+
+def _c_dict_keys():
+    try:
+        t0 = performance.now()
+        d = {}
+        for i in range(N):
+            k = WORDS[i % 8]
+            d[k] = d.get(k, 0) + 1
+        _sink.append(len(d))
+        print('CELL dict_keys', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR dict_keys', type(e).__name__)
+
+
+def _c_lt():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            if WORDS[i % 8] < WORDS[(i + 5) % 8]:
+                n = n + 1
+        _sink.append(n)
+        print('CELL lt', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR lt', type(e).__name__)
+
+
+def _c_sorted():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N // 20):
+            n = n + len(sorted(WORDS))
+        _sink.append(n)
+        print('CELL sorted', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR sorted', type(e).__name__)
+
+
+def _c_strip():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(('  ' + WORDS[i % 8] + ' \t').strip())
+        _sink.append(n)
+        print('CELL strip', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR strip', type(e).__name__)
+
+
+def _c_isalpha():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            if WORDS[i % 8].isalpha():
+                n = n + 1
+        _sink.append(n)
+        print('CELL isalpha', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR isalpha', type(e).__name__)
+
+
+def _c_isdigit():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            if str(i).isdigit():
+                n = n + 1
+        _sink.append(n)
+        print('CELL isdigit', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR isdigit', type(e).__name__)
+
+
+def _c_title():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8].title())
+        _sink.append(n)
+        print('CELL title', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR title', type(e).__name__)
+
+
+def _c_casefold():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(WORDS[i % 8].casefold())
+        _sink.append(n)
+        print('CELL casefold', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR casefold', type(e).__name__)
+
+
+def _c_repr():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len(repr(WORDS[i % 8]))
+        _sink.append(n)
+        print('CELL repr', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR repr', type(e).__name__)
+
+
+def _c_int_parse():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + int(str(i))
+        _sink.append(n)
+        print('CELL int_parse', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR int_parse', type(e).__name__)
+
+
+def _c_float_parse():
+    try:
+        t0 = performance.now()
+        n = 0.0
+        for i in range(N):
+            n = n + float(' 1.5')
+        _sink.append(n)
+        print('CELL float_parse', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR float_parse', type(e).__name__)
+
+
+def _c_format():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N):
+            n = n + len('{} and {:>5}'.format(WORDS[i % 8], i))
+        _sink.append(n)
+        print('CELL str_format', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR str_format', type(e).__name__)
+
+
+def _c_json_dumps():
+    try:
+        t0 = performance.now()
+        n = 0
+        for i in range(N // 4):
+            n = n + len(json.dumps({'k': WORDS[i % 8], 'n': i}))
+        _sink.append(n)
+        print('CELL json_dumps', performance.now() - t0)
+    except Exception as e:
+        print('CELLERR json_dumps', type(e).__name__)
+
+
+_c_len()
+_c_index()
+_c_slice()
+_c_find()
+_c_split_ws()
+_c_split_sep()
+_c_join()
+_c_lower_typed()
+_c_upper_typed()
+_c_lower_untyped()
+_c_fstring()
+_c_fstring_spec()
+_c_eq()
+_c_dict_keys()
+_c_lt()
+_c_sorted()
+_c_strip()
+_c_isalpha()
+_c_isdigit()
+_c_title()
+_c_casefold()
+_c_repr()
+_c_int_parse()
+_c_float_parse()
+_c_format()
+_c_json_dumps()
+print('SINK', len(_sink))

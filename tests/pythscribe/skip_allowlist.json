@@ -1,0 +1,525 @@
+{
+ "_comment": "Measured skip allow-list (#518). linux: seeded from one completed FULL pip-gate run (sweep18b pip8, 2026-12-17, 58 skips; plus 5 skips A53 gated after pip8, seen in the final FULL run pipfinal 2026-12-18), each row reviewed (`review`); plus 19 rows for tests that need a toolchain or an input no public host has (`release_machine`: scripts/release_machine_units.py runs exactly those, on the release machine). windows/macos: seeded on those hosts by the orchestrator (one FULL run, PYTHSCRIBE_SKIP_RECORD).",
+ "platforms": {
+  "linux": [
+   {
+    "nodeid": "tests/assurance/test_host_boundaries.py::test_the_line_runs_under_a_cp1252_default_where_the_host_offers_one",
+    "when": "call",
+    "reason": "no CP1252 locale built (set RELFIX_CP1252_LOCPATH to a localedef output dir holding en_US.CP1252)",
+    "review": "environment: no CP1252 locale built (localedef output); the cp1252 line runs on the Windows release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_a4e_result.py::test_numeric_engine_modules_are_byte_identical_and_the_control_is_red",
+    "when": "call",
+    "reason": "the pins were made on Windows and no other host's modules have been compared with them yet: this control runs on the release machine",
+    "review": "input: pins of compiled modules made on the release machine; a Linux run of a4e_engine_identity.py that is GREEN retires this row",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_cdata_release_sweep.py::test_cdata_release_sweep_platform_gate_vacuity_goes_red[native_injected-simulation_blocks_nothing]",
+    "when": "call",
+    "reason": "the injected native arm makes the probe absent by itself; only a provided stub defeats it",
+    "review": "by design: the injected native arm makes the probe absent by itself"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_cells_equal_plain_udf",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_decorator_refused_control_is_red",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_never_compiled_control_is_red",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_raising_row_same_exception",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_refused_kinds_loud_and_equal",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_shipped_text_ignored_control_is_red",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_flink_job.py::test_flink_job_transport_cells_equal_plain_udf",
+    "when": "call",
+    "reason": "no PyFlink + JDK leg (PYTHSCRIBE_FLINK_PYTHON=None, java='/usr/bin/java')",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/data_engine/test_remote_transport.py::test_decorated_public_syntax_with_pyflink",
+    "when": "call",
+    "reason": "could not import 'pyflink': No module named 'pyflink'",
+    "review": "environment: no PyFlink + JDK leg on the linux runner (the Flink legs are optional extras)"
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_blob_rederives_byte_identically",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_c57_a_side_build_is_red",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_no_data_section_but_rodata_on_the_linked_module",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_stack_reserve_is_read_from_the_linked_module[sre]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_stack_reserve_is_read_from_the_linked_module[sre_debug]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_the_mutant_blobs_are_the_recipes",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_v_s5_backstop_and_identity[sre]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/regex/test_sre_blob.py::test_v_s5_backstop_and_identity[sre_debug]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the recipe pins the wasi-sdk-34 archive for Windows only; the blob rebuild tests run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/strings/test_a4f_format.py::test_v_a4_10_codec_mutant_is_red_on_both_wasm_hosts[17-digit-repr]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the mutant codec blob is built with the pinned wasi-sdk-34 (Windows archive only); runs on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/strings/test_a4f_format.py::test_v_a4_10_codec_mutant_is_red_on_both_wasm_hosts[byte-width]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the mutant codec blob is built with the pinned wasi-sdk-34 (Windows archive only); runs on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/strings/test_a4f_format.py::test_v_a4_10_codec_mutant_is_red_on_both_wasm_hosts[exp-threshold]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the mutant codec blob is built with the pinned wasi-sdk-34 (Windows archive only); runs on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/strings/test_a4f_format.py::test_v_a4_10_codec_mutant_is_red_on_both_wasm_hosts[half-away]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs on the release machine (PYTHS_CRM_GATE=1), where it is RED",
+    "review": "toolchain: the mutant codec blob is built with the pinned wasi-sdk-34 (Windows archive only); runs on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_a11_cheap.py::test_538_blocking_io_error_characters_written_matches_cpython",
+    "when": "call",
+    "reason": "#538 Windows-oracle grid: the oracle is CPython on 'linux' (no winerror / Winsock errnomap)",
+    "review": "platform: #538 Windows-oracle grid (winerror / Winsock errnomap exist only under a Windows CPython); gated by A53 after pip8 seeded this list; the grid runs on the Windows release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_a11_cheap.py::test_538_oserror_errno_subclass_and_formatting_match_cpython",
+    "when": "call",
+    "reason": "#538 Windows-oracle grid: the oracle is CPython on 'linux' (no winerror / Winsock errnomap)",
+    "review": "platform: #538 Windows-oracle grid (winerror / Winsock errnomap exist only under a Windows CPython); gated by A53 after pip8 seeded this list; the grid runs on the Windows release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_a11_cheap.py::test_538_oserror_errnomap_sweep_matches_cpython",
+    "when": "call",
+    "reason": "#538 Windows-oracle grid: the oracle is CPython on 'linux' (no winerror / Winsock errnomap)",
+    "review": "platform: #538 Windows-oracle grid (winerror / Winsock errnomap exist only under a Windows CPython); gated by A53 after pip8 seeded this list; the grid runs on the Windows release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_a11_cheap.py::test_538_oserror_winerror_sweep_matches_cpython",
+    "when": "call",
+    "reason": "#538 Windows-oracle grid: the oracle is CPython on 'linux' (no winerror / Winsock errnomap)",
+    "review": "platform: #538 Windows-oracle grid (winerror / Winsock errnomap exist only under a Windows CPython); gated by A53 after pip8 seeded this list; the grid runs on the Windows release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_conformance_harness.py::test_t_completion_port_is_drained_before_hit_is_read",
+    "when": "setup",
+    "reason": "Windows Job Object completion port",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_493a_raise_ratchet.py::test_the_ratchet_is_two_sided_on_the_committed_file",
+    "when": "call",
+    "reason": "#493a licensing control: linux-glibc2.39-cpython3.14.7 lists 0 CR-overflow rows (the class is UCRT's; the control runs on win-ucrt)",
+    "review": "platform: #493a licensing ratchet control; the linux-glibc CPython oracle lists 0 CR-overflow rows (the class is UCRT's); the two-sided control runs on win-ucrt"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_build_is_independent_of_the_checkout_path",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_committed_blob_byte_flip_is_red_through_the_registered_gate",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_committed_blob_is_byte_reproducible",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_layout_fixpoint_arm_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_layout_map_invariants",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_nc_c1_semantic_source_edit_changes_the_exp_blob",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_nc_c2_nontrapping_fptoint_changes_every_cast_bearing_unit",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_num_blob_one_byte_edit_is_red_through_the_registered_gate",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_rust_toolchain_pin_mismatch_errors",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_sha256sums_lists_every_committed_unit",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_size_rule_per_routine",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_symbol_attribution_is_total_and_nc_c4_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_ucd_blob_one_byte_edit_is_red_through_the_registered_gate",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_ucd_dwarf_strip_drop_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_ucd_entry_signature_drift_errors",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_blob_reproducible.py::test_ucd_unit_is_reproducible_and_the_mvp_flag_drop_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_cast_trap.py::test_blob_link_names_no_ubsan_symbol",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_cast_trap.py::test_m1_trap_flag_dropped_fails_the_link_on_ubsan",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_cast_trap.py::test_m2_instrumentation_dropped_returns_the_sentinel",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_cast_trap.py::test_planted_unbounded_cast_traps_on_the_h8_rows",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_cast_trap.py::test_recipe_probes_trap_per_destination_type",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_corpus_oracle.py::test_full_wc_digests_release_local",
+    "when": "call",
+    "reason": "release-local job: PYTHS_CRM_WC_ROOT (the CORE-MATH clone at the pin) is not set",
+    "review": "release-local job: the CORE-MATH clone at the pin lives on the release machine"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_feature_scan.py::test_nc_c15_each_planted_violation_is_red[producers]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_feature_scan.py::test_nc_c15_each_planted_violation_is_red[sign-ext]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_feature_scan.py::test_nc_c15_each_planted_violation_is_red[trunc_sat]",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_fegetexceptflag_shim_writes_its_output",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[16]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[1]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[32]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[4]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[61]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_flag_mutant_shims_are_value_neutral[8]",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c16_planted_flag_dependent_routine_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c21_planted_caller_in_exp_joins_the_set_and_provenance_goes_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c21_trio_discriminates_reachability_from_text",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c6_every_rounding_reader_is_paired_or_inapplicable",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c6_fe_upward_is_red_on_pow",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c6_i_the_fe_upward_shim_changes_the_trig_bytes",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_nc_c6_is_inapplicable_for_trig_by_reachability",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_provenance_audit_entry_removed_is_red",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_flag_independence.py::test_reader_sets_are_derived_and_provenance_matches",
+    "when": "setup",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_crm_source_provenance.py::test_nc_c14_comment_only_edit_is_red_here_and_invisible_to_the_blob",
+    "when": "call",
+    "reason": "pinned toolchain absent (build_crm_blob: set PYTHS_CRM_WASI_SDK to the pinned wasi-sdk-34 root (no default off Windows)); this control runs in the pretag crm-* gates, where it is RED",
+    "review": "toolchain: the pinned wasi-sdk-34 has no default off Windows; the CRM blob gates run on the release machine (orchestrator command)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_control_diag_off_mutant_loses_the_path_reason[build-os206]",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_control_diag_off_mutant_loses_the_path_reason[publish-verify]",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_control_end_to_end_compiled_lane_test_red_on_a_deep_root",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_control_guard_compiled_lane_leg_holds_without_the_marker",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_control_guard_red_on_a_deep_root",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_deep_root_falls_back_with_the_path_reason[build-os206]",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_jit_cache_authority.py::test_deep_root_falls_back_with_the_path_reason[publish-verify]",
+    "when": "setup",
+    "reason": "needs Windows without long-path support (MAX_PATH)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_launcher_help_bytes.py::test_witness_the_windows_console_shows_the_help_characters",
+    "when": "setup",
+    "reason": "the Windows console screen buffer exists only on Windows",
+    "review": "platform: reads a Windows console screen buffer back, which no Linux host has; it runs on the Windows release machine",
+    "release_machine": true
+   },
+   {
+    "nodeid": "tests/pythscribe/test_runtime.py::test_r6_signature_outside_grammar_degrades_to_browser",
+    "when": "call",
+    "reason": "compiler refused the kernel: pyths compile failed for `f`:\n\u001b[1m\u001b[31mError: `@wasm` on function `f` cannot be honored: keyword-only parameters are not supported\n  hint: make the function WASM-eligible, or drop the `@wasm` decorator to let automatic routing keep it on the JS path.\u001b[39m\u001b[0m",
+    "review": "product: strict @wasm refuses keyword-only params (0.2.2, dec05484d); the test admits the refusal (Found, not fixed: the test never reaches its assert)"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_version_declarations.py::test_control_on_a_native_windows_host",
+    "when": "setup",
+    "reason": "needs the real cmd.exe (Windows); the simulated twin runs everywhere",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_wheel_m3_optimizer.py::test_f7_windows_absoluteness_matches_std_path",
+    "when": "setup",
+    "reason": "Windows path prefixes (the #442 anchor)",
+    "review": "platform: Windows-only behaviour; the simulated/linux twin runs everywhere"
+   },
+   {
+    "nodeid": "tests/pythscribe/test_wheel_m5.py::test_generator_check_reproduces_the_committed_directory_byte_for_byte",
+    "when": "call",
+    "reason": "cargo-about not installed (release-time requirement: cargo install cargo-about@0.9.2 --locked --features cli   # then: cargo fetch)",
+    "review": "environment: cargo-about is not provisioned by the pip gate; release.yml's third-party inventory step regenerates with it before a release",
+    "release_machine": true
+   }
+  ]
+ }
+}

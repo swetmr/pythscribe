@@ -407,7 +407,7 @@ value = x ?? default_value
 # Optional chaining
 name = obj?.user?.name
 item = arr?.[0]
-result = func?.(arg)
+result = func?.(arg)          # None when func is None (arg is not evaluated)
 
 # Pipeline operator
 result = data |> parse |> transform |> render
@@ -429,7 +429,7 @@ button(on_click=cb, "Click me")
 
 ## WASM Compilation
 
-PythScribe compiles eligible **numeric-kernel** functions to WebAssembly for near-native performance. Eligibility is auto-detected (no annotation needed), and emission is **automatic by default**: with no `--target`, `pyths compile` uses automatic routing (`js+wasm` semantics) — a module with a numeric kernel emits `.js` + `.wasm` + `.glue.js`, and a module with none degrades to a single `.js`. Pin the axis with `--target`: `js` (pure JavaScript, no WASM), `wasm` (`.wasm` only), `js+wasm` (explicit JS + WASM), `wasm-edge` (Cloudflare Workers), `wasi`, `deno`. (The Vite/Next bundler plugins pin `--target js` for now; WASM-through-the-bundler is a follow-up.) A user-written `@wasm` is a **strict assertion** — it hard-errors if the function cannot be admitted, or if combined with an explicit JS-only `--target`.
+PythScribe compiles eligible **numeric-kernel** functions to WebAssembly for near-native performance. Eligibility is auto-detected (no annotation needed), and emission is **automatic by default**: with no `--target`, `pyths compile` uses automatic routing (`js+wasm` semantics) — a module with a numeric kernel emits `.js` + `.wasm` + `.glue.js`, and a module with none degrades to a single `.js`. Pin the axis with `--target`: `js` (pure JavaScript, no WASM), `wasm` (`.wasm` only), `js+wasm` (explicit JS + WASM), `wasm-edge` (base64-embedded WASM for Cloudflare Workers; **not supported on Workers in v0.2.10**: the Worker fails loudly at startup, see `docs/known-limitations.md` D-B8-ci), `wasi`, `deno`. (The Vite/Next bundler plugins pin `--target js` for now; WASM-through-the-bundler is a follow-up.) A user-written `@wasm` is a **strict assertion** — it hard-errors if the function cannot be admitted, or if combined with an explicit JS-only `--target`.
 
 ### Eligible functions — the numeric-kernel whitelist
 
@@ -439,7 +439,7 @@ WASM eligibility is **sound**: only functions the backend compiles correctly are
 - **Body** uses only: scalar/`list`-literal values, arithmetic / comparison / boolean / bitwise ops, `if`/`elif`/`else`, `while`, `for … in range(…)` or `for … in <list param>`, list **indexing** (`a[i]`) + subscript store (`a[i] = …`) + `len`, the ternary `a if c else b`, `abs`, `int`/`float` casts, `math.*` functions, and calls to other eligible kernels.
 - **NOT eligible (→ JS):** strings & string methods; slicing; `set()`/`dict`/`tuple`/comprehensions; `sorted`/`min`/`max`/`sum`/`enumerate`/`zip`/`map`/`filter`/`reversed`; list mutation (`.append`/`.pop`/…); tuple-unpacking; `lambda`/closures; `async`/`yield`; classes; decorators other than `@wasm`; `*args`/`**kwargs`; a call to any function that is not itself an eligible kernel.
 
-**Why the whitelist:** the WASM backend miscompiled general string/list/dict code under earlier (broader) admission — a correctness bug (#364). Restricting WASM to the proven-correct numeric-kernel subset keeps the `--target js+wasm` path sound. Widening it back (correct WASM for strings/lists/dicts) is the v3.x path (#364), gated by the K9 admitted-shape 3-way audit.
+**Why the whitelist:** the WASM backend miscompiled general string/list/dict code under earlier (broader) admission — a correctness bug (#364). Restricting WASM to the proven-correct numeric-kernel subset keeps the `--target js+wasm` path sound. Widening it back (correct WASM for strings/lists/dicts) is not done yet (#364), gated by the K9 admitted-shape 3-way audit.
 
 ### Example
 
@@ -1039,6 +1039,7 @@ callback: Callable[[int], str] = str
 # UserList.ps
 "use client"
 
+import asyncio
 from pyths.react import component, use_state, use_effect
 
 @dataclass
@@ -1063,7 +1064,8 @@ def UserList():
         finally:
             set_loading(False)
 
-    use_effect(lambda: load_users(), [])
+    # calling an async def runs nothing (as in Python); ensure_future starts it
+    use_effect(lambda: asyncio.ensure_future(load_users()), [])
 
     if loading:
         return p("Loading...")

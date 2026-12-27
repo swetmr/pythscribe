@@ -1,4 +1,4 @@
-arg int -> 1 ; (typeof x === "bigint" ? x : BigInt(Math.trunc(x)))
+arg int -> 1 ; (typeof x === "bigint" ? x : BigInt(x))
 ret int -> 1 ; __i64ToJs(x)
 arg float -> 1 ; __f64Arg(x)
 ret float -> 1 ; __f64Box(x)
@@ -36,6 +36,8 @@ arg set<int> -> 0 ; __list_to_wasm(x, "i64")
 ret set<int> -> 0 ; __list_from_wasm(x, "i64")
 arg opt<int> -> 0 ; -
 ret opt<int> -> 0 ; -
+arg opt<str> -> 0 ; (()=>{throw new RangeError('pythscribe: a str | None argument is not a WASM boundary type (A.4: return-only). expr=x')})()
+ret opt<str> -> 0 ; __optstr_from_wasm(x)
 arg dict<str,int> -> 0 ; __dict_to_wasm(x)
 ret dict<str,int> -> 0 ; __dict_from_wasm(x)
 arg tuple<int,float> -> 0 ; __tuple_to_wasm(x)
@@ -81,6 +83,9 @@ wb array<float64,1> -> __array_write_back(x, p, "float64", 1)
 wb array<float64,2> -> __array_write_back(x, p, "float64", 2)
 wb array<uint8,1> -> __array_write_back(x, p, "uint8", 1)
 wb array<uint8,2> -> __array_write_back(x, p, "uint8", 2)
+argE str -> 1 ; __str_to_wasm(x)
+retE str -> 1 ; __str_from_wasm(x)
+retE opt<str> -> 1 ; __optstr_from_wasm(x)
 fault i64-arg-oob twins -> reroute-twin
 fault i64-arg-oob notwins -> throw-range
 fault list-elem-i64-oob twins -> reroute-twin
@@ -91,3 +96,7 @@ fault wasm-trap twins -> reroute-twin
 fault wasm-trap notwins -> propagate-trap
 fault py-exception twins -> propagate-py
 fault py-exception notwins -> propagate-py
+fault repr-mismatch twins -> reroute-twin
+fault repr-mismatch notwins -> throw-type
+fault refused twins -> throw-refused
+fault refused notwins -> throw-refused

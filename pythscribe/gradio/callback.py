@@ -113,7 +113,7 @@ def client_callback(fn: Callable[..., Any], shape: str = "node", *, render: str 
         if p not in _SCALAR_PARAMS:
             raise TypeError(
                 f"client_callback({b.name!r}, shape={shape!r}): parameter {i} is {p!r}; only int|float "
-                f"scalar params cross a callback boundary (bool/list/array are refused, B5c)"
+                f"scalar params cross a callback boundary (bool/list/array are refused)"
             )
     if contract["arity"] is not None and len(params) != contract["arity"]:
         raise TypeError(
@@ -138,16 +138,17 @@ def client_callback(fn: Callable[..., Any], shape: str = "node", *, render: str 
     # server fallback by design, so a silent `wasm_path=None` would only surface as an error node in
     # the tab. This is the SERVER-build arm; the B-2 CLIENT-echo arm (an untrusted `wasm_path` in a
     # client-returned payload) is deliberately silent->`wasm=None` in the host, never a raise.
-    if b.artifact is None:
+    art = b.lowered_artifact()  # G-A1: the ONE gate of a lane that runs the lowered bytes
+    if art is None:
         raise RuntimeError(
-            f"client_callback({b.name!r}, shape={shape!r}): no usable artifact ({b.artifact_status}); build it "
+            f"client_callback({b.name!r}, shape={shape!r}): no usable artifact ({b.lowered_status()}); build it "
             f"(`python -m pythscribe.build <module.py>`, or leave compile-on-first-call ON: unset PYTHSCRIBE_NO_JIT) "
-            f"-- a synchronous client callback has no server fallback by design (spec §6)"
+            f"-- a synchronous client callback has no server fallback by design"
         )
     # B2: record only the artifact PATH (transport-neutral); the host attaches the transport. No
     # `wasm_url(fn)` here -- that would `import gradio` + register a static path eagerly, crashing a
     # gradio-free install (e.g. pythscribe[streamlit]) the moment a compiled artifact exists.
-    wasm_path = str(b.artifact.wasm)
+    wasm_path = str(art.wasm)
     return CallbackSpec(
         fn=b.name,
         wasm=None,

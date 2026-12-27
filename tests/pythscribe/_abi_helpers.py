@@ -4,6 +4,7 @@ append the `pyths.abi` custom section of a module, and re-hash an artifact after
 helper cannot drift from what the runtime reads."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,12 @@ def rewrite_abi_section(data: bytes, **fields: Any) -> bytes:
             out += data[start:end]
     assert replaced, "module had no pyths.abi section to rewrite"
     return bytes(out)
+
+
+def versionless_digest(data: bytes) -> str:
+    """sha256 of the module with the compiler version in its `pyths.abi` section blanked, every other byte as it is: what
+    a pinned module digest is taken of, so that a release stamping its version changes no pin."""
+    return hashlib.sha256(rewrite_abi_section(data, compiler="")).hexdigest()
 
 
 def stamp_abi_section(data: bytes, **overrides: Any) -> bytes:

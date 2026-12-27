@@ -1,0 +1,17 @@
+[package]
+name = "pyths_ucd"
+version.workspace = true
+edition.workspace = true
+description = "The pinned CPython 3.14.7 / Unicode 16.0.0 string helpers (no_std, no allocation) for WASM kernels"
+
+# A.4-U MU2 (spec 25-09-26-lib-full-unicode-strings, R-U-W2, decision U-2): ONE helper library over the ONE pinned
+# blob (ucd/ucd-16.0.0.bin, include_bytes!). Native `cargo test` checks it exhaustively against tools/ucd/ucd_ref.py
+# and the live CPython 3.14.7 oracle; the wasm32 build (plan 2.3) goes through the #534 splice mechanism.
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = { workspace = true }

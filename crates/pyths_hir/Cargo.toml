@@ -3,9 +3,16 @@ name = "pyths_hir"
 version.workspace = true
 edition.workspace = true
 
+[features]
+# test builds only: record the admitted forms of each compiled function (plans/wasm1 census). Never shipped.
+form-census = []
+
 [dependencies]
 pyths_syntax = { workspace = true }
 pyths_types = { workspace = true }
+# A.4 A4-F: THE format-spec grammar (`pyths_numtext::spec`, no_std, no dependency)
+pyths_numtext = { workspace = true }
 
 [dev-dependencies]
 pyths_parser = { workspace = true }
+serde_json = { workspace = true }

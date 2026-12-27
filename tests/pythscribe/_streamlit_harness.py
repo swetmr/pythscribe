@@ -31,8 +31,7 @@ class StreamlitApp:
         # subprocess finds `pythscribe` whether or not it is pip-installed (matches how the
         # test process imports it).
         pypath = os.pathsep.join(p for p in (str(REPO), os.environ.get("PYTHONPATH", "")) if p)
-        self.env = {
-            **os.environ,
+        self.env = os.environ | {
             "PYTHONPATH": pypath,
             "PYTHONUTF8": "1",
             "STREAMLIT_BROWSER_GATHER_USAGE_STATS": "false",

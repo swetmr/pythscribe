@@ -1,0 +1,37 @@
+yes
+no
+yes
+no
+no
+yes
+no
+yes
+yes
+no
+yes
+no
+yes
+no
+yes
+true branch
+false branch
+non-empty list is truthy
+empty list is falsy
+non-empty string is truthy
+empty string is falsy
+Hello, World
+Hello, Alice
+default
+value
+yes
+0
+10
+0
+10
+5
+yes
+no
+yes
+no
+yes
+no

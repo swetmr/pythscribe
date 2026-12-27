@@ -1,0 +1,303 @@
+{
+ "schema": "linc-calls/1",
+ "_note": "FIXTURE for scripts/gen_linc_call_lean.py: every accepted outcome shape of a call cell (equal, both raise the same, both raise another exception, loud where CPython returns, the arity refusal, a result-observation refusal, the owner's refused domain).",
+ "run": {
+  "id": "fixture"
+ },
+ "table": [
+  {
+   "axis": "A",
+   "owner": "functools",
+   "name": "lru_cache"
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "heappop"
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "merge"
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt"
+  },
+  {
+   "axis": "A",
+   "owner": "re",
+   "name": "compile"
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "len"
+  }
+ ],
+ "cells": [
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "lane": "js",
+   "id": "A:math:sqrt:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "2.0"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "2.0"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "lane": "js",
+   "id": "A:math:sqrt:C1.1",
+   "cpython": {
+    "out": "ret",
+    "obs": "1.0"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "1.0"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "lane": "js",
+   "id": "A:math:sqrt:C1.2",
+   "cpython": {
+    "out": "raise",
+    "type_error": false,
+    "obs": "ValueError: math domain error"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "ValueError: math domain error"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "lane": "js",
+   "id": "A:math:sqrt:C1.3",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: must be real number, not str"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "TypeError: must be real number, not str"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "lane": "js",
+   "id": "A:math:sqrt:C0",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: math.sqrt() takes exactly one argument (0 given)"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "TypeError: math.sqrt() takes exactly one argument (0 given)"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "heappop",
+   "lane": "js",
+   "id": "A:heapq:heappop:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "1"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "1"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "heappop",
+   "lane": "js",
+   "id": "A:heapq:heappop:CA.static.0",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: heappop expected 1 argument, got 0"
+   },
+   "head": {
+    "out": "refused",
+    "key": "LINC:A:heapq.heappop#arity"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "heappop",
+   "lane": "js",
+   "id": "A:heapq:heappop:CA.dyn.hi",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: heappop expected 1 argument, got 2"
+   },
+   "head": {
+    "out": "refused",
+    "key": "LINC:A:heapq.heappop#arity"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "heappop",
+   "lane": "js",
+   "id": "A:heapq:heappop:C1.1",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: heap argument must be a list"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "AttributeError: 'int' object has no attribute 'pop'"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "merge",
+   "lane": "js",
+   "id": "A:heapq:merge:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "<iterable>"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "TypeError: 'int' object is not iterable"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "heapq",
+   "name": "merge",
+   "lane": "js",
+   "id": "A:heapq:merge:C0",
+   "cpython": {
+    "out": "ret",
+    "obs": "[]"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "[]"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "functools",
+   "name": "lru_cache",
+   "lane": "js",
+   "id": "A:functools:lru_cache:CT.1",
+   "cpython": {
+    "out": "ret",
+    "obs": "<type> function"
+   },
+   "head": {
+    "out": "refused",
+    "key": "LINC:A:functools.lru_cache#type"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "functools",
+   "name": "lru_cache",
+   "lane": "js",
+   "id": "A:functools:lru_cache:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "<object>"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "<object>"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "re",
+   "name": "compile",
+   "lane": "js",
+   "id": "A:re:compile:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "<object>"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "<object>"
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "re",
+   "name": "compile",
+   "lane": "js",
+   "id": "A:re:compile:C1.1",
+   "cpython": {
+    "out": "ret",
+    "obs": "<object>"
+   },
+   "head": {
+    "out": "refused",
+    "key": "LINC:A:re.*#bytes"
+   }
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "len",
+   "lane": "js",
+   "id": "B:builtins:len:C1.0",
+   "cpython": {
+    "out": "ret",
+    "obs": "1"
+   },
+   "head": {
+    "out": "ret",
+    "obs": "1"
+   }
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "len",
+   "lane": "js",
+   "id": "B:builtins:len:C0",
+   "cpython": {
+    "out": "raise",
+    "type_error": true,
+    "obs": "TypeError: len() takes exactly one argument (0 given)"
+   },
+   "head": {
+    "out": "raise",
+    "obs": "TypeError: len() takes exactly one argument (0 given)"
+   }
+  }
+ ]
+}

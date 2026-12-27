@@ -1,0 +1,62 @@
+def sc_while_and(xs: list[int], n: int) -> int:
+    j = 0
+    while j < n and xs[j] > 0:
+        j = j + 1
+    return j
+
+def sc_if_and(xs: list[int], i: int) -> int:
+    if i < len(xs) and xs[i] > 0:
+        return 1
+    return 0
+
+def sc_or(xs: list[int], i: int) -> int:
+    if i >= len(xs) or xs[i] == 0:
+        return 1
+    return 0
+
+def sc_nested(xs: list[int], i: int, flag: bool) -> int:
+    if flag and (i < len(xs) and xs[i] > 0):
+        return 1
+    if flag or (i < len(xs) and xs[i] > 0):
+        return 2
+    return 0
+
+def sc_not_and(xs: list[int], i: int) -> bool:
+    return not (i < len(xs) and xs[i] > 0)
+
+def sc_ifexp_and(xs: list[int], i: int) -> int:
+    return 1 if (i < len(xs) and xs[i] > 0) else 0
+
+def sc_ifexp_guard(xs: list[int], i: int) -> int:
+    return xs[i] if i < len(xs) else -1
+
+def sc_chain_guard(xs: list[int], i: int, n: int) -> bool:
+    return i < n < xs[i]
+
+def sc_and_or_mix(a: int, b: int, c: int) -> int:
+    return a and b or c
+
+def sc_or_and_mix(a: int, b: int, c: int) -> int:
+    return a or b and c
+
+def sc_value_and_f(a: float, b: float) -> float:
+    return a and b
+
+def sc_value_or_f(a: float, b: float) -> float:
+    return a or b
+
+def bump(xs: list[int]) -> int:
+    xs[0] = xs[0] + 1
+    return xs[0]
+
+def sc_and_bump(xs: list[int], flag: bool) -> int:
+    return flag and bump(xs)
+
+def sc_or_bump(xs: list[int], flag: bool) -> int:
+    return flag or bump(xs)
+
+def sc_chain_bump(xs: list[int]) -> bool:
+    return 0 < bump(xs) < 100
+
+def sc_chain_bump_tail(xs: list[int], k: int) -> bool:
+    return k < 0 < bump(xs)

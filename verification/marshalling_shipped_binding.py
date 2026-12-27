@@ -158,7 +158,7 @@ ys = [3, 1, 4, 1, 5]
 dbl(ys, 5)
 print(ys)
 # --- the PARTIAL mutation survives a mid-kernel raise (write-back precedes
-#     __check_err): CPython aliasing makes xs[0]=99 visible alongside the raise ---
+#     the raise -- settleCall step 4): CPython aliasing makes xs[0]=99 visible alongside the raise ---
 zs = [1, 2, 3]
 try:
     stamp_then_assert(zs, False)
@@ -180,8 +180,9 @@ MODULES = [
 ]
 
 # The exact guard line the false-world control deletes (must match bridge.rs).
-ELEM_GUARD = ("      if (b > 9223372036854775807n || b < -9223372036854775808n) "
-              "throw new RangeError('OverflowError: list element exceeds the i64 "
+# #493a M2: the element range arm reads the element `e` in front of the exact-repr test.
+ELEM_GUARD = ("      if (__i64Oob(e)) "
+              "throw new PythsBoundaryFault('OverflowError: list element exceeds the i64 "
               "range of the WASM fast path');\n")
 
 # #484: the write-back CALL sites (NOT the helper definition) the false-world

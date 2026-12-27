@@ -57,7 +57,7 @@ def add1_i64(a: Array[int64], out: Array[int64]) -> None:
 
 def _run_net(*args, mutant: str | None = None) -> subprocess.CompletedProcess:
     import os
-    env = {**os.environ}
+    env = os.environ.copy()
     cmd = [sys.executable, str(NET), *args]
     if mutant:
         cmd += ["--mutant", mutant]
@@ -134,11 +134,13 @@ def test_d_runtime_check_removed_is_silent_misread(glue_artifact, tmp_path):
     # (RangeError) and rerouted to the JS twin, which keeps the float value (never a silent
     # misread). Control: strip the total check -> f32 is coerced to int32 (truncates) -> a
     # DIFFERENT, silently-wrong value; the call SUCCEEDS (no throw).
+    # #493b Mb1a: an ARRAY kernel's glue never reroutes to the JS twin -- the total check's refusal IS the
+    # loud RangeError (nothing runs, nothing is written); the mutant below still SUCCEEDS with the truncated
+    # values, the silent misread the check prevents.
     a = np.array([1.5, 2.5, 3.5], dtype=np.float32)
-    real = _run_glue(glue_artifact.entry, "add1_i32", [a, np.zeros(3, np.float32)], readback=[1])
-    assert real["ok"], real
-    real_out = np.array(real["readback"][0], dtype=np.float32)
-    np.testing.assert_array_equal(real_out, np.array([2.5, 3.5, 4.5], np.float32))  # twin (float) value
+    real = _run_glue(glue_artifact.host_entry, "add1_i32", [a, np.zeros(3, np.float32)], readback=[1])
+    assert not real.get("ok") and "RangeError" in real["error"], real
+    real_out = np.array([2.5, 3.5, 4.5], np.float32)  # the float value a faithful run would need (never produced here)
 
     mut = tmp_path / "mut"
     shutil.copytree(glue_artifact.dir, mut)
@@ -168,11 +170,11 @@ def test_e_wrap_witness_discriminates(glue_artifact):
     # differs from the NumPy int32 wrap — so the net's wrap witness ROW would be RED for such a
     # compiler (proof the witness isn't vacuously green on small values).
     val = 2 ** 31 - 1
-    i32 = _run_glue(glue_artifact.entry, "add1_i32", [np.array([val], np.int32), np.zeros(1, np.int32)], readback=[1])
+    i32 = _run_glue(glue_artifact.host_entry, "add1_i32", [np.array([val], np.int32), np.zeros(1, np.int32)], readback=[1])
     wrapped = int(i32["readback"][0][0])
     assert wrapped == -(2 ** 31) == int(np.int32(val) + np.int32(1)), f"int32 must WRAP, got {wrapped}"
 
-    i64 = _run_glue(glue_artifact.entry, "add1_i64", [np.array([val], np.int64), np.zeros(1, np.int64)], readback=[1])
+    i64 = _run_glue(glue_artifact.host_entry, "add1_i64", [np.array([val], np.int64), np.zeros(1, np.int64)], readback=[1])
     widened = int(i64["readback"][0][0])
     assert widened == 2 ** 31, f"i64-widen stand-in must NOT wrap, got {widened}"
     assert widened != wrapped, "the wrap witness discriminates wrap from i64-widen (the RED control)"

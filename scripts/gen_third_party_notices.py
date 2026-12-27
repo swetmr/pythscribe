@@ -20,12 +20,13 @@ output is deterministic (sorted, LF, no machine paths) so `--check` can diff it 
 
   third_party/inventory.json          schema 1: cargo_lock_sha256 (LF-normalized), per-target crate
                                       lists with their notice files, every notice's sha256
-  third_party/notices/NNN_<id>.txt    the licence texts, one file per distinct text
+  third_party/notices/NNN_<id>.txt    the licence texts, one file per distinct text (<id>: the licence id of a
+                                      crate text, the component of a blob row; <= NOTICE_NAME_MAX chars)
   third_party/THIRD_PARTY_NOTICES.md  the human-readable inventory (crate table + every text)
   third_party/README.md               what this directory is and how it is regenerated
 
-The directory is COMMITTED and shipped by pyproject's `license-files` into every wheel's
-`.dist-info/licenses/third_party/`; scripts/verify_wheel_license.py binds it to Cargo.lock (sha) and,
+The directory is COMMITTED and its licence texts (never the vendored C sources) are shipped by pyproject's
+`license-files` into every wheel's `.dist-info/licenses/third_party/`; scripts/verify_wheel_license.py binds it to Cargo.lock (sha) and,
 with --check-closure, to the live `cargo metadata` closure. Release-time requirement: cargo-about
 (`cargo install cargo-about --locked --features cli`, pinned below) + `cargo fetch` before the
 `--offline` generation; regenerate whenever Cargo.lock changes (the sha gate is RED until you do).
@@ -54,6 +55,28 @@ CARGO_ABOUT_VERSION = "0.9.2"  # the pinned generator; `cargo install cargo-abou
 SCHEMA = 1
 INSTALL_HINT = f"cargo install cargo-about@{CARGO_ABOUT_VERSION} --locked --features cli   # then: cargo fetch"
 NOTICE_FILE = re.compile(r"^\d{3}_[A-Za-z0-9.+-]+\.txt$")
+# Windows MAX_PATH (user decision 2026-10-29, plan/v0.2.10_plan.md §9 "Shorten notice names"): every notice
+# ships at <dist-info>/licenses/third_party/notices/<name>, and pip's editable/sdist build writes that tree
+# under a ~190-char %TEMP% wheel-cache root, so the 50-char `902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt`
+# broke `pip install -e` on a LongPathsEnabled=0 host. The name is an ID only -- `NNN_<stem>.txt`, the stem a
+# component (blob rows) or the licence id (crate texts, one file per distinct text); the full licence expression
+# stays INSIDE the file and in inventory.json / THIRD_PARTY_NOTICES.md. Capped by construction here, the ONE
+# place a notice name is made; the packaged-path budget is tests/pythscribe/test_wheel_m5.py (path budget).
+NOTICE_NAME_MAX = 32
+
+
+def notice_filename(number: int, stem: str) -> str:
+    """THE notice file name: `NNN_<slug(stem)>.txt`, at most NOTICE_NAME_MAX chars. The numeric prefix alone
+    keeps names unique (it is the stable ordinal), so a stem too long for the cap is cut (a pure function of
+    the stem: the same input always yields the same name), never the prefix."""
+    if not 0 <= number <= 999:
+        raise SystemExit(f"gen_third_party_notices: notice number {number} does not fit the NNN_ prefix")
+    head, tail = f"{number:03d}_", ".txt"
+    slug = _slug(stem)[: NOTICE_NAME_MAX - len(head) - len(tail)].rstrip("-.") or "notice"
+    fname = head + slug + tail
+    if not NOTICE_FILE.match(fname) or len(fname) > NOTICE_NAME_MAX:  # a SystemExit, not an assert: -O keeps it
+        raise SystemExit(f"gen_third_party_notices: bad notice file name {fname!r}")
+    return fname
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -140,8 +163,7 @@ def build_inventory(targets: dict[str, list[dict]], licenses: list[dict], lock_s
     notices: dict[str, dict] = {}
     crate_notices: dict[str, list[str]] = {}
     for i, lic in enumerate(ordered, 1):
-        fname = f"{i:03d}_{_slug(lic['id'])}.txt"
-        assert NOTICE_FILE.match(fname), fname
+        fname = notice_filename(i, lic["id"])
         files[fname] = lic["text"]
         keys = [f"{n}@{v}" for n, v in lic["crates"]]
         notices[fname] = {"license_id": lic["id"], "license_name": lic["name"], "sha256": sha256_bytes(lic["text"].encode("utf-8")), "crates": keys}
@@ -174,6 +196,36 @@ def build_inventory(targets: dict[str, list[dict]], licenses: list[dict], lock_s
     return inventory, files
 
 
+# #534 (requirements §4.7): the SECOND input -- the CORE-MATH blob embedded in the binary (and spliced
+# into every emitted module that uses a routine). Its components come from the blob's own symbols through
+# the ONE attribution authority `third_party/vendored.json` (scripts/crm/crm_notices.py), never from
+# vendored.json alone: a component deleted from it leaves its blob symbols unattributed -> RED (NC-C3).
+CRM_NOTICE_BASE = 900
+
+
+def add_crm_blob(inv: dict, files: dict[str, str]) -> None:
+    sys.path.insert(0, str(ROOT / "scripts" / "crm"))
+    import crm_notices  # noqa: E402
+
+    present = crm_notices.present_components()
+    owed = {c["name"] for c in crm_notices.owed_components()}  # RED (never a skip) when an owed notice is missing
+    rows = []
+    for i, c in enumerate(present):  # the numbering keeps the present-component order (stable file names)
+        if c["name"] not in owed:
+            continue  # first-party (the shim, pyths_ucd): no third-party notice
+        text = (ROOT / c["notice_files"][0]).read_text(encoding="utf-8")
+        lines = crm_notices.component_copyright_lines(c) if c.get("notice_required_in_object_form") else []
+        body = ("\n".join(lines) + "\n\n" if lines else "") + text
+        fname = notice_filename(CRM_NOTICE_BASE + i, c["name"])  # the component id only; its licence is in the file + index
+        files[fname] = body
+        inv["notices"][fname] = {"license_id": c["licence"], "license_name": c["licence"],
+                                 "sha256": sha256_bytes(body.encode("utf-8")), "crates": [f"blob:{c['name']}@{c['pin']}"]}
+        rows.append({"component": c["name"], "licence": c["licence"], "pin": c["pin"], "upstream": c["upstream"],
+                     "notice_required_in_object_form": c["notice_required_in_object_form"],
+                     "copyright_lines": lines, "notice": fname, "symbols": len(c.get("symbols", []))})
+    inv["vendored_blob"] = rows
+
+
 README = """# third_party/ -- licence notices of the bundled `pyths` compiler binary
 
 GENERATED by `scripts/gen_third_party_notices.py` from `Cargo.lock` (via `cargo metadata` per release
@@ -182,15 +234,20 @@ changes -- `inventory.json` records the (LF-normalized) sha256 of the `Cargo.loc
 from and `scripts/verify_wheel_license.py` / `tests/pythscribe/test_wheel_m5.py` are RED until the
 two agree.
 
-This directory ships in EVERY `pythscribe` wheel at `.dist-info/licenses/third_party/` (pyproject
-`license-files`). The pip package itself is MIT; the bundled compiler `pythscribe/_bin/pyths[.exe]`
-is FSL-1.1-ALv2 and statically links the crates inventoried here under their own licences.
+The licence texts of this directory ship in EVERY `pythscribe` wheel at `.dist-info/licenses/third_party/`
+(pyproject `license-files`: the files below, `vendored.json` and each vendored component's LICENSE /
+COPYRIGHT / PROVENANCE file). The vendored C sources (core-math, musl, compiler-rt) stay in the repository
+and the sdist only; their licence texts and copyright lines are in `notices/9NN_<component>.txt`. The pip
+package itself is MIT; the bundled compiler `pythscribe/_bin/pyths[.exe]` is FSL-1.1-ALv2 and statically
+links the crates inventoried here under their own licences.
 
 * `inventory.json` -- per release target, every third-party crate linked into the binary (name,
   version, declared licence expression, repository) and the notice file(s) covering it; every
   notice file's sha256.
 * `notices/NNN_<licence-id>.txt` -- the licence texts, one file per DISTINCT text (an MIT text with
-  its own copyright line is its own notice).
+  its own copyright line is its own notice); `notices/9NN_<component>.txt` -- one per vendored blob
+  component (its licence is named inside the file and in the tables). The names are short IDs
+  (<= 32 chars) so the wheel's licence tree stays within the Windows MAX_PATH limit.
 * `THIRD_PARTY_NOTICES.md` -- the same inventory rendered for humans.
 
 Regenerate: `cargo install cargo-about@{ver} --locked --features cli && cargo fetch &&
@@ -215,6 +272,22 @@ def render_markdown(inv: dict, files: dict[str, str]) -> str:
     for key in sorted(union):
         u = union[key]
         lines.append(f"| {u['name']} | {u['version']} | {u['license']} | {', '.join(sorted(u['targets']))} | {', '.join(u['notices'])} |")
+    vb = inv.get("vendored_blob", [])
+    if vb:
+        lines += ["", "## Vendored sources compiled into the embedded WebAssembly blob (#534 CORE-MATH, MU2 `pyths_ucd`)", "",
+                  "The compiler binary embeds a WebAssembly blob compiled from these sources (the Rust `core` /",
+                  "`compiler_builtins` rows: the prebuilt objects of the pinned rustc that the `pyths_ucd` unit links).",
+                  "It splices the CORE-MATH routines a program uses into every emitted module that uses one (that module",
+                  "then carries the `pythscribe.notices` custom section with the copyright lines and MIT texts of the",
+                  "components those routines are compiled from); the `pyths_ucd` unit is embedded, not spliced.", "",
+                  "| component | licence | pin | notice file | notice owed in object form |", "|---|---|---|---|---|"]
+        for r in vb:
+            owed = "yes" if r["notice_required_in_object_form"] else "no (LLVM exception)"
+            lines.append(f"| {r['component']} | {r['licence']} | {r['pin']} | {r['notice']} | {owed} |")
+        for r in vb:
+            if r["copyright_lines"]:
+                lines += ["", f"Copyright lines of the vendored {r['component']} files (verbatim):", ""]
+                lines += [f"- {ln}" for ln in r["copyright_lines"]]
     lines += ["", "## Notices", ""]
     for fname in sorted(files):
         n = inv["notices"][fname]
@@ -230,8 +303,12 @@ def generate(out_dir: Path) -> dict:
         raise SystemExit(f"gen_third_party_notices: cargo-about is not installed (release-time requirement):\n  {INSTALL_HINT}")
     targets = {triple: closure_for_target(triple) for triple in TRIPLE_TO_TAG}
     inv, files = build_inventory(targets, cargo_about_licenses(), lock_sha, about_version)
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
+    add_crm_blob(inv, files)
+    # #534: third_party/ also holds the VENDORED blob sources (core-math/, musl/, compiler-rt/,
+    # vendored.json); only the GENERATED paths are replaced, never the whole directory.
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if (out_dir / "notices").exists():
+        shutil.rmtree(out_dir / "notices")
     (out_dir / "notices").mkdir(parents=True)
     for fname, text in files.items():
         (out_dir / "notices" / fname).write_bytes(text.encode("utf-8"))
@@ -241,8 +318,15 @@ def generate(out_dir: Path) -> dict:
     return inv
 
 
+GENERATED_FILES = ("inventory.json", "THIRD_PARTY_NOTICES.md", "README.md")
+
+
 def tree(d: Path) -> dict[str, bytes]:
-    return {p.relative_to(d).as_posix(): p.read_bytes() for p in sorted(d.rglob("*")) if p.is_file()}
+    """The GENERATED part of `d` only (#534: the vendored blob sources live beside it)."""
+    out = {f: (d / f).read_bytes() for f in GENERATED_FILES if (d / f).is_file()}
+    if (d / "notices").is_dir():
+        out.update({p.relative_to(d).as_posix(): p.read_bytes() for p in sorted((d / "notices").rglob("*")) if p.is_file()})
+    return out
 
 
 def check(out_dir: Path) -> list[str]:

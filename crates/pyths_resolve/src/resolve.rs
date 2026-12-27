@@ -166,6 +166,7 @@ impl Resolver {
                 bases,
                 body,
                 decorator_list,
+                ..
             } => {
                 self.mark_assigned(name);
 
@@ -409,6 +410,7 @@ impl Resolver {
                 self.resolve_pattern_bindings(pattern);
             }
             Pattern::Star(Some(name)) => self.mark_assigned(name),
+            Pattern::Keyword { pattern, .. } => self.resolve_pattern_bindings(pattern),
             Pattern::Wildcard | Pattern::Literal(_) | Pattern::Value(_) | Pattern::Star(None) => {}
         }
     }
@@ -550,6 +552,7 @@ impl Resolver {
                 self.mark_referenced(name);
             }
             ExprKind::IntLiteral(_)
+            | ExprKind::BigIntLiteral(_)
             | ExprKind::FloatLiteral(_)
             | ExprKind::ImagLiteral(_)
             | ExprKind::StringLiteral(_)

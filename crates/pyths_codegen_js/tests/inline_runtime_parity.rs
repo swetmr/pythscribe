@@ -80,6 +80,48 @@ fn decl_names(src: &str) -> BTreeSet<String> {
     out
 }
 
+/// relfix2 (M1a): how many times `src` DECLARES exactly the identifier that `decl` (a `"<keyword> <name>"`
+/// pair such as `"const __pyF"`) names. A plain substring count also counts every LONGER identifier that
+/// starts with the name (`const __pyFloatBoxRegistry` counted as a second `const __pyF`, W1 r11), and
+/// a keyword glued to a preceding identifier. A match is counted only when the characters on both sides
+/// are not identifier characters, so the count is of the declaration, not of the spelling.
+fn decl_count(src: &str, decl: &str) -> usize {
+    let ident = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$';
+    src.match_indices(decl)
+        .filter(|(i, m)| {
+            let before = src[..*i].chars().next_back();
+            let after = src[i + m.len()..].chars().next();
+            !before.is_some_and(ident) && !after.is_some_and(ident)
+        })
+        .count()
+}
+
+#[test]
+fn decl_count_counts_the_declaration_not_the_prefix() {
+    // the W1 r11 shape: two longer identifiers share the prefix; one real declaration
+    let w1 = "export const __pyF = (v) => v;\nconst __pyFloatBoxRegistry = 1;\nconst __pyFloatBoxHas = 2;\n";
+    assert_eq!(
+        w1.matches("const __pyF").count(),
+        3,
+        "the substring count the test used"
+    );
+    assert_eq!(decl_count(w1, "const __pyF"), 1);
+    // a second REAL declaration is still counted (the drift the authority test exists to catch)
+    assert_eq!(
+        decl_count(&format!("{w1}const __pyF=(v)=>v;\n"), "const __pyF"),
+        2
+    );
+    assert_eq!(
+        decl_count(
+            "function __intBin(a, b) {}\nfunction __intBin2() {}",
+            "function __intBin"
+        ),
+        1
+    );
+    assert_eq!(decl_count("xconst __pyF = 1;", "const __pyF"), 0);
+    assert_eq!(decl_count("", "const __pyF"), 0);
+}
+
 const EXTRACTION_MARKER: &str = "// --- Extracted from package runtime (#170 fallback) ---";
 
 fn full_inline_runtime() -> String {
@@ -109,12 +151,6 @@ fn package_source() -> String {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const FROZEN_HAND_INLINED: &[&str] = &[
-    "PyComplex",
-    "PyDict",
-    "PyObject",
-    "__MAX_SAFE_BIG",
-    "__PY_MIXIN",
-    "__TUPKEY",
     "__arithNumOk",
     // E2 (#466): the binary-op operand-type authority + the replication-
     // count rule are hand-inlined for the same reason as the rest of the
@@ -126,84 +162,74 @@ const FROZEN_HAND_INLINED: &[&str] = &[
     "__binOpTypeError",
     "__bitIntOk",
     "__boolNum",
-    "__complexFmtPart",
-    "__complexRepr",
-    "__encodeTupleKey",
     "__fits32",
     "__fixedHalfEven",
     "__intBin",
     "__isFloat",
-    "__isPlainObj",
     "__mulRepCount",
     "__norm",
     "__numeric",
-    "__objId",
-    "__objIdCounter",
-    "__objIds",
     // #469: __opTypeName (operators.js) and the inline __bitTypeName were
     // DELETED — both were incomplete copies of the type-name computation
     // (no function/class/plain-object arms → leaked 'Function'/'Object';
     // no __pyfloat__ arm → leaked 'PyFloat'). Every operand/bit message now
     // routes through __pyTypeName, extracted from the canonical runtime.js
     // (see MIGRATED_TO_EXTRACTION).
-    "__pyC3",
-    "__pyClass",
-    "__pyClassAttr",
-    "__pyClassCall",
-    "__pyDictWrite",
-    "__pyIsInstance",
-    "__pyKey",
-    "__pyKeyObjs",
     "__pyPropKey",
-    "__pyRangeIter",
-    "__pyRangeLen",
-    "__pyRangeNorm",
-    "__pyRangeUseBig",
-    "__pySuper",
     "__reqArithNum",
     "__reqBitInt",
     "__reqNum",
     "__toBig",
-    "__toComplex",
     "pyAdd",
     "pyBitAnd",
     "pyBitNot",
     "pyBitOr",
     "pyBitXor",
-    "pyComplex",
-    "pyDictKeys",
-    "pyDictMerge",
-    "pyDictPopitem",
-    "pyDictValues",
     "pyDiv",
     "pyDivmod",
-    "pyEnumerate",
-    "pyFixed",
     "pyFloorDiv",
-    "pyForIter",
-    "pyGetItem",
-    "pyIter",
-    "pyLen",
-    "pyMap",
     "pyMod",
     "pyMul",
-    "pyNext",
-    "pyOrd",
-    "pyPow",
-    "pyProperty",
-    "pyRange",
-    "pyReversed",
-    "pySeq",
     "pySub",
-    "pySum",
     "pyTuple",
-    "pyTupleOf",
-    "pyZip",
 ];
 
 /// Names whose hand-inlined copies were DELETED in favor of #170 extraction —
 /// they must never re-appear in the hand region.
 const MIGRATED_TO_EXTRACTION: &[&str] = &[
+    // jsc1 R1: the hand pyTupleOf spread its argument raw (`tuple(1)`: the engine's "iterable is not
+    // iterable" under `pyths run`, CPython's "'int' object is not iterable" in the package).
+    "pyTupleOf",
+    // #530 r3: the complex value class -- its hand copy drifted twice (binary dunders answering
+    // `undefined` for a foreign operand: `[1] * 1j` a silent None; an integral part past 1e16
+    // repr'd as integer digits). `__toComplex` / `__complexRepr` / `__complexFmtPart` extract as
+    // its dependencies (package-internal: no battery key of their own).
+    "PyComplex",
+    "pyComplex",
+    // #534 C6 (J12): the hand pyPow (a host `**` on Numbers) was DELETED; pyPow extracts with THE D5p guard
+    // source `__crmPow` and the correctly rounded value source (requirements §4.10).
+    "pyPow",
+    // 609c M2 (I10): THE key authority (PyDict / __pyKey / __encodeTupleKey / __encodeFrozenKey and
+    // the object-id table) gained arms 2-4 and CPython 3.14's unhashable-key wording; its hand
+    // copy would have been a second key authority.
+    "PyDict",
+    // A.11 M batch: the cooperative-MRO object model -- its hand copy drifted
+    // three times in one batch (R23 forwarders, C11 __pyClassCall, R2 tuple __mro__).
+    "PyObject",
+    "__pyC3",
+    "__pyClass",
+    "__pyClassAttr",
+    "__pyClassCall",
+    "__pyIsInstance",
+    "__pySuper",
+    "pyProperty",
+    // #490s: the dict-view receiver classifier (R-A) and the plain-dict
+    // insertion-order shadow (R-D) live in the canonical copies only.
+    "pyDictKeys",
+    "pyDictValues",
+    "__pyDictWrite",
+    "__pyOwnKeys",
+    "pyDictPopitem", // #490 R2: direct popitem call → __pyFwd (canonical)
     // Bytes-completeness root fix: the hand-inlined pyBool had no bytes/
     // bytearray branch (#457 stayed broken under `pyths run` after the
     // package fix) -- truthiness and its four dependents now extract from
@@ -213,6 +239,13 @@ const MIGRATED_TO_EXTRACTION: &[&str] = &[
     "pyOr",
     "pyAny",
     "pyAll",
+    // A.11 C9 r1-B1: the two iteration authorities gained the shared
+    // `__pyIsPlainDict` gate (a user instance is NOT a dict); the hand
+    // copies' `typeof x === "object"` arm would have kept spreading its
+    // attribute names under `pyths run`. Extraction pulls the canonical pair
+    // plus the predicate.
+    "pyForIter",
+    "pySeq",
     "__pyEffect",
     "pyDelItem",
     "pyPop",
@@ -225,6 +258,9 @@ const MIGRATED_TO_EXTRACTION: &[&str] = &[
     "pyDictItems",
     "pyDictSetdefault",
     "pyFormatSpec",
+    // bigint review r1 S3: the hand copy kept `Number(x)` (an int past the double range
+    // formatted as 'inf' under `pyths run`); the canonical pyFixed converts through __reqNum.
+    "pyFixed",
     "pyUpdate",
     // #469: THE ONE type-name source. Already extracted for the #467 sites
     // (pySeq/pyGetItem/pyLen/…); now ALSO the operand (+) and bit (&, ~)
@@ -249,7 +285,7 @@ const MIGRATED_TO_EXTRACTION: &[&str] = &[
     // specs; pyRepr without the __reprSeen self-reference guard, the
     // titlecase/casefold tables, or the new string-spec validation). All
     // six now extract from the canonical runtime/src with transitive deps
-    // (__specPad, __NP_RANGES, __cpNonPrintable, __pyObjAddr, the generated
+    // (__specPad, __ucdPrintable (ucd.js), __pyObjAddr, the generated
     // Unicode tables).
     "pyFormatFloat",
     "pyRepr",
@@ -257,7 +293,7 @@ const MIGRATED_TO_EXTRACTION: &[&str] = &[
     "pyPrint",
     "pyFormatDynamic",
     "parseFormatSpec",
-    // (their non-exported deps — __NP_RANGES/__cpNonPrintable/__pyObjAddr/
+    // (their non-exported deps — __ucdPrintable/__pyObjAddr/
     // __pyAddrMap/__pyAddrNext/__specPad and the generated Unicode tables —
     // extract transitively and are deliberately not listed: the battery
     // resolves entries against the package EXPORT surface; the freeze scan
@@ -286,6 +322,35 @@ const MIGRATED_TO_EXTRACTION: &[&str] = &[
     // catches a re-appearing hand copy via the package decl-name scan. Its
     // behavior (same-kind lexicographic order + the r2 list-vs-tuple
     // TypeError) is pinned through the pyLt/pyLe/pyGt/pyGe entries.
+    // #490 B3 (independent review): the hand copies of these had not taken
+    // the #490/#483 binding guards (arity / marked-carrier keywords / the ONE
+    // `**` entries authority) — `pyths run` diverged from compile. Deleted;
+    // extraction makes inline == package by construction.
+    "pyDictMerge",
+    "pyEnumerate",
+    "pyLen",
+    "pyRange",
+    "pySum",
+    "pyZip",
+    // A.11 batch-2 r1 B5: the hand copy of pyGetItem had not taken the R11
+    // arms (bytes negative / out-of-range / float index, the compiled-instance
+    // TypeError, the 3.12+ slice-key dict arm) — `pyths run` returned None /
+    // 98 where `pyths compile` raised. Deleted; extraction makes the two
+    // shipping paths one definition. The battery entry below pins every arm
+    // the review listed (T13), so a re-appearing hand copy fails on content
+    // as well as on the freeze scan.
+    "pyGetItem",
+    // 609a: the hand copy of pyOrd had no bytes arm (`ord(b"a")` raised) and
+    // the wrong non-str text; deleted, extraction makes it the package's.
+    "pyOrd",
+    // 609a: the builtin iterator OBJECTS (boundary:builtin-iterator-as-value
+    // lift). The hand copies were eager arrays / raw JS iterators (no type
+    // identity, no laziness); the battery entries pin laziness, one-shot
+    // exhaustion, the CPython type names and the error texts.
+    "pyIter",
+    "pyMap",
+    "pyNext",
+    "pyReversed",
 ];
 
 #[test]
@@ -410,12 +475,23 @@ fn numeric_boundary_single_authority() {
     for (pat, what) in [
         ("const __isFloat", "int/float classifier"),
         ("function __intBin", "exact-int promotion"),
-        ("const __pyF", "float box rule"),
+        // `const __pyF ` with the trailing space: the bare prefix also counted `__pyFloatBoxRegistry` /
+        // `__pyFloatBoxHas` (3 on main at 7608f42e, where this test is RED for that reason alone).
+        ("const __pyF ", "float box rule"),
         ("const __pyJs", "native-sink unbox rule"),
         ("const __reqNum", "int→float coercion"),
         ("const __norm", "BigInt demotion"),
+        ("const __intTrueDiv", "int true division (I4)"),
+        (
+            "const __INT_MAX_STR_DIGITS",
+            "the int<->str digit-limit cell (I6)",
+        ),
+        (
+            "function __pyIntTextLimit",
+            "the text->int digit-limit check (I6)",
+        ),
     ] {
-        let n = pkg.matches(pat).count();
+        let n = decl_count(&pkg, pat);
         assert_eq!(
             n, 1,
             "the package runtime must define the {what} (`{pat}`) exactly \
@@ -434,12 +510,12 @@ fn numeric_boundary_single_authority() {
     // 2. The inline mirror carries the SAME single authority.
     let rt = full_inline_runtime();
     assert_eq!(
-        rt.matches("const __isFloat").count(),
+        decl_count(&rt, "const __isFloat"),
         1,
         "inline runtime must define __isFloat exactly once"
     );
     assert_eq!(
-        rt.matches("function __intBin").count(),
+        decl_count(&rt, "function __intBin"),
         1,
         "inline runtime must define __intBin exactly once"
     );
@@ -451,6 +527,32 @@ fn numeric_boundary_single_authority() {
         rt.contains("Number.isSafeInteger(a) && Number.isSafeInteger(b)"),
         "inline __intBin lost the unsafe-operand promotion (#460/#464)"
     );
+    // I4 (spec 15-10-26-lib-bigint-completion): the inline arith mirror's pyDiv reaches THE ONE
+    // int-true-division authority, extracted verbatim (never a hand copy), and both copies keep
+    // native `/` for two Numbers: the BigInt guard is the only way into the authority (V-B10 (i)).
+    assert_eq!(
+        decl_count(&rt, "const __intTrueDiv"),
+        1,
+        "inline runtime must define __intTrueDiv exactly once (extracted from operators.js)"
+    );
+    let guard = "if ((typeof a === \"bigint\" || typeof b === \"bigint\") && !__isFloat(a) && !__isFloat(b)) {";
+    for (label, src) in [("package", pkg.as_str()), ("inline", rt.as_str())] {
+        let body = src
+            .split("function pyDiv(a, b) {")
+            .nth(1)
+            .unwrap_or_else(|| panic!("{label} pyDiv not found"));
+        let body = &body[..body.find("\n}\n").expect("pyDiv end")];
+        let g = body
+            .find(guard)
+            .unwrap_or_else(|| panic!("{label} pyDiv lost the I4 BigInt guard"));
+        let call = body
+            .find("__intTrueDiv(")
+            .expect("pyDiv calls the authority");
+        assert!(
+            g < call && body.matches("__intTrueDiv(").count() == 1,
+            "{label} pyDiv: the authority must be reached ONLY under the BigInt guard (V-B10 (i))"
+        );
+    }
 
     // 3. No stdlib module may carry a local numeric-coercion copy — every
     //    boundary must import the operators.js authority. (`__n` in math.js
@@ -517,7 +619,7 @@ fn type_name_single_authority() {
     // 1. __pyTypeName is defined EXACTLY once in the package runtime, with
     //    the canonical pyType-backed body (not an ad-hoc re-computation).
     assert_eq!(
-        pkg.matches("function __pyTypeName").count(),
+        decl_count(&pkg, "function __pyTypeName"),
         1,
         "the package runtime must define __pyTypeName (THE type-name source) \
          exactly once"
@@ -569,7 +671,7 @@ fn type_name_single_authority() {
     // 4. The assembled inline runtime carries EXACTLY one __pyTypeName
     //    definition (the extracted canonical copy) — extraction dedupe holds.
     assert_eq!(
-        rt.matches("function __pyTypeName").count(),
+        decl_count(&rt, "function __pyTypeName"),
         1,
         "the assembled inline runtime must define __pyTypeName exactly once \
          (extracted from the canonical runtime.js)"
@@ -601,22 +703,98 @@ function ser(v, d = 0) {
     if (t === "object") return "obj{" + Object.keys(v).map((k) => k + ":" + ser(v[k], d + 1)).join(",") + "}";
     return String(v);
 }
+// #490s: an instance whose methods carry compiled-def metadata (what a
+// compiled Python class's methods look like to the runtime).
+function pyInst(methods) {
+    class U {}
+    for (const [k, f] of Object.entries(methods)) { f.__pyparams__ = []; U.prototype[k] = f; }
+    return new U();
+}
 function t(f) { try { return ser(f()); } catch (e) { return "throw(" + ((e && e.name) || "Error") + ")"; } }
+// #575 (C3): a BRAND-ONLY float box — what the js+wasm glue's __f64Box builds
+// (`class __PyFloatW extends Number { get __pyfloat__() }`): the brand, no
+// PyFloat dunders. The brand is the one float-box authority.
+class __BrandOnly extends Number { get __pyfloat__() { return true; } }
+const bo = (v) => new __BrandOnly(v);
 // #467: message-inclusive probe — the type-NAME in runtime error messages is
 // part of the contract ("'float' object is not iterable", not "'number' …").
 // Use for entries whose fix changed the MESSAGE, which name-only t() cannot
 // discriminate.
+// 609a: an iterator object's CPython TYPE, read through its repr (the address stripped).
+function rn(H, v) { return H.pyRepr(v).replace(/ at 0x[0-9a-f]+/, ""); }
 function tm(f) { try { return ser(f()); } catch (e) { return "throw(" + ((e && e.name) || "Error") + ": " + ((e && e.message) || "") + ")"; } }
 // E2 (#466): message-level probe — operand-type errors must carry the SAME
 // CPython message in both runtimes, not just the same kind.
 function em(f) { try { return "ok " + ser(f()); } catch (e) { return ((e && e.name) || "Error") + ": " + e.message; } }
+// A.11 R2 (#541): the binary special-method protocol every arith/bit helper
+// shares -- the method is looked up on the TYPE (an instance attribute of the
+// same name does not shadow it), a NotImplemented answer passes to the
+// reflected method of the other operand, and both declining is CPython's
+// TypeError. Discriminates the inline hand mirror from the package copy.
+function __r2(H, op, m, rm) {
+    const NI = H.__pyNotImplemented;
+    class L { [m]() { return NI; } }
+    class R { [rm]() { return "r:" + rm; } }
+    class S { [m]() { return "cls"; } }
+    const sh = new S(); sh[m] = () => "own";
+    class D { [m]() { return NI; } }
+    return [t(() => H[op](new L(), new R())), t(() => H[op](sh, 1)), em(() => H[op](new D(), new D()))];
+}
 
 const battery = {
+    // ---- A.11 R2 (#541) / R19 (#543) protocol primitives (both copies extract them) ----
+    // ---- A.11 M batch: the object model (migrated to extraction) ----
+    __pyC3: (H) => { const k = (n, mro) => { const c = { name: n }; c.__mro__ = mro ? [c, ...mro] : [c]; return c; };
+        const O = k("O"); const A = k("A", [O]); const B = k("B", [O]); const C = { name: "C" };
+        const X = k("X", [A, B, O]); const Y = k("Y", [B, A, O]); const Z = { name: "Z" };
+        return [tm(() => H.__pyC3(C, [A, B]).map((c) => c.name).join()), tm(() => H.__pyC3(Z, [X, Y]).map((c) => c.name).join())]; },
+    __pyClass: (H) => { class K extends H.PyObject { m(a) { return "m" + a; } __iter__() { return [1, 2][Symbol.iterator](); } }
+        H.__pyClass(K, []); K.__name__ = "K"; K.prototype.m.__pyparams__ = ["a"]; const k = new K();
+        return [ser(K.__mro__.length), ser(!!K.__mro__.__pytuple__), ser(typeof K.m), t(() => K.m(k, 3)), ser(K.m.__qualname__), ser(K.m.__pyparams__), ser([...k]), ser(K.m === K.m)]; },
+    __pyClassAttr: (H) => { class K extends H.PyObject {} H.__pyClass(K, []); H.__pyClassAttr(K, "v", 5);
+        const p = H.pyProperty(function () { return "got"; }); H.__pyClassAttr(K, "p", p); const k = new K();
+        return [ser(k.v), ser(K.v), t(() => { k.v = 9; return [k.v, K.v]; }), ser(k.p), t(() => { k.p = 1; return 0; })]; },
+    __pyClassCall: (H) => { class In extends H.PyObject {} H.__pyClass(In, []); class K extends H.PyObject { m(x) { return "m" + x; } }
+        H.__pyClass(K, []); K.In = In; K.st = (a) => "st" + a;
+        return [t(() => H.__pyClassCall(K, "In", []) instanceof In), t(() => H.__pyClassCall(K, "st", [1])), t(() => H.__pyClassCall(K, "m", [new K(), 2])), t(() => H.__pyClassCall(K, "nope", []))]; },
+    __pyIsInstance: (H) => [t(() => H.__pyIsInstance(1, "int")), t(() => H.__pyIsInstance(true, "int")), t(() => H.__pyIsInstance([], "list")),
+        t(() => H.__pyIsInstance(H.pyRange(2), "range")), t(() => H.__pyIsInstance(H.pyRange(2), "list")), t(() => H.__pyIsInstance(H.pyTuple(1), "tuple")),
+        t(() => H.__pyIsInstance("s", "str")), t(() => H.__pyIsInstance(null, "NoneType")), t(() => H.__pyIsInstance(2.5, "float"))],
+    pyProperty: (H) => { const p = H.pyProperty(1, 2, 3, "d"); return [ser(p.__pyproperty__), ser(p.fget), ser(p.doc)]; },
+    __pyNotImplemented: (H) => [t(() => H.__pyNotImplemented.__repr__()), t(() => H.pyBool(H.__pyNotImplemented))],
+    __pyTypeMeth: (H) => { class K { __add__() { return 1; } } const k = new K(); k.__sub__ = () => 2;
+        return [ser(typeof H.__pyTypeMeth(k, "__add__")), ser(H.__pyTypeMeth(k, "__sub__")), ser(H.__pyTypeMeth(5, "__add__")), ser(H.__pyTypeMeth(null, "__eq__")), ser(H.__pyTypeMeth("s", "__eq__"))]; },
     // ---- dict family (the WB-6/WB-20 drift epicenter) ----
-    pyDictKeys: (H) => [t(() => H.pyDictKeys({ a: 1, b: 2 })), t(() => H.pyDictKeys(new Map([["x", 1]]))), t(() => H.pyDictKeys(null))],
-    pyDictValues: (H) => [t(() => H.pyDictValues({ a: 1 })), t(() => H.pyDictValues(new Map([["x", 9]]))), t(() => H.pyDictValues(null))],
+    // #490s R-A: a user keys()/values() is FORWARDED (its tuple returned
+    // unchanged), a non-dict builtin raises AttributeError, an extra argument
+    // on a builtin dict raises TypeError.
+    pyDictKeys: (H) => [t(() => H.pyDictKeys({ a: 1, b: 2 })), t(() => H.pyDictKeys(new Map([["x", 1]]))), t(() => H.pyDictKeys(null)),
+        t(() => H.pyDictKeys(pyInst({ keys() { return Object.defineProperty(["x", "y"], "__pytuple__", { value: true }); } }))),
+        t(() => H.pyDictKeys(new (class { keys() { return ["interop"].values(); } })())),
+        t(() => H.pyDictKeys([1, 2])), t(() => H.pyDictKeys("ab")), t(() => H.pyDictKeys({ a: 1 }, 5))],
+    pyDictValues: (H) => [t(() => H.pyDictValues({ a: 1 })), t(() => H.pyDictValues(new Map([["x", 9]]))), t(() => H.pyDictValues(null)),
+        t(() => H.pyDictValues(pyInst({ values() { return 7; } }))), t(() => H.pyDictValues(new Set([1]))), t(() => H.pyDictValues(new Map(), 1))],
+    // #490s R-D: the insertion-order shadow — an array-index key keeps its
+    // Python position; update keeps position; delete + re-add moves to end.
+    __pyDictWrite: (H) => { const o = { b: 1 }; H.__pyDictWrite(o, "1", 2); H.__pyDictWrite(o, "a", 3); H.__pyDictWrite(o, "b", 9); delete o["1"]; H.__pyDictWrite(o, "1", 4);
+        return [ser(H.__pyOwnKeys(o)), ser(o.b), ser(o["1"])]; },
+    __pyOwnKeys: (H) => { const o = {}; H.__pyDictWrite(o, "z", 1); H.__pyDictWrite(o, "0", 2); o.native = 3; H.__pyDictWrite(o, "7", 4);
+        return [ser(H.__pyOwnKeys(o)), ser(H.__pyOwnKeys({ b: 1, 1: 2 }))]; },
+    // #490s R-B: the runtime twins of the Rename fast paths.
+    pyStrUpper: (H) => [t(() => H.pyStrUpper("ab")), t(() => H.pyStrUpper("ab", 1)), t(() => H.pyStrUpper(new (class { upper(n) { return "U" + n; } })(), 3)), t(() => H.pyStrUpper(5))],
+    pyStrLower: (H) => [t(() => H.pyStrLower("AB")), t(() => H.pyStrLower("AB", 1)), t(() => H.pyStrLower(null))],
+    pyListReverse: (H) => { const xs = [1, 2]; return [t(() => H.pyListReverse(xs)), ser(xs), t(() => H.pyListReverse(xs, 1)), ser(xs),
+        t(() => H.pyListReverse(Object.defineProperty([1, 2], "__pytuple__", { value: true })))]; },
+    pySetAdd: (H) => { const st = new Set([1]); return [t(() => H.pySetAdd(st, 2)), ser(st), t(() => H.pySetAdd(st, 3, 4)), ser(st), t(() => H.pySetAdd([], 1))]; },
+    __pyMethArity: (H) => [t(() => H.__pyMethArity([1, 2], "reverse", [1])), t(() => H.__pyMethArity(new Set(), "add", [1, 2])),
+        t(() => H.__pyMethArity(new Map(), "get", [1, 2, 3])), t(() => H.__pyMethArity({ reverse(a) { return "own" + a; } }, "reverse", [1])),
+        t(() => H.__pyMethArity(Object.defineProperty([1], "__pytuple__", { value: true }), "pop", [1, 2, 3]))],
     pyDictPopitem: (H) => { const d = { a: 1, b: 2 }; return [t(() => H.pyDictPopitem(d)), ser(d), t(() => H.pyDictPopitem({}))]; },
-    pyDictMerge: (H) => [t(() => H.pyDictMerge({ a: 1 }, { b: 2, a: 3 }))],
+    // #490 B1: `{**m}` over a Map-backed dict AND a mapping object (keys() +
+    // __getitem__) — the ONE entries authority shared with `f(**m)`.
+    pyDictMerge: (H) => [t(() => H.pyDictMerge({ a: 1 }, { b: 2, a: 3 })), t(() => H.pyDictMerge({}, new Map([["a", 1], ["bc", 2]]))),
+        t(() => H.pyDictMerge({}, new (class { keys() { return ["k"]; } __getitem__(k) { return k + "!"; } })())),
+        t(() => H.pyDictMerge({}, { keys: 1, __getitem__: 2 }))],
     // pyPop: list/dict happy paths PLUS the receiver-class cases item 3
     // changed — set.pop() is a real method (arbitrary element / empty
     // KeyError / arg TypeError), and None/int/str/bytes receivers raise
@@ -640,7 +818,29 @@ const battery = {
         return out;
     },
     // #467: tm() probes pin the not-subscriptable MESSAGE type-name.
-    pyGetItem: (H) => [t(() => H.pyGetItem([10, 20, 30], -1)), t(() => H.pyGetItem("abc", -1)), t(() => H.pyGetItem({ k: 1 }, "k")), t(() => H.pyGetItem([1], 5)), tm(() => H.pyGetItem(8.5, 0)), tm(() => H.pyGetItem(7, 0)), tm(() => H.pyGetItem(9007199254740993n, 0)), tm(() => H.pyGetItem(true, 0))],
+    pyGetItem: (H) => {
+        // A.11 batch-2 r1 B5: the R11 arms the deleted hand copy lacked —
+        // message-level (tm) so a wrong KIND or TEXT drifts RED.
+        class K { } K.__mro__ = [K]; // a compiled-class instance (own __mro__) without __getitem__
+        const d = new H.PyDict(); d.set(H.pySliceOf(1, 2), "sv");
+        return [t(() => H.pyGetItem([10, 20, 30], -1)), t(() => H.pyGetItem("abc", -1)), t(() => H.pyGetItem({ k: 1 }, "k")), t(() => H.pyGetItem([1], 5)), tm(() => H.pyGetItem(8.5, 0)), tm(() => H.pyGetItem(7, 0)), tm(() => H.pyGetItem(9007199254740993n, 0)), tm(() => H.pyGetItem(true, 0)),
+            tm(() => H.pyGetItem(new K(), 1)),                                   // 'K' object is not subscriptable
+            t(() => H.pyGetItem({ __getitem__(k) { return k * 2; } }, 4)),       // user __getitem__
+            t(() => H.pyGetItem(H.pyBytesOf([49, 50, 51]), -1)),                 // b'123'[-1] → 51
+            tm(() => H.pyGetItem(H.pyBytesOf([49, 50, 51]), 5)),                 // IndexError: index out of range
+            tm(() => H.pyGetItem(H.pyBytesOf([49, 50, 51]), 1.5)),               // byte indices must be integers or slices, not float
+            tm(() => H.pyGetItem(H.pyBytesOf([49, 50, 51]), "a")),               // … not str
+            t(() => H.pyGetItem(H.pyBytearrayOf([1, 2, 3]), -3)),                // bytearray negative index
+            tm(() => H.pyGetItem(H.pyBytearrayOf([1, 2, 3]), 9)),                // bytearray index out of range
+            t(() => H.pyGetItem([10, 20, 30], H.pySliceOf(1, 3))),               // slice object on a list → pySlice
+            t(() => H.pyGetItem("abcd", H.pySliceOf(null, null, -1))),           // slice object on a str
+            t(() => H.pyGetItem(d, H.pySliceOf(1, 2))),                          // dict slice key (3.12+, by value)
+            tm(() => H.pyGetItem(d, H.pySliceOf(2, 3))),                         // KeyError: slice(2, 3, None)
+            tm(() => H.pyGetItem([1], 2n ** 70n)),                               // cannot fit 'int' into an index-sized integer
+            tm(() => H.pyGetItem(new H.PyDict(), [1])),                          // unhashable type: 'list'
+            tm(() => H.pyGetItem([1, 2], null)),                                 // list indices must be integers or slices, not NoneType
+            tm(() => H.pyGetItem(new Set([1]), 0))];                             // 'set' object is not subscriptable
+    },
     // pySetItem/pyDelItem: happy paths PLUS the error KINDS the 1b28bae5 fix
     // changed (battery-coverage rule — the pre-fix inline copy raised
     // IndexError for a non-integer list index and SILENTLY SPLICED a tuple;
@@ -685,17 +885,41 @@ const battery = {
     },
     // migrated helper (battery-coverage rule): pins package format-spec
     // behavior — float precision, zero-pad width, numeric code on a str.
-    pyFormatSpec: (H) => [t(() => H.pyFormatSpec(3.14159, { precision: 2, type: "f" })), t(() => H.pyFormatSpec(42, { width: 6, zero: true, type: "d" })), t(() => H.pyFormatSpec("hi", { type: "f" })), t(() => H.pyFormatSpec(1234, { width: 11, zero: true, grouping: "," })), t(() => H.pyFormatSpec("ab", { align: "=", width: 4 })), t(() => H.pyFormatSpec(255, { grouping: ",", type: "x" })), t(() => H.pyFormatSpec(5, { precision: 2, type: "d" })), t(() => H.pyFormatSpec(true, { width: 6, align: ">" })), t(() => H.pyFormatSpec(null, {})), t(() => H.pyFormatSpec([1], { width: 8 }))],
+    pyFormatSpec: (H) => [t(() => H.pyFormatSpec(3.14159, { precision: 2, type: "f" })), t(() => H.pyFormatSpec(42, { width: 6, zero: true, type: "d" })), t(() => H.pyFormatSpec("hi", { type: "f" })), t(() => H.pyFormatSpec(1234, { width: 11, zero: true, grouping: "," })), t(() => H.pyFormatSpec("ab", { align: "=", width: 4 })), t(() => H.pyFormatSpec(255, { grouping: ",", type: "x" })), t(() => H.pyFormatSpec(5, { precision: 2, type: "d" })), t(() => H.pyFormatSpec(true, { width: 6, align: ">" })), t(() => H.pyFormatSpec(null, {})), t(() => H.pyFormatSpec([1], { width: 8 })), t(() => H.pyFormatSpec(10n ** 400n, { type: "e" })), t(() => H.pyFormatSpec(10n ** 20n, { precision: 3, type: "e" }))],
+    // bigint review r1 S3 (battery-coverage rule): the migrated .Nf fast path -- half-even,
+    // signs, non-finite, a safe BigInt, an int past the double range (OverflowError), a str.
+    pyFixed: (H) => [t(() => H.pyFixed(3.14159, 2)), t(() => H.pyFixed(0.125, 2)), t(() => H.pyFixed(-2.5, 0)), t(() => H.pyFixed(-0, 1)), t(() => H.pyFixed(NaN, 2)), t(() => H.pyFixed(-Infinity, 2)), t(() => H.pyFixed(10n ** 20n, 2)), t(() => H.pyFixed(10n ** 400n, 2)), t(() => H.pyFixed("x", 2))],
     // E3 migrated text-authority family (battery-coverage rule): value,
     // error KIND, and message paths for each.
     pyFormatFloat: (H) => [t(() => H.pyFormatFloat(1)), t(() => H.pyFormatFloat(1e16)), t(() => H.pyFormatFloat(1e17)), t(() => H.pyFormatFloat(5e-7)), t(() => H.pyFormatFloat(-0)), t(() => H.pyFormatFloat(NaN)), t(() => H.pyFormatFloat(Infinity)), t(() => H.pyFormatFloat(0.1)), t(() => H.pyFormatFloat(1e20))],
     pyRepr: (H) => { const xs = [1, "a"]; xs.push(xs); return [t(() => H.pyRepr("a'b\u0007")), t(() => H.pyRepr([1.5, "x"])), t(() => H.pyRepr(xs)), t(() => H.pyRepr(new Map([["k", 1n]]))), t(() => H.pyRepr(null)), t(() => H.pyRepr(true)), t(() => H.pyRepr("\ud800")), t(() => H.pyRepr(1.5)), t(() => H.pyRepr([1, "x", true, null]))]; },
     pyStr: (H) => [t(() => H.pyStr("hi")), t(() => H.pyStr(true)), t(() => H.pyStr(null)), t(() => H.pyStr([1, "a"])), t(() => H.pyStr(new Map())), t(() => H.pyStr(1.5))],
     pyPrint: (H) => { const logs = []; const orig = console.log; console.log = (s) => logs.push(s); try { H.pyPrint(1.5, "x", [1, null]); } finally { console.log = orig; } return [ser(logs)]; },
+    // A.11 R12 (hand-inlined object model): `__init__` returning non-None is CPython's TypeError (message-level).
+    // (The battery namespace exposes battery KEYS only, so the MRO is stamped by hand — exactly what __pyClass does.)
+    PyObject: (H) => { class C1 extends H.PyObject { __init__() { this.x = 1; } } C1.__mro__ = [C1, H.PyObject]; class C3 extends H.PyObject { __init__() { return 10; } } C3.__mro__ = [C3, H.PyObject]; class C4 extends H.PyObject { __init__() { return null; } } C4.__mro__ = [C4, H.PyObject];
+        return [t(() => new C1().x), tm(() => new C3()), t(() => new C4() instanceof C4)]; },
+    // A.11 R26 (hand-inlined object model): the explicit `super(type, obj)` form validates both arguments (message-level); the cooperative form still chains.
+    // `S`/`I` stand in for the interned `str`/`int` type singletons (the `__pytype__` arm of the validation).
+    __pySuper: (H) => { class A extends H.PyObject { m() { return "A"; } } A.__mro__ = [A, H.PyObject]; class B extends A { m() { return "B" + H.__pySuper(B, this).m(); } } B.__mro__ = [B, A, H.PyObject];
+        const S = function () {}; S.__pytype__ = true; S.__name__ = "str"; const I = function () {}; I.__pytype__ = true; I.__name__ = "int";
+        return [t(() => new B().m()), tm(() => H.__pySuper(S, 0)), tm(() => H.__pySuper(S, I)), tm(() => H.__pySuper(0, I)), tm(() => H.__pySuper(A, 0)), t(() => H.__pySuper(A, new B()).m())]; },
+    // jsc1 R1: tuple() -- every shape arm (array copy, marked tuple, plain-object dict keys, a Map's keys, a
+    // string's code points, a generator, a set) AND the error MESSAGE for a non-iterable (the hand copy
+    // spread raw: the engine's "iterable is not iterable").
+    pyTupleOf: (H) => [t(() => H.pyTupleOf([1, 2])), t(() => H.pyTupleOf(H.pyTuple(1, 2))), t(() => H.pyTupleOf({a: 1, b: 2})), t(() => H.pyTupleOf(new Map([[1, 2]]))), t(() => H.pyTupleOf("ab")), t(() => H.pyTupleOf(new Set([3]))), t(() => H.pyTupleOf((function* () { yield 9; })())), em(() => H.pyTupleOf(1)), em(() => H.pyTupleOf(null)), em(() => H.pyTupleOf(2.5)), t(() => H.pyTupleOf())],
     pyFormatDynamic: (H) => [t(() => H.pyFormatDynamic(255, '#06x')), t(() => H.pyFormatDynamic(3.5, "q")), t(() => H.pyFormatDynamic("ab", "z")), t(() => H.pyFormatDynamic(-0.0001, "z.1f")), t(() => H.pyFormatDynamic(12345, ".2")), t(() => H.pyFormatDynamic(3.14159, ".2f")), t(() => H.pyFormatDynamic(42, "06d")), t(() => H.pyFormatDynamic("hi", ">5"))],
     parseFormatSpec: (H) => [t(() => JSON.stringify(H.parseFormatSpec('+#010_.3f'))), t(() => JSON.stringify(H.parseFormatSpec("*<8s"))), t(() => H.parseFormatSpec(".x")), t(() => H.parseFormatSpec("qq"))],
     // ---- extracted dict family: pins behavior against the package ----
-    pyDictGet: (H) => [t(() => H.pyDictGet({ k: 1 }, "k")), t(() => H.pyDictGet({}, "m", "dflt")), t(() => H.pyDictGet(new Map([["k", 2]]), "k")), t(() => H.pyDictGet(null, "k", "d"))],
+    pyDictGet: (H) => [t(() => H.pyDictGet({ k: 1 }, "k")), t(() => H.pyDictGet({}, "m", "dflt")), t(() => H.pyDictGet(new Map([["k", 2]]), "k")), t(() => H.pyDictGet(null, "k", "d")),
+        // #490s R-A: a user get receives the EXACT args (its default logic
+        // runs; a None result is not replaced); non-dict builtins raise
+        // AttributeError; a wrong-shape call on a builtin dict raises TypeError.
+        t(() => H.pyDictGet(pyInst({ get(k, d = "own") { return d === 5 ? null : "u:" + k + ":" + d; } }), "k", 5)),
+        t(() => H.pyDictGet(pyInst({ get(k, d = "own") { return "u:" + k + ":" + d; } }), "k")),
+        // a JS-interop get (no Python metadata) keeps the #301 shape
+        t(() => H.pyDictGet(new (class { get(k) { return null; } })(), "k", "dflt")),
+        t(() => H.pyDictGet("ab", 0)), t(() => H.pyDictGet([1], 0)), t(() => H.pyDictGet({ a: 1 }, "a", 2, 3)), t(() => H.pyDictGet({ a: 1 }))],
     pyDictItems: (H) => {
         const q = Object.create({ items() { return "user items"; } });
         return [t(() => H.pyDictItems({ a: 1 })), t(() => H.pyDictItems(q)), t(() => H.pyDictItems(null))];
@@ -712,12 +936,17 @@ const battery = {
         const d = { a: 1 }; const xs = [1]; const u = Object.create({ clear() { return "user clear"; } });
         return [t(() => H.pyClear(d)), ser(d), t(() => H.pyClear(xs)), ser(xs), t(() => H.pyClear(u))];
     },
-    pyCopy: (H) => { const xs = [1, 2]; const c = H.pyCopy(xs); xs.push(3); return [ser(c), t(() => H.pyCopy({ a: 1 })), t(() => H.pyCopy(5))]; },
+    pyCopy: (H) => { const xs = [1, 2]; const c = H.pyCopy(xs); xs.push(3);
+        const o = {}; H.__pyDictWrite(o, "b", 1); H.__pyDictWrite(o, "1", 2);
+        return [ser(c), t(() => H.pyCopy({ a: 1 })), t(() => H.pyCopy(5)), t(() => H.pyCopy(xs, 1)),
+            t(() => H.pyCopy(Object.defineProperty([1], "__pytuple__", { value: true }))), ser(H.__pyOwnKeys(H.pyCopy(o)))]; },
     pyContains: (H) => [t(() => H.pyContains([1, 2], 2)), t(() => H.pyContains({ k: 1 }, "k")), t(() => H.pyContains("abc", "b")), t(() => H.pyContains("abc", 1)), t(() => H.pyContains(new Set([1]), true)), t(() => H.pyContains(null, 1))],
     // ---- truthiness family (bytes-completeness migration): pyBool and its
     // four dependents extract from types.js; the entries pin every dispatch
     // branch INCLUDING the bytes/bytearray one the old hand copy lacked ----
-    pyBool: (H) => [t(() => H.pyBool(null)), t(() => H.pyBool(undefined)), t(() => H.pyBool(0)), t(() => H.pyBool(2)), t(() => H.pyBool("")), t(() => H.pyBool("x")), t(() => H.pyBool([])), t(() => H.pyBool([0])), t(() => H.pyBool(new Set())), t(() => H.pyBool(new Map([["a", 1]]))), t(() => H.pyBool({})), t(() => H.pyBool({ k: 1 })), t(() => H.pyBool(H.pyBytesOf(undefined))), t(() => H.pyBool(H.pyBytesOf([97]))), t(() => H.pyBool(H.pyBytearrayOf(undefined))), t(() => H.pyBool(H.pyBytearrayOf([97]))), t(() => H.pyBool({ __bool__() { return false; } })), t(() => H.pyBool({ __len__() { return 0; } }))],
+    pyBool: (H) => [t(() => H.pyBool(null)), t(() => H.pyBool(undefined)), t(() => H.pyBool(0)), t(() => H.pyBool(2)), t(() => H.pyBool("")), t(() => H.pyBool("x")), t(() => H.pyBool([])), t(() => H.pyBool([0])), t(() => H.pyBool(new Set())), t(() => H.pyBool(new Map([["a", 1]]))), t(() => H.pyBool({})), t(() => H.pyBool({ k: 1 })), t(() => H.pyBool(H.pyBytesOf(undefined))), t(() => H.pyBool(H.pyBytesOf([97]))), t(() => H.pyBool(H.pyBytearrayOf(undefined))), t(() => H.pyBool(H.pyBytearrayOf([97]))), t(() => H.pyBool({ __bool__() { return false; } })), t(() => H.pyBool({ __len__() { return 0; } })),
+        // #575: brand-only float boxes — 0.0/-0.0 falsy, NaN/inf truthy (float_bool).
+        t(() => H.pyBool(bo(0))), t(() => H.pyBool(bo(-0))), t(() => H.pyBool(bo(NaN))), t(() => H.pyBool(bo(Infinity))), t(() => H.pyBool(bo(2.5)))],
     pyAnd: (H) => [t(() => H.pyAnd([], () => "rhs")), t(() => H.pyAnd([1], () => "rhs")), t(() => H.pyAnd(H.pyBytesOf(undefined), () => "rhs"))],
     pyOr: (H) => [t(() => H.pyOr([], () => "rhs")), t(() => H.pyOr("x", () => "rhs")), t(() => H.pyOr(H.pyBytesOf(undefined), () => "rhs"))],
     pyAny: (H) => [t(() => H.pyAny([[], "", 0])), t(() => H.pyAny([[], [0]])), t(() => H.pyAny([])), t(() => H.pyAny([H.pyBytesOf(undefined)])), t(() => H.pyAny([H.pyBytesOf([97])]))],
@@ -733,13 +962,16 @@ const battery = {
     // bytes-likes to probe with; __repr__ discriminates bytes vs bytearray) ----
     pyBytesOf: (H) => [t(() => H.pyBytesOf([97, 98]).__repr__()), t(() => H.pyBytesOf(undefined).__repr__()), t(() => H.pyBytesOf(3).__repr__())],
     pyBytearrayOf: (H) => [t(() => H.pyBytearrayOf([97]).__repr__()), t(() => { const ba = H.pyBytearrayOf([97]); ba.append(98); return ba.__repr__(); })],
+    // A.11 batch-2 r1: slice objects (R17) — the value-hashed dict key (B6) and
+    // pyGetItem's slice arm (B5) build their probes from this entry.
+    pySliceOf: (H) => [t(() => H.pySliceOf(1, 2).__repr__()), t(() => H.pySliceOf(5).stop), t(() => H.pySliceOf(1, 2, 3).indices(10)), tm(() => H.pySliceOf()), tm(() => H.pySliceOf(1, 2).indices(-1))],
     // ---- equality (item 5: bytes/bytearray content equality, cross-type) ----
     pyEq: (H) => [t(() => H.pyEq(H.pyBytesOf([97]), H.pyBytesOf([97]))), t(() => H.pyEq(H.pyBytearrayOf([97]), H.pyBytesOf([97]))), t(() => H.pyEq(H.pyBytesOf([97]), H.pyBytesOf([98]))), t(() => H.pyEq(H.pyBytesOf([97]), "a")), t(() => H.pyEq([1, [2]], [1, [2]])), t(() => H.pyEq({ a: 1 }, { a: 1 }))],
     // ---- arithmetic ----
     // pyAdd/pyMul bytes cases (item 5): the result TYPE must follow the
     // bytes-like operand — bytearray + bytes -> bytearray, bytes + bytearray
     // -> bytes, bytearray * n -> bytearray (repr discriminates the type).
-    pyAdd: (H) => [t(() => H.pyAdd(1, 2)), t(() => H.pyAdd("a", "b")), t(() => H.pyAdd([1], [2])), t(() => H.pyAdd(1, "x")), t(() => H.pyAdd(null, 1)), t(() => H.pyAdd(H.pyBytearrayOf([97]), H.pyBytesOf([98])).__repr__()), t(() => H.pyAdd(H.pyBytesOf([97]), H.pyBytearrayOf([98])).__repr__()), t(() => H.pyAdd(H.pyBytesOf([97]), H.pyBytesOf([98])).__repr__()),
+    pyAdd: (H) => [...__r2(H, "pyAdd", "__add__", "__radd__"), em(() => H.pyAdd(H.pyRange(2), [1])), em(() => H.pyAdd([1], H.pyRange(2))), t(() => H.pyAdd(1, 2)), t(() => H.pyAdd("a", "b")), t(() => H.pyAdd([1], [2])), t(() => H.pyAdd(1, "x")), t(() => H.pyAdd(null, 1)), t(() => H.pyAdd(H.pyBytearrayOf([97]), H.pyBytesOf([98])).__repr__()), t(() => H.pyAdd(H.pyBytesOf([97]), H.pyBytearrayOf([98])).__repr__()), t(() => H.pyAdd(H.pyBytesOf([97]), H.pyBytesOf([98])).__repr__()),
         // E2 (#466) operand-type rows — message-level parity via em():
         em(() => H.pyAdd(H.pyBytesOf([97, 98, 99]), 1)),          // can't concat int to bytes (#466)
         em(() => H.pyAdd(H.pyBytearrayOf([97]), "x")),            // can't concat str to bytearray
@@ -755,7 +987,9 @@ const battery = {
         em(() => { class Kls {} return H.pyAdd(Kls, 1); }),        // 'type' and 'int'
         em(() => H.pyAdd({ a: 1 }, 1)),                            // 'dict' and 'int'
         em(() => H.pyAdd(H.__pyF(2), []))],                        // 'float' and 'list' (boxed 2.0)
-    pySub: (H) => [t(() => H.pySub(5, 3)), t(() => H.pySub(5.5, 0.5)), t(() => H.pySub("a", 1))],
+    // #490s r1: set operators delegate to THE set-algebra twins (the result
+    // has the LEFT operand's kind: frozenset | set is a frozenset).
+    pySub: (H) => [...__r2(H, "pySub", "__sub__", "__rsub__"), t(() => H.pySub(5, 3)), t(() => H.pySub(5.5, 0.5)), t(() => H.pySub("a", 1)), ...(() => { const f = H.pyFrozensetOf([1, 2]); const s = new Set([2, 3]); return [H.pySub(f, s), H.pySub(s, f)].map((x) => String(x.__pyfrozen__ === true) + ser([...x].sort())); })()],
     // ---- numeric value-boundary authority (#460/#461/#464): the 4 forms
     // (Number-int, unsafe-Number-int, BigInt-int, boxed float) must behave
     // identically under BOTH runtimes — values via pyRepr (box-aware) and
@@ -787,8 +1021,10 @@ const battery = {
         t(() => H.pyPos(7)),
         t(() => H.pyRepr(H.pyPos(H.__pyF(8)))),                     // +float keeps the box
         t(() => H.pyPos(true)),
+        // #575: brand-only box keeps float-ness (was the int-identity arm).
+        t(() => H.pyRepr(H.pyPos(bo(5)))), t(() => H.pyRepr(H.pyPos(bo(-0)))),
     ],
-    pyMul: (H) => [t(() => H.pyMul(3, 4)), t(() => H.pyMul("ab", 2)), t(() => H.pyMul([0], 3)), t(() => H.pyMul(H.pyBytearrayOf([97]), 2).__repr__()), t(() => H.pyMul(2, H.pyBytearrayOf([98])).__repr__()), t(() => H.pyMul(H.pyBytesOf([97]), 2).__repr__()), t(() => H.pyMul(H.pyBytesOf([97]), -1).__repr__()),
+    pyMul: (H) => [...__r2(H, "pyMul", "__mul__", "__rmul__"), em(() => H.pyMul(H.pyRange(2), 2)), em(() => H.pyMul(3, H.pyRange(2))), t(() => H.pyMul(3, 4)), t(() => H.pyMul("ab", 2)), t(() => H.pyMul([0], 3)), t(() => H.pyMul(H.pyBytearrayOf([97]), 2).__repr__()), t(() => H.pyMul(2, H.pyBytearrayOf([98])).__repr__()), t(() => H.pyMul(H.pyBytesOf([97]), 2).__repr__()), t(() => H.pyMul(H.pyBytesOf([97]), -1).__repr__()),
         // E2 (#466) operand-type rows — message-level parity via em():
         em(() => H.pyMul(H.pyBytesOf([97]), 2.5)),                 // can't multiply sequence by non-int of type 'float'
         em(() => H.pyMul(H.pyBytesOf([97]), H.pyBytesOf([98]))),   // … of type 'bytes'
@@ -823,22 +1059,53 @@ const battery = {
         em(() => H.__binOpTypeError("+", 1, "a"))],                    // generic branch on +
     // E2 (#466): replication-count rule — int/bool admitted, float/boxed/str not.
     __mulRepCount: (H) => [t(() => H.__mulRepCount(3)), t(() => H.__mulRepCount(-1)), t(() => H.__mulRepCount(true)), t(() => H.__mulRepCount(false)), t(() => H.__mulRepCount(2n)), t(() => H.__mulRepCount(2.5)), t(() => H.__mulRepCount(H.__pyF(2))), t(() => H.__mulRepCount(null)), t(() => H.__mulRepCount("2"))],
-    pyDiv: (H) => [t(() => H.pyDiv(7, 2)), t(() => H.pyDiv(1, 0))],
-    pyFloorDiv: (H) => [t(() => H.pyFloorDiv(-7, 2)), t(() => H.pyFloorDiv(7, 2)), t(() => H.pyFloorDiv(1, 0))],
-    pyMod: (H) => [t(() => H.pyMod(-7, 2)), t(() => H.pyMod(7, -2)),
+    pyDiv: (H) => [...__r2(H, "pyDiv", "__truediv__", "__rtruediv__"), t(() => H.pyDiv(7, 2)), t(() => H.pyDiv(1, 0)),
+        // I4 (spec 15-10-26-lib-bigint-completion): THE correctly rounded int true division on BOTH
+        // copies -- a BigInt operand on either side, the mixed safe/unsafe pair, a bool, underflow,
+        // overflow (message pinned), the zero divisor, and the float operand that converts first.
+        ...[[1897200288808408930378n, 261], [1, 9007199254740993n], [true, 9007199254740993n],
+            [10n ** 400n, 10n ** 399n], [1, 10n ** 400n], [-1, 10n ** 400n], [10n ** 400n, 3],
+            [0, -(2n ** 60n)], [10n ** 400n, 0], [9007199254740993n, 3], [-(2n ** 63n) - 1n, 7]].map(
+            ([a, b]) => { try { return H.pyRepr(H.pyDiv(a, b)); } catch (e) { return e.name + ":" + e.message; } }),
+        t(() => H.pyRepr(H.pyDiv(9007199254740993n, H.__pyF(2)))), t(() => H.pyDiv(10n ** 400n, H.__pyF(2.5)))],
+    pyFloorDiv: (H) => [...__r2(H, "pyFloorDiv", "__floordiv__", "__rfloordiv__"), t(() => H.pyFloorDiv(-7, 2)), t(() => H.pyFloorDiv(7, 2)), t(() => H.pyFloorDiv(1, 0)),
+        // #493a M2 (NEW-B): CPython float_floor_div's signed zeros, and the int -0 that the float
+        // conversion (`__reqNum`) of an int operand must not keep (`0 * -1` is int 0).
+        t(() => H.pyFloorDiv(H.__pyF(-0), H.__pyF(1)).valueOf()), t(() => H.pyFloorDiv(H.__pyF(0), H.__pyF(-1)).valueOf()),
+        t(() => H.pyFloorDiv(H.__pyF(-0), H.__pyF(-1)).valueOf()), t(() => H.pyFloorDiv(H.__pyF(1), 0.1).valueOf()),
+        t(() => H.pyFloorDiv(H.__pyF(-1), Infinity).valueOf()), t(() => H.pyFloorDiv(0 * -1, H.__pyF(-1)).valueOf())],
+    pyMod: (H) => [...__r2(H, "pyMod", "__mod__", "__rmod__"), t(() => H.pyMod(-7, 2)), t(() => H.pyMod(7, -2)),
+        // #493a M2 (NEW-B): CPython float_rem — a zero residue takes the divisor's sign. (`.valueOf()`: a boxed
+        // PyFloat serializes as `obj{}`, which would hide the sign.)
+        t(() => H.pyMod(H.__pyF(0), H.__pyF(-1)).valueOf()), t(() => H.pyMod(H.__pyF(-0), H.__pyF(1)).valueOf()),
+        t(() => H.pyMod(H.__pyF(-5), H.__pyF(5)).valueOf()), t(() => H.pyMod(H.__pyF(5), H.__pyF(-5)).valueOf()),
+        t(() => H.pyMod(0 * -1, H.__pyF(-1)).valueOf()),
         // em() carries the MESSAGE (battery-coverage rule): a drift in the
         // "division by zero" text is the same ZeroDivisionError NAME, so t()
         // alone would not catch it. (CPython 3.14 unified every division/modulo
         // ZeroDivisionError message to "division by zero".)
         em(() => H.pyMod(1, 0)),                                   // division by zero (3.14 unified; was "integer modulo by zero")
         em(() => H.pyMod(2.5, 0))],                                // division by zero (3.14 unified; was "float modulo by zero")
-    pyPow: (H) => [t(() => H.pyPow(2, 10)), t(() => H.pyPow(2, -1)), t(() => H.pyPow(4, 0.5)),
+    pyPow: (H) => [...__r2(H, "pyPow", "__pow__", "__rpow__"), t(() => H.pyPow(2, 10)), t(() => H.pyPow(2, -1)), t(() => H.pyPow(4, 0.5)),
         // Bug 3 (enriched differential): zero to a negative power is
         // CPython's ZeroDivisionError with its exact message, never the
         // OverflowError the raw Infinity used to mislabel.
         em(() => H.pyPow(0, -1)),
         em(() => H.pyPow(0.5, -1, 1)),                             // fctx float path unaffected
-        t(() => H.pyPow(0, 0)), t(() => H.pyPow(0, 2))],
+        t(() => H.pyPow(0, 0)), t(() => H.pyPow(0, 2)),
+        // #pypow-specials: CPython float_pow's special values through THE authority
+        // (__pyFloatPowOp), in both copies -- 1 ** nan, (-1) ** inf, 1 ** -inf are 1.0
+        // (JS `**`: NaN), 0 ** -inf is inf (was ZeroDivisionError), a nan base to the zero
+        // power is 1.0, the sign of an odd power of -0.0 / -inf, and the error arms
+        // (message-exact: zero to a negative power, finite overflow, the loud negative base
+        // to a non-integer power).
+        t(() => +H.pyPow(1, NaN, true)), t(() => +H.pyPow(-1, Infinity, true)), t(() => +H.pyPow(1, -Infinity, true)),
+        t(() => +H.pyPow(0, -Infinity, true)), t(() => +H.pyPow(NaN, 0, true)), t(() => +H.pyPow(NaN, -0, true)),
+        t(() => +H.pyPow(-0, 3, true)), t(() => +H.pyPow(-0, -0.5 + 1, true)), t(() => +H.pyPow(-Infinity, -3, true)),
+        t(() => +H.pyPow(-Infinity, 3, true)), t(() => +H.pyPow(-1, 9007199254740991, true)), t(() => +H.pyPow(-2, -1074, true)),
+        t(() => +H.pyPow(1, NaN)), t(() => +H.pyPow(0.5, Infinity)), t(() => +H.pyPow(1e-300, -Infinity)),
+        em(() => H.pyPow(-0, -3, true)), em(() => H.pyPow(1e300, 2, true)), em(() => H.pyPow(-1e300, 3, true)),
+        em(() => H.pyPow(-8, 0.5, true))],
     // Bug 2 (enriched differential): a negative shift count raises
     // ValueError("negative shift count") — JS BigInt shifts silently shift
     // the other way. Happy paths pin arbitrary-precision behavior.
@@ -881,16 +1148,57 @@ const battery = {
             ser([...f].sort()), // original untouched by all four
         ];
     },
+    // #490s r1: a frozenset is HASHABLE (hand-inlined PyDict / __pyKey /
+    // __encodeTupleKey / __encodeFrozenKey == package): equal frozensets are
+    // ONE key whatever their order; a plain set stays unhashable; a
+    // frozenset inside a tuple key hashes too.
+    // #530 r3: the extracted complex value class (NotImplemented for a foreign operand, the repr's
+    // exponent form past 1e16, the arithmetic and comparison arms).
+    PyComplex: (H) => [t(() => new H.PyComplex(1.5, -0).__repr__()), t(() => new H.PyComplex(2 ** 63, 1).__repr__()),
+        t(() => new H.PyComplex(0, 1).__rmul__([1]) === undefined), t(() => typeof new H.PyComplex(1, 1).__add__("x")),
+        t(() => new H.PyComplex(1, 0).__eq__(1)), t(() => new H.PyComplex(1, 2).__truediv__(new H.PyComplex(3, 4)).__repr__()),
+        t(() => new H.PyComplex(0, -0).__repr__()), t(() => new H.PyComplex(1e16, 1e-5).__repr__())],
+    pyComplex: (H) => [t(() => H.pyComplex(1, 2).__repr__()), t(() => H.pyComplex(1, 2).__mul__(H.pyComplex(3, 4)).__repr__()),
+        t(() => H.pyComplex(2, 0).__pow__(2).__repr__()), t(() => H.pyComplex(3, 4).__abs__().valueOf())],
+    PyDict: (H) => {
+        const d = new H.PyDict(); d.set(H.pyFrozensetOf([1, 2]), "a"); d.set(H.pyFrozensetOf([2, 1]), "b");
+        const tk = () => Object.defineProperty([1, H.pyFrozensetOf([2])], "__pytuple__", { value: true });
+        // A.11 batch-2 r1 B6: slice keys hash by (start, stop, step) VALUE —
+        // two equal slices are ONE key, keys() hands back the slice object, an
+        // unhashable component is its TypeError, a slice inside a tuple key too.
+        const sd = new H.PyDict(); sd.set(H.pySliceOf(1, 2), 5); sd.set(H.pySliceOf(1, 2), 6); sd.set(H.pySliceOf(2, 3), 7);
+        const stk = () => Object.defineProperty([H.pySliceOf(0, 1), 9], "__pytuple__", { value: true });
+        return [String(d.size), ser(d.get(H.pyFrozensetOf([2, 1]))), t(() => d.set(new Set([1]), 1)),
+            t(() => { const e = new H.PyDict(); e.set(tk(), 5); return e.get(tk()); }),
+            t(() => new H.PyDict([[1, "x"], [true, "y"]]).size),
+            String(sd.size), ser(sd.get(H.pySliceOf(1, 2))), String([...sd.keys()][0].__pyslice__ === true), String(sd.has(H.pySliceOf(2, 3, null))),
+            tm(() => sd.set(H.pySliceOf([1], 2), 0)),
+            t(() => { const e = new H.PyDict(); e.set(stk(), 1); return e.get(stk()); }),
+            // 609c M2 (I10): bytes / complex key by VALUE (`1+0j` folds with 1), the 3.14
+            // "cannot use 'T' as a dict key" wording, a user `__hash__` key found by hash + `==`
+            t(() => { const e = new H.PyDict(); e.set(H.pyBytesOf([97]), 1); return e.get(H.pyBytesOf([97])); }),
+            t(() => { class Cz { constructor() { this.real = 1; this.imag = 0; } get __pycomplex__() { return true; } } const e = new H.PyDict(); e.set(1, "one"); return e.get(new Cz()); }),
+            tm(() => new H.PyDict().set([1], 0)),
+            tm(() => new H.PyDict().get(Object.defineProperty([1, [2]], "__pytuple__", { value: true }))),
+            t(() => {
+                class K { __hash__() { return 7; } __eq__(o) { return o instanceof K; } }
+                const e = new H.PyDict(); e.set(new K(), "k"); return [e.get(new K()), e.has(7), e.size];
+            })];
+    },
     pyIBitXor: (H) => { const s = new Set([1, 2]); const r = H.pyIBitXor(s, new Set([2, 3])); return [ser(r), String(r === s), t(() => H.pyIBitXor(6, 3)), em(() => H.pyIBitXor(1.5, 1))]; },
     pyDivmod: (H) => [t(() => H.pyDivmod(7, 2)), t(() => H.pyDivmod(-7, 2))],
     // F4 (v0.2.4): em() rows pin the __unaryTypeGuard TypeError the old
     // inline copies lacked (abs('x') → NaN, -'a' → NaN, abs(None) → 0).
     pyAbs: (H) => [t(() => H.pyAbs(-5)), t(() => H.pyAbs(-5.5)),
         em(() => H.pyAbs("x")), em(() => H.pyAbs(null)),
-        t(() => H.pyRepr(H.pyAbs(-(10n ** 20n))))],
+        t(() => H.pyRepr(H.pyAbs(-(10n ** 20n)))),
+        // #575: brand-only box — abs(-0.0) is 0.0, abs(-3.0) is 3.0 (a float).
+        t(() => H.pyRepr(H.pyAbs(bo(-0)))), t(() => H.pyRepr(H.pyAbs(bo(-3)))), t(() => H.pyRepr(H.pyAbs(bo(-Infinity))))],
     pyNeg: (H) => [t(() => H.pyNeg(5)), t(() => H.pyNeg(-0.0)),
         em(() => H.pyNeg("a")), em(() => H.pyNeg(null)),
-        t(() => H.pyRepr(H.pyNeg(10n ** 20n)))],
+        t(() => H.pyRepr(H.pyNeg(10n ** 20n))),
+        // #575: brand-only box — -box(5) is -5.0 (was int -5), -box(0) is -0.0.
+        t(() => H.pyRepr(H.pyNeg(bo(5)))), t(() => H.pyRepr(H.pyNeg(bo(0)))), t(() => H.pyRepr(H.pyNeg(bo(NaN))))],
     pyRound: (H) => [t(() => H.pyRound(2.5)), t(() => H.pyRound(3.5)), t(() => H.pyRound(-2.5)), t(() => H.pyRound(2.675, 2)),
         // F6: exact decimal rounding (scale-multiply mis-rounded all of these)
         t(() => H.pyRound(0.05, 1)), t(() => H.pyRound(0.015, 2)), t(() => H.pyRound(-0.005, 2)),
@@ -904,7 +1212,7 @@ const battery = {
         t(() => H.pyRepr(H.pyRound(-1.5, -400)))],                 // '-0.0'
     // F6: BigInt negative-ndigits arm (round(int, -k) half-even to a power of 10)
     __roundBigNeg: (H) => [t(() => H.pyRound(1235n, -1)), t(() => H.pyRound(-1235n, -1)), t(() => H.pyRound(12345678901234567890123n, -2)), t(() => H.pyRound(150n, -2)), t(() => H.pyRound(250n, -2))],
-    pyBitAnd: (H) => [t(() => H.pyBitAnd(6, 3)), t(() => H.pyBitAnd(true, 1)), t(() => H.pyBitAnd(1.5, 1)),
+    pyBitAnd: (H) => [...__r2(H, "pyBitAnd", "__and__", "__rand__"), ...(() => { const f = H.pyFrozensetOf([1, 2]); const s = new Set([2, 3]); return [H.pyBitAnd(f, s), H.pyBitAnd(s, f)].map((x) => String(x.__pyfrozen__ === true) + ser([...x].sort())); })(), t(() => H.pyBitAnd(6, 3)), t(() => H.pyBitAnd(true, 1)), t(() => H.pyBitAnd(1.5, 1)),
         // E2 (#466): bytes operand must be named 'bytes' in BOTH copies.
         em(() => H.pyBitAnd(H.pyBytesOf([97]), 1)),
         // #469 cross-authority rows — the bit path names the SAME CPython
@@ -915,9 +1223,9 @@ const battery = {
         em(() => { function fx() {} return H.pyBitAnd(fx, 1); }),  // 'function' and 'int'
         em(() => { class Kls {} return H.pyBitAnd(Kls, 1); }),     // 'type' and 'int'
         em(() => H.pyBitAnd({ a: 1 }, 1))],                        // 'dict' and 'int'
-    pyBitOr: (H) => [t(() => H.pyBitOr(4, 1))],
-    pyBitXor: (H) => [t(() => H.pyBitXor(6, 3))],
-    pyBitNot: (H) => [t(() => H.pyBitNot(5)),
+    pyBitOr: (H) => [...__r2(H, "pyBitOr", "__or__", "__ror__"), t(() => H.pyBitOr(4, 1)), ...(() => { const f = H.pyFrozensetOf([1, 2]); const s = new Set([2, 3]); return [H.pyBitOr(f, s), H.pyBitOr(s, f)].map((x) => String(x.__pyfrozen__ === true) + ser([...x].sort())); })()],
+    pyBitXor: (H) => [...__r2(H, "pyBitXor", "__xor__", "__rxor__"), t(() => H.pyBitXor(6, 3)), ...(() => { const f = H.pyFrozensetOf([1, 2]); const s = new Set([2, 3]); return [H.pyBitXor(f, s), H.pyBitXor(s, f)].map((x) => String(x.__pyfrozen__ === true) + ser([...x].sort())); })()],
+    pyBitNot: (H) => [t(() => { class S { __invert__() { return "cls"; } } const sh = new S(); sh.__invert__ = () => "own"; return H.pyBitNot(sh); }), t(() => H.pyBitNot(5)),
         // #469: unary ~ names boxed 2.0 'float' and a function 'function'.
         em(() => H.pyBitNot(H.__pyF(2))),
         em(() => { function fx() {} return H.pyBitNot(fx); })],
@@ -978,13 +1286,26 @@ const battery = {
         em(() => H.pyFloat({ valueOf: () => 1.5 }))],              // bare valueOf rejected
     // #467: the trailing tm() probes pin the MESSAGE type-name ('float'/'int'/
     // 'bool', not JS 'number'/'boolean') — name-only t() cannot see that drift.
-    pyLen: (H) => [t(() => H.pyLen([1, 2])), t(() => H.pyLen("ab")), t(() => H.pyLen({ a: 1 })), t(() => H.pyLen(new Map())), t(() => H.pyLen(new Set([1]))), t(() => H.pyLen(5)), tm(() => H.pyLen(8.5)), tm(() => H.pyLen(true))],
+    // #490 B3: over-arity binds through the ONE binder (TypeError).
+    pyLen: (H) => [tm(() => H.pyLen([1], 2)), t(() => H.pyLen([1, 2])), t(() => H.pyLen("ab")), t(() => H.pyLen({ a: 1 })), t(() => H.pyLen(new Map())), t(() => H.pyLen(new Set([1]))), t(() => H.pyLen(5)), tm(() => H.pyLen(8.5)), tm(() => H.pyLen(true))],
     pyChr: (H) => [t(() => H.pyChr(97)), t(() => H.pyChr(128512)),
                    // E7/F7 receiver-type + range arms (TypeError vs ValueError)
                    t(() => H.pyChr("a")), t(() => H.pyChr(-1)), t(() => H.pyChr(true))],
-    pyOrd: (H) => [t(() => H.pyOrd("a")), t(() => H.pyOrd("ab"))],
+    pyOrd: (H) => [t(() => H.pyOrd("a")), tm(() => H.pyOrd("ab")), t(() => H.pyOrd(Uint8Array.of(97))), tm(() => H.pyOrd(Uint8Array.of(97, 98))), tm(() => H.pyOrd(5)), t(() => H.pyOrd("\u{1F600}"))],
     // ---- iteration / builtins ----
-    pySum: (H) => [t(() => H.pySum([1, 2, 3])), t(() => H.pySum([0.1, 0.2]))],
+    // #490/#483: `start=` arrives MARKED; a positional dict is a value.
+    pySum: (H) => { const mk = (o) => Object.defineProperty(o, Symbol.for("pyths.kwargs"), { value: true }); return [t(() => H.pySum([1, 2, 3])), t(() => H.pySum([0.1, 0.2])),
+        t(() => H.pySum([1], { start: 5 })), t(() => H.pySum([1], mk({ start: 5 }))), tm(() => H.pySum([1], 2, 3)),
+        // #661: builtin_sum_impl's blocks -- the float block's Neumaier compensation (`cs_add` / `cs_to_double`,
+        // its overflow and NaN arms), the int block's exact BigInt total and its LP64 C-long width, the switch-overs,
+        // and a start classified without running program code (a `__pyfloat__` getter is never read)
+        t(() => H.pyRepr(H.pySum(Array(10).fill(0.1)))), t(() => H.pyRepr(H.pySum([0.5, 1e100, 1, -1e100]))),
+        t(() => H.pyRepr(H.pySum([0.1, 0.2, 0.3], 0.5))), t(() => H.pyRepr(H.pySum([0.5, 1e308, 1e308, -1e308]))),
+        t(() => H.pyRepr(H.pySum([Infinity, -Infinity]))), t(() => H.pyRepr(H.pySum([-0, -0], -0))),
+        t(() => H.pyRepr(H.pySum([2 ** 31 + 1, 0.1, 0.3, 0.1, 0.7, 0.7, 0.7]))), t(() => H.pySum([2 ** 53, 2 ** 53, true])),
+        t(() => H.pySum([2n ** 62n, 2n ** 62n - 1n, 1, 2])), t(() => H.pyRepr(H.pySum([1, true, 0.1, 0.2, 0.3]))),
+        t(() => H.pyRepr(H.pySum([0.1, 0.2], 2n ** 70n))),
+        t(() => { const s = new (class { get __pyfloat__() { throw new Error("probe"); } })(); return H.pySum([], s) === s; })]; },
     // F1 (v0.2.4): pySorted now compares through pyLt — the em() row pins the
     // cross-type TypeError (sorted([1,'a']) was silently permissive), the
     // bytes row the byte-value ordering, the mixed row numeric bool/int/float.
@@ -992,14 +1313,31 @@ const battery = {
         em(() => H.pySorted([1, "a"])),
         t(() => H.pySorted([H.pyBytesOf([16]), H.pyBytesOf([2])]).map((b) => b.__repr__())),
         t(() => H.pySorted([2.5, 1, true]))],
-    pyRange: (H) => [t(() => [...H.pyRange(3)]), t(() => [...H.pyRange(5, 1, -2)])],
+    // #490 B3: over-arity / zero-arity bind through the ONE binder (TypeError).
+    pyRange: (H) => [t(() => [...H.pyRange(3)]), t(() => [...H.pyRange(5, 1, -2)]), tm(() => [...H.pyRange(0, 3, 1, 2)]), tm(() => [...H.pyRange()])],
     // #467: tm() probes pin the not-iterable MESSAGE type-name.
-    pyIter: (H) => [t(() => { const it = H.pyIter([7]); return typeof it.next; }), tm(() => H.pyIter(8.5)), tm(() => H.pyIter(7)), tm(() => H.pyIter(true))],
-    pyNext: (H) => [t(() => H.pyNext(H.pyIter([7]))), t(() => H.pyNext(H.pyIter([])))],
-    pyEnumerate: (H) => [t(() => [...H.pyEnumerate(["a", "b"])]), t(() => [...H.pyEnumerate(["a"], 5)])],
-    pyZip: (H) => [t(() => [...H.pyZip([1, 2], ["a", "b", "c"])])],
-    pyMap: (H) => [t(() => [...H.pyMap((x) => x * 2, [1, 2])])],
-    pyReversed: (H) => [t(() => [...H.pyReversed([1, 2, 3])]), t(() => [...H.pyReversed("ab")])],
+    // 609a: the builtin iterator OBJECTS -- CPython type names, one-shot exhaustion,
+    // iter(it) is it, iter(f, sentinel), the error texts (the hand copies returned raw JS
+    // iterators / eager arrays).
+    pyIter: (H) => [t(() => { const it = H.pyIter([7]); return typeof it.next; }), tm(() => H.pyIter(8.5)), tm(() => H.pyIter(7)), tm(() => H.pyIter(true)),
+        t(() => rn(H, H.pyIter([7]))), t(() => rn(H, H.pyIter("aé"))), t(() => rn(H, H.pyIter(new Map([[1, 2]])))),
+        t(() => { const it = H.pyIter([1, 2]); return [[...it], [...it], H.pyIter(it) === it]; }),
+        t(() => { let k = 0; return [...H.pyIter(() => ++k, 3)]; }), tm(() => H.pyIter()), tm(() => H.pyIter(5, 1))],
+    pyNext: (H) => [t(() => H.pyNext(H.pyIter([7]))), t(() => H.pyNext(H.pyIter([]))), tm(() => H.pyNext([1])), t(() => H.pyNext(H.pyIter([]), "d")), tm(() => H.pyNext())],
+    // #490 B3: a positional dict is a VALUE (TypeError), never a keyword bag;
+    // the MARKED carrier binds `start=`; over-arity raises.
+    pyEnumerate: (H) => { const mk = (o) => Object.defineProperty(o, Symbol.for("pyths.kwargs"), { value: true }); return [t(() => [...H.pyEnumerate(["a", "b"])]), t(() => [...H.pyEnumerate(["a"], 5)]),
+        tm(() => [...H.pyEnumerate([1], { start: 5 })]), t(() => [...H.pyEnumerate([1], mk({ start: 5 }))]), tm(() => [...H.pyEnumerate([1], 0, 1)])]; },
+    // #490/#483: `strict=` arrives MARKED; a positional dict is an iterable.
+    pyZip: (H) => { const mk = (o) => Object.defineProperty(o, Symbol.for("pyths.kwargs"), { value: true }); return [t(() => [...H.pyZip([1, 2], ["a", "b", "c"])]),
+        t(() => [...H.pyZip([1], { strict: 1 })]), t(() => [...H.pyZip([1, 2], [1], mk({ strict: true }))]), t(() => [...H.pyZip([1], mk({ foo: 1 }))])]; },
+    pyMap: (H) => [t(() => [...H.pyMap((x) => x * 2, [1, 2])]),
+        t(() => { let n = 0; const m = H.pyMap((x) => { n++; return x; }, [1, 2, 3]); const before = n; H.pyNext(m); return [before, n, rn(H, m)]; }),
+        t(() => [...H.pyMap((a, b) => a + b, [1, 2, 3], [10, 20])]), tm(() => H.pyMap((x) => x)),
+        t(() => { const m = H.pyMap((x) => x, [1]); return [[...m], [...m]]; })],
+    pyReversed: (H) => [t(() => [...H.pyReversed([1, 2, 3])]), t(() => [...H.pyReversed("ab")]),
+        t(() => rn(H, H.pyReversed([1]))), t(() => rn(H, H.pyReversed("ab"))),
+        tm(() => H.pyReversed(new Set([1]))), t(() => { const xs = [1, 2, 3]; const r = H.pyReversed(xs); xs.pop(); return [...r]; })],
     // #467: tm() probes pin the not-iterable MESSAGE type-name (and the
     // boxed-float / primitive raise pyForIter previously deferred to for..of).
     pyForIter: (H) => [t(() => [...H.pyForIter({ a: 1, b: 2 })]), t(() => [...H.pyForIter(new Map([["k", 1]]))]), tm(() => [...H.pyForIter(8.5)]), tm(() => [...H.pyForIter(7)]), tm(() => [...H.pyForIter(true)])],
@@ -1045,6 +1383,17 @@ fn node_run_gate(script: &str) -> Option<(bool, String, String)> {
 #[test]
 fn behavioral_parity_battery() {
     let rt = full_inline_runtime();
+    // #534 C6: the full inline runtime carries its own (never-inline) link table; register every
+    // CORE-MATH routine of the package in it, as an emitted program that links them would, so both
+    // runtimes compute the correctly rounded values from the same routine modules.
+    let mut links = String::new();
+    let mut register = String::new();
+    for r in pyths_codegen_js::crm_deps::CRM_ROUTINES {
+        links.push_str(&format!(
+            "import {{ crm_{r} }} from \"pyths-runtime/crm/{r}\";\n"
+        ));
+        register.push_str(&format!("inlineNS.__crmLink(\"{r}\", crm_{r});\n"));
+    }
     // Names the node script needs back from the inline text: every battery
     // key (declared in BATTERY_JS as `NAME:`) — extracted or hand-inlined,
     // all are defined somewhere in the full inline runtime.
@@ -1056,7 +1405,9 @@ fn behavioral_parity_battery() {
     );
     let script = format!(
         "import * as pkg from \"pyths-runtime\";\n\
-         const inlineNS = new Function({rt_json} + \"\\n; return {{ {names} }};\")();\n\
+         {links}\
+         const inlineNS = new Function({rt_json} + \"\\n; return {{ {names}, __crmLink }};\")();\n\
+         {register}\
          {battery}\n\
          let bad = 0;\n\
          for (const [name, run] of Object.entries(battery)) {{\n\
@@ -1076,6 +1427,8 @@ fn behavioral_parity_battery() {
         rt_json = js_string(&rt),
         names = names.join(", "),
         battery = BATTERY_JS,
+        links = links,
+        register = register,
     );
     let Some((ok, stdout, stderr)) = node_run_gate(&script) else {
         return; // node unavailable → skip (freeze tests still gate)

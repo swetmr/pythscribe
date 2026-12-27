@@ -1,0 +1,2189 @@
+{
+ "_comment": "V-U6 allowlist (A.4-U validation V-U6): every host-Unicode-pattern site that is NOT Python semantics, keyed by (path, rule, the stripped source line). Size pinned in test_no_host_unicode.py::ALLOWLIST_SIZE.",
+ "entries": [
+  {
+   "path": "classes.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (typeof s === \"function\" && /^class[\\s{(]/.test(Function.prototype.toString.call(s))) {",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(v);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return big >= -9007199254740991n && big <= 9007199254740991n ? Number(big) : big;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_IFLAG",
+   "text": "const m = /^([+-]?)(inf|infinity|nan)$/i.exec(t);",
+   "reason": "runs after T-NUM (__ucdTransformNumeric): its input is ASCII (a non-ASCII non-space non-decimal is '?')"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (t2 === \"\" || !/^[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?$/.test(t2)) {",
+   "reason": "runs after T-NUM (__ucdTransformNumeric): its input is ASCII (a non-ASCII non-space non-decimal is '?')"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(Number(t2));",
+   "reason": "runs after T-NUM (__ucdTransformNumeric): its input is ASCII (a non-ASCII non-space non-decimal is '?')"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof b === \"bigint\") b = Number(b);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if ((__isFloat(a) || __isFloat(b)) && Number(b) === 0) {",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(x);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(x);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "big >= -MAX_SAFE && big <= MAX_SAFE ? Number(big) : big;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(x);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const res = __ldexpExact(Number(qn), s);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const dq = Number(q); // exact: at most 53 significant bits remain",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(a) - Number(b); // defensive: guard admits only num/bool, F4 coerced bools above",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(a) - Number(b); // defensive: guard admits only num/bool, F4 coerced bools above",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (Number(b) === 0) throw new ZeroDivisionError(\"division by zero\"); // CPython 3.14: unified (was \"integer division or modulo by zero\")",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (Number(b) === 0) throw new ZeroDivisionError(\"division by zero\");",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const f = Number(n);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "const m = /^(\\d)(?:\\.(\\d+))?e([+-]\\d+)$/.exec(abs.toExponential());",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const exponent = parseInt(m[3], 10);",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (/^class[\\s{(]/.test(Function.prototype.toString.call(obj))) {",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "let st = start === undefined || start === null ? 0 : Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "let en = end === undefined || end === null ? n : Number(end);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(x);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = typeof x === \"bigint\" ? Number(x) : x;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "else sepLen = Number(pyLen(sep)); // CPython PyObject_Length (TypeError: no len())",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof key === \"bigint\" ? Number(key) : key;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof key === \"bigint\" ? Number(key) : key;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "start = start == null ? null : Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "stop = stop == null ? null : Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof start === \"bigint\") start = Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof stop === \"bigint\") stop = Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof step === \"bigint\") step = Number(step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof start === \"bigint\") start = Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof stop === \"bigint\") stop = Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof step === \"bigint\") step = Number(step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "nbytes = Number(nbytes);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "out[k] = Number(v & 0xffn);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return v >= -9007199254740991n && v <= 9007199254740991n ? Number(v) : v;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "else v = Number(body);",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof v === \"bigint\" ? Number(v)",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": v !== null && typeof v === \"object\" && v.__pyfloat__ !== true ? Number(__pyAsIndexInt(v)) : v;",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof i === \"bigint\" ? Number(i)",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": i !== null && typeof i === \"object\" && i.__pyfloat__ !== true ? Number(__pyAsIndexInt(i)) : i;",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "let n = typeof v === \"boolean\" ? (v ? 1 : 0) : typeof v === \"bigint\" ? Number(v) : v;",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (v !== null && typeof v === \"object\" && v.__pyfloat__ !== true) n = Number(__pyAsIndexInt(v));",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return typeof r === \"bigint\" ? Number(r) : __mulRepCount(r);",
+   "reason": "Number() of a BigInt or of __pyAsIndexInt's result (a Number / BigInt by its contract; a str or str box raises TypeError first): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof x === \"object\" && x[__PY_SUBKIND] === \"float\") return __pyF(Number(__pyUnbox(x)));",
+   "reason": "Number() of a float subclass's storage (a float Number or the #451 float box, never a string): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const d = Number(v);",
+   "reason": "Number() of a BigInt (complex's PyLong_AsDouble port, __toComplexLong: its callers pass a BigInt): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(two ? Number(pyFloat(v)) : __pyAsDouble(v), 0);",
+   "reason": "Number() of pyFloat()'s result (a float Number or the #451 float box; str parsing happens inside pyFloat via T-NUM): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(Number(pyFloat(v)), 0);",
+   "reason": "Number() of pyFloat()'s result (a float Number or the #451 float box; str parsing happens inside pyFloat via T-NUM): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const count = Number(len);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const count = Number(len);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const len = Number(pyLen(seq));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return typeof v === \"bigint\" ? Number(v) : v;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return __roundBigNeg(x, Number(k));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "? (ndigits > 2000n ? 2000 : ndigits < -2000n ? -2000 : Number(ndigits))",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const res = Number(q.toString() + \"e\" + -nd);",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "[/^(.+)\\.([A-Za-z_$][\\w$]*) is not iterable$/,",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const li = typeof len === \"boolean\" ? (len ? 1 : 0) : typeof len === \"bigint\" ? Number(len) : len;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "let step = this.step === null ? 1 : Number(this.step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "i = Number(i);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (typeof v === \"function\" && !/^class[\\s{(]/.test(Function.prototype.toString.call(v))) {",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof start === \"bigint\") start = Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof stop === \"bigint\") stop = Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof step === \"bigint\") step = Number(step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof start === \"bigint\") start = Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof stop === \"bigint\") stop = Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof step === \"bigint\") step = Number(step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof start === \"bigint\") start = Number(start);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof stop === \"bigint\") stop = Number(stop);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof step === \"bigint\") step = Number(step);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const bv = typeof item === \"boolean\" ? (item ? 1 : 0) : typeof item === \"bigint\" ? Number(item) : item;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof code === \"bigint\") code = Number(code);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = typeof w === \"bigint\" ? w : BigInt(Number(w));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "let c = Number(n);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = typeof errno === \"bigint\" ? (errno >= -2147483648n && errno <= 2147483647n ? Number(errno) : NaN) : Number(errno);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = typeof errno === \"bigint\" ? (errno >= -2147483648n && errno <= 2147483647n ? Number(errno) : NaN) : Number(errno);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "m = /^([A-Za-z_$][\\w$]*) is not defined/.exec(msg);",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "return /^class[\\s{]/.test(Function.prototype.toString.call(v))",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "|| !/^class[\\s{(]/.test(Function.prototype.toString.call(fn)))));",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "key = Number(key);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof key === \"bigint\" ? Number(key) : key;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const i = typeof v === \"bigint\" ? Number(v) : v;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const big = typeof v === \"bigint\" ? v : BigInt(Math.trunc(Number(v)));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(big);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "let n = typeof v === \"bigint\" ? v : Math.trunc(Number(v));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "const dm = /^([0-9]*)([\\s\\S]*)$/.exec(s);",
+   "reason": "[\\s\\S] is the any-character idiom (matches every unit), not a whitespace class"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "let exp10 = parseInt(m[3], 10);",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (w) { tooManyDigits(w); opts.width = parseInt(w, 10); }",
+   "reason": "width/precision digits already mapped to ASCII through the decimal table (requirements 3.9)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (p) { tooManyDigits(p); opts.precision = parseInt(p, 10); }",
+   "reason": "width/precision digits already mapped to ASCII through the decimal table (requirements 3.9)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return acc <= 9007199254740991n ? Number(acc) : acc;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "val = args[Number(idx)];",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (start != null) start = Number(__pyAsIndexInt(start));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (end != null) end = Number(__pyAsIndexInt(end));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (i >= -9007199254740991n && i <= 9007199254740991n) i = Number(i);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "BARE_SORT",
+   "text": "parts.sort(); // canonical-key bookkeeping, not Python order (requirements 3.5 lint disposition)",
+   "reason": "canonical dict/set-key bookkeeping (a deterministic order of the runtime's own encodings), not Python order"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(k);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(h);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k) < 4294967295;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": ": typeof key === \"bigint\" ? Number(key) : key;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "&& !/^class[\\s{(]/.test(Function.prototype.toString.call(v));",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "const m = /^([\\w.]+)(?:\\((.*)\\))?$/.exec(e);",
+   "reason": "parses the runtime's own signature / keyword-consumer DECLARATION strings (ASCII JS source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (proto && /^class[\\s{]/.test(Function.prototype.toString.call(v))) {",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "out += String.fromCodePoint(Number(cp2));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return typeof v === \"bigint\" ? Number(v) : v;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "const enc = encoding.toLowerCase().replace(/[\\s_]/g, \"-\");",
+   "reason": "a codec NAME normalisation (ASCII by the codec registry), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "const enc = encoding.toLowerCase().replace(/[\\s_]/g, \"-\");",
+   "reason": "a codec NAME normalisation (ASCII by the codec registry), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "key = Number(k);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "table.set(key, typeof v === \"bigint\" ? Number(v) : v);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (w) width = parseInt(w, 10);",
+   "reason": "%-format width/precision: CPython's % parser is ASCII '0'..'9' on the full code point (requirements 3.9)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "prec = p ? parseInt(p, 10) : 0;",
+   "reason": "%-format width/precision: CPython's % parser is ASCII '0'..'9' on the full code point (requirements 3.9)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return pyFormatSpec(Number(cnum), opts);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "s += Number(el.imag) === 0 ? \"n:\" + String(Number(el.real)) + \";\" : \"c:\" + String(Number(el.real)) + \",\" + String(Number(el.imag)) + \";\";",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "s += Number(el.imag) === 0 ? \"n:\" + String(Number(el.real)) + \";\" : \"c:\" + String(Number(el.real)) + \",\" + String(Number(el.imag)) + \";\";",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "s += Number(el.imag) === 0 ? \"n:\" + String(Number(el.real)) + \";\" : \"c:\" + String(Number(el.real)) + \",\" + String(Number(el.imag)) + \";\";",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "s += Number(el.imag) === 0 ? \"n:\" + String(Number(el.real)) + \";\" : \"c:\" + String(Number(el.real)) + \",\" + String(Number(el.imag)) + \";\";",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k.imag) === 0 ? Number(k.real) : __TUPKEY + \"c\" + String(Number(k.real)) + \",\" + String(Number(k.imag));",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k.imag) === 0 ? Number(k.real) : __TUPKEY + \"c\" + String(Number(k.real)) + \",\" + String(Number(k.imag));",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k.imag) === 0 ? Number(k.real) : __TUPKEY + \"c\" + String(Number(k.real)) + \",\" + String(Number(k.imag));",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k.imag) === 0 ? Number(k.real) : __TUPKEY + \"c\" + String(Number(k.real)) + \",\" + String(Number(k.imag));",
+   "reason": "Number() of a complex's real/imag component (a float Number by PyComplex's constructor): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const exp = Number((bits >> 52n) & 0x7ffn);",
+   "reason": "Number() of a BigInt bit-field of the IEEE-754 encoding (an 11-bit exponent): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const exp = Number((bits >> 52n) & 0x7ffn);",
+   "reason": "Number() of a BigInt bit-field of the IEEE-754 encoding (an 11-bit exponent): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "fix(Symbol.toPrimitive, function () { return kind === \"float\" ? Number(V(this)) : V(this); });",
+   "reason": "JS coercion hook of a float subclass box: Number() of its storage (a float Number or the #451 float box): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "fix(\"toJSON\", function () { return kind === \"float\" ? Number(V(this)) : V(this); });",
+   "reason": "JS coercion hook of a float subclass box: Number() of its storage (a float Number or the #451 float box): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (Array.isArray(x) && /^\\d+$/.test(k)) continue; // an array's own index keys are contents",
+   "reason": "JS array own index keys (Object.keys of an Array: canonical ASCII integer strings), not Python text or a Python \\d"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return isF ? Number.isInteger(Number(obj)) : true;",
+   "reason": "Number() of a float receiver (isF: a non-integer Number or the #451 float box): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return name === \"hex\" ? __pyFloatHex(Number(obj)) : __pyFloatRatio(Number(obj));",
+   "reason": "Number() of a float receiver (isF: a non-integer Number or the #451 float box): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return name === \"hex\" ? __pyFloatHex(Number(obj)) : __pyFloatRatio(Number(obj));",
+   "reason": "Number() of a float receiver (isF: a non-integer Number or the #451 float box): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(Number(__pyUnbox(x)));",
+   "reason": "Number() of a float subclass's storage (a float Number or the #451 float box, never a string): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (t === \"object\" && x[__PY_SUBKIND] === \"float\") return Number(__pyUnbox(x));",
+   "reason": "Number() of a float subclass's storage (a float Number or the #451 float box, never a string): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "|| (typeof r === \"object\" && r[__PY_SUBKIND] === \"float\"))) return Number(__pyUnbox(r));",
+   "reason": "Number() of a float __float__ result (the #451 float box or a float subclass's storage, a float Number): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const d = Number(v);",
+   "reason": "Number() of a BigInt (PyLong_AsDouble's port, __pyLongAsDouble: its callers pass a BigInt): never Python text"
+  },
+  {
+   "path": "stdlib/bisect.js",
+   "rule": "NUM_PARSE",
+   "text": "let lo = out.lo === undefined ? 0 : Number(__pyAsIndexInt(out.lo));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/bisect.js",
+   "rule": "NUM_PARSE",
+   "text": "let hi = out.hi === undefined || out.hi === null ? -1 : Number(__pyAsIndexInt(out.hi));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/collections.js",
+   "rule": "NUM_PARSE",
+   "text": "const n0 = typeof i === \"boolean\" ? (i ? 1 : 0) : typeof i === \"bigint\" ? Number(i) : i;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/collections.js",
+   "rule": "NUM_PARSE",
+   "text": "const k = typeof n === \"boolean\" ? (n ? 1 : 0) : typeof n === \"bigint\" ? Number(n) : n;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof v === \"boolean\") return Number(v);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof indent === \"bigint\") return \" \".repeat(Math.max(0, Number(indent)));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "if (Number.isInteger(Number(text.slice(t, e)))) return true;",
+   "reason": "JSON number grammar is ASCII ([0-9] in CPython's C scanner), applied to an already-tokenised number"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "if (isFloat && Number.isInteger(Number(text.slice(t, i)))) return true;",
+   "reason": "JSON number grammar is ASCII ([0-9] in CPython's C scanner), applied to an already-tokenised number"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "REGEX_CLASS",
+   "text": "const __JSON_INT_TOKEN = /^-?(?:0|[1-9]\\d*)$/;",
+   "reason": "JSON number grammar is ASCII ([0-9] in CPython's C scanner), applied to an already-tokenised number"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(Number(tok)); // a float token (JSON's number grammar is a JS numeric literal)",
+   "reason": "JSON number grammar is ASCII ([0-9] in CPython's C scanner), applied to an already-tokenised number"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "const p = Number(pos);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(k) < 4294967295;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/math.js",
+   "rule": "NUM_PARSE",
+   "text": "const d = typeof x === \"bigint\" ? Number(x) : x;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/math.js",
+   "rule": "NUM_PARSE",
+   "text": "let m = Number(q) / 36028797018963968; // q / 2**55, in [0.5, 1]",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/math.js",
+   "rule": "NUM_PARSE",
+   "text": "const count = Number(n);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/math.js",
+   "rule": "NUM_PARSE",
+   "text": "const kk = Number(pySub(n, k) < k ? pySub(n, k) : k);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/math.js",
+   "rule": "NUM_PARSE",
+   "text": "const kk = Number(k);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(n);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "for (let i = total - 1; i >= total - 16; i--) { msg[i] = Number(bits & 0xffn); bits >>= 8n; }",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "for (let b = 7; b >= 0; b--) { out[i * 8 + b] = Number(v & 0xffn); v >>= 8n; }",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "while (n > 0n) { key.push(Number(n & 0xffffffffn)); n >>= 32n; }",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "mt[i] = Number(v) | 0;",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "this._mti = Number(idx);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(pyLen(x));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(pyLen(population));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "const kk = Number(k);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(pyLen(population));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/random.js",
+   "rule": "NUM_PARSE",
+   "text": "const reps = Math.max(0, Number(__pyAsIndexInt(k)));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/sys.js",
+   "rule": "NUM_PARSE",
+   "text": "v = Number(v);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "crm/_load.js",
+   "rule": "BARE_SORT",
+   "text": "const have = WebAssembly.Module.exports(m).map((e) => e.name).sort();",
+   "reason": "WebAssembly export names (JS identifiers of the runtime's own embedded CORE-MATH module) compared as two sorted sets for equality: neither order reaches Python"
+  },
+  {
+   "path": "crm/_load.js",
+   "rule": "BARE_SORT",
+   "text": "const want = [...exportSet].sort();",
+   "reason": "WebAssembly export names (JS identifiers of the runtime's own embedded CORE-MATH module) compared as two sorted sets for equality: neither order reaches Python"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "const shape = /^(?:static\\s+)?[\\w$]+\\s*\\(\\s*([\\w$]+)\\s*\\)\\s*\\{\\s*return\\s*#[\\w$]+\\s+in\\s+([\\w$]+)\\s*;?\\s*\\}$/;",
+   "reason": "MERGE-RELPREP (W1 r11's float-box checker registry, landed on main after RELPREP2 A5): matched against Function.prototype.toString output (the JS source of a registered checker / of the registry function), never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "const native = /\\{\\s*\\[native code\\]\\s*\\}$/;",
+   "reason": "MERGE-RELPREP (W1 r11's float-box checker registry, landed on main after RELPREP2 A5): matched against Function.prototype.toString output (the JS source of a registered checker / of the registry function), never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (sk === \"float\") return { k: \"float\", v: Number(__pyUnbox(x)) };",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (x.__pycomplex__ === true) return { k: \"complex\", re: Number(x.real), im: Number(x.imag) };",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (x.__pycomplex__ === true) return { k: \"complex\", re: Number(x.real), im: Number(x.imag) };",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "minimumwidth: m.width === null ? 0 : Number(m.width), precision: m.precision === null ? null : Number(m.precision),",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "minimumwidth: m.width === null ? 0 : Number(m.width), precision: m.precision === null ? null : Number(m.precision),",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(_toString(t, false, 1));",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "equal = re === Number(v.real) && im === Number(v.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "equal = re === Number(v.real) && im === Number(v.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "REGEX_CLASS",
+   "text": "const _GENERAL_SPEC = /^(?:([\\s\\S])?([<>=^]))?([-+ ]?)(#)?(0|[1-9][0-9]*)?([,_])?$/u;",
+   "reason": "[\\s\\S] is DOTALL's any-character (Lib/fractions.py's format-spec matchers use re.DOTALL `.`) and [0-9] is the ASCII digit class Python's re spells the same way: no host Unicode classification"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "REGEX_CLASS",
+   "text": "const _FLOAT_SPEC = /^(?:([\\s\\S])?([<>=^]))?([-+ ]?)(z)?(#)?(0(?=[0-9]))?([0-9]+)?([,_])?(?:\\.(?=[,_0-9])([0-9]+)?([,_])?)?([eEfFgG%])$/u;",
+   "reason": "[\\s\\S] is DOTALL's any-character (Lib/fractions.py's format-spec matchers use re.DOTALL `.`) and [0-9] is the ASCII digit class Python's re spells the same way: no host Unicode classification"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "const minimumwidth = Number(m[5] ?? \"0\");",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "const minimumwidth = Number(m[7] ?? \"0\");",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "const precision = Number(m[9] ?? \"6\");",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o.k === \"cplx\" && Number(b.imag) === 0) { // isinstance(b, numbers.Complex) and b.imag == 0: b = b.real",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(__intTrueDiv(_int(this.#n), _int(this.#d)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "if (handleComplex && o.k === \"cplx\") return fallback(new PyComplex(Number(a.real), Number(a.imag)), pyFloat(b));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "if (handleComplex && o.k === \"cplx\") return fallback(new PyComplex(Number(a.real), Number(a.imag)), pyFloat(b));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "this.prec = Number(prec);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "this.Emax = Number(Emax);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "this.Emin = Number(Emin);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "this.etinyN = Number(this.EtinyB);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "this.etopN = Number(this.EtopB);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(c);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof e === \"bigint\") return e <= _NARROW_B && e >= -_NARROW_B ? Number(e) : e;",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "const _pyInt = (v) => (v >= -9007199254740991n && v <= 9007199254740991n ? Number(v) : v);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "let digits = keep < 0 ? 0 : Number(keep);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "return _decE(t.sign, t.int * _pow10(Number(exp - Etop)), Etop); // (exp - Etop <= prec - len: expMin <= Etop)",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "const diff = typeof t.exp === \"number\" && typeof exp === \"number\" ? t.exp - exp : Number(_E(t.exp) - _E(exp));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "tmp.int *= _pow10(Number(tmp.exp - other.exp));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (xe >= ye) i1 *= _pow10(Number(xe - ye));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "else i2 *= _pow10(Number(ye - xe));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "const p = a.int * _pow10(Number(ae - m)), q = b.int * _pow10(Number(be - m));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "const p = a.int * _pow10(Number(ae - m)), q = b.int * _pow10(Number(be - m));",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "if (t.exp <= 0 && leftdigits > -6n) dotplace = Number(leftdigits);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "else if (t.int === 0n) dotplace = Number(_pymod(leftdigits + 1n, 3n)) - 1;",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "else dotplace = Number(_pymod(leftdigits - 1n, 3n)) + 1;",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "let v = r.int * _pow10(Number(r.exp)); // (0 .. 10**8: narrow)",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "else if (\"fF%\".includes(spec.type)) dotplace = Number(leftdigits);",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "stdlib/decimal.js",
+   "rule": "NUM_PARSE",
+   "text": "else dotplace = t.exp <= 0 && leftdigits > -6n ? Number(leftdigits) : 1;",
+   "reason": "Number() of a numeric value (a BigInt or number: an exponent, a digit count or a context setting): never Python text"
+  },
+  {
+   "path": "classes.js",
+   "rule": "REGEX_CLASS",
+   "text": "return /^class[\\s{(]/.test(Function.prototype.toString.call(c));",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "HOST_CALL",
+   "text": "const p = (($r) => __pyFnCall(__pyExcHost($r.toLowerCase), $r))(s[i + 1]);",
+   "reason": "runs after T-NUM (__ucdTransformNumeric): its input is ASCII (a non-ASCII non-space non-decimal is '?')"
+  },
+  {
+   "path": "operators.js",
+   "rule": "HOST_CALL",
+   "text": "if (__pyFnCall(__pyExcHost(m[2].toLowerCase), m[2]) === \"nan\") return m[1] === \"-\" ? -NaN : NaN;",
+   "reason": "runs after T-NUM (__ucdTransformNumeric): its input is ASCII (a non-ASCII non-space non-decimal is '?'); m[2] is a capture of a non-`u` /i regex over ASCII letters"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const n = Number(b);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cc(Number(v.real), Number(v.imag), Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cc(Number(v.real), Number(v.imag), Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cc(Number(v.real), Number(v.imag), Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cc(Number(v.real), Number(v.imag), Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = rc(a, Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = rc(a, Number(w.real), Number(w.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cr(Number(v.real), Number(v.imag), b);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "r = cr(Number(v.real), Number(v.imag), b);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crSum(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crSum(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cSum(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcSum(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcSum(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crDiff(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crDiff(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cDiff(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcDiff(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcDiff(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crProd(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __crProd(Number(self.real), Number(self.imag), o);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (o instanceof PyComplex) return __cProd(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcProd(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof o === \"number\") return __rcProd(o, Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const r = typeof o === \"number\" ? __crQuot(Number(self.real), Number(self.imag), o)",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const r = typeof o === \"number\" ? __crQuot(Number(self.real), Number(self.imag), o)",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(self.real), Number(self.imag), Number(o.real), Number(o.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const r = typeof o === \"number\" ? __rcQuot(o, Number(self.real), Number(self.imag))",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const r = typeof o === \"number\" ? __rcQuot(o, Number(self.real), Number(self.imag))",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": ": __cQuot(Number(o.real), Number(o.imag), Number(self.real), Number(self.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(self.real), im = Number(self.imag), r = __cAbs(re, im);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(self.real), im = Number(self.imag), r = __cAbs(re, im);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(__xNeg(Number(a)), __xNeg(Number(b)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(__xNeg(Number(a)), __xNeg(Number(b)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(a) !== 0 || Number(b) !== 0;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(a) !== 0 || Number(b) !== 0;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(a, __xNeg(Number(b)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "const len = Number(n);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "HOST_CALL",
+   "text": "const enc = (($r) => __pyFnCall(__pyExcHost($r.replace), $r, /[\\s_]/g, \"-\"))(__pyFnCall(__pyExcHost(encoding.toLowerCase), encoding));",
+   "reason": "a codec NAME normalisation (ASCII by the codec registry), not Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "REGEX_CLASS",
+   "text": "const enc = (($r) => __pyFnCall(__pyExcHost($r.replace), $r, /[\\s_]/g, \"-\"))(__pyFnCall(__pyExcHost(encoding.toLowerCase), encoding));",
+   "reason": "a codec NAME normalisation (ASCII by the codec registry), not Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "__pyFnCall(__pyExcHost(bytes.push), bytes, Number(bv));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(bc ? __xSub(Number(a.real), Number(b.imag)) : a.real, ac ? __xAdd(Number(b.real), Number(a.imag)) : b.real);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(bc ? __xSub(Number(a.real), Number(b.imag)) : a.real, ac ? __xAdd(Number(b.real), Number(a.imag)) : b.real);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(bc ? __xSub(Number(a.real), Number(b.imag)) : a.real, ac ? __xAdd(Number(b.real), Number(a.imag)) : b.real);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "operators.js",
+   "rule": "NUM_PARSE",
+   "text": "return new PyComplex(bc ? __xSub(Number(a.real), Number(b.imag)) : a.real, ac ? __xAdd(Number(b.real), Number(a.imag)) : b.real);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "v = Number(v);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "(r) => __pyIsBuiltinMethName(r[2]) ? null : `object '${__pyFnCall(__pyExcHost(r[1].replace), r[1], /^this(?![\\w$])/, \"self\")}' has no attribute '${r[2]}'`],",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "v.push(typeof x === \"bigint\" && b >= -9007199254740991n && b <= 9007199254740991n ? Number(x) : x);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const c = at(Number(S));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "if (ty === \"X\") digits = __pyFnCall(__pyExcHost(digits.toUpperCase), digits);",
+   "reason": "upper-cases the runtime's own ASCII formatted number text (hex digits / exponent / inf / nan) for X E F G"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "if (ty === \"E\" || ty === \"F\" || ty === \"G\") s = __pyFnCall(__pyExcHost(s.toUpperCase), s);",
+   "reason": "upper-cases the runtime's own ASCII formatted number text (hex digits / exponent / inf / nan) for X E F G"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "if (ty === \"E\") s = __pyFnCall(__pyExcHost(s.toUpperCase), s);",
+   "reason": "upper-cases the runtime's own ASCII formatted number text (hex digits / exponent / inf / nan) for X E F G"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "if (ty === \"G\") s = __pyFnCall(__pyExcHost(s.toUpperCase), s);",
+   "reason": "upper-cases the runtime's own ASCII formatted number text (hex digits / exponent / inf / nan) for X E F G"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "if (ty === \"F\") s = __pyFnCall(__pyExcHost(s.toUpperCase), s);",
+   "reason": "upper-cases the runtime's own ASCII formatted number text (hex digits / exponent / inf / nan) for X E F G"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (opts.z && neg && !/[1-9a-fA-F]/.test(__pyFnCall(__pyExcHost(s.replace), s, /[eE][+-]\\d+/, \"\"))) {",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(z.real), im = Number(z.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(z.real), im = Number(z.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "const m = /^(\\d)(?:\\.(\\d+))?e([+-]\\d+)$/.exec(__pyFnCall(__pyExcHost(n.toExponential), n, Math.min(99, Math.max(p + 2, 50))));",
+   "reason": "parses the runtime's OWN ASCII text (toExponential / toString / a token already matched by an ASCII grammar)"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(z.real);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "const im = Number(z.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "__pyFnCall(__pyExcHost(xs.splice), xs, Number(__pyAsIndexInt(i)), 0, v);",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return { i: Number(u & BigInt(mask)), p: u };",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "else { pr.p >>= 5n; lo = Number(pr.p & 0xFFFFFFFFn); }",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "if (Array.isArray(obj)) return k === \"length\" || (/^(0|[1-9][0-9]*)$/.test(k) && Number(k) < 4294967295);",
+   "reason": "Number() of a JS property key already matched by an ASCII index grammar"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "const st = String(new Error().stack).split(\"\\n\").find((l) => !l.includes(\"pyths-runtime\") && !l.includes(\"runtime.js\") && /\\.m?js:\\d+/.test(l)) ?? \"\";",
+   "reason": "the internal made-stamp audit's own host stack text (an environment-variable diagnostic), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "try { process.getBuiltinModule(\"fs\").appendFileSync(f, `${line}\\t${process.argv[1] ?? \"?\"}\\t${st.trim()}\\n`); } catch { /* best effort */ }",
+   "reason": "the internal made-stamp audit's own host stack text (an environment-variable diagnostic), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return isF ? Number.isInteger(Number(obj)) : true;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return name === \"hex\" ? __pyFloatHex(Number(obj)) : __pyFloatRatio(Number(obj));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return name === \"hex\" ? __pyFloatHex(Number(obj)) : __pyFloatRatio(Number(obj));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "|| (f.prototype !== undefined && /^class[\\s{(]/.test(Function.prototype.toString.call(f))));",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "const low = (($r) => __pyFnCall(__pyExcHost($r.toLowerCase), $r))(__pyFnCall(__pyExcHost(s.slice), s, q, q + 8));",
+   "reason": "float.fromhex's inf/nan keyword test (CPython _Py_parse_inf_or_nan, ASCII case-insensitive): a match needs the ASCII letters of inf/infinity/nan and no non-ASCII code point lowercases to one of them, so non-ASCII text never matches, as in CPython"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "if (d === undefined || d.writable !== false || !/^class[\\s{(]/.test(Function.prototype.toString.call(f))) return undefined;",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "REGEX_CLASS",
+   "text": "c = /^class[\\s{(]/.test(Function.prototype.toString.call(f));",
+   "reason": "Function.prototype.toString / JS error-message introspection (a JS identifier or source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "body = (($r) => __pyFnCall(__pyExcHost($r.trim), $r))((($r) => __pyFnCall(__pyExcHost($r.replace), $r, /\\)$/, \"\"))(__pyFnCall(__pyExcHost(body.replace), body, /^\\(/, \"\")));",
+   "reason": "parses the runtime's own signature / keyword-consumer DECLARATION strings (ASCII JS source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "const raw = body === \"\" ? [] : (($r) => __pyFnCall(__pyExcHost($r.map), $r, (t) => __pyFnCall(__pyExcHost(t.trim), t)))(__pyFnCall(__pyExcHost(body.split), body, \",\"));",
+   "reason": "parses the runtime's own signature / keyword-consumer DECLARATION strings (ASCII JS source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "const name = eq >= 0 ? (($r) => __pyFnCall(__pyExcHost($r.trim), $r))(__pyFnCall(__pyExcHost(t.slice), t, 0, eq)) : t;",
+   "reason": "parses the runtime's own signature / keyword-consumer DECLARATION strings (ASCII JS source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "kc.set(m[1], m[2] === undefined ? null : (($r) => __pyFnCall(__pyExcHost($r.filter), $r, Boolean))((($r) => __pyFnCall(__pyExcHost($r.map), $r, (t) => __pyFnCall(__pyExcHost(t.trim), t)))(__pyFnCall(__pyExcHost(m[2].split), m[2], \",\"))));",
+   "reason": "parses the runtime's own signature / keyword-consumer DECLARATION strings (ASCII JS source), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": ": __pyFnCall(__pyExcHost(k.replace), k, /_([a-z])/g, (_, c) => __pyFnCall(__pyExcHost(c.toUpperCase), c));",
+   "reason": "snake_case -> camelCase of an ASCII JS prop name (React interop), not Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "HOST_CALL",
+   "text": "const nfc = (s) => s.normalize(\"NFC\");",
+   "reason": "is the file the host started the one the compiler wrote: two file-name stems, both normalised by this host, only compared (the text reaches no program). NFC of assigned characters is fixed by Unicode's stability policy; for a character newer than the engine the names differ, and the program says so on stderr"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number(b);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "runtime.js",
+   "rule": "NUM_PARSE",
+   "text": "return String.fromCharCode(Number(n));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __ret(impl(Number(z.real), Number(z.imag)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __ret(impl(Number(z.real), Number(z.imag)));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const s = impl(-Number(z.imag), Number(z.real));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const s = impl(-Number(z.imag), Number(z.real));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "let r = __clog(Number(z.real), Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "let r = __clog(Number(z.real), Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const y = __clog(Number(b.real), Number(b.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const y = __clog(Number(b.real), Number(b.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(__mAtan2(Number(z.imag), Number(z.real))); // (a Python float: `phase(2.0)` is 0.0)",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(__mAtan2(Number(z.imag), Number(z.real))); // (a Python float: `phase(2.0)` is 0.0)",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(z.real), im = Number(z.imag), phi = __mAtan2(im, re), r = __cAbs(re, im);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const re = Number(z.real), im = Number(z.imag), phi = __mAtan2(im, re), r = __cAbs(re, im);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "const ar = Number(a.real), ai = Number(a.imag), br = Number(b.real), bi = Number(b.imag);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number.isNaN(Number(z.real)) || Number.isNaN(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return Number.isNaN(Number(z.real)) || Number.isNaN(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __inf(Number(z.real)) || __inf(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __inf(Number(z.real)) || __inf(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __fin(Number(z.real)) && __fin(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/cmath.js",
+   "rule": "NUM_PARSE",
+   "text": "return __fin(Number(z.real)) && __fin(Number(z.imag));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/collections.js",
+   "rule": "NUM_PARSE",
+   "text": "if (typeof maxlen === \"bigint\") maxlen = Number(maxlen);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/collections.js",
+   "rule": "NUM_PARSE",
+   "text": "n = Number(n);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "return typeof n === \"bigint\" ? Number(n) : n;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "const dnum = Number(__pyFnCall(__pyExcHost(v.valueOf), v));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "const scaled = Number(factor) * fracpart;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "this._secs = Number(s);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "this._usecs = Number(us);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "get _ms() { return Number(this._us) / 1000; }",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "return __pyF(x >= -9007199254740991n && x <= 9007199254740991n ? Number(x) / 1e6 : __intTrueDiv(x, 1000000n));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "return datetime._fromEpochUs(__pyFnCall(__pyExcHost(this._epochUs), this) - Number(other._us), this.tzinfo);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/datetime.js",
+   "rule": "NUM_PARSE",
+   "text": "return datetime._fromEpochUs(__pyFnCall(__pyExcHost(this._epochUs), this) + Number(other._us), this.tzinfo);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "const f = typeof b === \"number\" ? b : Number(__pyFnCall(__pyExcHost(b.valueOf), b));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "const f = typeof other === \"number\" ? other : Number(__pyFnCall(__pyExcHost(other.valueOf), other));",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/fractions.js",
+   "rule": "NUM_PARSE",
+   "text": "__complex__() { return new PyComplex(Number((($r) => __pyFnCall(__pyExcHost($r.valueOf), $r))(pyFloat(this))), 0); }",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int true division, a regex-matched ASCII digit field of a format spec): never Python text"
+  },
+  {
+   "path": "stdlib/functools.js",
+   "rule": "NUM_PARSE",
+   "text": "maxsize = Number(maxsize);",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/itertools.js",
+   "rule": "NUM_PARSE",
+   "text": "return typeof n === \"bigint\" ? Number(n) : n;",
+   "reason": "Number() of a numeric value (a complex part, a float box's valueOf, an int through __pyAsIndexInt, a BigInt, a boolean): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "const num = (k) => (typeof k === \"bigint\" ? k : (typeof k === \"boolean\" ? Number(k) : Number(__pyFnCall(__pyExcHost(k.valueOf), k))));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "const num = (k) => (typeof k === \"bigint\" ? k : (typeof k === \"boolean\" ? Number(k) : Number(__pyFnCall(__pyExcHost(k.valueOf), k))));",
+   "reason": "Number()/parseInt() of a numeric value (BigInt / bool / number / a Python int): never Python text"
+  },
+  {
+   "path": "stdlib/json.js",
+   "rule": "NUM_PARSE",
+   "text": "if (__JSON_INT_TOKEN.test(tok)) return tok.length > 15 ? __pyIntFromDec(tok) : Number(tok) + 0;",
+   "reason": "JSON number grammar is ASCII ([0-9] in CPython's C scanner), applied to an already-tokenised number"
+  },
+  {
+   "path": "ucd.js",
+   "rule": "HOST_CALL",
+   "text": "return __isAscii(s) ? __pyFnCall(__pyExcHost(s.toLowerCase), s) : undefined;",
+   "reason": "the guarded all-ASCII fast path (__isAscii checked first; R-U-L3, proven by V-U12)"
+  },
+  {
+   "path": "ucd.js",
+   "rule": "HOST_CALL",
+   "text": "return __isAscii(s) ? __pyFnCall(__pyExcHost(s.toUpperCase), s) : undefined;",
+   "reason": "the guarded all-ASCII fast path (__isAscii checked first; R-U-L3, proven by V-U12)"
+  }
+ ]
+}

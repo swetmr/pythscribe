@@ -12,7 +12,7 @@ and `scripts/verify_runtime_mirror.py` compares the vendored copy against it raw
 
 Gates (each RED names the offending file; exit 1):
   * tarball membership == E ∪ {LICENSE} EXACTLY, where E = the paths `runtime_package_files()`
-    (`crates/pyths_runtime/src/lib.rs`, the 70-file authority incl. all 34 `.js.map`) embeds.
+    (`crates/pyths_runtime/src/lib.rs`, the 74-file authority incl. all 36 `.js.map`) embeds.
     An extra file (a `src/x.js` not registered in `runtime_package_files()`, a `.test.mjs` leaking
     into the tarball) or a missing one (a `files` entry dropped from package.json) is RED -- the
     "dropped entrypoint" guard (validation §C2).

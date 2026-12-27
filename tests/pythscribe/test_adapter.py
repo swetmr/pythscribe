@@ -70,11 +70,17 @@ def test_fallback_dispatch_non_finite_result_is_json_safe(adapter, noartifact_ke
     assert p["result"]["value"] is None and adapter.float_from_bits(p["result"]["bits"]) == math.inf
 
 
-def test_dispatch_refuses_non_crossable_args(adapter, noartifact_kernel):
-    with pytest.raises(ValueError, match="non-finite"):
-        adapter.dispatch(noartifact_kernel, [1.0], math.inf)
-    with pytest.raises(ValueError, match="2\\*\\*53"):
-        adapter.dispatch(noartifact_kernel, [1.0], 2**53 + 1)
+def test_dispatch_carries_every_float_and_int_arg_and_refuses_non_grammar_args(adapter, noartifact_kernel):
+    """E1 r3 (B2 + the typed argument wire): a non-finite float or an int past 2**53 is CARRIED (it runs the Python
+    fallback, CPython's value); an object outside the argument grammar is still refused (the paired control).
+    Was `test_dispatch_refuses_non_crossable_args` (ValueError on inf / 2**53+1)."""
+    from pythscribe import binding_of
+
+    for args in (([1.0], math.inf), ([1.0], 2**53 + 1)):
+        want = binding_of(noartifact_kernel).run_python(*args)
+        p = adapter.dispatch(noartifact_kernel, *args)
+        assert p["result"]["path"] == "python-fallback", p
+        assert repr(adapter.float_from_bits(p["result"]["bits"])) == repr(want), (args, p["result"])
     with pytest.raises(TypeError):
         adapter.dispatch(noartifact_kernel, [object()], 1.0)
 
@@ -82,7 +88,8 @@ def test_dispatch_refuses_non_crossable_args(adapter, noartifact_kernel):
 def test_browser_dispatch_and_result_reconstructed_from_bits(adapter, artifact_kernel):
     p = adapter.dispatch(artifact_kernel, [3.0, 4.0], -0.0)
     assert p["result"] is None and p["bundle"].startswith("/gradio_api/file=")
-    assert p["bundle"].endswith("rms_gain.js") and " " not in p["bundle"]
+    # B2: the browser (a JS host) imports the GLUE's public entry (host-float rule), not the module
+    assert p["bundle"].endswith("rms_gain.glue.js") and " " not in p["bundle"]
     b = binding_of(artifact_kernel)
     assert b.python_calls == 0
     # what the component would write: the JSON `value` is 0 (corrupted by JSON.stringify(-0)),
@@ -167,7 +174,7 @@ def test_bundle_url_is_percent_encoded(adapter, tmp_path, demo_artifact):
     fn = import_module_from(weird / "kernels.py").rms_gain
     url = adapter.bundle_url(fn)
     assert "#" not in url and " " not in url
-    assert unquote(url).endswith("c#sharp dir/__pythscribe__/rms_gain/rms_gain.js")
+    assert unquote(url).endswith("c#sharp dir/__pythscribe__/rms_gain/rms_gain.glue.js")  # B2: the glue
 
 
 def test_nonce_is_bound_to_the_function_that_dispatched_it(adapter, tmp_path):

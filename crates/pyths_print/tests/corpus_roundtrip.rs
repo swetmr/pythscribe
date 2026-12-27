@@ -69,7 +69,9 @@ fn erase_stmt_kind(k: StmtKind) -> StmtKind {
             decorator_list,
             return_type,
             is_async,
+            ..
         } => StmtKind::FuncDef {
+            source_name: None,
             name,
             params: params.into_iter().map(erase_param).collect(),
             body: body.into_iter().map(erase_stmt).collect(),
@@ -82,7 +84,9 @@ fn erase_stmt_kind(k: StmtKind) -> StmtKind {
             bases,
             body,
             decorator_list,
+            ..
         } => StmtKind::ClassDef {
+            source_name: None,
             name,
             bases: bases.into_iter().map(erase_expr).collect(),
             body: body.into_iter().map(erase_stmt).collect(),
@@ -179,6 +183,7 @@ fn erase_expr(e: Expr) -> Expr {
 fn erase_expr_kind(k: ExprKind) -> ExprKind {
     match k {
         ExprKind::IntLiteral(n) => ExprKind::IntLiteral(n),
+        ExprKind::BigIntLiteral(d) => ExprKind::BigIntLiteral(d),
         ExprKind::FloatLiteral(f) => ExprKind::FloatLiteral(f),
         ExprKind::ImagLiteral(f) => ExprKind::ImagLiteral(f),
         ExprKind::StringLiteral(s) => ExprKind::StringLiteral(s),
@@ -312,6 +317,8 @@ fn erase_param(p: Param) -> Param {
         default: p.default.map(erase_expr),
         is_args: p.is_args,
         is_kwargs: p.is_kwargs,
+        kw_only: p.kw_only,
+        pos_only: p.pos_only,
         span: Span::dummy(),
     }
 }
@@ -339,6 +346,7 @@ fn erase_handler(h: ExceptHandler) -> ExceptHandler {
         name: h.name,
         body: h.body.into_iter().map(erase_stmt).collect(),
         span: Span::dummy(),
+        line: 0,
     }
 }
 
@@ -380,6 +388,10 @@ fn erase_pattern(p: Pattern) -> Pattern {
         },
         Pattern::Star(n) => Pattern::Star(n),
         Pattern::Value(e) => Pattern::Value(erase_expr(e)),
+        Pattern::Keyword { attr, pattern } => Pattern::Keyword {
+            attr,
+            pattern: Box::new(erase_pattern(*pattern)),
+        },
     }
 }
 

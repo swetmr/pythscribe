@@ -1,0 +1,12 @@
+def guarded_sum(n: int) -> int:
+    s = 0
+    i = 0
+    while i < n:
+        try:
+            if i % 7 == 0:
+                raise ValueError
+            s = s + i
+        except ValueError:
+            s = s - 1
+        i = i + 1
+    return s

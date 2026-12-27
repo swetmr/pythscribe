@@ -108,24 +108,35 @@ fn negative_literal_index_is_excluded() {
     );
 }
 
-// 4. A function whose lowering emits invalid WASM is demoted to JS at compile
-// time; the module still validates, and co-admitted good functions survive.
+// 4. `int += bool` lowers on EVERY lane and the module validates with its co-admitted functions.
 #[test]
-fn invalid_wasm_function_is_demoted_but_module_validates() {
-    let src = "def countPairs(nums: list[int], target: int) -> int:\n    ans = 0\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            ans += nums[i] + nums[j] < target\n    return ans\ndef good(x: int) -> int:\n    return x * 2\n";
-    let out = compile(src);
-    // The un-lowerable function is demoted...
+fn int_aug_bool_lowers_on_every_lane_and_module_validates() {
+    // #515 r4: the list-param `countPairs` (`ans += nums[i] + nums[j] < target`, an int local
+    // += a bool) is no longer invalid: the live lane lowers `a op= v` through the ONE operator
+    // lowering (`emit_binop`, which promotes the bool). #493b Mb1a: the frozen lane that kept the
+    // BASE aug lowering (the former invalid-module witness, an array kernel) is GONE -- an array
+    // kernel takes the same operator lowering (`ans += a[i] < target`: an element compare is a
+    // `Bool`, promoted into the int accumulator), so it compiles and the module validates.
+    let listed = "def countPairs(nums: list[int], target: int) -> int:\n    ans = 0\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            ans += nums[i] + nums[j] < target\n    return ans\n";
     assert!(
-        !out.compiled_functions.iter().any(|n| n == "countPairs"),
-        "countPairs emits invalid WASM and must be demoted to JS"
+        compile(listed)
+            .compiled_functions
+            .iter()
+            .any(|n| n == "countPairs"),
+        "the live-lane `int += bool` now lowers (r4)"
     );
-    // ...the good one stays admitted...
+    let src = "def countPairs(a: Array[int64, 1], target: int) -> int:\n    ans = 0\n    for i in range(len(a)):\n        ans += a[i] < target\n    return ans\ndef good(x: int) -> int:\n    return x * 2\n";
+    let out = compile(src);
+    assert!(
+        out.compiled_functions.iter().any(|n| n == "countPairs"),
+        "the array kernel's `int += bool` lowers like every function (no frozen lane): {:?}",
+        out.rejected_functions
+    );
     assert!(
         out.compiled_functions.iter().any(|n| n == "good"),
-        "the valid co-admitted function must remain on the WASM path"
+        "the co-admitted function stays on the WASM path"
     );
-    // ...and whatever WASM ships must instantiate.
     assert!(!out.wasm.is_empty());
-    wasmparser::validate(&out.wasm).expect("post-fallback module must validate");
+    wasmparser::validate(&out.wasm).expect("the module must validate");
     assert_eq!(call1(&out.wasm, "good", 21), 42);
 }

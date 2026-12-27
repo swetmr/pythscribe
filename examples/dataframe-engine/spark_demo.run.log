@@ -1,0 +1,23 @@
+# spark_demo.ipynb run log
+date (UTC): 2026-11-29T05:09:28Z
+base commit: 0330eb30b1db917bc7f7cb81c78aea9829ee0a5d
+host: Linux x86_64, 4 CPUs, 15 GB RAM
+python: Python 3.13.18; compiler: pyths 0.2.9 (target/release, cargo build --release -p pyths_cli)
+environment: examples/dataframe-engine/envs/spark.txt, Jupyter kernel pythscribe-spark
+installed: pythscribe 0.2.9, pandas 3.0.6, polars 2.2.0, pyarrow 26.0.1, numpy 2.5.5, pyspark 4.3.0, nbclient 0.11.0, nbconvert 7.17.2, ipykernel 7.4.0
+jdk: openjdk version "21.0.13.1" 2026-11-17
+settings: DEMO_TRIPS_SOURCE=synthetic
+engine cache: a new empty directory (PYTHSCRIBE_CACHE), so the first-call times include compiling
+command (from examples/dataframe-engine): jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=5400 --ExecutePreprocessor.kernel_name=pythscribe-spark spark_demo.ipynb
+---
+[NbConvertApp] Converting notebook spark_demo.ipynb to notebook
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/29 05:09:32 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[NbConvertApp] Writing 63473 bytes to spark_demo.ipynb
+[peakrss] rc=0 max_rss_children_kb=5030208
+local paths made repository-relative in 0 output line(s); internal labels replaced in 0 (props.shown)
+---
+exit code: 0; wall time: 529 s

@@ -1,0 +1,27 @@
+=== Chained Subscript Assignment ===
+a[0]=False, a[1]=False
+b[0]=42, b[1]=42, b[2]=42
+c[0]=99, c[2]=3, c[4]=99
+
+=== Chained Dict Assignment ===
+d["x"]=10, d["y"]=10
+e["name"]=Python, e["alias"]=Python
+
+=== Chained Attribute Assignment ===
+p.x=5, p.y=5
+q.x=100, q.y=100, q.z=100
+
+=== Mixed Chained Assignment ===
+result=77
+arr[0]=77
+container.value=77
+
+=== Edge Cases ===
+matrix[0][0]=1, matrix[0][1]=0
+matrix[1][0]=0, matrix[1][1]=1
+All flags false: True
+config["host"]=localhost
+config["backup_host"]=localhost
+
+=== Verification ===
+All tests passed: True

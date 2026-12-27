@@ -1,0 +1,840 @@
+{
+ "schema": "linc-observed/1",
+ "run": {
+  "id": "fixture",
+  "runtime_sha256": "-",
+  "binary_sha256": "-",
+  "cpython": "3.14.7"
+ },
+ "cells": [
+  {
+   "id": "M:-.math|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "math"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "module:math"
+   },
+   "cpython": {
+    "obs": "module:math"
+   }
+  },
+  {
+   "id": "A:math.sqrt|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:4.0",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:2.0:0x1p+1"
+   },
+   "cpython": {
+    "obs": "float:2.0:0x1p+1"
+   }
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:-1.0",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "exc:ValueError:expected a nonnegative input, got -1.0:('expected a nonnegative input, got -1.0',)"
+   },
+   "cpython": {
+    "obs": "exc:ValueError:expected a nonnegative input, got -1.0:('expected a nonnegative input, got -1.0',)"
+   }
+  },
+  {
+   "id": "A:math.sqrt|call|js|pos:nan",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:nan:sign=+"
+   },
+   "cpython": {
+    "obs": "float:nan:sign=+"
+   }
+  },
+  {
+   "id": "A:math.sqrt|object|js|repr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "object",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:math.sqrt"
+   },
+   "cpython": {
+    "obs": "str:<built-in function sqrt>"
+   }
+  },
+  {
+   "id": "A:math.pi|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:3.141592653589793"
+   },
+   "cpython": {
+    "obs": "float:3.141592653589793"
+   }
+  },
+  {
+   "id": "A:math.pi|object|js|type+repr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "object",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "type=float repr=3.141592653589793 hash=326490430436040707"
+   },
+   "cpython": {
+    "obs": "type=float repr=3.141592653589793 hash=326490430436040707"
+   }
+  },
+  {
+   "id": "A:math.floor|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "floor"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.floor|call|js|pos:1.5",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "floor"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:math.floor"
+   },
+   "cpython": {
+    "obs": "int:1"
+   }
+  },
+  {
+   "id": "M:-.re|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "re"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "module:re"
+   },
+   "cpython": {
+    "obs": "module:re"
+   }
+  },
+  {
+   "id": "A:re.compile|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "function"
+   },
+   "cpython": {
+    "obs": "function"
+   }
+  },
+  {
+   "id": "A:re.compile|call|js|pos:'a+'",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "re.Pattern:re.compile('a+')"
+   },
+   "cpython": {
+    "obs": "re.Pattern:re.compile('a+')"
+   }
+  },
+  {
+   "id": "A:re.compile#bytes|call|js|pos:b'a+'",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "re",
+    "name": "compile",
+    "domain": "bytes"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:re.compile#bytes"
+   },
+   "cpython": {
+    "obs": "re.Pattern:re.compile(b'a+')"
+   }
+  },
+  {
+   "id": "B:builtins.len|read|js|name",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "B:builtins.len|call|js|pos:[1,2]",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "int:2"
+   },
+   "cpython": {
+    "obs": "int:2"
+   }
+  },
+  {
+   "id": "B:builtins.len|call|js|pos:5",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "exc:TypeError:object of type 'int' has no len():(\"object of type 'int' has no len()\",)"
+   },
+   "cpython": {
+    "obs": "exc:TypeError:object of type 'int' has no len():(\"object of type 'int' has no len()\",)"
+   }
+  },
+  {
+   "id": "B:builtins.len|object|js|repr",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "len"
+   },
+   "kind": "object",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "str:<built-in function len>"
+   },
+   "cpython": {
+    "obs": "str:<built-in function len>"
+   }
+  },
+  {
+   "id": "T:list.append|read|js|getattr",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "append"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "T:list.append|call|js|pos:1",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "append"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "NoneType:None|list:[1]"
+   },
+   "cpython": {
+    "obs": "NoneType:None|list:[1]"
+   }
+  },
+  {
+   "id": "K:-.object|base|js|class C(object)",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "object"
+   },
+   "kind": "base",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "type:C mro=(C, object)"
+   },
+   "cpython": {
+    "obs": "type:C mro=(C, object)"
+   }
+  },
+  {
+   "id": "K:-.object|call|js|()",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "object"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "object"
+   },
+   "cpython": {
+    "obs": "object"
+   }
+  },
+  {
+   "id": "D:-.__init__|define|js|def __init__",
+   "lane": "js",
+   "name": {
+    "axis": "D",
+    "owner": "-",
+    "name": "__init__"
+   },
+   "kind": "define",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "NoneType:None"
+   },
+   "cpython": {
+    "obs": "NoneType:None"
+   }
+  },
+  {
+   "id": "X:-.for-in-dict-keys|construct|js|for k in d.keys()",
+   "lane": "js",
+   "name": {
+    "axis": "X",
+    "owner": "-",
+    "name": "for-in-dict-keys"
+   },
+   "kind": "construct",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "list:['a', 'b']"
+   },
+   "cpython": {
+    "obs": "list:['a', 'b']"
+   }
+  },
+  {
+   "id": "M:-.pprint|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "pprint"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "compile_refused",
+    "key": "LINC:M:-.pprint"
+   },
+   "cpython": {
+    "obs": "module:pprint"
+   }
+  },
+  {
+   "id": "M:-.sys|read|js|import",
+   "lane": "js",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "sys"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "compile_refused",
+    "key": "LINC:M:-.sys"
+   },
+   "cpython": {
+    "obs": "module:sys"
+   }
+  },
+  {
+   "id": "A:math.fsum|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "compile_refused",
+    "key": "LINC:A:math.fsum"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.fsum|read|js|getattr-computed",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:math.fsum"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.fsum|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:math.fsum"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.fsum|presence|js|hasattr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "presence",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:math.fsum"
+   },
+   "cpython": {
+    "obs": "bool:True"
+   }
+  },
+  {
+   "id": "A:sys.getsizeof|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "sys",
+    "name": "getsizeof"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:A:sys.getsizeof"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "B:builtins.vars|call|js|pos:obj",
+   "lane": "js",
+   "name": {
+    "axis": "B",
+    "owner": "builtins",
+    "name": "vars"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "compile_refused",
+    "key": "LINC:B:builtins.vars"
+   },
+   "cpython": {
+    "obs": "dict:{}"
+   }
+  },
+  {
+   "id": "T:list.__class_getitem__|read|js|getattr",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "__class_getitem__"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:T:list.__class_getitem__"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "K:-.Counter|base|js|type(name,(Counter,),{})",
+   "lane": "js",
+   "name": {
+    "axis": "K",
+    "owner": "-",
+    "name": "Counter"
+   },
+   "kind": "base",
+   "head": {
+    "outcome": "run_refused",
+    "key": "LINC:K:-.Counter"
+   },
+   "cpython": {
+    "obs": "type:C"
+   }
+  },
+  {
+   "id": "D:-.__prepare__|define|js|def __prepare__",
+   "lane": "js",
+   "name": {
+    "axis": "D",
+    "owner": "-",
+    "name": "__prepare__"
+   },
+   "kind": "define",
+   "head": {
+    "outcome": "compile_refused",
+    "key": "LINC:D:-.__prepare__"
+   },
+   "cpython": {
+    "obs": "NoneType:None"
+   }
+  },
+  {
+   "id": "A:math.entries|read|js|attr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "exc:AttributeError:module 'math' has no attribute 'entries':(\"module 'math' has no attribute 'entries'\",)"
+   },
+   "cpython": {
+    "obs": "exc:AttributeError:module 'math' has no attribute 'entries':(\"module 'math' has no attribute 'entries'\",)"
+   }
+  },
+  {
+   "id": "A:math.entries|presence|js|hasattr",
+   "lane": "js",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "presence",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "bool:False"
+   },
+   "cpython": {
+    "obs": "bool:False"
+   }
+  },
+  {
+   "id": "T:list.push|read|js|getattr-default",
+   "lane": "js",
+   "name": {
+    "axis": "T",
+    "owner": "list",
+    "name": "push"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "str:absent"
+   },
+   "cpython": {
+    "obs": "str:absent"
+   }
+  },
+  {
+   "id": "A:math.sqrt|call|wasm|kernel:4.0",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:2.0:0x1p+1"
+   },
+   "cpython": {
+    "obs": "float:2.0:0x1p+1"
+   }
+  },
+  {
+   "id": "A:math.fsum|call|wasm|kernel",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "not_compiled"
+   },
+   "cpython": {
+    "obs": "float:6.0"
+   }
+  },
+  {
+   "id": "A:math.entries|call|wasm|kernel",
+   "lane": "wasm",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "not_compiled"
+   },
+   "cpython": {
+    "obs": "exc:AttributeError:module 'math' has no attribute 'entries':(\"module 'math' has no attribute 'entries'\",)"
+   }
+  },
+  {
+   "id": "M:-.math|read|py|import",
+   "lane": "py",
+   "name": {
+    "axis": "M",
+    "owner": "-",
+    "name": "math"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "module:math"
+   },
+   "cpython": {
+    "obs": "module:math"
+   }
+  },
+  {
+   "id": "A:math.sqrt|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.sqrt|call|py|pos:4.0",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "sqrt"
+   },
+   "kind": "call",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:2.0:0x1p+1"
+   },
+   "cpython": {
+    "obs": "float:2.0:0x1p+1"
+   }
+  },
+  {
+   "id": "A:math.pi|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "pi"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "compiled",
+    "obs": "float:3.141592653589793"
+   },
+   "cpython": {
+    "obs": "float:3.141592653589793"
+   }
+  },
+  {
+   "id": "A:math.fsum|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "fsum"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "cpython",
+    "obs": "builtin_function_or_method"
+   },
+   "cpython": {
+    "obs": "builtin_function_or_method"
+   }
+  },
+  {
+   "id": "A:math.entries|read|py|attr",
+   "lane": "py",
+   "name": {
+    "axis": "A",
+    "owner": "math",
+    "name": "entries"
+   },
+   "kind": "read",
+   "head": {
+    "outcome": "ran",
+    "via": "cpython",
+    "obs": "exc:AttributeError:module 'math' has no attribute 'entries':(\"module 'math' has no attribute 'entries'\",)"
+   },
+   "cpython": {
+    "obs": "exc:AttributeError:module 'math' has no attribute 'entries':(\"module 'math' has no attribute 'entries'\",)"
+   }
+  }
+ ]
+}

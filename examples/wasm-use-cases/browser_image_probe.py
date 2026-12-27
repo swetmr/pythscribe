@@ -158,7 +158,13 @@ const status = sel => (document.querySelector(sel + ' textarea') || {}).value ||
 
 _JS_CLIENT = _JS_LIB + """
 const thresholds = A[0], scales = A[1];
-const rows = () => window.pythscribeImage.last.rows.map(r => Array.from(r));
+// each output matrix crosses back as ONE base64 buffer (h, w, bytes): returned as nested arrays, 13 frames are ~35 MB
+// of JSON, which the page cannot serialise back (its execution context dies); `drive` decodes it to an ndarray
+const pack = rs => { const h = rs.length, w = h ? rs[0].length : 0, all = new Uint8Array(h * w);
+  rs.forEach((r, i) => all.set(r, i * w)); let bin = '';
+  for (let i = 0; i < all.length; i += 0x8000) bin += String.fromCharCode.apply(null, all.subarray(i, i + 0x8000));
+  return { h, w, b64: btoa(bin) }; };
+const rows = () => pack(window.pythscribeImage.last.rows);
 const outs = {}, shown = {}, rets = {}, kms = [];
 const take = (key) => { outs[key] = rows(); shown[key] = imgSrc('#c-out'); rets[key] = window.pythscribeImage.last.ret; };
 // warm-up (first decode + .wasm instantiate are one-time costs, excluded from the median)
@@ -169,7 +175,12 @@ for (const v of thresholds) { const m = await timedMove('#c-thr', '#c-out', v, 1
 let b = imgSrc('#c-out'); clickRadio('#c-kind', 'sobel'); if (!(await waitSrcChange('#c-out', b, 20000))) throw new Error('no sobel output: ' + status('#c-status'));
 take('sobel'); const sobelMs = window.pythscribeImage.last.ms;
 b = imgSrc('#c-out'); clickRadio('#c-kind', 'downscale'); if (!(await waitSrcChange('#c-out', b, 20000))) throw new Error('no downscale output: ' + status('#c-status'));
-for (const s of scales) { const m = await timedMove('#c-scale', '#c-out', s, 15000); if (!m.ok && window.pythscribeImage.last.extras[0] !== s) throw new Error('no downscale output for scale ' + s + ': ' + status('#c-status'));
+// a slider set to the value it already holds emits no event: the output on screen is already that setting's (the
+// downscale click above ran it), so it is taken as is; waiting for a change that cannot come only spins the poll
+const sliderVal = sel => Number(document.querySelector(sel + ' input[type=range]').value);
+for (const s of scales) { if (sliderVal('#c-scale') !== s) { const m = await timedMove('#c-scale', '#c-out', s, 15000);
+    if (!m.ok) throw new Error('no downscale output for scale ' + s + ': ' + status('#c-status')); }
+  if (window.pythscribeImage.last.extras[0] !== s) throw new Error('the downscale output is not for scale ' + s + ': ' + status('#c-status'));
   take('downscale@' + s); }
 ts.sort((a, b) => a - b); kms.sort((a, b) => a - b);
 return { median_ms: ts[ts.length >> 1], kernel_median_ms: kms[kms.length >> 1], sobel_kernel_ms: sobelMs, calls: window.pythscribeImage.calls,
@@ -232,6 +243,8 @@ def drive(app: App, *, thresholds=THRESHOLDS, scales=SCALES, server_control: boo
             c_before = app.probe()
             n0 = len(reqs)
             client = pg.evaluate(f"async (a) => {{ const A = a;{_JS_CLIENT} }}", [list(thresholds), list(scales)])
+            client["outs"] = {k: np.frombuffer(base64.b64decode(o["b64"]), dtype=np.uint8).reshape(o["h"], o["w"])
+                              for k, o in client["outs"].items()}
             pg.wait_for_timeout(300)
             c_reqs = reqs[n0:]
             c_after = app.probe()

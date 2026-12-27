@@ -109,7 +109,7 @@ Without the build step the function is still your function — plain Python runs
 [`demos/`](./demos/) has three self-contained `@wasm` demos (`pip install -r demos/requirements.txt`):
 
 - **`gradio_multitab_demo.ipynb`** — a Gradio multi-tab app running compiled Python **in the browser** (`js=`): a Luhn validator and a PII scan whose input **never leaves the tab** — proved live by a 🔒 network monitor that stays `0` while you type — plus a server-side image filter and a placement-ceiling slider (client-side `@wasm` vs a server round-trip).
-- **`wasm_features_demo.ipynb`** — the honest capability/timing tour: `@wasm` vs plain Python vs NumPy vs Numba per kernel (competitive with Numba on scalar loops; NumPy/Numba win the vectorizable ones), bit-for-bit correctness, a fuel-sandbox trap, and server == browser == CPython.
+- **`wasm_features_demo.ipynb`** — the honest capability/timing tour: `@wasm` vs plain Python vs NumPy vs Numba per kernel, bit-for-bit correctness, a fuel-sandbox trap, and server == browser == CPython.
 - **`streamlit_slider_demo/`** — a Streamlit slider that recomputes with **zero server reruns** (`streamlit run demos/streamlit_slider_demo/app.py`) beside a native `st.slider` that reruns the whole script.
 
 ### What you get depends on the machine, not on an install tier
@@ -123,7 +123,7 @@ Not sure what your machine can do? `pyths doctor`.
 
 Prebuilt wheels: Linux x86_64/aarch64 (glibc 2.28+), macOS x86_64/arm64, Windows x64. On any other platform `pip install` builds from source **without** the compiler: prebuilt `__pythscribe__/` artifacts and the Python fallback still work; `pyths build`/`pyths compile` do not — `pyths doctor` will say so.
 
-wasmtime is a **core dependency**, not an extra — `@wasm` runs in-process on a plain `pip install pythscribe`. Extras add *dependencies* only, never PythScribe code: `[gradio]`, `[streamlit]`, `[all]` (both frameworks), `[web-bundled]` (a vendored Node for the frontend tooling; `[all]` deliberately does not pull it).
+wasmtime is a **core dependency**, not an extra — `@wasm` runs in-process on a plain `pip install pythscribe`. Extras add *dependencies* only, never PythScribe code: `[gradio]`, `[streamlit]`, `[all]` (both frameworks), `[web-bundled]` (a vendored Node for the frontend tooling; `[all]` deliberately does not pull it), `[pandas]` / `[polars]` (the data engine's supported set: pandas 2.2.x / 3.0.x, polars >=1.20; on another version `engine=wasm` runs `engine="python"` with a `WasmEngineFallbackWarning`, see [`pythscribe/README.md`](./pythscribe/README.md)).
 
 ### The `.ps` frontend (React / Next.js) — with any Node on PATH
 
@@ -187,15 +187,16 @@ Then `npm link` the `runtime/` and `packages/*` folders into your project instea
 - **Ecosystem libraries** — TanStack Query, React Router (+DOM), React Hook Form, Framer Motion, Zustand, Jotai, Recoil, XState, MobX, SWR all natively recognized; arbitrary npm packages resolve via the kebab-case fallback (`from foo_bar import x` → `import { x } from "foo-bar"`)
 - **Type system** — full inference, `pyths check`, bundled `.pyi` stubs for React/Next.js/React-Router/TanStack Query so imports bind to declared `Callable`/class types at check time
 - **TypeScript interop** — every module compiles with a `.d.ts` declaration **by default** (`--no-dts` to skip), so your typed `.ps` exports drop into any TypeScript/JS codebase with full types at the boundary — the same `.js` + `.d.ts` shape typed npm libraries ship in
-- **`@dataclass`** — Auto-generates constructor with type validation, `toString()`, `__eq__()`, `toDict()`/`fromDict()`, frozen support; constructors accept both positional and `{kwargs}` forms
+- **`@dataclass`** — Auto-generates constructor with type validation, `toString()`, `__eq__()`, `toDict()`/`fromDict()`, frozen support; the constructor takes positional and keyword arguments as in Python, and `Foo.fromDict(obj)` builds an instance from a plain object
 - **Standard library** — `math`, `json`, `itertools`, `functools`, `collections`, `random`, `datetime`, `re`, `decimal`, `fractions` (exact arithmetic: `Decimal('0.1') + Decimal('0.2') == Decimal('0.3')` is `True`, exactly like CPython — BigInt coefficient/exponent, not a float wrapper)
+  — the commonly used surface of each module, not all of it; see [the coverage policy](docs/known-limitations.md#standard-library-coverage-policy-and-where-unsupported-code-goes) for what happens to unsupported code (CPython fallback for `@wasm` kernels in Python, compile-time refusal for JS output)
 - **Web / edge modules** — `fetch`, `storage`, `router` (browser APIs); plus `pyths.web`'s `handler` / `Response` for a Cloudflare-Worker entry (`__default__ = handler(fetch)`)
 - **Tooling** — `fmt`, `lint`, `test`, `bundle`, `cache` — a complete development workflow; Vite + Next.js plugins ship with **React Fast Refresh** (state-preserving HMR for `.ps`) and source maps
-- **WASM auto-routing (the default)** — pure numeric functions are **automatically routed to WebAssembly** while DOM/React code stays JS; this is the no-flag `pyths compile` default (`--target js` pins JS-only). The universal glue runs in browsers, Cloudflare Workers, Deno, and Node; numeric bundles import the DOM-free `pyths-runtime/core` subpath. *(The Vite/Next plugins emit JS-only for now — carrying WASM sidecars through the bundler is on the roadmap.)*
+- **WASM auto-routing (the default)** — pure numeric functions are **automatically routed to WebAssembly** while DOM/React code stays JS; this is the no-flag `pyths compile` default (`--target js` pins JS-only). The universal glue runs in browsers, Cloudflare Workers, Deno, and Node; numeric bundles import the DOM-free `pyths-runtime/core` subpath. *(The Vite/Next plugins emit JS only: they do not carry WASM sidecars through the bundler.)*
 - **Fast** — Rust-native compiler; ~124,000 lines/second; sub-millisecond compile times for typical files
 - **Source maps** — `--sourcemap` for debugging in browser DevTools
 - **Optional `.psc` compression** — opt-in compressed superset for AI-emitted code, **8.9% o200k / 9.3% cl100k additional token savings** on idiomatic code, on top of PythScribe's inherent reduction; `.ps` users see zero behavior change. See [`docs/compression.md`](docs/compression.md).
-- **Tested** — **4,000+ automated checks across 12 layers**: 2,102 Rust unit/integration tests, a **1,376-entry** CPython semantic differential corpus (fully green, cross-checked on a second JS engine — 1,375/1,376 identical across V8 and JavaScriptCore), the 24 Livermore kernels × {cpython, js, wasm}, a grammar acceptor gate, tri-track clone DOM parity (React as oracle), browser pixel + DOM-bytecode parity, Node auto-routing E2E, panic-resistance fuzzing, machine-checked Lean proofs bound to the shipping compiler, and a per-compilation subscript-routing certificate. `cargo test --workspace`: **green, 0 failing**. Full per-layer counts are in the [assurance paper](https://doi.org/10.5281/zenodo.21875694).
+- **Tested** — **4,000+ automated checks across 12 layers**: 3,101 Rust unit/integration tests, a **1,376-entry** CPython semantic differential corpus (fully green, cross-checked on a second JS engine — 1,375/1,376 identical across V8 and JavaScriptCore), the 24 Livermore kernels × {cpython, js, wasm}, a grammar acceptor gate, tri-track clone DOM parity (React as oracle), browser pixel + DOM-bytecode parity, Node auto-routing E2E, panic-resistance fuzzing, machine-checked Lean proofs bound to the shipping compiler, and a per-compilation subscript-routing certificate. `cargo test --workspace`: **green, 0 failing**. Full per-layer counts are in the [assurance paper](https://doi.org/10.5281/zenodo.21875694).
 
 > **Technical summary** — see [`technical_summary.md`](./technical_summary.md) for a 10-minute snapshot of where the project stands toward production parity with React + Next.js (gaps documented). Written for engineers, contributors, and anyone evaluating the toolchain.
 
@@ -206,7 +207,7 @@ PythScribe is agent-written, and this README won't pretend otherwise. Every clai
 | Tier | What's in it | How it's enforced |
 |---|---|---|
 | **Proved** (Lean 4, `verification/`) | `.psc`→`.ps` expansion (determinism, zone-safety, alias round-trip); subscript-routing read-safety plus a per-compilation certificate checker proved *sound and complete* against a model of the emitter; slice/index in-bounds safety; truthiness; `==` as an equivalence relation; WASM scratch non-interference; identifier-naming soundness (no Python identifier ever emits a bare JS reserved word); and statement/expression **preservation waves** over selected language fragments (arithmetic, bitwise, string methods, dict methods) | `lake build` + pinned `#print axioms`, in CI |
-| **Tested** (oracle-diverse — what proof doesn't reach) | Runtime semantics vs **CPython**: a 1,376-entry differential corpus, fully green and cross-checked on a second JS engine (V8 + JavaScriptCore — 1,375/1,376 identical); 24 Livermore kernels ×{JS, WASM}; React-oracle DOM-parity tests; pixel/DOM parity; a grammar acceptor gate; 2,102 Rust tests; panic fuzzing | `cargo test --workspace` + the differential/parity CI jobs |
+| **Tested** (oracle-diverse — what proof doesn't reach) | Runtime semantics vs **CPython**: a 1,376-entry differential corpus, fully green and cross-checked on a second JS engine (V8 + JavaScriptCore — 1,375/1,376 identical); 24 Livermore kernels ×{JS, WASM}; React-oracle DOM-parity tests; pixel/DOM parity; a grammar acceptor gate; 3,101 Rust tests; panic fuzzing | `cargo test --workspace` + the differential/parity CI jobs |
 | **Trusted** (audited, not proved) | The `.ps`→JS/WASM codegen *body fragment*; the Rust byte-scanner's refinement of the proved Lean classifier; the type-inference evidence feeding routing certificates; the runtime JS; and the toolchain (rustc, the Lean kernel, Node, CPython-as-oracle) | Audited + differentially bound — the honest floor |
 
 The value here is **oracle diversity and honest scope accounting**, not a claim of end-to-end proof. Proof covers selected fragments; everything else is held by the CPython differential and parity oracles; the rest is trusted and named as such.
@@ -532,7 +533,7 @@ pyths/
 ## Development
 
 ```bash
-# Rust workspace — compiler, parser, type checker, WASM codegen, CLI (2,102 tests)
+# Rust workspace — compiler, parser, type checker, WASM codegen, CLI (3,101 tests)
 cargo test --workspace
 
 # Specific crate
@@ -576,7 +577,7 @@ cargo bench -p pyths_codegen_js
 cargo build --release
 ```
 
-Total: **4,000+ automated checks across 12 layers** (2,102 cargo + 1,376 differential + 24 Livermore ×3 + clone-parity + pixel/DOM parity + acceptor corpus + Lean proofs + certificate corpus). CI runs them on every push (`.github/workflows/ci.yml`), including the Lean `verification` job and the tri-track `clones` job; the panic-resistance fuzz harness lives in `crates/pyths_cli/tests/fuzz_inputs.rs`. A separate weekly fuzz cron (`.github/workflows/fuzz.yml`) runs coverage-guided `cargo-fuzz` targets from `fuzz/`.
+Total: **4,000+ automated checks across 12 layers** (3,101 cargo + 1,376 differential + 24 Livermore ×3 + clone-parity + pixel/DOM parity + acceptor corpus + Lean proofs + certificate corpus). CI runs them on every push (`.github/workflows/ci.yml`), including the Lean `verification` job and the tri-track `clones` job; the panic-resistance fuzz harness lives in `crates/pyths_cli/tests/fuzz_inputs.rs`. A separate weekly fuzz cron (`.github/workflows/fuzz.yml`) runs coverage-guided `cargo-fuzz` targets from `fuzz/`.
 
 The full assurance study behind these layers — oracle-diverse testing, per-compilation routing certificates, machine-checked Lean verification, and explicit trust accounting — is written up in *"Layered Assurance for an Agent-Written Python-to-JavaScript/WebAssembly Compiler"*: **https://doi.org/10.5281/zenodo.21875694**.
 

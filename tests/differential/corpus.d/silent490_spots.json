@@ -1,0 +1,292 @@
+[
+ {
+  "id": "silent490_get_user_default",
+  "expr": "[m.get('zz', 5), m.get('zz', None), m.get('zz'), m.get('a')]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_user_kw_default",
+  "expr": "m.get('zz', default=7)",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_user_none_result",
+  "expr": "N().get(1, 99)",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_bound_value",
+  "expr": "(lambda g: g('zz', 3))(m.get)",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_chainmap_none_value",
+  "expr": "[ChainMap({'a': None}).get('a', 5), ChainMap({'a': 1}).get('b', 5), ChainMap({}).get('b')]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_map_subclass_override",
+  "expr": "(lambda d: [d.get('z', 7), d.get('z')])(D())",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_dict_shapes",
+  "expr": "[_probe(lambda: {}.get()), _probe(lambda: {'a': 1}.get('a', 2, 3)), _probe(lambda: {'a': 1}.get('a', default=2)), {'a': 1}.get('a', 2), {'a': 1}.get('b', 2), {'a': 1}.get('b')]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_dict_param_shapes",
+  "expr": "(lambda d: [_probe(lambda: d.get(1, 2, 3)), _probe(lambda: d.get()), d.get('a'), d.get('q', 0)])({'a': 1})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_nondict_receivers",
+  "expr": "[_probe(lambda: 'ab'.get(0)), _probe(lambda: [1].get(0)), _probe(lambda: (1,).get(0)), _probe(lambda: (5).get(0)), _probe(lambda: P().get('v')), _probe(lambda: None.get('a', 1))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_get_nondict_param",
+  "expr": "(lambda x: _probe(lambda: x.get(0, 'dflt')))('ab')",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_user_tuple",
+  "expr": "[m.keys(), m.values()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_user_spread",
+  "expr": "[[*m.keys()], list(m.values()), [k for k in m.keys()], sum(v for v in m.values())]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_user_nonseq",
+  "expr": "KI().keys()",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_map_subclass_override",
+  "expr": "(lambda d: [d.keys(), d.values(), list(d.keys())])(D())",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_nondict_receivers",
+  "expr": "[_probe(lambda: [1, 2].keys()), _probe(lambda: {1, 2}.values()), _probe(lambda: 'ab'.keys()), _probe(lambda: (1,).values())]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_keys_dict_extra_arg",
+  "expr": "[_probe(lambda: {'a': 1}.keys(1)), _probe(lambda: {'a': 1}.values(x=1)), list({'a': 1}.keys())]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nfrom collections import OrderedDict, ChainMap\nclass M:\n    def __init__(self):\n        self.d = {'a': 1}\n    def get(self, k, default='DFLT'):\n        return self.d[k] if k in self.d else ('got:' + str(default))\n    def keys(self):\n        return ('x', 'y')\n    def values(self):\n        return (10, 20)\nclass D(OrderedDict):\n    def get(self, k, default=None):\n        return 'D.get:' + str(k) + ':' + str(default)\n    def keys(self):\n        return ['kk']\n    def values(self):\n        return ['vv']\nclass N:\n    def get(self, k, default=0):\n        return None\nclass KI:\n    def keys(self):\n        return 5\nclass P:\n    pass\nm = M()\n"
+ },
+ {
+  "id": "silent490_fast_str_rename",
+  "expr": "[_probe(lambda: 'a'.upper(1)), _probe(lambda: 'A'.lower(x=1)), _probe(lambda: 'Ab'.upper(*[1])), 'Ab'.upper(*[]), 'Ab'.upper(**{}), 'Ab'.lower()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_str_rename_untyped",
+  "expr": "[_probe(lambda: up('a')), up(C())]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_user_rename_methods",
+  "expr": "(lambda c: [c.upper(), c.upper(3), c.lower(), c.reverse(5), c.add(1, b=2)])(C())",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_list_append_kw",
+  "expr": "(lambda xs: [_probe(lambda: xs.append(1, x=2)), xs])([1, 2])",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_list_append_star",
+  "expr": "(lambda ys: [_probe(lambda: ys.append(*[3, 4])), ys, _probe(lambda: ys.append(*[5])), ys])([1, 2])",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_list_append_typed",
+  "expr": "[_probe(lambda: XS.append(1, x=2)), XS, _probe(lambda: XS.append(**{})), XS.append(3), XS]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\nXS = [1, 2]\n"
+ },
+ {
+  "id": "silent490_fast_list_mutator_values",
+  "expr": "[XS.append(3), XS.insert(0, 0), XS.extend([4]), XS.copy(), XS.clear(), XS]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\nXS = [1, 2]\n"
+ },
+ {
+  "id": "silent490_fast_list_reverse_arg",
+  "expr": "(lambda ys: [_probe(lambda: ys.reverse(1)), ys, ys.reverse(), ys])([1, 2, 3])",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_set_add_arg",
+  "expr": "(lambda s: [_probe(lambda: s.add(2, 3)), sorted(s), s.add(4), sorted(s)])({1})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_frozenset_add",
+  "expr": "_probe(lambda: frozenset([1]).add(2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_isinstance",
+  "expr": "[_probe(lambda: isinstance(1, int, foo=1)), isinstance(*[1, int]), _probe(lambda: isinstance(1)), _probe(lambda: isinstance(1, int, str)), isinstance(1, (str, int)), isinstance('a', int)]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_list_mutators_kw",
+  "expr": "(lambda zs: [_probe(lambda: zs.insert(0, 5, k=1)), _probe(lambda: zs.extend([1], k=1)), _probe(lambda: zs.copy(k=1)), _probe(lambda: zs.clear(k=1)), _probe(lambda: zs.copy(1)), zs])([1])",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_str_predicates",
+  "expr": "[_probe(lambda: 'ab'.isalpha(k=1)), _probe(lambda: 'ab'.isspace(1)), _probe(lambda: 'a'.isascii(*[1])), ' '.isspace(*[]), 'ab'.isalpha()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_tuple_no_list_methods",
+  "expr": "(lambda t: [_probe(lambda: t.append(3)), _probe(lambda: t.clear()), _probe(lambda: t.copy()), _probe(lambda: t.reverse()), t])((1, 2))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_tuple_typed",
+  "expr": "[_probe(lambda: (1, 2).clear()), _probe(lambda: (1, 2).copy()), (1, 2)]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_bound_value_methods",
+  "expr": "(lambda xs: [_probe(lambda: (lambda m: m(1, 2))(xs.append)), _probe(lambda: (lambda m: m(1))(xs.reverse)), xs])([9])",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_fast_arity_backstop_param",
+  "expr": "[_probe(lambda: (lambda x: x.reverse(1))([1])), _probe(lambda: (lambda s: s.add(1, 2))(set())), _probe(lambda: (lambda d: d.keys(1))({})), _probe(lambda: (lambda x: x.pop(1, 2, 3))([1]))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nclass C:\n    def upper(self, n=1):\n        return 'C.upper' + str(n)\n    def lower(self):\n        return 'C.lower'\n    def reverse(self, a):\n        return 'C.reverse' + str(a)\n    def add(self, a, b=0):\n        return a + b\ndef up(x):\n    return x.upper(1)\n"
+ },
+ {
+  "id": "silent490_lru_kw_mark",
+  "expr": "[f(1), f(1, 2), f(1, b=2), f(1, 2), f(b=2, a=1), len(calls), f.cache_info()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\ncalls = []\n@lru_cache\ndef f(a, b=0):\n    calls.append((a, b))\n    return a + b\n"
+ },
+ {
+  "id": "silent490_lru_generators_identity",
+  "expr": "[g(iter([1, 2])), g(iter([3])), g(iter([]))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\ng = cache(lambda it: list(it))\n"
+ },
+ {
+  "id": "silent490_lru_instances_identity",
+  "expr": "[pv(P(1)), pv(P(2))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@cache\ndef pv(p):\n    return p.v\n"
+ },
+ {
+  "id": "silent490_lru_hash_folding",
+  "expr": "[h(1), h(True), h(1.0), h('1'), h((1,)), h((True,))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@cache\ndef h(x):\n    return repr(x)\n"
+ },
+ {
+  "id": "silent490_lru_typed",
+  "expr": "[ht(1), ht(True), ht(1.0), ht.cache_info()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@lru_cache(typed=True)\ndef ht(x):\n    return repr(x)\n"
+ },
+ {
+  "id": "silent490_lru_unhashable",
+  "expr": "[_probe(lambda: h([1])), _probe(lambda: h({})), _probe(lambda: h(1, {})), h(1, **{}), _probe(lambda: h(1, x=[1]))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@cache\ndef h(*a, **k):\n    return len(a)\n"
+ },
+ {
+  "id": "silent490_lru_kwargs_vs_dict_arg",
+  "expr": "[f(1, x=2), _probe(lambda: f(1, {'x': 2})), f(1, **{}), f(1)]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@cache\ndef f(a, *rest, **kw):\n    return (a, rest, kw)\n"
+ },
+ {
+  "id": "silent490_lru_maxsize_eviction",
+  "expr": "[sq(1), sq(2), sq(3), sq(1), sq(3), sq.cache_info()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@lru_cache(maxsize=2)\ndef sq(x):\n    return x * x\n"
+ },
+ {
+  "id": "silent490_lru_maxsize_zero",
+  "expr": "[z(1), z(1), z.cache_info()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@lru_cache(maxsize=0)\ndef z(x):\n    return x\n"
+ },
+ {
+  "id": "silent490_lru_bad_maxsize",
+  "expr": "[_probe(lambda: lru_cache('x')), _probe(lambda: lru_cache(1.5))]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n"
+ },
+ {
+  "id": "silent490_lru_bare_decorator",
+  "expr": "[bd(1), bd(1), bd.cache_info()]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@functools.lru_cache\ndef bd(x):\n    return x + 1\n"
+ },
+ {
+  "id": "silent490_lru_cache_clear",
+  "expr": "[c1(1), c1(1), (c1.cache_clear(), c1.cache_info())[1]]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\n@cache\ndef c1(x):\n    return x\n"
+ },
+ {
+  "id": "silent490_lru_method_kw",
+  "expr": "(lambda k: [k.meth(1), k.meth(1, b=3), k.meth(1, 3)])(K())",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport functools\nfrom functools import lru_cache, cache\nclass P:\n    def __init__(self, v):\n        self.v = v\nclass K:\n    @lru_cache\n    def meth(self, a, b=1):\n        return (a, b)\n"
+ },
+ {
+  "id": "silent490_ord_literal",
+  "expr": "(lambda d: [d, list(d), list(d.keys()), list(d.values()), list(d.items()), [k for k in d]])({'b': 1, '1': 2})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_json",
+  "expr": "[json.dumps({'b': 1, '1': 2}), json.loads('{\"b\": 1, \"1\": [2, {\"9\": 0, \"a\": 1}], \"b\": 3}')]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_comprehension",
+  "expr": "[{str(i): i for i in [3, 1, 2]}, {f'{i}': i for i in [3, 1, 2]}, {f'k{i}': i for i in [3, 1]}]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_str_keys_literal",
+  "expr": "{str(3): 'a', str(1): 'b', 'z': 'c'}",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_writes",
+  "expr": "(lambda h: (w(h, '0', 5), h.update({'5': 1, 'a': 2}), h.setdefault('2', 0), h)[3])(dict(b=1))",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_delete_readd",
+  "expr": "w(dl(w({'x': 1}, '1', 2), '1'), '1', 3)",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_copy_merge",
+  "expr": "(lambda d: [d.copy(), dict(d), {**d, 'a': 3}, copy.deepcopy(d), OrderedDict(d), d == {'1': 2, 'b': 1}])({'b': 1, '1': 2})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_popitem",
+  "expr": "(lambda d: [d.popitem(), d])({'b': 1, '1': 2, 'c': 3, '0': 4})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_iter_consumers",
+  "expr": "(lambda d: [list(d)[::-1], [k for k in d][0], ', '.join(d), max(d, key=lambda k: 0)])({'b': 1, '1': 2, '0': 3})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_nested_repr",
+  "expr": "[{'b': {'2': 1, 'a': 0}, '1': [{'9': 0, 'x': 1}]}]",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_pop_readd",
+  "expr": "(lambda d: (d.pop('b'), w(d, 'b', 1), list(d))[2])({'b': 0, '1': 2, 'c': 3})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ },
+ {
+  "id": "silent490_ord_kwargs_dict",
+  "expr": "dict(**{'b': 1, '1': 2})",
+  "_setup": "def _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\nimport json, copy\nfrom collections import OrderedDict\ndef w(d, k, v):\n    d[k] = v\n    return d\ndef dl(d, k):\n    del d[k]\n    return d\n"
+ }
+]

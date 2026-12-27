@@ -1,0 +1,13 @@
+# The imported module of the pair (see ModuleNames.ps).
+"use client"
+ran = ["no"]
+if __name__ == "__main__":
+    ran[0] = "yes"
+
+
+def helper_name():
+    return __name__
+
+
+def helper_ran():
+    return ran[0]

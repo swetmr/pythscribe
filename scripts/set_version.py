@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -94,15 +95,12 @@ def set_cargo_version(version: str) -> None:
 
 
 def set_lock_version(version: str) -> None:
-    lines = _read("npm/pythscribe/package-lock.json").split("\n")
-    n = 0
-    for i in range(len(lines)):
-        if n >= 2:
-            break
-        if re.match(r'^\s*"version": "' + SEMVER + r'",?\s*$', lines[i]):
-            lines[i] = re.sub(r'"' + SEMVER + '"', f'"{version}"', lines[i], count=1)
-            n += 1
-    _write("npm/pythscribe/package-lock.json", "\n".join(lines))
+    """Every lockfile declaration (`check_versions.write_lockfiles`: the STRUCTURAL set `check_versions.py --all`
+    reads -- each lockfile's root mirrors its bumped manifest, every PythScribe entry and dependency spec in every
+    tracked lockfile follows the release version)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_versions
+    check_versions.write_lockfiles(version, ROOT)
 
 
 def _replace_once(rel: str, pattern: str, replacement: str) -> None:
@@ -113,15 +111,49 @@ def _replace_once(rel: str, pattern: str, replacement: str) -> None:
     _write(rel, out)
 
 
-def set_py_package_version(version: str) -> None:
+def set_py_package_version(version: str, commit: str) -> None:
     """The pip package `pythscribe`: its distribution version (pyproject + __version__) AND its
     COMPILER pin (`_pin.COMPILER_VERSION`, which build_kernel matches against `pyths --version` --
     a stale pin silently degrades compile-on-first-call to the Python fallback). `[^"]+` (not
-    SEMVER) so a PEP-440 pre-release like `0.2.5a0` is replaced whole. COMPILER_COMMIT stays a
-    manual, per-release edit (this script cannot know the tagged commit)."""
+    SEMVER) so a PEP-440 pre-release like `0.2.5a0` is replaced whole. RELPREP2 R2: `COMPILER_COMMIT`
+    is the commit the release's compiler is built from, i.e. HEAD when the bump runs (the bump commit
+    itself changes only version strings); it used to be a by-hand step that the script only reminded of."""
     _replace_once("pyproject.toml", r'^version = "[^"]+"', f'version = "{version}"')
     _replace_once("pythscribe/__init__.py", r'__version__ = "[^"]+"', f'__version__ = "{version}"')
     _replace_once("pythscribe/_pin.py", r'COMPILER_VERSION = "[^"]+"', f'COMPILER_VERSION = "{version}"')
+    _replace_once("pythscribe/_pin.py", r'COMPILER_COMMIT = "[0-9a-f]+"', f'COMPILER_COMMIT = "{commit}"')
+
+
+# The compiler sources: a bump on a tree with uncommitted changes here would pin a COMPILER_COMMIT that does not
+# describe the compiler being released.
+COMPILER_SOURCES = ("crates", "runtime", "Cargo.toml", "Cargo.lock")
+
+
+def compiler_commit() -> str:
+    """HEAD's full sha; refuses when the compiler sources have uncommitted changes."""
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", *COMPILER_SOURCES], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    if dirty:
+        raise SystemExit("set_version: the compiler sources have uncommitted changes; commit them first so "
+                         f"COMPILER_COMMIT names the compiler being released:\n{dirty}")
+    sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                         check=True).stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise SystemExit(f"set_version: git rev-parse HEAD gave {sha!r}, not a full sha")
+    return sha
+
+
+def set_cargo_lock_version() -> None:
+    """RELPREP2 R2: Cargo.lock's workspace-crate entries follow the bumped `[workspace.package] version` (cargo
+    rewrites ONLY the workspace members' entries, offline), and the lockfile is then CHECKED with
+    `cargo metadata --locked` -- the check the wheel-set job's `cargo fetch --locked` would otherwise fail first
+    (before R2 the lockfile stayed at the old version and only release.sh's later `cargo check` rewrote it)."""
+    for argv, what in ((["cargo", "update", "--workspace", "--offline"], "update the workspace entries of"),
+                       (["cargo", "metadata", "--locked", "--format-version", "1"],
+                        "verify (--locked)")):
+        r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit(f"set_version: could not {what} Cargo.lock ({' '.join(argv)}):\n{r.stderr.strip()}")
 
 
 def main(argv: list[str]) -> int:
@@ -131,14 +163,16 @@ def main(argv: list[str]) -> int:
         print("Usage: python scripts/set_version.py <x.y.z> | --restamp", file=sys.stderr)
         return 1
     version = argv[1]
+    commit = compiler_commit()  # before any write: a refusal leaves the tree untouched
     for rel in PKG_JSON:
         set_pkg_version(rel, version)
     set_cargo_version(version)
     set_lock_version(version)
-    set_py_package_version(version)
-    print(f"Set version -> {version} across {len(PKG_JSON)} package.json + Cargo.toml + lockfile "
-          "+ pyproject.toml + pythscribe __version__/_pin.")
-    print("Reminder: bump pythscribe/_pin.py COMPILER_COMMIT to the tagged commit by hand.")
+    set_cargo_lock_version()
+    set_py_package_version(version, commit)
+    print(f"Set version -> {version} across {len(PKG_JSON)} package.json + Cargo.toml + Cargo.lock (cargo metadata "
+          "--locked OK) + every npm lockfile (structural) + pyproject.toml + pythscribe __version__/_pin "
+          f"(COMPILER_COMMIT {commit}).")
     print(f'Next: git commit -am "release {version}" && git tag v{version} && git push --follow-tags')
     return 0
 

@@ -1,0 +1,10121 @@
+{
+"python": "3.14.7",
+"rows": [
+{
+"op": "pow",
+"x": "0.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-0.5",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1.5",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-2.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-2.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-3.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-3.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1e+308",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1e+308",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-5e-324",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1025.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1025.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1075.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1075.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1074.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1074.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1076.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.0",
+"y": "-1076.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-0.5",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1.0",
+"cpython": "ZeroDivisionError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1.0",
+"cpython": "ValueError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1.5",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-2.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-2.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-3.0",
+"cpython": "ZeroDivisionError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-3.0",
+"cpython": "ValueError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1e+308",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1e+308",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-5e-324",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1025.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1025.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1075.0",
+"cpython": "ZeroDivisionError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1075.0",
+"cpython": "ValueError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1074.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1074.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1076.0",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.0",
+"y": "-1076.0",
+"cpython": "ValueError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "0.5",
+"cpython": "0.7071067811865476",
+"host": "0.7071067811865476",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "0.5",
+"cpython": "0.7071067811865476",
+"host": "0.7071067811865476",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-0.5",
+"cpython": "1.4142135623730951",
+"host": "1.4142135623730951",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-0.5",
+"cpython": "1.4142135623730951",
+"host": "1.4142135623730951",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1.0",
+"cpython": "0.5",
+"host": "0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1.0",
+"cpython": "0.5",
+"host": "0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1.0",
+"cpython": "2.0",
+"host": "2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1.0",
+"cpython": "2.0",
+"host": "2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1.5",
+"cpython": "0.3535533905932738",
+"host": "0.3535533905932738",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1.5",
+"cpython": "0.3535533905932738",
+"host": "0.3535533905932738",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1.5",
+"cpython": "2.8284271247461903",
+"host": "2.8284271247461903",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1.5",
+"cpython": "2.8284271247461903",
+"host": "2.8284271247461903",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "3.0",
+"cpython": "0.125",
+"host": "0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "3.0",
+"cpython": "0.125",
+"host": "0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-3.0",
+"cpython": "8.0",
+"host": "8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-3.0",
+"cpython": "8.0",
+"host": "8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1025.0",
+"cpython": "2.781342323134e-309",
+"host": "2.781342323134e-309",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1025.0",
+"cpython": "2.781342323134e-309",
+"host": "2.781342323134e-309",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.5",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "0.5",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1.0",
+"cpython": "-0.5",
+"host": "-0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1.0",
+"cpython": "-0.5",
+"host": "-0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1.0",
+"cpython": "-2.0",
+"host": "-2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1.0",
+"cpython": "-2.0",
+"host": "-2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "3.0",
+"cpython": "-0.125",
+"host": "-0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "3.0",
+"cpython": "-0.125",
+"host": "-0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-3.0",
+"cpython": "-8.0",
+"host": "-8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-3.0",
+"cpython": "-8.0",
+"host": "-8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1025.0",
+"cpython": "-2.781342323134e-309",
+"host": "-2.781342323134e-309",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1025.0",
+"cpython": "-2.781342323134e-309",
+"host": "-2.781342323134e-309",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.5",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-0.5",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "0.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "0.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-0.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-0.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1.5",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "3.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "3.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-3.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-3.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "nan",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "nan",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1025.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1025.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1075.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1075.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1e+18",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1e+18",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1075.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1075.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.0",
+"y": "-1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-2.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "3.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "3.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-3.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-3.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1e+308",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1025.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1025.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1075.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1075.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1e+18",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1e+18",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1075.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1075.0",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1074.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.0",
+"y": "-1076.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "0.5",
+"cpython": "1.224744871391589",
+"host": "1.224744871391589",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "0.5",
+"cpython": "1.224744871391589",
+"host": "1.224744871391589",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-0.5",
+"cpython": "0.816496580927726",
+"host": "0.816496580927726",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-0.5",
+"cpython": "0.816496580927726",
+"host": "0.816496580927726",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1.0",
+"cpython": "1.5",
+"host": "1.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1.0",
+"cpython": "1.5",
+"host": "1.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1.0",
+"cpython": "0.6666666666666666",
+"host": "0.6666666666666666",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1.0",
+"cpython": "0.6666666666666666",
+"host": "0.6666666666666666",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1.5",
+"cpython": "1.8371173070873836",
+"host": "1.8371173070873836",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1.5",
+"cpython": "1.8371173070873836",
+"host": "1.8371173070873836",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1.5",
+"cpython": "0.5443310539518174",
+"host": "0.5443310539518174",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1.5",
+"cpython": "0.5443310539518174",
+"host": "0.5443310539518174",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "2.0",
+"cpython": "2.25",
+"host": "2.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "2.0",
+"cpython": "2.25",
+"host": "2.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-2.0",
+"cpython": "0.4444444444444444",
+"host": "0.4444444444444444",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-2.0",
+"cpython": "0.4444444444444444",
+"host": "0.4444444444444444",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "3.0",
+"cpython": "3.375",
+"host": "3.375",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "3.0",
+"cpython": "3.375",
+"host": "3.375",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-3.0",
+"cpython": "0.2962962962962963",
+"host": "0.2962962962962963",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-3.0",
+"cpython": "0.2962962962962963",
+"host": "0.2962962962962963",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1025.0",
+"cpython": "3.1155916560499456e+180",
+"host": "3.1155916560499456e+180",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1025.0",
+"cpython": "3.1155916560499456e+180",
+"host": "3.1155916560499456e+180",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1075.0",
+"cpython": "5.03380647601406e-190",
+"host": "5.03380647601406e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1075.0",
+"cpython": "5.03380647601406e-190",
+"host": "5.03380647601406e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1074.0",
+"cpython": "1.324378817189961e+189",
+"host": "1.324378817189961e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1074.0",
+"cpython": "1.324378817189961e+189",
+"host": "1.324378817189961e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1075.0",
+"cpython": "1.9865682257849415e+189",
+"host": "1.9865682257849415e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1075.0",
+"cpython": "1.9865682257849415e+189",
+"host": "1.9865682257849415e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "1076.0",
+"cpython": "2.979852338677412e+189",
+"host": "2.979852338677412e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "1076.0",
+"cpython": "2.979852338677412e+189",
+"host": "2.979852338677412e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1074.0",
+"cpython": "7.550709714021091e-190",
+"host": "7.550709714021091e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1074.0",
+"cpython": "7.550709714021091e-190",
+"host": "7.550709714021091e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.5",
+"y": "-1076.0",
+"cpython": "3.3558709840093737e-190",
+"host": "3.3558709840093737e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1.5",
+"y": "-1076.0",
+"cpython": "3.3558709840093737e-190",
+"host": "3.3558709840093737e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1.0",
+"cpython": "-1.5",
+"host": "-1.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1.0",
+"cpython": "-1.5",
+"host": "-1.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1.0",
+"cpython": "-0.6666666666666666",
+"host": "-0.6666666666666666",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1.0",
+"cpython": "-0.6666666666666666",
+"host": "-0.6666666666666666",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "2.0",
+"cpython": "2.25",
+"host": "2.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "2.0",
+"cpython": "2.25",
+"host": "2.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-2.0",
+"cpython": "0.4444444444444444",
+"host": "0.4444444444444444",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-2.0",
+"cpython": "0.4444444444444444",
+"host": "0.4444444444444444",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "3.0",
+"cpython": "-3.375",
+"host": "-3.375",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "3.0",
+"cpython": "-3.375",
+"host": "-3.375",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-3.0",
+"cpython": "-0.2962962962962963",
+"host": "-0.2962962962962963",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-3.0",
+"cpython": "-0.2962962962962963",
+"host": "-0.2962962962962963",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1025.0",
+"cpython": "-3.1155916560499456e+180",
+"host": "-3.1155916560499456e+180",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1025.0",
+"cpython": "-3.1155916560499456e+180",
+"host": "-3.1155916560499456e+180",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1075.0",
+"cpython": "-5.03380647601406e-190",
+"host": "-5.03380647601406e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1075.0",
+"cpython": "-5.03380647601406e-190",
+"host": "-5.03380647601406e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1074.0",
+"cpython": "1.324378817189961e+189",
+"host": "1.324378817189961e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1074.0",
+"cpython": "1.324378817189961e+189",
+"host": "1.324378817189961e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1075.0",
+"cpython": "-1.9865682257849415e+189",
+"host": "-1.9865682257849415e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1075.0",
+"cpython": "-1.9865682257849415e+189",
+"host": "-1.9865682257849415e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "1076.0",
+"cpython": "2.979852338677412e+189",
+"host": "2.979852338677412e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "1076.0",
+"cpython": "2.979852338677412e+189",
+"host": "2.979852338677412e+189",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1074.0",
+"cpython": "7.550709714021091e-190",
+"host": "7.550709714021091e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1074.0",
+"cpython": "7.550709714021091e-190",
+"host": "7.550709714021091e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.5",
+"y": "-1076.0",
+"cpython": "3.3558709840093737e-190",
+"host": "3.3558709840093737e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1.5",
+"y": "-1076.0",
+"cpython": "3.3558709840093737e-190",
+"host": "3.3558709840093737e-190",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "0.5",
+"cpython": "1.4142135623730951",
+"host": "1.4142135623730951",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "0.5",
+"cpython": "1.4142135623730951",
+"host": "1.4142135623730951",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-0.5",
+"cpython": "0.7071067811865476",
+"host": "0.7071067811865476",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-0.5",
+"cpython": "0.7071067811865476",
+"host": "0.7071067811865476",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1.0",
+"cpython": "2.0",
+"host": "2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1.0",
+"cpython": "2.0",
+"host": "2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1.0",
+"cpython": "0.5",
+"host": "0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1.0",
+"cpython": "0.5",
+"host": "0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1.5",
+"cpython": "2.8284271247461903",
+"host": "2.8284271247461903",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1.5",
+"cpython": "2.8284271247461903",
+"host": "2.8284271247461903",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1.5",
+"cpython": "0.3535533905932738",
+"host": "0.3535533905932738",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1.5",
+"cpython": "0.3535533905932738",
+"host": "0.3535533905932738",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "3.0",
+"cpython": "8.0",
+"host": "8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "3.0",
+"cpython": "8.0",
+"host": "8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-3.0",
+"cpython": "0.125",
+"host": "0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-3.0",
+"cpython": "0.125",
+"host": "0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1.0",
+"cpython": "-2.0",
+"host": "-2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1.0",
+"cpython": "-2.0",
+"host": "-2.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1.0",
+"cpython": "-0.5",
+"host": "-0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1.0",
+"cpython": "-0.5",
+"host": "-0.5",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "2.0",
+"cpython": "4.0",
+"host": "4.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-2.0",
+"cpython": "0.25",
+"host": "0.25",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "3.0",
+"cpython": "-8.0",
+"host": "-8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "3.0",
+"cpython": "-8.0",
+"host": "-8.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-3.0",
+"cpython": "-0.125",
+"host": "-0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-3.0",
+"cpython": "-0.125",
+"host": "-0.125",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1074.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "0.5",
+"cpython": "1.7320508075688772",
+"host": "1.7320508075688772",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "0.5",
+"cpython": "1.7320508075688772",
+"host": "1.7320508075688772",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-0.5",
+"cpython": "0.5773502691896257",
+"host": "0.5773502691896257",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-0.5",
+"cpython": "0.5773502691896257",
+"host": "0.5773502691896257",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1.0",
+"cpython": "3.0",
+"host": "3.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1.0",
+"cpython": "3.0",
+"host": "3.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1.0",
+"cpython": "0.3333333333333333",
+"host": "0.3333333333333333",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1.0",
+"cpython": "0.3333333333333333",
+"host": "0.3333333333333333",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1.5",
+"cpython": "5.196152422706632",
+"host": "5.196152422706632",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1.5",
+"cpython": "5.196152422706632",
+"host": "5.196152422706632",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1.5",
+"cpython": "0.19245008972987526",
+"host": "0.19245008972987526",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1.5",
+"cpython": "0.19245008972987526",
+"host": "0.19245008972987526",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "2.0",
+"cpython": "9.0",
+"host": "9.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "2.0",
+"cpython": "9.0",
+"host": "9.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-2.0",
+"cpython": "0.1111111111111111",
+"host": "0.1111111111111111",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-2.0",
+"cpython": "0.1111111111111111",
+"host": "0.1111111111111111",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "3.0",
+"cpython": "27.0",
+"host": "27.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "3.0",
+"cpython": "27.0",
+"host": "27.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-3.0",
+"cpython": "0.037037037037037035",
+"host": "0.037037037037037035",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-3.0",
+"cpython": "0.037037037037037035",
+"host": "0.037037037037037035",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "3.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "3.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1.0",
+"cpython": "-3.0",
+"host": "-3.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1.0",
+"cpython": "-3.0",
+"host": "-3.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1.0",
+"cpython": "-0.3333333333333333",
+"host": "-0.3333333333333333",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1.0",
+"cpython": "-0.3333333333333333",
+"host": "-0.3333333333333333",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "2.0",
+"cpython": "9.0",
+"host": "9.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "2.0",
+"cpython": "9.0",
+"host": "9.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-2.0",
+"cpython": "0.1111111111111111",
+"host": "0.1111111111111111",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-2.0",
+"cpython": "0.1111111111111111",
+"host": "0.1111111111111111",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "3.0",
+"cpython": "-27.0",
+"host": "-27.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "3.0",
+"cpython": "-27.0",
+"host": "-27.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-3.0",
+"cpython": "-0.037037037037037035",
+"host": "-0.037037037037037035",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-3.0",
+"cpython": "-0.037037037037037035",
+"host": "-0.037037037037037035",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-3.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-3.0",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "0.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "0.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "2.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "2.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "3.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "3.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1e+308",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1e+308",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "5e-324",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "5e-324",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1025.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1025.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1e+18",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1e+18",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1074.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1074.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1075.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1075.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1076.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "1076.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "inf",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "0.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "0.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-0.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1.5",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "2.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "2.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "3.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "3.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1e+308",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1e+308",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "5e-324",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "5e-324",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-5e-324",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1025.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1025.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1e+18",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1e+18",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1074.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1074.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1075.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1075.0",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1076.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "1076.0",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-inf",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "0.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "0.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-0.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-0.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1.5",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "2.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "2.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-2.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-2.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "3.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "3.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-3.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-3.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "inf",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "inf",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-inf",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-inf",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1e+308",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1e+308",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1e+308",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1e+308",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "5e-324",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "5e-324",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-5e-324",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-5e-324",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1025.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1025.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1075.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1075.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1e+18",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1e+18",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1074.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1074.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1075.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1075.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1076.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "1076.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1074.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1074.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1076.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "nan",
+"y": "-1076.0",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "0.5",
+"cpython": "1e+154",
+"host": "1e+154",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "0.5",
+"cpython": "1e+154",
+"host": "1e+154",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-0.5",
+"cpython": "1e-154",
+"host": "1e-154",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-0.5",
+"cpython": "1e-154",
+"host": "1e-154",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1.0",
+"cpython": "1e+308",
+"host": "1e+308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1.0",
+"cpython": "1e+308",
+"host": "1e+308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1.0",
+"cpython": "1e-308",
+"host": "1e-308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1.0",
+"cpython": "1e-308",
+"host": "1e-308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1.5",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1.5",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "3.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "3.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1e+308",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "1e+308",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1.0",
+"cpython": "-1e+308",
+"host": "-1e+308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1.0",
+"cpython": "-1e+308",
+"host": "-1e+308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1.0",
+"cpython": "-1e-308",
+"host": "-1e-308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1.0",
+"cpython": "-1e-308",
+"host": "-1e-308",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1.5",
+"cpython": "OverflowError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "3.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "3.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1025.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1e+18",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1e+308",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-1e+308",
+"y": "-1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "0.5",
+"cpython": "2.2227587494850775e-162",
+"host": "2.2227587494850775e-162",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "0.5",
+"cpython": "2.2227587494850775e-162",
+"host": "2.2227587494850775e-162",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-0.5",
+"cpython": "4.4989137945431964e+161",
+"host": "4.4989137945431964e+161",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-0.5",
+"cpython": "4.4989137945431964e+161",
+"host": "4.4989137945431964e+161",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1.5",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1.5",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1.5",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "3.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-3.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-3.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-5e-324",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1025.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1025.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1075.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "5e-324",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "5e-324",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-0.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-0.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1.5",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1.5",
+"cpython": "OverflowError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1.5",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "2.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-2.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "3.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-3.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-3.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1e+308",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1e+308",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-5e-324",
+"cpython": "complex",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-5e-324",
+"cpython": "ValueError",
+"host": "nan",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1025.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1025.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1075.0",
+"cpython": "OverflowError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1e+18",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1074.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1075.0",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "1076.0",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1074.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-5e-324",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "mpow",
+"x": "-5e-324",
+"y": "-1076.0",
+"cpython": "OverflowError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "1",
+"y": "nan",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "1",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "-1",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "-1",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "True",
+"y": "nan",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "True",
+"y": "inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "True",
+"y": "-inf",
+"cpython": "1.0",
+"host": "nan",
+"tie": false,
+"kind": "VALUE"
+},
+{
+"op": "pow",
+"x": "True",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "True",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "False",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "False",
+"y": "inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "False",
+"y": "-inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "False",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "False",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "nan",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "inf",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "-inf",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "-0.0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "1",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-1",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "2",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "3",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "-3",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "True",
+"cpython": "nan",
+"host": "nan",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "nan",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "1",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-1",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "2",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "3",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "-3",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "True",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "inf",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "1",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-1",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "2",
+"cpython": "inf",
+"host": "inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "3",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "-3",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "True",
+"cpython": "-inf",
+"host": "-inf",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-inf",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "1",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-1",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "2",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "3",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "-3",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "True",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "1.0",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "1",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-1",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "2",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "3",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "-3",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "True",
+"cpython": "-1.0",
+"host": "-1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-1.0",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "1",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-1",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "2",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "3",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "-3",
+"cpython": "ZeroDivisionError",
+"host": "inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "True",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.0",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "0",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "1",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-1",
+"cpython": "ZeroDivisionError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "2",
+"cpython": "0.0",
+"host": "0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "3",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "-3",
+"cpython": "ZeroDivisionError",
+"host": "-inf",
+"tie": false,
+"kind": "error"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "True",
+"cpython": "-0.0",
+"host": "-0.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-0.0",
+"y": "False",
+"cpython": "1.0",
+"host": "1.0",
+"tie": false,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "0.25",
+"y": "537.5",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "0.25",
+"y": "537.5",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "2",
+"y": "-1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "2",
+"y": "-1075.0",
+"cpython": "5e-324",
+"host": "5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "-2",
+"y": "-1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "-2",
+"y": "-1075.0",
+"cpython": "-5e-324",
+"host": "-5e-324",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "5.697340647455879e-65",
+"y": "5.0",
+"cpython": "6.03e-322",
+"host": "6.03e-322",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "5.697340647455879e-65",
+"y": "5.0",
+"cpython": "6.03e-322",
+"host": "6.03e-322",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "134217727.0",
+"y": "2.0",
+"cpython": "1.801439824104653e+16",
+"host": "1.801439824104653e+16",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "134217727.0",
+"y": "2.0",
+"cpython": "1.801439824104653e+16",
+"host": "1.801439824104653e+16",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "pow",
+"x": "68718952449.0",
+"y": "1.5",
+"cpython": "1.8014192351838208e+16",
+"host": "1.8014192351838208e+16",
+"tie": true,
+"kind": "agree"
+},
+{
+"op": "mpow",
+"x": "68718952449.0",
+"y": "1.5",
+"cpython": "1.8014192351838208e+16",
+"host": "1.8014192351838208e+16",
+"tie": true,
+"kind": "agree"
+}
+]
+}

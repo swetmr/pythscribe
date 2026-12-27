@@ -28,14 +28,21 @@ import pytest
 
 from conftest import REPO, gate
 
-pytestmark = pytest.mark.skipif(os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1", reason="packaging gate skipped by env")
+from _packaging_switch import skip_packaging_if_requested  # noqa: E402  (#518: the ONE reader of the switch)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _packaging_switch():
+    skip_packaging_if_requested()
 
 
 @pytest.fixture(scope="module")
-def dist(tmp_path_factory) -> dict[str, Path]:
+def dist(tmp_path_factory, clean_source_tree) -> dict[str, Path]:
+    """The PURE wheel + the sdist, both from the clean tracked tree (#602: a stray ignored `pythscribe/_bin/` in
+    the dev checkout -- test_wheel_m1's `staged` plants one -- must not turn this into a platform wheel)."""
     out = tmp_path_factory.mktemp("dist")
     for what in ("--wheel", "--sdist"):
-        p = subprocess.run([sys.executable, "-m", "build", what, "--outdir", str(out), str(REPO)], capture_output=True, text=True, check=False, cwd=str(REPO))
+        p = subprocess.run([sys.executable, "-m", "build", what, "--outdir", str(out), str(clean_source_tree)], capture_output=True, text=True, check=False, cwd=str(clean_source_tree))
         gate(p.returncode == 0, f"python -m build {what} failed: {p.stderr[-2000:]}")
     [whl] = out.glob("*.whl")
     [sdist] = out.glob("*.tar.gz")
@@ -144,7 +151,7 @@ def test_p2_import_pythscribe_in_a_venv_with_no_frameworks(dist, tmp_path):
     (noart / "kernels_noart.py").write_text(src, encoding="utf-8")
     probe = _PROBE.replace('sys.path.insert(0, d)\n', f'sys.path.insert(0, d); sys.path.insert(0, {str(noart)!r})\n')
     (tmp_path / "probe.py").write_text(probe, encoding="utf-8")
-    p = subprocess.run([str(py), "-I", str(tmp_path / "probe.py")], capture_output=True, text=True, check=False, env={**os.environ, "PROBE_DIR": str(probe_dir), "PYTHONUTF8": "1"}, cwd=str(tmp_path))
+    p = subprocess.run([str(py), "-I", str(tmp_path / "probe.py")], capture_output=True, text=True, check=False, env=os.environ | {"PROBE_DIR": str(probe_dir), "PYTHONUTF8": "1"}, cwd=str(tmp_path))
     assert p.returncode == 0, p.stderr[-3000:]
     out = json.loads(p.stdout.strip().splitlines()[-1])
     assert out["gradio"] == "absent" and out["streamlit"] == "absent" and out["wasmtime"] == "absent", out  # the control's premise

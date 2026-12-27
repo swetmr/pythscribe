@@ -25,7 +25,7 @@ set<named> -> 0 0
 opt<int> -> 0 0
 opt<float> -> 0 0
 opt<bool> -> 0 0
-opt<str> -> 0 0
+opt<str> -> 0 1
 opt<none> -> 0 0
 opt<any> -> 0 0
 opt<void> -> 0 0

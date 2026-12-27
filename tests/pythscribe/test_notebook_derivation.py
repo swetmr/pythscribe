@@ -4,13 +4,15 @@
   N2 the committed evidence (`metrics_summary.json`) is exactly what `summarize` derives from
      the committed `metrics_records.json` -- the table cannot have been typed in;
   N3 (browser + node gated) the notebook executes end-to-end from a clean copy and its table
-     names every committed image with a measured, >5x reduction.
+     names every committed image with a measured, >5x reduction;
+  N4 the same run as a USER has it, with compile-on-first-call on (the suite's default turns it off, and the
+     notebook's kernel process inherits that). Control: the notebook's negative control without its
+     `PYTHSCRIBE_NO_JIT=1` compiles its kernel instead of falling back, and the notebook must stop there.
 """
 from __future__ import annotations
 
 import copy
 import json
-import os
 import shutil
 import sys
 
@@ -99,7 +101,8 @@ def test_n2_committed_evidence_is_derived_from_committed_records():
             assert r["path"] == "browser-wasm" and r["python_calls"] == 0 and r["consistent"] is True
 
 
-def test_n3_notebook_executes_end_to_end_from_a_clean_copy(tmp_path):
+def _execute_from_a_clean_copy(tmp_path, monkeypatch, edit=None):
+    """Run metrics.ipynb (optionally with one cell's source edited) from a clean copy; returns (the notebook, its dir)."""
     gate_node()
     gate_import("playwright.sync_api")
     gate_import("gradio_wasmfunction")
@@ -110,10 +113,19 @@ def test_n3_notebook_executes_end_to_end_from_a_clean_copy(tmp_path):
     work = tmp_path / "nb"
     shutil.copytree(IMG_DIR, work, ignore=shutil.ignore_patterns("__pycache__", "_app.log", "metrics_records.json", "metrics_summary.json", "bytes_reduction.png"))
     nb = nbformat.read(work / "metrics.ipynb", as_version=4)
-    os.environ["NB_REPEATS"] = "1"
-    os.environ["PYTHONUTF8"] = "1"
+    if edit is not None:
+        old, new = edit
+        cells = [c for c in nb.cells if c.cell_type == "code" and old in c.source]
+        assert len(cells) == 1, f"{old!r} is in {len(cells)} code cells"
+        cells[0].source = cells[0].source.replace(old, new)
+    monkeypatch.setenv("NB_REPEATS", "1")
+    monkeypatch.setenv("PYTHONUTF8", "1")
     client = nbclient.NotebookClient(nb, timeout=1500, kernel_name="python3", resources={"metadata": {"path": str(work)}})
     client.execute()
+    return nb, work
+
+
+def _check_executed(nb, work):
     text = "\n".join(
         "".join(o.get("text", "") or "".join(o.get("data", {}).get("text/markdown", "")) or "".join(o.get("data", {}).get("text/plain", "")))
         for c in nb.cells if c.cell_type == "code" for o in c.get("outputs", [])
@@ -124,3 +136,20 @@ def test_n3_notebook_executes_end_to_end_from_a_clean_copy(tmp_path):
     summary = json.loads((work / "metrics_summary.json").read_text(encoding="utf-8"))
     assert all(r["reduction_x"] > 5 and r["client_path"] == "browser-wasm" for r in summary["rows"])
     assert (work / "bytes_reduction.png").stat().st_size > 1000
+
+
+def test_n3_notebook_executes_end_to_end_from_a_clean_copy(tmp_path, monkeypatch):
+    _check_executed(*_execute_from_a_clean_copy(tmp_path, monkeypatch))
+
+
+def test_n4_notebook_executes_as_a_user_runs_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("PYTHSCRIBE_NO_JIT", raising=False)
+    _check_executed(*_execute_from_a_clean_copy(tmp_path, monkeypatch))
+
+
+def test_n4_control_without_the_switch_the_negative_control_compiles(tmp_path, monkeypatch):
+    monkeypatch.delenv("PYTHSCRIBE_NO_JIT", raising=False)
+    nbclient = gate_import("nbclient")
+    with pytest.raises(nbclient.exceptions.CellExecutionError) as e:
+        _execute_from_a_clean_copy(tmp_path, monkeypatch, edit=(', env={"PYTHSCRIBE_NO_JIT": "1"}', ""))
+    assert "AssertionError" in str(e.value) and "'path': 'browser-wasm'" in str(e.value), str(e.value)[-2000:]

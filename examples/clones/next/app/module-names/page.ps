@@ -1,0 +1,18 @@
+# Test page (e2e/module-names.spec.ts): what `__name__` is in a server component and in a client island.
+from pyths.react import component
+from ....shared.modname.ModuleNames import ModuleNames
+
+ran = ["no"]
+if __name__ == "__main__":
+    ran[0] = "yes"
+
+
+@component
+def ModuleNamesPage():
+    return main(
+        p(data_testid="server-name", __name__ + " " + ran[0]),
+        ModuleNames(),
+    )
+
+
+__default__ = ModuleNamesPage

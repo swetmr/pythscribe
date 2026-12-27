@@ -248,7 +248,7 @@ def _run_demo(tmp_path: Path, env_extra: dict[str, str], inflate: float | None =
         c.source = re.sub(r"'(\w+)': ([0-9.]+),", lambda m: f"'{m.group(1)}': {float(m.group(2)) * inflate:g},", c.source)
         after = dict(re.findall(r"'(\w+)': ([0-9.]+),", c.source))
         assert set(before) == set(KERNELS) and all(float(after[k]) == float(before[k]) * inflate for k in KERNELS), (before, after)
-    saved = dict(os.environ)
+    saved = os.environ.copy()
     for k in ("PYTHSCRIBE_NO_JIT", "PYTHSCRIBE_MODE", "PYTHSCRIBE_PERF_MODE"):
         os.environ.pop(k, None)
     os.environ["PYTHONUTF8"] = "1"

@@ -1,17 +1,18 @@
-// pythscribe.gradio -- the IN-TAB scalar client for float-returning `@wasm` kernels (v0.2.6 fix A).
+// pythscribe.gradio -- the IN-TAB scalar client for `@wasm` kernels (v0.2.6 fix A; E1: every crossed return type).
 //
 // NOT an ES module: a plain script body defining `makeScalarClient(ffi, spec)`, inlined by
 // `pythscribe.gradio.browser.client_side(...).loader_js` into a Gradio `js=` load hook right after
 // the FFI shim (`pythscribe/ffi/list_buffer.mjs`) has been imported and `resolveUrl` defined.
 // Nothing here computes a result: the handler's Gradio input values -> the built-in transforms
 // below (ONE copy; `Arg.<name>` on the Python side indexes this table) -> the kernel's OWN .wasm
-// through the shim (`ffi.call`, which REFUSES rather than re-running on a JS twin) -> one float.
+// through the shim (`ffi.call`, which REFUSES rather than re-running on a JS twin) -> one value of the
+// declared return type, plus its typed wire (`ffi.encodeReturn`, the ONE encoder all adapter paths share).
 // The server does nothing for the computation. The INPUTS are Gradio component values (state the
 // server may hold); "the computation never leaves the tab" is the claim, not "the input never
 // reaches the server".
 //
 // `spec` (built server-side by browser.py from the kernels' statically-read signatures):
-//   { <name>: { fn: <wasm export>, wasm: <url>, param_types: [...], return_type: "float", params: [names] } }
+//   { <name>: { fn: <wasm export>, wasm: <url>, param_types: [...], return_type: <a crossed return type>, params: [names] } }
 
 /** Several `client_side(...)` objects may share one `global_name` in one app (each contributes a load
  * hook): the hooks COMPOSE -- a later hook merges its spec into the live client's instead of replacing
@@ -103,8 +104,10 @@ function makeScalarClient(ffi, spec) {
       return out;
     },
 
-    /** Run kernel `name` on already-produced positional `args`. Returns { value, bits, ms } --
-     * `value` is the export's float return converted by the shim (`returnType: "float"`). */
+    /** Run kernel `name` on already-produced positional `args`. Returns { value, wire, bits, ms } --
+     * `value` is the export's return converted by the shim for the declared `return_type`; `wire` is
+     * its typed encoding (`ffi.encodeReturn`: THROWS when the value is not exactly that type, so a
+     * mismatch is surfaced, never shown); `bits` is the IEEE-754 pattern for a float return, else null. */
     async run(name, args) {
       const s = spec[name];
       const k = await this.kernel(name);
@@ -112,7 +115,8 @@ function makeScalarClient(ffi, spec) {
       const res = ffi.call(k, s.fn, s.param_types, args, { returnType: s.return_type });
       const ms = performance.now() - t0;
       this.calls += 1;
-      const rec = { name, value: res.value, bits: bitsOf(res.value), ms, args };
+      const wire = ffi.encodeReturn(s.return_type, res.value);
+      const rec = { name, value: res.value, wire, bits: s.return_type === "float" ? bitsOf(res.value) : null, ms, args };
       this.last = rec;
       return rec;
     },

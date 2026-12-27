@@ -20,7 +20,7 @@ use serde_json::Value;
 
 /// Pin: number of rows in the generated fixture (update together with a
 /// deliberate `scripts/gen_format_spec_grammar.py` regeneration).
-const EXPECTED_ROWS: usize = 172;
+const EXPECTED_ROWS: usize = 191;
 
 fn opts_json(spec: &pyths_parser::format_spec::FormatSpec) -> Value {
     let mut m = serde_json::Map::new();
@@ -153,4 +153,36 @@ fn test_format_spec_grammar_compile_time_parser_matches_fixture() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// R-U-L6 (A.4-U requirements 3.9): the compile-time parser admits ONLY all-ASCII specs; every spec holding a
+/// cp >= 0x80 (a Unicode decimal width / precision, a non-ASCII fill, an astral type char) returns None so it lowers
+/// to the runtime grammar. Paired control: each witness's ASCII twin still parses (the guard is not "reject
+/// everything"). Mutation drill (2026-10-18, BUILD_NOTES_unicode_MU1): deleting the guard turns this RED on the
+/// non-ASCII fill witness `\u{e9}<5`; the Unicode-decimal witnesses already fail `is_ascii_digit`, and the guard
+/// makes "all-ASCII" the admission rule rather than a side effect of the digit test.
+#[test]
+fn test_format_spec_non_ascii_routes_to_runtime() {
+    let witnesses: &[(&str, &str)] = &[
+        ("\u{661}\u{660}", "10"),
+        ("\u{661}\u{660}.\u{662}f", "10.2f"),
+        ("\u{660}\u{665}", "05"),
+        ("\u{1d7d9}", "1"),
+        ("\u{661}\u{660},", "10,"),
+        (".\u{661}f", ".1f"),
+        ("\u{1f600}<\u{661}\u{660}", "*<10"),
+        ("\u{e9}<5", "*<5"),
+        ("\u{b2}5", "5"),
+    ];
+    for (spec, twin) in witnesses {
+        assert!(
+            parse(spec).is_none(),
+            "{spec:?}: a non-ASCII spec must route to the runtime grammar (R-U-L6), got {:?}",
+            parse(spec)
+        );
+        assert!(
+            parse(twin).is_some(),
+            "{twin:?}: the ASCII twin must still parse at compile time"
+        );
+    }
 }

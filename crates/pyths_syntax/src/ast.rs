@@ -38,6 +38,11 @@ pub enum StmtKind {
         decorator_list: Vec<Expr>,
         return_type: Option<Expr>,
         is_async: bool,
+        /// The name as written, when a binding pass rewrote `name`: a class-private name
+        /// (`def __f` in class `A` binds `_A__f`; its `__name__` is `__f`, see `crate::mangle`),
+        /// or a later rename of the binding. `None` while `name` is the written name. It travels
+        /// with the node, so every later binding transformation keeps it.
+        source_name: Option<String>,
     },
 
     /// Class definition
@@ -46,6 +51,8 @@ pub enum StmtKind {
         bases: Vec<Expr>,
         body: Vec<Stmt>,
         decorator_list: Vec<Expr>,
+        /// As for `FuncDef::source_name`.
+        source_name: Option<String>,
     },
 
     /// Return statement
@@ -168,6 +175,12 @@ pub struct Expr {
 pub enum ExprKind {
     /// Integer literal
     IntLiteral(i128),
+
+    /// I3 (spec 15-10-26-lib-bigint-completion): an integer literal wider than the i128
+    /// store, carried EXACTLY as its decimal digits (an optional leading `-` for a negated
+    /// `match` literal pattern, then no leading zero). Every consumer handles it or refuses it
+    /// explicitly (D3): it never narrows, truncates or casts to a float.
+    BigIntLiteral(String),
 
     /// Float literal
     FloatLiteral(f64),
@@ -319,6 +332,29 @@ pub enum FStringPart {
     Expr(Expr),
 }
 
+/// #jsrt: the spelling prefix of a RUNTIME-HELPER reference that a lowering pass synthesises as a
+/// bare `Name` node -- the parser's f-string conversions (`!r` / `!s` / `!a` -> `pyRepr` / `pyStr`
+/// / `pyAscii`) and format specs (`pyFixed` / `pyFormatSpec` / `pyFormatDynamic`). `$` is not a
+/// Python identifier character, so no user binding can spell or shadow one: a user's own `pyStr`
+/// is `Name("pyStr")` (a USER name, which the JS backend escapes to `pyStr$` because it collides
+/// with the helper), the helper reference is `Name("$rt:pyStr")` (emitted verbatim as `pyStr`,
+/// never through the user-identifier mapping). Before this prefix existed both were
+/// `Name("pyStr")`, told apart by an "is it declared?" heuristic -- so `def f(): pyStr = …;
+/// f"{x!s}"` called the user's function (a silent wrong value). The printer un-lowers a marked
+/// reference back to its f-string form (`{x!s}`), so canonical `.ps` text never shows it.
+pub const RUNTIME_REF_PREFIX: &str = "$rt:";
+
+/// The `Name` spelling of a synthesised reference to runtime helper `helper`.
+pub fn runtime_ref(helper: &str) -> String {
+    format!("{RUNTIME_REF_PREFIX}{helper}")
+}
+
+/// `Some(helper)` iff `name` is a synthesised runtime-helper reference (see
+/// [`RUNTIME_REF_PREFIX`]); `None` for every user-spellable name.
+pub fn runtime_ref_helper(name: &str) -> Option<&str> {
+    name.strip_prefix(RUNTIME_REF_PREFIX)
+}
+
 /// A function parameter.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Param {
@@ -327,6 +363,15 @@ pub struct Param {
     pub default: Option<Expr>,
     pub is_args: bool,
     pub is_kwargs: bool,
+    /// A.11 R25 (#514): a KEYWORD-ONLY parameter -- one declared after a bare
+    /// `*` or after `*args`. The parser drops the bare `*` itself, so without
+    /// this flag `def f(a, *, b)` was indistinguishable from `def f(a, b)` and
+    /// `f(1, 2)` bound `b` positionally (silent). The printer re-inserts the
+    /// bare `*` before the first keyword-only parameter when no `*args`
+    /// precedes it, so `.ps`/`.psc` round-trips are exact.
+    pub kw_only: bool,
+    /// Declared ahead of the list's `/`: bound by position only (`co_posonlyargcount`), never by its name.
+    pub pos_only: bool,
     pub span: Span,
 }
 
@@ -354,6 +399,8 @@ pub struct ExceptHandler {
     pub name: Option<String>,
     pub body: Vec<Stmt>,
     pub span: Span,
+    /// One-based source line of the `except` keyword (zero for a synthetic handler).
+    pub line: usize,
 }
 
 /// With item: `expr as name`.
@@ -366,8 +413,21 @@ pub struct WithItem {
 /// Import alias: `name as alias`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ImportAlias {
+    /// The dotted name as the program binds it. For `import a.b` without an alias, its first
+    /// component is the name bound.
     pub name: String,
     pub alias: Option<String>,
+    /// The module to import when it differs from `name`: inside class `A`, `import __p.q`
+    /// imports `__p.q` but binds `_A__p`, so `name` is `_A__p.q` and this is `__p.q`
+    /// (set by `crate::mangle`). Read through [`ImportAlias::module_path`].
+    pub source_module: Option<String>,
+}
+
+impl ImportAlias {
+    /// The module this alias imports.
+    pub fn module_path(&self) -> &str {
+        self.source_module.as_deref().unwrap_or(&self.name)
+    }
 }
 
 /// A single case branch in a match statement.
@@ -387,8 +447,12 @@ pub enum Pattern {
     Capture(String),
     /// Literal: `case 42:`, `case "hello":`, `case True:`
     Literal(Expr),
-    /// Class pattern: `case Point(x, y):`
+    /// Class pattern: `case Point(x, y):`, `case Point(x=a, y=b):`. The positional sub-patterns come
+    /// first, then the keyword ones ([`Pattern::Keyword`]), the order the grammar requires.
     Class { cls: String, args: Vec<Pattern> },
+    /// A keyword sub-pattern of a class pattern (`y=b` in `case Point(y=b):`): the subject's attribute
+    /// `attr`, matched against `pattern`. Only ever an element of [`Pattern::Class`]'s `args`.
+    Keyword { attr: String, pattern: Box<Pattern> },
     /// Sequence pattern: `case [a, b, c]:`
     Sequence(Vec<Pattern>),
     /// Mapping pattern: `case {"key": value}:`

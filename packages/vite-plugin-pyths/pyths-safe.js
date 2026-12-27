@@ -40,6 +40,7 @@
 // ===========================================================================
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
     closeSync,
     constants as FS,
@@ -657,6 +658,371 @@ export function runPyths(cmd, args) {
         timeout: 30000,
         killSignal: "SIGKILL",
     });
+}
+
+/**
+ * 609c D5: THE build fact `subclass-possible(B)` of a plugin's build — every `.ps` module of the
+ * project, pre-scanned ONCE by the compiler (`pyths prescan ROOT`) at build start and dev-server
+ * start, before the first module is transformed. Returns the fact spec (`"none"`, `"list,str"`, …)
+ * the plugin passes to every `pyths compile` as `--build-facts`, or `null` when the compiler
+ * predates the pre-scan (an older pin: modules then compile with their own facts and the
+ * runtime's load-time registry, I7′, is the net). Never throws: a failed pre-scan is `null`.
+ */
+export function prescanBuildFacts(cmd, root) {
+    try {
+        const out = runPyths(cmd, ["prescan", root]);
+        const line = String(out).trim().split(/\r?\n/).pop();
+        const facts = JSON.parse(line).facts;
+        return typeof facts === "string" && /^(none|[a-z,]+)$/.test(facts) ? facts : null;
+    } catch {
+        return null;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// WASM sidecars (#444): THE contract between a compiled module and its sidecars
+// ---------------------------------------------------------------------------
+//
+// With automatic routing (no `--target`) a module whose kernels the compiler
+// routes to WASM is THREE files: `<stem>.js` (re-exports the kernels from
+// `./<stem>.glue.js`), `<stem>.glue.js` (loads its module with
+// `new URL('./<stem>.wasm', import.meta.url)`) and `<stem>.wasm`. They are
+// compiled into the private directory (security #6: nothing beside the
+// source), so the plugins hand the two sidecars to the bundler as modules of
+// the `.ps` resource itself: the glue as `<file>?pyths-glue`, the bytes as the
+// bundler's own asset. Every rewrite below requires EXACTLY one site, else it
+// throws: a compiler output the plugin does not understand fails the build
+// loudly, never ships a module that cannot load.
+
+/** Resource query of a module's glue (`Counter.ps?pyths-glue`). */
+export const GLUE_QUERY = "pyths-glue";
+/** Resource query of a module's WASM bytes (`Counter.ps?pyths-wasm`). */
+export const WASM_QUERY = "pyths-wasm";
+
+/** The file stem the private compile uses: the source's, restricted to `[A-Za-z0-9_-]`. */
+export function sidecarStem(filePath) {
+    const base = filePath.split(/[\\/]/).pop().replace(/\.psc?$/, "");
+    const stem = base.replace(/[^A-Za-z0-9_-]/g, "_");
+    return stem || "mod";
+}
+
+// ---------------------------------------------------------------------------
+//  #444 r3: the ONE source of a compiled module's dependency facts is the
+//  compiler's own declaration of them.
+//
+//  The plugin never reads JavaScript. Which modules a compiled `.js` imports,
+//  and where each specifier literal sits, is what the compiler WROTE: it emits
+//  every ImportDeclaration / export-from (ECMA-262 §16.2.2) itself and, with
+//  `--emit-deps`, records each one beside the output as `<stem>.js.deps.json`:
+//
+//      { format: "pyths-deps/2",
+//        module: { sha256, declarations: [{ kind, spec, literal, start, end }] },
+//        glue:   null | { file, sha256, wasmUrl: { start, end, text },
+//                         nodeImports: [{ spec, literal, start, end }],
+//                         nodeRead: { start, end, text } } }
+//
+//  Spans are UTF-16 code-unit offsets into the written file (what
+//  `String.prototype.slice` takes). A user string, template, comment or regular
+//  expression that spells an import is not a declaration the compiler wrote, so
+//  it is not in the record and can be neither forged nor rewritten.
+//
+//  A record describes exact bytes: `sha256` is the digest of the module (and of
+//  the glue) as the compiler wrote it. Before anything is read from a record or
+//  edited with it, the text in hand must have that digest (`recordedFor`, also
+//  checked again where the edits are applied); a record handed any other text
+//  (another module, a stale compile, a swapped glue) fails the build loudly,
+//  even where that text agrees with every recorded span. Each span is then
+//  checked to hold its recorded text.
+// ---------------------------------------------------------------------------
+
+/** The record format this plugin reads. */
+export const DEPS_FORMAT = "pyths-deps/2";
+
+function depsError(what) {
+    return new Error(`pyths: the compiler's dependency record ${what}; ` +
+        "this plugin does not understand that compiler's output (refusing to ship a module that cannot load)");
+}
+
+/** The digest a record names for a text: SHA-256 of its UTF-8 bytes, lowercase hex. */
+export function textDigest(text) {
+    return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/**
+ * THE binding check: `text` (the module or glue about to be read or edited) is the exact text the record
+ * `digest` was written for. Throws otherwise; nothing is read or edited with a record that fails it.
+ */
+function recordedFor(text, digest, what) {
+    if (typeof digest !== "string" || !/^[0-9a-f]{64}$/.test(digest)) {
+        throw depsError(`names no sha256 of the ${what} it describes`);
+    }
+    if (typeof text !== "string") throw depsError(`was handed no ${what} text`);
+    const got = textDigest(text);
+    if (got !== digest) {
+        throw depsError(`was written for a different ${what} (sha256 ${digest} recorded, ${got} of the ${what} in hand)`);
+    }
+}
+
+const isSpan = (s, e, len) => Number.isInteger(s) && Number.isInteger(e) && s >= 0 && s <= e && e <= len;
+
+/**
+ * The specifier a recorded literal spells, checked without reading JavaScript:
+ * the compiler writes a specifier as a quoted literal of its plain text, or (when
+ * it needs escaping) as a JSON string. Anything else is a record this plugin
+ * does not understand.
+ */
+function literalSpells(literal, spec) {
+    if (typeof literal !== "string" || typeof spec !== "string" || literal.length < 2) return false;
+    const q = literal[0];
+    if ((q === "'" || q === '"') && literal.endsWith(q) && literal.slice(1, -1) === spec &&
+        !/[\\'"\n\r\u2028\u2029]/.test(spec)) return true;
+    if (q !== '"') return false;
+    try {
+        return JSON.parse(literal) === spec;
+    } catch {
+        return false;
+    }
+}
+
+/** A recorded `{ start, end, literal | text }` checked against the file it describes. */
+function checkSite(text, site, field, what) {
+    if (!site || typeof site !== "object" || !isSpan(site.start, site.end, text.length)) {
+        throw depsError(`has no valid span for ${what}`);
+    }
+    if (text.slice(site.start, site.end) !== site[field]) {
+        throw depsError(`does not match the compiled output at ${what} ` +
+            `(${JSON.stringify(site[field])} recorded, ${JSON.stringify(text.slice(site.start, site.end))} written)`);
+    }
+}
+
+/**
+ * Parse and check the record `json` (the text of `<stem>.js.deps.json`) against
+ * the compiled `code` and, when the module has one, its `glue`. Returns
+ * `{ declarations, glue }` (`glue` null for a module with no kernel routed to
+ * WASM). Every span is verified against the text it indexes, declarations are
+ * non-overlapping, and every literal spells its specifier.
+ */
+export function readDepsRecord(json, code, glue = null) {
+    let rec;
+    try {
+        rec = JSON.parse(json);
+    } catch (e) {
+        throw depsError(`is not JSON (${e.message})`);
+    }
+    if (!rec || rec.format !== DEPS_FORMAT) throw depsError(`has format ${JSON.stringify(rec && rec.format)}, not ${DEPS_FORMAT}`);
+    if (!rec.module || typeof rec.module !== "object") throw depsError("describes no module");
+    recordedFor(code, rec.module.sha256, "module");
+    const g = rec.glue;
+    if ((g == null) !== (glue == null)) {
+        throw depsError(g == null ? "describes no glue, but the compiler emitted one" : "describes a glue the compiler did not emit");
+    }
+    if (g != null) recordedFor(glue, g.sha256, "glue");
+    const decls = rec.module.declarations;
+    if (!Array.isArray(decls)) throw depsError("lists no module declarations");
+    let prevEnd = 0;
+    for (const d of decls) {
+        if (d.kind !== "import" && d.kind !== "import-bare") throw depsError(`has a declaration of kind ${JSON.stringify(d.kind)}`);
+        checkSite(code, d, "literal", `the specifier ${JSON.stringify(d.spec)}`);
+        if (!literalSpells(d.literal, d.spec)) throw depsError(`has a literal ${d.literal} that does not spell ${JSON.stringify(d.spec)}`);
+        if (d.start < prevEnd) throw depsError("has overlapping or unordered declarations");
+        prevEnd = d.end;
+    }
+    if (g == null) return { sha256: rec.module.sha256, declarations: decls, glue: null };
+    checkSite(glue, g.wasmUrl, "text", "the glue's module URL");
+    checkSite(glue, g.nodeRead, "text", "the glue's Node read");
+    if (!Array.isArray(g.nodeImports)) throw depsError("lists no glue Node imports");
+    for (const n of g.nodeImports) {
+        checkSite(glue, n, "literal", `the glue's import(${JSON.stringify(n.spec)})`);
+        if (!literalSpells(n.literal, n.spec)) throw depsError(`has a literal ${n.literal} that does not spell ${JSON.stringify(n.spec)}`);
+    }
+    return { sha256: rec.module.sha256, declarations: decls, glue: g };
+}
+
+/**
+ * `text` with each `[s, e, replacement]` edit applied (record spans, non-overlapping): the sink every
+ * rewrite goes through, so it re-checks that `text` is the one the record (`digest`) was written for.
+ */
+function applyEdits(text, digest, what, edits) {
+    recordedFor(text, digest, what);
+    let out = "";
+    let at = 0;
+    for (const [s, e, rep] of [...edits].sort((x, y) => x[0] - y[0] || x[1] - y[1])) {
+        if (s < at) throw depsError("asks for overlapping rewrites");
+        out += text.slice(at, s) + rep;
+        at = e;
+    }
+    return out + text.slice(at);
+}
+
+/** A string literal for `value`, in the quote of the recorded literal it replaces when that needs no escaping. */
+function literalLike(literal, value) {
+    const q = literal[0];
+    return /^[^\\\n\r\u2028\u2029'"]*$/.test(value) ? q + value + q : JSON.stringify(value);
+}
+
+function exactlyOne(n, what) {
+    if (n !== 1) {
+        throw new Error(`pyths: expected exactly one ${what} in the compiled output, found ${n}; ` +
+            "this plugin does not understand that compiler's output (refusing to ship a module that cannot load)");
+    }
+}
+
+/** The text at a recorded site, re-checked (a record is only ever used against the text it was read with). */
+function at(text, site, field) {
+    checkSite(text, site, field, "a recorded site");
+    return site;
+}
+
+/** True when the compiled module DECLARES an import of its glue `./<stem>.glue.js` (from the record). */
+export function importsGlue(deps, stem) {
+    return deps.declarations.some((d) => d.spec === `./${stem}.glue.js`);
+}
+
+/**
+ * The compiled `.js` with every recorded DECLARATION specifier for which
+ * `resolve(spec, decl)` returns a new specifier rewritten (null keeps it). Only
+ * `from` declarations (`kind: "import"`) are offered unless `bare` is set. Text
+ * the compiler did not record as a declaration is never touched.
+ */
+export function rewriteDeclarationSpecifiers(code, deps, resolve, { bare = false } = {}) {
+    recordedFor(code, deps.sha256, "module");
+    const edits = [];
+    for (const d of deps.declarations) {
+        if (d.kind !== "import" && !bare) continue;
+        const to = resolve(d.spec, d);
+        if (to != null && to !== d.spec) {
+            at(code, d, "literal");
+            edits.push([d.start, d.end, literalLike(d.literal, to)]);
+        }
+    }
+    return edits.length ? applyEdits(code, deps.sha256, "module", edits) : code;
+}
+
+/**
+ * The compiled `.js` with the specifier of its one `./<stem>.glue.js`
+ * declaration replaced by `request` (a string the bundler resolves to the glue
+ * module); every other `from` declaration goes through `resolveOthers` in the
+ * same pass (one pass: the record's spans index the text as compiled).
+ */
+export function rewriteGlueImport(code, deps, stem, request, resolveOthers = () => null) {
+    const glueSpec = `./${stem}.glue.js`;
+    exactlyOne(deps.declarations.filter((d) => d.spec === glueSpec).length, `import of ${glueSpec}`);
+    return rewriteDeclarationSpecifiers(code, deps,
+        (spec, d) => (spec === glueSpec ? request : d.kind === "import" ? resolveOthers(spec) : null), { bare: true });
+}
+
+/**
+ * The glue, rewritten for a bundler at the three sites the compiler recorded:
+ *
+ *  - its one `new URL('./<stem>.wasm', import.meta.url)` becomes `(expr).href`, `expr` a URL
+ *    expression the bundler resolves. The glue only fetches the URL (browser) or reads it with
+ *    `fileURLToPath` (Node), both of which take a string: a string, because a server runtime that
+ *    evaluates the bundle in another realm (Next's prerender) hands `fileURLToPath` a URL instance
+ *    it rejects;
+ *  - its Node-only branch's `import('node:fs/promises')` / `import('node:url')` are each marked as
+ *    a native import left to the runtime (a browser bundle never runs that branch, but webpack
+ *    fails on an unhandled `node:` scheme and the others warn), exactly once each;
+ *  - its Node read `await readFile(fileURLToPath(url))` also decodes a
+ *    `data:application/wasm;base64,` URL (a server bundle that carries the bytes inline: Next's
+ *    server compiles, which have no file URL for an asset).
+ */
+export const NODE_ONLY_IMPORTS = ["node:fs/promises", "node:url"];
+export function rewriteGlue(glue, glueDeps, stem, expr) {
+    recordedFor(glue, glueDeps.sha256, "glue");
+    if (glueDeps.file !== `${stem}.glue.js`) throw depsError(`names the glue ${JSON.stringify(glueDeps.file)}, not ${stem}.glue.js`);
+    const url = at(glue, glueDeps.wasmUrl, "text");
+    if (url.text !== `new URL('./${stem}.wasm', import.meta.url)`) {
+        throw depsError(`records the module URL ${JSON.stringify(url.text)}, not ./${stem}.wasm`);
+    }
+    const edits = [[url.start, url.end, `(${expr}).href`]];
+    for (const spec of NODE_ONLY_IMPORTS) {
+        const sites = glueDeps.nodeImports.filter((n) => n.spec === spec);
+        exactlyOne(sites.length, `import('${spec}')`);
+        const lit = at(glue, sites[0], "literal");
+        edits.push([lit.start, lit.start, "/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ "]);
+    }
+    const read = at(glue, glueDeps.nodeRead, "text");
+    if (read.text !== "await readFile(fileURLToPath(url))") {
+        throw depsError(`records the Node read ${JSON.stringify(read.text)}`);
+    }
+    edits.push([read.start, read.end,
+        '(String(url).startsWith("data:") ? Buffer.from(String(url).slice(String(url).indexOf(",") + 1), "base64") ' +
+        ": await readFile(fileURLToPath(url)))"]);
+    return applyEdits(glue, glueDeps.sha256, "glue", edits);
+}
+
+const __compiled = new Map(); // key -> compileModule result (a module's .js, glue and wasm requests share one compile)
+const COMPILE_CACHE_MAX = 256;
+
+/**
+ * Compile `filePath` into a private directory as `<stem>.js` with the extra
+ * CLI `args` (everything but the input, `-o` and `--emit-deps`), and return
+ * `{ code, map, dts, deps, sidecars }`: `deps` the checked dependency record
+ * (`readDepsRecord`), `sidecars` `null` (no kernel routed to WASM) or
+ * `{ stem, glue, glueDeps, wasm, sha256 }`. Memoized per (path, source bytes,
+ * args): the bundler asks for a module's `.js`, glue and bytes separately; a
+ * miss recompiles (the output is deterministic). Throws on a compile failure,
+ * on a record that does not match the output, and on a half-emitted pair (one
+ * sidecar without the other, or a `.js` that declares a glue that was not
+ * emitted).
+ */
+export function compileModule(cmd, filePath, args) {
+    const source = readFileSync(filePath);
+    const key = createHash("sha256").update(filePath).update("\0").update(source).update("\0")
+        .update(JSON.stringify([cmd.command, cmd.prefixArgs || [], args])).digest("hex");
+    const hit = __compiled.get(key);
+    if (hit) return hit;
+    const stem = sidecarStem(filePath);
+    const workDir = makePrivateTempDir("mod");
+    try {
+        const jsPath = join(workDir, `${stem}.js`);
+        runPyths(cmd, ["compile", filePath, "-o", jsPath, "--emit-deps", ...args]);
+        const code = readFileSync(jsPath, "utf-8");
+        const mapPath = jsPath + ".map";
+        const map = existsSync(mapPath) ? JSON.parse(readFileSync(mapPath, "utf-8")) : null;
+        const dtsPath = join(workDir, `${stem}.d.ts`);
+        const dts = existsSync(dtsPath) ? readFileSync(dtsPath, "utf-8") : null;
+        const gluePath = join(workDir, `${stem}.glue.js`);
+        const wasmPath = join(workDir, `${stem}.wasm`);
+        const hasGlue = existsSync(gluePath);
+        const hasWasm = existsSync(wasmPath);
+        const glue = hasGlue ? readFileSync(gluePath, "utf-8") : null;
+        const depsPath = jsPath + ".deps.json";
+        if (!existsSync(depsPath)) throw depsError("was not written (a compiler without `--emit-deps`?)");
+        const deps = readDepsRecord(readFileSync(depsPath, "utf-8"), code, glue);
+        const declaresGlue = importsGlue(deps, stem);
+        if (hasGlue !== hasWasm || declaresGlue !== hasGlue) {
+            throw new Error(`pyths: ${filePath}: the compiler emitted ${hasGlue ? "" : "no "}glue, ` +
+                `${hasWasm ? "" : "no "}.wasm and a .js that ${declaresGlue ? "imports" : "does not import"} ` +
+                "the glue; refusing a module whose sidecars do not match");
+        }
+        let sidecars = null;
+        if (hasGlue) {
+            const wasm = readFileSync(wasmPath);
+            sidecars = {
+                stem,
+                glue,
+                glueDeps: deps.glue,
+                wasm,
+                sha256: createHash("sha256").update(wasm).digest("hex"),
+            };
+        }
+        const out = { code, map, dts, deps, sidecars };
+        if (__compiled.size >= COMPILE_CACHE_MAX) __compiled.delete(__compiled.keys().next().value);
+        __compiled.set(key, out);
+        return out;
+    } finally {
+        removePrivateTempDir(workDir);
+    }
+}
+
+/**
+ * True for a compile failure the plugins must NOT retry without the source map:
+ * the output was written but this plugin refuses it (its record does not match,
+ * its sidecars do not match, or a contracted site is missing).
+ */
+export function isRefusedOutput(err) {
+    return /dependency record|sidecars do not match|exactly one/.test(String(err && err.message));
 }
 
 /** Re-export for call sites that only need an existence check. */

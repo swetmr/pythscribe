@@ -15,7 +15,10 @@ pub fn print_module(module: &Module) -> String {
 /// - Normalises whitespace / indentation.
 /// - Idempotent: `canonicalize(canonicalize(s)) == canonicalize(s)`.
 pub fn canonicalize(source: &str) -> Result<String, Vec<pyths_parser::ParseError>> {
-    let module = pyths_parser::parse(source)?;
+    // #529: lossless — `from __future__ import …` directives are part of the
+    // source text and must survive canonicalization (and `expand --verify`
+    // must see them on both sides).
+    let module = pyths_parser::parse_lossless(source)?;
     let mut p = printer::PsPrinter::new();
     p.emit_module(&module);
     // B17: the printer never returns garbage silently. If it hit a construct it
@@ -262,6 +265,8 @@ mod tests {
                 default: p.default.map(e_expr),
                 is_args: p.is_args,
                 is_kwargs: p.is_kwargs,
+                kw_only: p.kw_only,
+                pos_only: p.pos_only,
                 span: Span::dummy(),
             }
         }
@@ -301,7 +306,9 @@ mod tests {
                     decorator_list,
                     return_type,
                     is_async,
+                    ..
                 } => StmtKind::FuncDef {
+                    source_name: None,
                     name,
                     params: params.into_iter().map(e_param).collect(),
                     body: body.into_iter().map(e_stmt).collect(),
@@ -314,7 +321,9 @@ mod tests {
                     bases,
                     body,
                     decorator_list,
+                    ..
                 } => StmtKind::ClassDef {
+                    source_name: None,
                     name,
                     bases: bases.into_iter().map(e_expr).collect(),
                     body: body.into_iter().map(e_stmt).collect(),
@@ -370,6 +379,7 @@ mod tests {
                             name: h.name,
                             body: h.body.into_iter().map(e_stmt).collect(),
                             span: Span::dummy(),
+                            line: 0,
                         })
                         .collect(),
                     else_body: else_body.map(|v| v.into_iter().map(e_stmt).collect()),
@@ -429,6 +439,10 @@ mod tests {
                     name,
                 },
                 Pattern::Value(e) => Pattern::Value(e_expr(e)),
+                Pattern::Keyword { attr, pattern } => Pattern::Keyword {
+                    attr,
+                    pattern: Box::new(e_pat(*pattern)),
+                },
                 other => other,
             }
         }
@@ -451,6 +465,48 @@ mod tests {
     fn fstring_literal_braces_roundtrip() {
         // f-string literal segments containing braces/quotes must survive
         ast_eq("s = f\"{{literal braces}} {x}\"\n");
+    }
+
+    // #jsrt: the parser lowers a replacement field's conversion / format spec into
+    // synthesised runtime-helper calls (`$rt:pyRepr(x)`, `$rt:pyFixed(x, 2)`, …), a
+    // spelling no Python source can hold. The printer un-lowers them, so the canonical
+    // text is real f-string syntax that re-parses to the identical lowered AST.
+    #[test]
+    fn fstring_conversions_and_specs_unlower_to_field_syntax() {
+        for src in [
+            "s = f\"{x!r}\"\n",
+            "s = f\"{x!s} {y!a}\"\n",
+            "s = f\"{x:.2f}\"\n",
+            "s = f\"{x:.3F}\"\n",
+            "s = f\"{x:>10}\"\n",
+            "s = f\"{x!r:^8}\"\n",
+            "s = f\"{x:{w}}\"\n",
+            "s = f\"{x:.{p}f}\"\n",
+            "s = f\"{x:>{w}.{p}f}\"\n",
+            "s = f\"{x=}\"\n",
+            "s = f\"{x = }\"\n",
+            "s = f\"{x=:.2f}\"\n",
+            "s = f\"{x:,}\"\n",
+            "s = f\"{x:+08.3e}\"\n",
+            "s = f\"{x:#x}\"\n",
+            "s = f\"{x:*^12}\"\n",
+            "s = f\"{x!r:{w}}\"\n",
+        ] {
+            ast_eq(src);
+        }
+        // the canonical text is field syntax, never the helper spelling
+        let canon = canonicalize("s = f\"{x!r} {y:.2f} {z:>{w}}\"\n").unwrap();
+        assert_eq!(canon, "s = f\"{x!r} {y:.2f} {z:>{w}}\"\n");
+        assert!(
+            !canon.contains("$rt:") && !canon.contains("pyRepr") && !canon.contains("pyFixed"),
+            "{canon}"
+        );
+        // a USER call spelled like a helper is an ordinary call (unmarked Name), printed verbatim
+        assert_eq!(
+            canonicalize("s = f\"{pyRepr(x)}\"\n").unwrap(),
+            "s = f\"{pyRepr(x)}\"\n"
+        );
+        ast_eq("s = f\"{pyRepr(x)}\"\n");
     }
 
     #[test]

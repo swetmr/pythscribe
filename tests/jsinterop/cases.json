@@ -62,8 +62,8 @@
       "    print(v)",
       "asyncio.run(main())"
     ],
-    "expected": "started\nbefore-await\n1",
-    "note": "DIVERGES from CPython by design: JS async fns run eagerly to the first await at CALL time; CPython coroutines are inert until awaited."
+    "expected": "before-await\nstarted\n1",
+    "note": "CPython's order: a coroutine is inert until awaited (calling an async def creates it; its body runs at the await). Oracle-checked: python3.14 prints the same."
   },
   {
     "id": "thenable_class",
@@ -345,11 +345,14 @@
   {
     "id": "str_match",
     "src": [
-      "m = 'rooftop'.match('top')",
-      "print(m[0])"
+      "try:",
+      "    m = 'rooftop'.match('top')",
+      "    print(m[0])",
+      "except AttributeError as e:",
+      "    print(type(e).__name__, e)"
     ],
-    "expected": "top",
-    "note": "Keyword attribute names (.match, .finally) — parser deviation from PR #179."
+    "expected": "AttributeError 'str' object has no attribute 'match'",
+    "note": "Keyword attribute names (.match, .finally) still parse (parser deviation from PR #179); a host member CPython's str lacks is ABSENT (LINC owner decision Q3), so the read raises CPython's AttributeError. Oracle-checked: python3.14 prints the same."
   },
   {
     "id": "exec_resolve",

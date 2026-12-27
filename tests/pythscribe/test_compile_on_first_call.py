@@ -18,6 +18,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import gate, gate_import
+from _jit_cache import REPO as _UNDER_TEST, child_env, new_jit_cache  # noqa: E402 -- THE JIT cache root authority (PYTHSCRIBE_CACHE + the child env)
 from pythscribe import binding_of
 from pythscribe.build import BuildError, find_pyths
 from pythscribe.runtime import wasmtime_available
@@ -114,11 +115,10 @@ SPOTS = [
 
 
 @pytest.fixture(autouse=True)
-def _isolated_cache(tmp_path, monkeypatch):
+def _isolated_cache(jit_cache, monkeypatch):
     """Every test compiles into its OWN cache dir, so a test can never read another's artifact.
     This file exercises compile-on-first-call, so it RE-ENABLES the JIT the suite disables by
     default (conftest `_no_jit_by_default`)."""
-    monkeypatch.setenv("PYTHSCRIBE_CACHE", str(tmp_path / "jit"))
     monkeypatch.delenv("PYTHSCRIBE_NO_JIT", raising=False)
 
 
@@ -245,8 +245,9 @@ def test_no_resolvable_home_does_not_crash(import_source, monkeypatch, tmp_path)
 
     _require_toolchain()
     monkeypatch.delenv("PYTHSCRIBE_CACHE", raising=False)  # force the home-dir path in _jit_cache_root
-    # isolate the temp fallback into tmp_path so this test never writes to the real temp dir
-    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    # isolate the temp fallback into a short authority root so this test never writes to the real temp dir
+    tmp_root = new_jit_cache("tmp")
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_root))
 
     def _no_home(*a, **k):
         raise RuntimeError("Could not determine home directory.")
@@ -270,7 +271,7 @@ def test_invalid_cache_entry_never_rebuilt_in_place(import_source, monkeypatch, 
     from pythscribe.decorators import jit_cache_key_dir
 
     _require_toolchain()
-    cache = tmp_path / "jit"
+    cache = new_jit_cache()
     monkeypatch.setenv("PYTHSCRIBE_CACHE", str(cache))
     mod = import_source(ELIGIBLE, "cofc_corrupt")
     b = binding_of(mod.edit_distance)
@@ -316,6 +317,14 @@ def test_gradio_dispatch_triggers_compile_on_first_call(import_source):
     assert binding_of(mod.rms).artifact_status == "resolved"
 
 
+def _assert_workers_import_the_checkout(results) -> None:
+    """Every worker imported the package under test (this checkout), not another install (review r1 S2)."""
+    want = str(_UNDER_TEST / "pythscribe" / "__init__.py").lower()
+    pkgs = [next((ln[4:] for ln in out.splitlines() if ln.startswith("PKG ")), f"NO-PKG ({err[-300:]})")
+            for out, err in results]
+    assert all(p.lower() == want for p in pkgs), (want, pkgs)
+
+
 def test_concurrent_first_calls_all_bind_server(tmp_path):
     """PAIRED NEGATIVE CONTROL (blocker B2): N processes hitting an EMPTY shared cache simultaneously
     on their first call must ALL end on the server path (one builds + publishes atomically, the rest
@@ -326,7 +335,7 @@ def test_concurrent_first_calls_all_bind_server(tmp_path):
     import textwrap
 
     _require_toolchain()
-    shared = tmp_path / "shared_cache"  # fresh + empty: the workers race to populate it
+    shared = new_jit_cache("shared")  # fresh + empty: the workers race to populate it
     kdir = tmp_path / "kmod"
     kdir.mkdir()
     (kdir / "km.py").write_text(ELIGIBLE, encoding="utf-8")
@@ -339,19 +348,23 @@ def test_concurrent_first_calls_all_bind_server(tmp_path):
         sys.path.insert(0, %r)
         import km
         from pythscribe import binding_of
+        import pythscribe
         km.edit_distance([1, 2, 3, 4, 5], [1, 0, 3, 4, 9])
+        print("PKG " + os.path.abspath(pythscribe.__file__))
         print(binding_of(km.edit_distance).mode)
         """ % ("PYTHSCRIBE_CACHE", str(shared), "PYTHSCRIBE_NO_JIT", str(kdir))
     ), encoding="utf-8")
 
     n = 4
-    procs = [subprocess.Popen([sys.executable, str(runner)], stdout=subprocess.PIPE,
+    # review r1 S2: the workers import THIS checkout (child_env: PYTHONPATH=<repo>), never an editable install
+    procs = [subprocess.Popen([sys.executable, str(runner)], stdout=subprocess.PIPE, env=child_env(shared),
                               stderr=subprocess.PIPE, text=True) for _ in range(n)]
     results = [p.communicate() for p in procs]
     modes = []
     for out, err in results:
         line = out.strip().splitlines()[-1] if out.strip() else f"NO-OUTPUT (stderr tail: {err[-300:]})"
         modes.append(line)
+    _assert_workers_import_the_checkout(results)
     assert all(m == "server" for m in modes), modes
 
 
@@ -372,7 +385,7 @@ def test_concurrent_invalid_entry_never_rebuilt_in_place(import_source, tmp_path
     from pythscribe.decorators import jit_cache_key_dir
 
     _require_toolchain()
-    shared = tmp_path / "shared_cache"
+    shared = new_jit_cache("shared")
     kdir = tmp_path / "kmod"
     kdir.mkdir()
     (kdir / "km.py").write_text(ELIGIBLE, encoding="utf-8")
@@ -411,18 +424,22 @@ def test_concurrent_invalid_entry_never_rebuilt_in_place(import_source, tmp_path
         sys.path.insert(0, %r)
         import km
         from pythscribe import binding_of
+        import pythscribe
         km.edit_distance([1, 2, 3, 4, 5], [1, 0, 3, 4, 9])
+        print("PKG " + os.path.abspath(pythscribe.__file__))
         print(binding_of(km.edit_distance).mode)
         """ % ("PYTHSCRIBE_CACHE", str(shared), "PYTHSCRIBE_NO_JIT", str(kdir))
     ), encoding="utf-8")
 
     n = 4
-    procs = [subprocess.Popen([sys.executable, str(runner)], stdout=subprocess.PIPE,
+    # review r1 S2: the workers import THIS checkout (child_env: PYTHONPATH=<repo>), never an editable install
+    procs = [subprocess.Popen([sys.executable, str(runner)], stdout=subprocess.PIPE, env=child_env(shared),
                               stderr=subprocess.PIPE, text=True) for _ in range(n)]
     results = [p.communicate() for p in procs]
     modes = []
     for out, err in results:
         line = out.strip().splitlines()[-1] if out.strip() else f"NO-OUTPUT (stderr tail: {err[-300:]})"
         modes.append(line)
+    _assert_workers_import_the_checkout(results)
     assert all(m == "server" for m in modes), modes
     assert sentinel.is_file(), "the shared corrupt dir was rebuilt IN PLACE under concurrency (sentinel destroyed)"

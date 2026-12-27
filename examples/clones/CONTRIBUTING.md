@@ -112,7 +112,8 @@ through the loader normally). The workaround, already wired into this scaffold:
    is enough; the next `npm run dev -w next` / `npm run build -w next` picks it up.
 3. `next-plugin-pyths`'s loader rewrites extensionless relative imports to prefer
    `.client.js` over `.psc`/`.ps` when a sibling `.client.js` exists on disk (see
-   `packages/next-plugin-pyths/loader.js`'s `rewritePsImports`). So a server page written as
+   `packages/next-plugin-pyths/loader.js`'s `rewritePsImports`, which edits only the imports the compiler
+   recorded with `--emit-deps`). So a server page written as
    ```python
    from ....shared.hello.HelloCard import HelloCard
    ```

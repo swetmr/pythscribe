@@ -1,0 +1,42 @@
+{
+  "MECHANISM_LABELS": {
+    "audit": [
+      "trusted"
+    ],
+    "bounded-model-check": [
+      "bounded-model-checked"
+    ],
+    "differential": [
+      "tested"
+    ],
+    "kernel-replay": [
+      "machine-checked"
+    ],
+    "translation-validation": [
+      "credible-compilation"
+    ]
+  },
+  "MECHANISM_MAX": {
+    "audit": "trusted",
+    "bounded-model-check": "bounded-model-checked",
+    "differential": "tested",
+    "kernel-replay": "machine-checked",
+    "translation-validation": "credible-compilation"
+  },
+  "MECHANISM_ORACLES": {
+    "bounded-model-check": [
+      "kani"
+    ],
+    "kernel-replay": [
+      "lean4-kernel"
+    ],
+    "translation-validation": []
+  },
+  "STRENGTH_RANK": {
+    "bounded-model-checked": 4,
+    "credible-compilation": 3,
+    "machine-checked": 5,
+    "tested": 2,
+    "trusted": 1
+  }
+}

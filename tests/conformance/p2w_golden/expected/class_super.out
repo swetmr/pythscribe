@@ -1,0 +1,10 @@
+Sub.meth
+Base.meth 1
+1
+42
+2
+<super:
+F.__init__
+AttributeError on set
+AttributeError on del
+class_super tests done

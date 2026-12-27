@@ -1,0 +1,536 @@
+{
+ "schema": 1,
+ "about": "#534 (requirements \u00a74.7): the ONE attribution authority for the CORE-MATH blob. Each component lists its licence, its notice files, its vendored files (sha256, READ by crm-source-provenance) and -- for a blob source -- the blob function symbols it covers (written by scripts/crm/build_crm_blob.py; every licence surface derives its expectation from the components whose symbols are in the blob).",
+ "components": [
+  {
+   "name": "core-math",
+   "kind": "blob-source",
+   "licence": "MIT",
+   "upstream": "https://gitlab.inria.fr/core-math/core-math",
+   "pin": "708e86ef634414431070336099bb5745f061dc21",
+   "notice_files": [
+    "third_party/core-math/LICENSE"
+   ],
+   "notice_required_in_object_form": true,
+   "copyright_from": "per-file headers",
+   "files": [
+    {
+     "path": "third_party/core-math/LICENSE",
+     "sha256": "81830875362f4d477637de58eecd6d458db108cc90c40904fca3694807b86de3"
+    },
+    {
+     "path": "third_party/core-math/src/binary32/pow/powf.c",
+     "sha256": "c9b5f74aeb91fae7dd4f850be349359918cc2e55c3fc7dd7324806be4a92d492"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/acos/acos.c",
+     "sha256": "ecd6173837214367f0140c038c615a4f37d27795c0cc74e16bdaa59f7df8cff1"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/asin/asin.c",
+     "sha256": "08c4d31ad429e4aac3cc1adf9dbc6e31d59b6ff997626fbfcd3b60ebe2cbffe8"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/atan/atan.c",
+     "sha256": "2d62a4d780f233fd0460b8e6076880fcb9d2f55280ead5799180983b6b77c863"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/atan2/atan2.c",
+     "sha256": "404b0db90e536f8248101544d0fcad9141fd76b2a6cc3d189dd80dbfc865bd91"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/atan2/tint.h",
+     "sha256": "41264d54812a8ce2b3f8ca4c8c033094df7cbf2d214da1c7555783328171b921"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/cos/cos.c",
+     "sha256": "04bffbc8b483c886f78f2c9ab3f2a1ca318dda78ab637a2983a4a9d82374e9d9"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/exp/exp.c",
+     "sha256": "024b63b3433b455be57a6523f3acf3c82e7db1edf2cee414dc03d01be4359c63"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/log/dint.h",
+     "sha256": "0da80a15d311bb1e550035f98edc2266ef31828cd423aec3a2e4507d2dad5e0e"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/log/log.c",
+     "sha256": "5f923601d1d0aab2e42136f5432794ecfcf4c23568f273ad8d32921bd1832bcf"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/log10/dint.h",
+     "sha256": "3bdfe6175e6d107506badbaf3f6cd1005165bee4e601827d1f1da2560f84d264"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/log10/log10.c",
+     "sha256": "a83f2e651a55ee707876b0ba60094475c77028d785de30cb304b8d8a446e5ef0"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/log2/log2.c",
+     "sha256": "b06b3c6ce071ad4298bc584f8087cbf9970b774bdab222ee05a08bbfc9a6f4a2"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/pow/dint.h",
+     "sha256": "c62a9788d872c314c743a821602d6819e5c13113b70f6d4a5d0076695dc413ef"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/pow/pow.c",
+     "sha256": "abec16a142154d9de8ea9e14f333c335ecc69f7b3106d66dc573a84e1a15a95c"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/pow/pow.h",
+     "sha256": "b7c21d4cf273c09e5d0d347907832de6013d18199bdf67f532132567dd9fcb0c"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/pow/qint.h",
+     "sha256": "32de9c10388056e2294339e3302c3695cdf4abc87ca790ad48917d9794bfb6e4"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/sin/sin.c",
+     "sha256": "e97d6d5a88119a6a5a2d12df624cdbac7969eefb15898d959965f932e391200c"
+    },
+    {
+     "path": "third_party/core-math/src/binary64/tan/tan.c",
+     "sha256": "dd662b7af88a86d85e01b88c57f9df4b6019ddfd02120ca381b5ba42283987ae"
+    }
+   ],
+   "symbols": [
+    "add_dint",
+    "add_dint_11",
+    "add_qint",
+    "add_qint_22",
+    "add_tint",
+    "as_acos_refine",
+    "as_asin_database",
+    "as_asin_refine",
+    "as_atan2_special",
+    "as_atan_refine2",
+    "as_exp_accurate",
+    "as_exp_database",
+    "as_log2_exact",
+    "as_log2_refine",
+    "atan2_accurate",
+    "cos_accurate",
+    "cr_acos",
+    "cr_asin",
+    "cr_atan",
+    "cr_atan2",
+    "cr_cos",
+    "cr_exp",
+    "cr_log",
+    "cr_log10",
+    "cr_log2",
+    "cr_pow",
+    "cr_powf",
+    "cr_sin",
+    "cr_tan",
+    "dint_tod",
+    "dint_tod_subnormal",
+    "div_dint",
+    "div_tint",
+    "exact_pow",
+    "exp_2",
+    "exp_3",
+    "isodd",
+    "log_2",
+    "log_3",
+    "mul_qint_41",
+    "polydd",
+    "qint_tod",
+    "set_dd",
+    "set_dd.10",
+    "set_dd.2",
+    "sin_accurate",
+    "tan_accurate",
+    "tint_tod"
+   ]
+  },
+  {
+   "name": "musl",
+   "kind": "blob-source",
+   "licence": "MIT",
+   "upstream": "https://git.musl-libc.org/cgit/musl",
+   "pin": "v1.2.5",
+   "notice_files": [
+    "third_party/musl/COPYRIGHT"
+   ],
+   "notice_required_in_object_form": true,
+   "copyright_from": "component notice (fma.c / scalbn.c / round.c / roundf.c / fmax.c / fmin.c carry no per-file header)",
+   "files": [
+    {
+     "path": "third_party/musl/COPYRIGHT",
+     "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+     "path": "third_party/musl/shim/atomic.h",
+     "sha256": "3732c9d118f29ebe8b2a6407787c2565feba60907f937e2816e41d6c531e7a6a"
+    },
+    {
+     "path": "third_party/musl/src/math/fma.c",
+     "sha256": "f15e2db8c727f6cb3886dbc8817bebfcd7afff155b284be409fb961e0b985894"
+    },
+    {
+     "path": "third_party/musl/src/math/fmax.c",
+     "sha256": "70d8ee2a5c78bf10a45a5e39ab346a9527867cfc16246d162e07c39d29e77c1f"
+    },
+    {
+     "path": "third_party/musl/src/math/fmin.c",
+     "sha256": "8f174565b041802c3ee1b141caf2c7240b4ed5f45e920caec11c1585682199a4"
+    },
+    {
+     "path": "third_party/musl/src/math/round.c",
+     "sha256": "2349e599e99052603794087193725d28180b5d3466d43d6e6e1b254627bf37ae"
+    },
+    {
+     "path": "third_party/musl/src/math/roundf.c",
+     "sha256": "3f8cc14771a866a06184a3d9d654f63de9a077316a4905aae19884cc9b292d2e"
+    },
+    {
+     "path": "third_party/musl/src/math/scalbn.c",
+     "sha256": "a2e766283ed30c2b30c71e01dbdabef58faf92cc9aa84a01c1ce1069b6625696"
+    }
+   ],
+   "symbols": [
+    "fma",
+    "fmax",
+    "fmin",
+    "round",
+    "roundf",
+    "scalbn"
+   ]
+  },
+  {
+   "name": "compiler-rt",
+   "kind": "blob-source",
+   "licence": "Apache-2.0 WITH LLVM-exception",
+   "upstream": "https://github.com/llvm/llvm-project (compiler-rt/lib/builtins)",
+   "pin": "895aa2c896ada719451be2e3673c83da8ddf1141",
+   "notice_files": [
+    "third_party/compiler-rt/LICENSE.TXT"
+   ],
+   "notice_required_in_object_form": false,
+   "copyright_from": "none in object form (the LLVM exception waives Apache-2.0 \u00a74(a)/(b)/(d) for object-form embedding)",
+   "files": [
+    {
+     "path": "third_party/compiler-rt/lib/builtins/ashlti3.c",
+     "sha256": "39afba4710d9b24c9c27cccdc8e18a18db10ce3616dc60cdcfa494f0a49a3a60"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/int_endianness.h",
+     "sha256": "ec5175561075845b7b16a92ad5ecdfd42a284de2736dd07e4ca7011b75c37709"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/int_lib.h",
+     "sha256": "a5735bf1bfacecd6cf5785ed19ae62a981ff2f0923c38caa99f4af47f2be57b5"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/int_types.h",
+     "sha256": "198552b25faf8a75b077ea145591cd7f6762b7f2712321b18f5e38fee8cc2a1e"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/int_util.h",
+     "sha256": "63d06198ab720a75c20bfd84be895c2746581b129168bae6201e7384bbb0473b"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/lshrti3.c",
+     "sha256": "89da91e31e33c3c62128c32ed1c740856a413c17ac1e7cd75702da37d1cf9fa4"
+    },
+    {
+     "path": "third_party/compiler-rt/lib/builtins/multi3.c",
+     "sha256": "b2e133764668e78119f7c76facbb11f0b4b7c0c6b279fb0b97a589da11d1d060"
+    },
+    {
+     "path": "third_party/compiler-rt/LICENSE.TXT",
+     "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    }
+   ],
+   "symbols": [
+    "__ashlti3",
+    "__lshrti3",
+    "__multi3"
+   ]
+  },
+  {
+   "name": "pythscribe-crm-shim",
+   "kind": "blob-source",
+   "licence": "LicenseRef-PythScribe",
+   "upstream": "this repository (the fenv/libc shim headers, the diagnostic trap stubs, the build recipe)",
+   "pin": "",
+   "notice_files": [],
+   "notice_required_in_object_form": false,
+   "copyright_from": "none (first-party)",
+   "files": [
+    {
+     "path": "scripts/crm/shim/errno.h",
+     "sha256": "505fc5f08a97a41e63afe7e2707790f8135aa6975b2cab7f1a0e19c1e60102f4"
+    },
+    {
+     "path": "scripts/crm/shim/fenv.h",
+     "sha256": "58e1daaa7dc4752a08c4fe90e1af50b1de16694ad9b6d13867d937033d2dd892"
+    },
+    {
+     "path": "scripts/crm/shim/inttypes.h",
+     "sha256": "171e107612938f4acd11cbf29b2f5850b57d0f9c26d7bc965c0ad37cc2373210"
+    },
+    {
+     "path": "scripts/crm/shim/libm.h",
+     "sha256": "3eb784465910be3937e7f7870ef076cae5e56d56a9fb7643ec08afef06465e13"
+    },
+    {
+     "path": "scripts/crm/shim/math.h",
+     "sha256": "c7c875f29a99c41121f4e8b31e9141e117fa05b010fa830fe3780a0555f21643"
+    },
+    {
+     "path": "scripts/crm/shim/stdio.h",
+     "sha256": "e86d0dc493776f48f81467e0e69db1fb4db9d1fea33c6a09c2ceec6d166c24b6"
+    },
+    {
+     "path": "scripts/crm/shim/stdlib.h",
+     "sha256": "2fdaf5605c1abe863c3c300ebc8e3af5fa0dd508b6570c0520f7b7fd28a9d3bb"
+    },
+    {
+     "path": "scripts/crm/crm_diag_stub.c",
+     "sha256": "4e0e108aae9513e6755de1af49c46658cab6a87070bb6c0474271f55735092ba"
+    },
+    {
+     "path": "scripts/crm/build_crm_blob.py",
+     "sha256": "8f2f5ac83c1067a24219ee5a32b0f0d1571f8772c87e847555bf36e3bf717257"
+    },
+    {
+     "path": "scripts/crm/build_crm_blob.sh",
+     "sha256": "24c527e7d3ff17cdeaf2bf6f52db1e4eb2e3929b0bb3c6d3dcea50362cc32148"
+    },
+    {
+     "path": "scripts/crm/recipe.json",
+     "sha256": "e17b3644e6c90502788a9ccefcbbef60d813d9713588b30885f6085485876f5d"
+    },
+    {
+     "path": "scripts/crm/wasmscan.py",
+     "sha256": "873b52da07e6631cf5b81ea1339dc7cb9fc29a51e7b877bbaf61e8183390bcc3"
+    },
+    {
+     "path": "scripts/crm/fenv_readers.py",
+     "sha256": "8abcd08d64e6cd50f8b53a138ab1bf76d801c3b7e4d10d0fa0412d3795deb7d6"
+    },
+    {
+     "path": "scripts/crm/feature_scan.py",
+     "sha256": "0519adc8295d847c55ef2a02bc97c4ef99d2c0515cef3486ef97d383af77b558"
+    },
+    {
+     "path": "scripts/crm/crm_notices.py",
+     "sha256": "c53fc61f2b8a5400f6635baa474406ae70ad10ee39ac607cfa03808126b308bb"
+    }
+   ],
+   "symbols": [
+    "exit",
+    "printf",
+    "puts"
+   ]
+  },
+  {
+   "name": "pyths-ucd",
+   "kind": "blob-source",
+   "licence": "LicenseRef-PythScribe",
+   "upstream": "this repository (crates/pyths_ucd: the Unicode 16.0.0 string helpers, their ABI root crates/pyths_ucd/wasm/abi.rs and the pinned table blob ucd/ucd-16.0.0.bin, MU2 2.3)",
+   "pin": "",
+   "notice_files": [],
+   "notice_required_in_object_form": false,
+   "copyright_from": "none (first-party)",
+   "files": [],
+   "symbols": [
+    "_$LT$pyths_ucd..sink..Write$u20$as$u20$pyths_ucd..sink..Sink$GT$::put::h8be5708b37a74bf0",
+    "_$LT$pyths_ucd..ws..Lines$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::h481af7de7776350f",
+    "_$LT$pyths_ucd..ws..SplitWhitespace$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hcc3f6da06f830983",
+    "pyths_ucd::case::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::case_op::_$u7b$$u7b$closure$u7d$$u7d$::hb8bfbad76545f32d",
+    "pyths_ucd::case::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::case_op::_$u7b$$u7b$closure$u7d$$u7d$::hee488f00dc8f6b74",
+    "pyths_ucd::case::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::final_sigma::hfd8eed9b45231e91",
+    "pyths_ucd::norm::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::nf_scratch_len::_$u7b$$u7b$closure$u7d$$u7d$::h77375d422b76282b",
+    "pyths_ucd::norm::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::normalize_cps::_$u7b$$u7b$closure$u7d$$u7d$::hd202862740e9e575",
+    "pyths_ucd::norm::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::normalize_cps::h28c297d53d01fa1e",
+    "pyths_ucd::num::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::transform_numeric::_$u7b$$u7b$closure$u7d$$u7d$::h7b8390cd5e7007cb",
+    "pyths_ucd::num::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::transform_numeric::_$u7b$$u7b$closure$u7d$$u7d$::hb4d5cd96684dd5bd",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::all_bits::_$u7b$$u7b$closure$u7d$$u7d$::he28c34a61f975f7d",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::all_bits::heaf4e694b9817425",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::is_case::_$u7b$$u7b$closure$u7d$$u7d$::h38949eed38d0af44",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::is_case::h3629df14e1d98576",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::isidentifier::_$u7b$$u7b$closure$u7d$$u7d$::h515de2d1fbaabea3",
+    "pyths_ucd::props::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::istitle::_$u7b$$u7b$closure$u7d$$u7d$::h5db2a0233e5637bf",
+    "pyths_ucd::tables::Ucd::case_full::h201f04e6f3c94689",
+    "pyths_ucd::tables::Ucd::case_full::h201f04e6f3c94689 (.30)",
+    "pyths_ucd::tables::Ucd::decomposition::hb2b957915d26b5c4",
+    "pyths_ucd::tables::rd::he50ac785665b00a1",
+    "pyths_ucd::tables::u32_at::h1f0c91b144e41e77",
+    "pyths_ucd::utf8::decode_before::hf2b8ba840f941942",
+    "pyths_ucd::ws::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::lead_space::h9f9732ca2c637fd4",
+    "pyths_ucd::ws::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::splitlines::h53943689ab49a649",
+    "pyths_ucd::ws::_$LT$impl$u20$pyths_ucd..tables..Ucd$GT$::trail_space::h41335b579db4797a",
+    "ucd_ascii_flag",
+    "ucd_case_full",
+    "ucd_case_into",
+    "ucd_case_len",
+    "ucd_casefix",
+    "ucd_ccc",
+    "ucd_cmp",
+    "ucd_cps_len_utf8",
+    "ucd_decimal",
+    "ucd_decomp",
+    "ucd_is_alnum",
+    "ucd_is_cased",
+    "ucd_is_decimal",
+    "ucd_is_linebreak",
+    "ucd_is_normalized",
+    "ucd_is_space",
+    "ucd_isalnum",
+    "ucd_isalpha",
+    "ucd_isascii",
+    "ucd_isdecimal",
+    "ucd_isdigit",
+    "ucd_isidentifier",
+    "ucd_islower",
+    "ucd_isnumeric",
+    "ucd_isprintable",
+    "ucd_isspace",
+    "ucd_istitle",
+    "ucd_isupper",
+    "ucd_lines_count",
+    "ucd_lines_into",
+    "ucd_lower_first",
+    "ucd_nf_cps",
+    "ucd_nf_scratch_len",
+    "ucd_props",
+    "ucd_put_cps",
+    "ucd_split_count",
+    "ucd_split_into",
+    "ucd_strip",
+    "ucd_tnum_into",
+    "ucd_tnum_len",
+    "ucd_upper_first",
+    "ucd_utf8_valid_up_to"
+   ]
+  },
+  {
+   "name": "rust-core",
+   "kind": "blob-source",
+   "licence": "MIT OR Apache-2.0",
+   "upstream": "https://github.com/rust-lang/rust (library/core, the prebuilt wasm32-unknown-unknown rust-std of the pinned rustc; its rlib sha256 is pinned in scripts/crm/recipe.json rust_toolchain)",
+   "pin": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+   "notice_files": [
+    "third_party/rust-core/LICENSE-MIT",
+    "third_party/rust-core/COPYRIGHT-library.txt"
+   ],
+   "notice_required_in_object_form": true,
+   "copyright_from": "the pinned toolchain's share/doc/rust/COPYRIGHT-library.html, In-tree files, `File/Directory: .` (vendored verbatim as third_party/rust-core/COPYRIGHT-library.txt); user decision 2026-10-22: the Rust notices are shipped",
+   "files": [
+    {
+     "path": "third_party/rust-core/COPYRIGHT-library.txt",
+     "sha256": "22aaef8154d1bd8cbd2a8bcaa353f4cf024264db2e47ed3198609339aa06d582"
+    },
+    {
+     "path": "third_party/rust-core/LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "symbols": [
+    "core::num::dec2flt::_$LT$impl$u20$core..str..traits..FromStr$u20$for$u20$f64$GT$::from_str::h2c70742ca8f95271",
+    "core::num::dec2flt::decimal_seq::DecimalSeq::left_shift::h0aafc57eab3d6c26",
+    "core::num::dec2flt::decimal_seq::DecimalSeq::right_shift::h95c25358b7af5e9d",
+    "core::num::dec2flt::decimal_seq::DecimalSeq::round::hbd2344fdefc2903e",
+    "core::num::dec2flt::lemire::compute_float::h6b7a48bcf032bffd",
+    "core::panicking::assert_failed::h89ce63492c401aba",
+    "core::panicking::assert_failed_inner::hfb039360ece1159d",
+    "core::panicking::panic::h19814263112256c0",
+    "core::panicking::panic_bounds_check::h7579eaf72437c68d",
+    "core::panicking::panic_const::panic_const_div_by_zero::h009993bfa9154382",
+    "core::panicking::panic_fmt::hb8badb9a939ccf7a",
+    "core::slice::index::slice_index_fail::hd5820a8e667bb547",
+    "core::slice::memchr::memchr_aligned::h904fe62a3687c6a8",
+    "core::str::converts::from_utf8::h82c888a988db5c6b",
+    "num_format",
+    "num_parse_float",
+    "num_parse_int",
+    "pyths_numtext::flt2dec::bignum::Big32x40::mul_digits::h4f3833daf738cd44",
+    "pyths_numtext::flt2dec::bignum::Big32x40::mul_pow2::hf08a4e814f5afd2b",
+    "pyths_numtext::flt2dec::dragon::mul_pow10::h5947aa00ba77a48d",
+    "pyths_numtext::flt2dec::exact::h90e4da1d8cd59fa6",
+    "pyths_numtext::flt2dec::grisu::format_exact_opt::possibly_round::h1f27ceb8d529c101",
+    "pyths_numtext::flt2dec::shortest::h502f589760a4f5e4"
+   ],
+   "copyright_lines": [
+    "Copyright: The Rust Project Developers (see https://thanks.rust-lang.org)"
+   ],
+   "notice_source": {
+    "third_party/rust-core/LICENSE-MIT": "rustup toolchain `rustc 1.94.0 (4a4ef493e 2026-03-02)` (stable-x86_64-pc-windows-msvc) sysroot share/doc/rust/html/static.files/LICENSE-MIT-23f18e03.txt (the rust-lang/rust LICENSE-MIT, verbatim)",
+    "third_party/rust-core/COPYRIGHT-library.txt": "rustup toolchain `rustc 1.94.0 (4a4ef493e 2026-03-02)` (stable-x86_64-pc-windows-msvc) sysroot share/doc/rust/COPYRIGHT-library.html (title, short + longer version, In-tree `.` entry; HTML tags stripped, paragraph text verbatim)"
+   }
+  },
+  {
+   "name": "rust-compiler-builtins",
+   "kind": "blob-source",
+   "licence": "MIT OR Apache-2.0",
+   "upstream": "https://github.com/rust-lang/compiler-builtins (the prebuilt wasm32-unknown-unknown rlib of the pinned rustc; sha256 pinned in scripts/crm/recipe.json rust_toolchain)",
+   "pin": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+   "notice_files": [
+    "third_party/rust-compiler-builtins/LICENSE.txt",
+    "third_party/rust-core/COPYRIGHT-library.txt"
+   ],
+   "notice_required_in_object_form": true,
+   "copyright_from": "the pinned toolchain's share/doc/rust/COPYRIGHT-library.html, In-tree `File/Directory: .` (covers library/compiler-builtins; vendored as third_party/rust-core/COPYRIGHT-library.txt); the linked `mem` routines are original Rust-project work under MIT OR Apache-2.0 (LICENSE.txt: the default licence of the repository); user decision 2026-10-22: the Rust notices are shipped",
+   "files": [
+    {
+     "path": "third_party/rust-compiler-builtins/LICENSE.txt",
+     "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
+    }
+   ],
+   "symbols": [
+    "__multi3",
+    "compiler_builtins::mem::memcpy::h571cdb4f067647b2",
+    "memcmp",
+    "memcpy",
+    "memset"
+   ],
+   "copyright_lines": [
+    "Copyright: The Rust Project Developers (see https://thanks.rust-lang.org)"
+   ],
+   "notice_source": {
+    "third_party/rust-compiler-builtins/LICENSE.txt": "rustup toolchain `rustc 1.94.0 (4a4ef493e 2026-03-02)` (stable-x86_64-pc-windows-msvc) sysroot lib/rustlib/src/rust/library/compiler-builtins/LICENSE.txt (rust-src component, verbatim)"
+   }
+  },
+  {
+   "name": "core-math-corpus",
+   "kind": "data",
+   "licence": "MIT",
+   "upstream": "https://gitlab.inria.fr/core-math/core-math (the published .wc worst-case files)",
+   "pin": "708e86ef634414431070336099bb5745f061dc21",
+   "notice_files": [
+    "tests/pythscribe/crm/corpus/NOTICE"
+   ],
+   "notice_required_in_object_form": true,
+   "copyright_from": "the CORE-MATH root LICENSE + its per-file copyright lines",
+   "paths": [
+    "tests/pythscribe/crm/corpus/*.crmc.gz"
+   ],
+   "files": [],
+   "symbols": []
+  },
+  {
+   "name": "pyths-numtext",
+   "kind": "blob-source",
+   "licence": "LicenseRef-PythScribe",
+   "upstream": "this repository (crates/pyths_numtext: the number<->text codec of the A.4 WASM string subset and its ABI root crates/pyths_numtext/wasm/abi.rs, A4-F, decision Q2)",
+   "pin": "",
+   "notice_files": [],
+   "notice_required_in_object_form": false,
+   "copyright_from": "none (first-party)",
+   "files": [],
+   "symbols": [
+    "pyths_numtext::fmt::format_float::h6f96d5b6f50adb50",
+    "pyths_numtext::fmt::format_int::he5dbb9b6fa9fccab",
+    "pyths_numtext::fmt::format_plain::hca4e5d0d040aede4",
+    "pyths_numtext::fmt::format_str::hf0896fa88a0d47e1",
+    "pyths_numtext::parse::parse_float::hbb0fbaa1795c63af",
+    "pyths_numtext::parse::parse_int::hbfe7ddba2cdbf013"
+   ]
+  }
+ ]
+}

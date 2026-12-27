@@ -41,15 +41,29 @@ def Page():
 
 1. Adds `.ps` to webpack's resolvable extensions.
 2. Adds `.ps` to `pageExtensions` so Next.js recognizes it for routing (App Router and Pages Router both work).
-3. Installs a webpack loader that shells out to `pyths compile --sourcemap` for every `.ps` file.
+3. Installs a webpack loader that shells out to `pyths compile --sourcemap --emit-deps` for every `.ps` file. The
+   compiler records each `import`/`export ... from` it wrote, with its specifier's exact span
+   (`<stem>.js.deps.json`, bound by SHA-256 to the exact module and glue it describes: handed other bytes, it is
+   refused before any edit); the loader's rewrites edit only those spans and never read the JavaScript. A compiler
+   without `--emit-deps` fails the build loudly.
 
 ## Options
 
 ```js
 withPyths(nextConfig, {
   pythsBin: "/path/to/pyths",   // default: auto-detect
+  target: "auto",               // or "js"
 })
 ```
+
+`target: "auto"` (default): the compiler routes numeric kernels to WebAssembly and each kernel module's sidecars
+travel through webpack or Turbopack as modules of the `.ps` file: the browser gets a fingerprinted
+`static/media/*.wasm`, the server render (and edge) runs the same bytes inline. `target: "js"`: JavaScript only (no
+`.wasm`; a module with an explicit `@wasm` kernel then fails to compile).
+
+Under webpack (`next build --webpack`) a kernel module's glue may draw a warning that its top-level `await` targets
+browsers outside your browserslist; it is a warning, not a build error (every browser that streams WebAssembly runs
+top-level `await`), and `target: "js"` avoids it.
 
 ## Composition with other Next.js wrappers
 
@@ -104,6 +118,11 @@ On **webpack** (`next --webpack`) and the **Vite** plugin, `"use client"` compon
 }
 ```
 
+A precompiled island that itself imports other `.ps` modules (a multi-file island) also needs its own imports
+rewritten: compile it with `--emit-deps` and call `rewritePsImportsInFile(out, src)` from `next-plugin-pyths/loader.js`
+(it reads the record the compiler wrote beside `out`, checks it against the file, rewrites and removes it; see
+`examples/clones/scripts/precompile-client.mjs`).
+
 The component stays PythScribe-authored (`Counter.psc`); the loader's importer-aware rewrite resolves an extensionless `./Counter` to `Counter.client.js` **ahead of** the `.psc` source, so the importing server component pulls in a plain `.js` client module. Use the `.client.js` suffix specifically — precompiling to plain `.js` does **not** work (the rewrite still prefers the `.psc` source).
 
 **Why (root cause).** A Turbopack loader rule must declare an output type via `as` (`as: "*.js"`); omitting it is fatal. When Turbopack builds the client-reference proxy for a `"use client"` module it *appends* the `as` extension to the full source filename instead of replacing it, so a custom extension yields an unresolvable id — `Counter.psc` → `Counter.psc.js` → `Module not found: Can't resolve './Counter.psc.js'`. No `turbopack.rules` option preserves or remaps the id; a proper loader-driven fix needs an upstream Turbopack change. Server components, Suspense, and server actions are unaffected (server references don't go through this proxy). See the [`examples/next-app`](../../examples/next-app/README.md) README and issue #46.
@@ -114,8 +133,8 @@ Always emitted. Browser DevTools shows the `.ps` source for breakpoints and stac
 
 ## Caveats
 
-- **Server Components (RSC streaming)**: `async def Page()` compiles to `async function Page()`, which is a regular React async function. Full RSC streaming protocol emission is a future work item — for now, drop down to a `.tsx` wrapper if you need streaming Suspense boundaries.
-- **`.ps` HMR**: changes to `.ps` files trigger Next.js' standard HMR, but compiled-output HMR doesn't preserve component state across edits. Component-level Refresh integration is on the roadmap.
+- **Server Components (RSC streaming)**: `async def Page()` compiles to `async function Page()`, which is a regular React async function. Full RSC streaming protocol emission is not provided: drop down to a `.tsx` wrapper if you need streaming Suspense boundaries.
+- **`.ps` HMR**: changes to `.ps` files trigger Next.js' standard HMR, but compiled-output HMR doesn't preserve component state across edits. Component-level Refresh integration is not provided.
 
 ## License
 

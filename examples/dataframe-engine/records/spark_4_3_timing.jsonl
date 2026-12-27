@@ -1,0 +1,98 @@
+{"rows": 100000, "arm": "plain udf, A/A", "round": 0, "position": 0, "ms": 146.13594499996907, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 0, "position": 1, "ms": 221.71544500008622, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 0, "position": 2, "ms": 198.9543390000108, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 0, "position": 3, "ms": 145.9005439999146, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 0, "position": 4, "ms": 108.11017000003176, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 0, "position": 5, "ms": 152.5595919999887, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 0, "position": 6, "ms": 147.9019519999838, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 1, "position": 0, "ms": 180.62510799995835, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 1, "position": 1, "ms": 168.60137100002248, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 1, "position": 2, "ms": 175.02978599998187, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 1, "position": 3, "ms": 104.28247400000146, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 1, "position": 4, "ms": 105.96037699997396, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 1, "position": 5, "ms": 155.63404700003503, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 1, "position": 6, "ms": 156.20115399997303, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 2, "position": 0, "ms": 160.75321899995743, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 2, "position": 1, "ms": 145.00887799999873, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 2, "position": 2, "ms": 170.90442000005623, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 2, "position": 3, "ms": 168.10746999999537, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 2, "position": 4, "ms": 119.66384599998037, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 2, "position": 5, "ms": 126.11209600004258, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 2, "position": 6, "ms": 99.64315499996701, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 3, "position": 0, "ms": 157.29861500005882, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 3, "position": 1, "ms": 171.26582699995652, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 3, "position": 2, "ms": 162.23376599998574, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 3, "position": 3, "ms": 94.04465099999015, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 3, "position": 4, "ms": 96.88733500001945, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 3, "position": 5, "ms": 126.3054099999863, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 3, "position": 6, "ms": 159.70770399997036, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 4, "position": 0, "ms": 165.66271199997118, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 4, "position": 1, "ms": 99.92578000003505, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 4, "position": 2, "ms": 143.3585370000401, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 4, "position": 3, "ms": 156.75632199997835, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 4, "position": 4, "ms": 162.55906700007472, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 4, "position": 5, "ms": 171.68278599990572, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 4, "position": 6, "ms": 147.62165800004823, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 5, "position": 0, "ms": 93.65430599996216, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 5, "position": 1, "ms": 124.7844529999611, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 5, "position": 2, "ms": 153.57285899995077, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 5, "position": 3, "ms": 156.6469340000367, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 5, "position": 4, "ms": 95.7469149999497, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 5, "position": 5, "ms": 149.4204240000272, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 5, "position": 6, "ms": 168.22940400004427, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf", "round": 6, "position": 0, "ms": 151.68561300004058, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain udf, A/A", "round": 6, "position": 1, "ms": 146.22091100000034, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression", "round": 6, "position": 2, "ms": 123.1456220000382, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf, A/A", "round": 6, "position": 3, "ms": 165.57192499999474, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "plain pandas_udf", "round": 6, "position": 4, "ms": 169.464388999927, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "engine (ps.pandas_udf)", "round": 6, "position": 5, "ms": 179.7875559999511, "sum": 5579771.624117892}
+{"rows": 100000, "arm": "SQL expression, A/A", "round": 6, "position": 6, "ms": 141.42097800004194, "sum": 5579771.624117892}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 0, "position": 0, "ms": 799.6488100000079, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 0, "position": 1, "ms": 798.9442680000138, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 0, "position": 2, "ms": 793.6947529999543, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 0, "position": 3, "ms": 429.114109000011, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 0, "position": 4, "ms": 463.9948500000628, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 0, "position": 5, "ms": 432.6595710000447, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 0, "position": 6, "ms": 809.2179149999765, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 1, "position": 0, "ms": 465.8298620000778, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 1, "position": 1, "ms": 786.1965140000393, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 1, "position": 2, "ms": 790.235429000063, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 1, "position": 3, "ms": 837.2480470000028, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 1, "position": 4, "ms": 773.0798210000103, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 1, "position": 5, "ms": 375.46831999998176, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 1, "position": 6, "ms": 440.78896799999256, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 2, "position": 0, "ms": 438.3920569999873, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 2, "position": 1, "ms": 787.3204300000225, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 2, "position": 2, "ms": 394.91102199997385, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 2, "position": 3, "ms": 863.503461999926, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 2, "position": 4, "ms": 846.0791430001109, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 2, "position": 5, "ms": 437.80277499990916, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 2, "position": 6, "ms": 778.2526500000131, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 3, "position": 0, "ms": 801.6876730000604, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 3, "position": 1, "ms": 460.9625389999792, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 3, "position": 2, "ms": 491.1452179999287, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 3, "position": 3, "ms": 789.7535939999898, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 3, "position": 4, "ms": 826.2189390000003, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 3, "position": 5, "ms": 804.9063740000975, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 3, "position": 6, "ms": 446.74915999996756, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 4, "position": 0, "ms": 472.72008499999174, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 4, "position": 1, "ms": 447.7673449999884, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 4, "position": 2, "ms": 784.985086000006, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 4, "position": 3, "ms": 766.274750999969, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 4, "position": 4, "ms": 829.7289289999981, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 4, "position": 5, "ms": 437.3440680000158, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 4, "position": 6, "ms": 828.9048799999819, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 5, "position": 0, "ms": 768.1400350001013, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 5, "position": 1, "ms": 805.2531600000066, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 5, "position": 2, "ms": 441.88338700007534, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 5, "position": 3, "ms": 824.6286359999431, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 5, "position": 4, "ms": 834.8046799999338, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 5, "position": 5, "ms": 434.0167279999605, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 5, "position": 6, "ms": 411.7259610000019, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "engine (ps.pandas_udf)", "round": 6, "position": 0, "ms": 435.22688100006235, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression, A/A", "round": 6, "position": 1, "ms": 468.2937889999721, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf, A/A", "round": 6, "position": 2, "ms": 852.3515910000015, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf", "round": 6, "position": 3, "ms": 748.9655650000486, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain udf, A/A", "round": 6, "position": 4, "ms": 794.4925140000123, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "plain pandas_udf", "round": 6, "position": 5, "ms": 834.1395150000608, "sum": 111472575.09208637}
+{"rows": 2000000, "arm": "SQL expression", "round": 6, "position": 6, "ms": 442.78107399998134, "sum": 111472575.09208637}

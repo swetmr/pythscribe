@@ -7,6 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
+#[path = "../../pyths_codegen_wasm/tests/support/fixture_drift.rs"]
+mod fixture_drift;
+
 fn ps_files(dir: &Path, out: &mut Vec<PathBuf>) {
     if !dir.exists() {
         return;
@@ -229,10 +232,21 @@ fn route_table_matches_committed_fixture() {
     // and implementation agree again.
     let fixture = include_str!("../../../verification/route-table.txt");
     let ours = pyths_codegen_js::cert::decision_table();
-    assert_eq!(
-        fixture.replace("\r\n", "\n"),
-        ours,
-        "\nsubscript-routing rules changed — update verification/route-table.txt \
-         AND the Lean RouteModel together (regenerate with `lake exe expanddiff --print-route-table`)"
+    if let Err(e) = fixture_drift::fixture_drift(fixture, &ours) {
+        panic!(
+            "{e}\nsubscript-routing rules changed — update verification/route-table.txt \
+             AND the Lean RouteModel together (regenerate with `lake exe expanddiff --print-route-table`)"
+        );
+    }
+}
+
+/// The paired control of `route_table_matches_committed_fixture`: every mutant generated from the
+/// committed fixture's rows is judged a drift by the comparison the gate runs (`fixture_drift`).
+#[test]
+fn route_table_matches_committed_fixture_control_is_red_on_every_generated_fixture_mutant() {
+    let n = fixture_drift::assert_every_generated_mutant_is_red(
+        include_str!("../../../verification/route-table.txt"),
+        &pyths_codegen_js::cert::decision_table(),
     );
+    println!("route_table_matches_committed_fixture: {n} generated fixture mutants, all RED");
 }

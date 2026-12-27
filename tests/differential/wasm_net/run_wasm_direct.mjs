@@ -9,7 +9,7 @@
 //   node run_wasm_direct.mjs <module.wasm> <spec.json>
 //
 // stdout: JSON { name: [outcome...] }; outcomes as in run_module.mjs plus
-//   { kind: "trap", exc: "<engine message>" } and { kind: "ovf" }.
+//   { kind: "trap", exc: "<engine message>" }, { kind: "ovf" } and { kind: "boundary" } (#493a M2).
 //
 // Layout (mirrors `__list_to_wasm` / `__list_from_wasm` in the generated glue and
 // pythscribe/ffi/list_buffer.mjs): ptr -> [len:i32][cap:i32][elements...], i64 for
@@ -27,7 +27,13 @@ const HOST_MATH = {
   log10: Math.log10, exp: Math.exp, ceil: Math.ceil, floor: Math.floor, fabs: Math.abs,
 };
 // crates/pyths_hir/src/wasm_analysis.rs::exception_code
-const EXC = { 1: "ValueError", 2: "TypeError", 3: "IndexError", 4: "KeyError", 5: "ZeroDivisionError", 6: "AssertionError", 7: "RuntimeError" };
+const EXC = { 1: "ValueError", 2: "TypeError", 3: "IndexError", 4: "KeyError", 5: "ZeroDivisionError", 6: "AssertionError", 7: "RuntimeError", 8: "Exception", 9: "OverflowError", 10: "AttributeError" };
+// #565: a compiler-GENERATED raise sets its own code (32..99), decoded to its CPython class by THE generated-raise table
+// (verification/message-table.json `generated_raises`); the class codes above are a user `raise X`'s.
+const __PY_GENERATED_RAISES = Object.fromEntries(
+  JSON.parse(readFileSync(new URL("../../../verification/message-table.json", import.meta.url), "utf8"))
+    .generated_raises.map((r) => [r.code, [r.class]]));
+const excOf = (code) => { const gen = __PY_GENERATED_RAISES[code]; return gen ? gen[0] : EXC[code]; };
 
 function bitsOf(n) {
   if (Number.isNaN(n)) return "nan";
@@ -72,16 +78,43 @@ function buildTyped(values, dtype) {
   return d.ctor.from(values.map((v) => Number(v))); // int32 / uint8
 }
 
-function scalarIn(v, ty) {
-  if (ty === "int") return BigInt(typeof v === "string" ? v : Math.trunc(v));
-  if (ty === "float") {
+// A wire value decoded by SHAPE (wasm_net.enc), then converted to the export's WASM value type.
+// The raw export has no other way to take a value (an i64 param IS an i64), so on THIS arm a
+// mismatched-repr argument (a bool to an `int` param, an int to a `float` param — the
+// repr_boundary family) is necessarily converted here; the glue/pip/js arms show what the
+// shipped boundaries do with the same call, and CPython shows the truth. #493a M0 (F1).
+function wireValue(v) {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "string") {
     if (v === "inf") return Infinity;
     if (v === "-inf") return -Infinity;
     if (v === "nan") return NaN;
     if (v === "-0.0") return -0;
-    return Number(v);
+    return BigInt(v);
   }
-  if (ty === "bool") return v ? 1 : 0;
+  return Number(v); // a JSON number is a float
+}
+// #493a M2 (A4): every SHIPPED boundary (glue, edge, pip, shim) refuses a mismatched-repr
+// argument to the OD1(a) fallback or a loud error, so the raw export is never CALLED with one.
+// This arm (no boundary of its own) therefore records `{ kind: "boundary" }` for such a call --
+// counted and pinned by the ratchet (`bnd`), never compared as a value -- instead of converting
+// the value itself (which only measured this harness's conversion, not the compiler).
+const FLOAT_TOKENS = new Set(["inf", "-inf", "nan", "-0.0"]);
+function wireShape(v) {
+  if (typeof v === "boolean") return "bool";
+  if (typeof v === "string" && !FLOAT_TOKENS.has(v)) return "int";
+  return "float"; // a JSON number or a float token
+}
+function reprMismatched(a, ty) {
+  if (ty.startsWith("Array[")) return false;
+  if (ty.startsWith("list[")) return !Array.isArray(a) || a.some((e) => wireShape(e) !== elemType(ty));
+  return wireShape(a) !== ty;
+}
+function scalarIn(v, ty) {
+  const w = wireValue(v);
+  if (ty === "int") return typeof w === "bigint" ? w : BigInt(Math.trunc(Number(w)));
+  if (ty === "float") return Number(w);
+  if (ty === "bool") return Number(w) !== 0 ? 1 : 0;
   throw new Error(`unknown scalar type ${ty}`);
 }
 
@@ -113,6 +146,16 @@ if (isMainThread) {
   }
   const exportsList = WebAssembly.Module.exports(module).map((e) => e.name);
   const w = new WebAssembly.Instance(module, imports).exports;
+  // WASM production gate G1 (prod-exec reach run): the `__pe<N>` probe globals of an
+  // INSTRUMENTED module are zeroed before every call and read after it, so each call's
+  // outcome carries `probes: {N: count}` (per-call counters; warm-up never counts).
+  const PROBES = process.env.WASM_NET_PROBES ? exportsList.filter((n) => /^__pe\d+$/.test(n)) : [];
+  function resetProbes() { for (const n of PROBES) w[n].value = 0; }
+  function readProbes() {
+    const out = {};
+    for (const n of PROBES) { const v = w[n].value; if (v) out[n.slice(4)] = v; }
+    return out;
+  }
 
   function listToWasm(arr, ety) {
     const n = arr.length;
@@ -217,9 +260,16 @@ if (isMainThread) {
   }
 
   serve(spec, (name, i) => {
+    const r = oneCall(name, i);
+    if (PROBES.length) r.probes = readProbes();
+    return r;
+  });
+  function oneCall(name, i) {
     const f = spec.functions[name];
     if (!exportsList.includes(name)) return { kind: "not-exported" };
+    resetProbes();
     const args = f.calls[i];
+    if (args.some((a, k) => reprMismatched(a, f.params[k]))) return { kind: "boundary" };
     const sp = w.__heap_ptr ? w.__heap_ptr.value : null;
     if (w.__err_code) w.__err_code.value = 0;
     if (w.__ovf) w.__ovf.value = 0;
@@ -244,12 +294,21 @@ if (isMainThread) {
       try {
         raw = w[name](...wargs);
       } catch (e) {
+        // #493b Mb1a (OD5 / channel R): the kernel set `__refuse` to a reason code and trapped
+        // (`unreachable`). Reported as its own kind with the CODE (the name is looked up by the
+        // Python side in the ONE pip authority, pythscribe.runtime.status.REFUSAL_REASONS), never
+        // as a bare trap -- a refusal the net expects is GREEN only when the code matches.
+        if (w.__refuse && w.__refuse.value) {
+          const code = w.__refuse.value;
+          w.__refuse.value = 0;
+          return { kind: "refused", code };
+        }
         return { kind: "trap", exc: String(e && e.message ? e.message : e).slice(0, 120) };
       }
       if (w.__ovf && w.__ovf.value) return { kind: "ovf" };
       if (w.__err_code && w.__err_code.value !== 0) {
         const code = w.__err_code.value;
-        return { kind: "err", exc: EXC[code] ?? (code >= 100 ? "UserException" + code : "Exception" + code) };
+        return { kind: "err", exc: excOf(code) ?? (code >= 100 ? "UserException" + code : "Exception" + code) };
       }
       const lists = {};
       for (const [k, p] of Object.entries(ptrs)) lists[k] = listFromWasm(p, elemType(f.params[k]));
@@ -260,6 +319,7 @@ if (isMainThread) {
       if (sp !== null) w.__heap_ptr.value = sp;
       if (w.__err_code) w.__err_code.value = 0;
       if (w.__ovf) w.__ovf.value = 0;
+      if (w.__refuse) w.__refuse.value = 0;
     }
-  });
+  }
 }

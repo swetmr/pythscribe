@@ -1,0 +1,921 @@
+{
+ "schema": 1,
+ "threat_model": "Accidental regressions and honest mistakes (a gate line deleted, stubbed, skipped, echoed, mis-wrapped, or added without a declaration) -- NOT a hostile maintainer: whoever can edit release.sh can edit this file and the verifier. review/PLAN_498_482.md Addendum 10.",
+ "drivers": {
+  "release.sh": {
+   "file": "scripts/release.sh",
+   "sites": [
+    {
+     "gate": "evidence-gate",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "evidence-gate",
+     "when": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "tail": "dev:validate $ROOT $ORACLE"
+    },
+    {
+     "gate": "evidence-gate",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ],
+     "tail": "dev $ROOT $ORACLE"
+    },
+    {
+     "gate": "drift-baseline-committed"
+    },
+    {
+     "gate": "mirror-gate",
+     "tail": "pre $MIRROR $ROOT $ORACLE"
+    },
+    {
+     "gate": "ruleset-check"
+    },
+    {
+     "gate": "evidence-emit-controls",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "evidence-emit-controls",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "check-versions"
+    },
+    {
+     "gate": "gen-third-party-notices"
+    },
+    {
+     "gate": "prepare-payloads"
+    },
+    {
+     "gate": "verify-runtime-mirror"
+    },
+    {
+     "gate": "cargo-test",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "cargo-test",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "release-machine-units",
+     "when": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ]
+    },
+    {
+     "gate": "cpython-differential",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "cpython-differential",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "branded-gate"
+    },
+    {
+     "gate": "linc-perf",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "linc-perf",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "clones-iron-rule",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "clones-iron-rule",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "message-shipped-binding",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "message-shipped-binding",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "ucd-pin"
+    },
+    {
+     "gate": "release-drills",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "release-drills",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "conformance-harness",
+     "cond": true,
+     "looped": true,
+     "tail": "$c"
+    },
+    {
+     "gate": "lean-gate"
+    },
+    {
+     "gate": "lean-ram-measure",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "lean-ram-measure",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "gate-registry"
+    },
+    {
+     "gate": "gate-registry-controls",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "gate-registry-controls",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "gate-fault-injection",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "gate-fault-injection",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    },
+    {
+     "gate": "pretag"
+    },
+    {
+     "gate": "doc-numbers",
+     "kind": "control"
+    },
+    {
+     "gate": "doc-numbers"
+    },
+    {
+     "gate": "drift-gate",
+     "kind": "control",
+     "cond": true
+    },
+    {
+     "gate": "drift-gate",
+     "cond": true
+    },
+    {
+     "gate": "conformance-harness",
+     "kind": "skip",
+     "reason": "evidence-already-emitted"
+    },
+    {
+     "gate": "conformance-harness",
+     "cond": true,
+     "excused_by": [
+      "evidence-already-emitted",
+      "oracle-error"
+     ],
+     "looped": true,
+     "tail": "$c --emit-evidence"
+    },
+    {
+     "gate": "conformance-harness",
+     "kind": "skip",
+     "reason": "oracle-error",
+     "looped": true
+    },
+    {
+     "gate": "evidence-gate",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "evidence-gate",
+     "when": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "tail": "dev:validate $ROOT $ORACLE"
+    },
+    {
+     "gate": "evidence-gate",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ],
+     "tail": "dev $ROOT $ORACLE"
+    },
+    {
+     "gate": "public-scrub-safety"
+    },
+    {
+     "gate": "mirror-gate",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "mirror-gate",
+     "when": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "tail": "post:validate $MIRROR $ROOT $ORACLE"
+    },
+    {
+     "gate": "mirror-gate",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ],
+     "tail": "post $MIRROR $ROOT $ORACLE"
+    },
+    {
+     "gate": "cargo-test",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "cargo-test",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "cpython-differential",
+     "kind": "skip",
+     "reason": "public-ci"
+    },
+    {
+     "gate": "cpython-differential",
+     "cond": true,
+     "excused_by": [
+      "public-ci"
+     ]
+    },
+    {
+     "gate": "spec-lean-drift-utf8"
+    },
+    {
+     "gate": "spec-validate-utf8"
+    },
+    {
+     "gate": "spec-lock-exc"
+    },
+    {
+     "gate": "exc-propagation-binding"
+    },
+    {
+     "gate": "pip-suite",
+     "kind": "skip",
+     "reason": "PIP_GATE_DEFER"
+    },
+    {
+     "gate": "pip-suite",
+     "cond": true,
+     "excused_by": [
+      "PIP_GATE_DEFER"
+     ]
+    }
+   ],
+   "nested": [
+    "lean_gate.sh",
+    "branded_gate.sh",
+    "pip_suite_gate.sh",
+    "pretag_gate.py"
+   ]
+  },
+  "lean_gate.sh": {
+   "file": "scripts/lean_gate.sh",
+   "sites": [
+    {
+     "gate": "gen-dict-data"
+    },
+    {
+     "gate": "gen-kwarg-data"
+    },
+    {
+     "gate": "gen-tiera-data"
+    },
+    {
+     "gate": "gen-hook-data"
+    },
+    {
+     "gate": "gen-idiom-data"
+    },
+    {
+     "gate": "gen-message-data"
+    },
+    {
+     "gate": "gen-reserved-data"
+    },
+    {
+     "gate": "gen-linc-lean"
+    },
+    {
+     "gate": "gen-linc-call-lean"
+    },
+    {
+     "gate": "generated-raises"
+    },
+    {
+     "gate": "generated-raises-lanes"
+    },
+    {
+     "gate": "err-channel"
+    },
+    {
+     "gate": "lean-ram-budget"
+    },
+    {
+     "gate": "lean-ram-budget",
+     "kind": "control"
+    },
+    {
+     "gate": "gen-linc-lean",
+     "kind": "control"
+    },
+    {
+     "gate": "gen-linc-lean",
+     "kind": "control"
+    },
+    {
+     "gate": "spec-lean-drift"
+    },
+    {
+     "gate": "spec-lean-drift-utf8-quick"
+    },
+    {
+     "gate": "spec-lock-exc-quick"
+    },
+    {
+     "gate": "spec-validate-str"
+    },
+    {
+     "gate": "spec-validate-dict"
+    },
+    {
+     "gate": "spec-validate-utf8-quick"
+    },
+    {
+     "gate": "diff-harness"
+    },
+    {
+     "gate": "marshalling-shipped-binding"
+    },
+    {
+     "gate": "wasm-cluster-a-binding"
+    },
+    {
+     "gate": "exc-propagation-binding-quick"
+    },
+    {
+     "gate": "whole-tree-axiom-pin"
+    },
+    {
+     "gate": "whole-tree-axiom-pin",
+     "kind": "control"
+    },
+    {
+     "gate": "axiom-footprint"
+    },
+    {
+     "gate": "formalization-sync"
+    },
+    {
+     "gate": "expanddiff-route-table"
+    },
+    {
+     "gate": "expanddiff-wasm-admission-table"
+    },
+    {
+     "gate": "expanddiff-marshalling-table"
+    }
+   ]
+  },
+  "branded_gate.sh": {
+   "file": "scripts/branded_gate.sh",
+   "sites": [
+    {
+     "gate": "runtime-unit"
+    },
+    {
+     "gate": "branded-node-suites"
+    },
+    {
+     "gate": "exc-cross-copy"
+    },
+    {
+     "gate": "dict-producers-structural"
+    },
+    {
+     "gate": "branded-controls",
+     "kind": "skip",
+     "reason": "controls-off-path"
+    },
+    {
+     "gate": "branded-controls",
+     "cond": true,
+     "excused_by": [
+      "controls-off-path"
+     ]
+    }
+   ]
+  },
+  "pip_suite_gate.sh": {
+   "file": "scripts/pip_suite_gate.sh",
+   "sites": [
+    {
+     "gate": "evidence-gate"
+    },
+    {
+     "gate": "crm-source-provenance"
+    },
+    {
+     "gate": "crm-feature-scan"
+    },
+    {
+     "gate": "utf8-find-shipped-binding"
+    },
+    {
+     "gate": "engine-b1-shipped-binding"
+    },
+    {
+     "gate": "engine-b2-shipped-binding"
+    },
+    {
+     "gate": "prepare-payloads"
+    },
+    {
+     "gate": "sweep-judge-selftest"
+    },
+    {
+     "gate": "diffkit-controls"
+    },
+    {
+     "gate": "heap-exhaustion-625"
+    },
+    {
+     "gate": "jsinterop-suite"
+    },
+    {
+     "gate": "libinterop-suite"
+    },
+    {
+     "gate": "identifier-sanitization"
+    },
+    {
+     "gate": "grammar-differential-fuzz-gen"
+    },
+    {
+     "gate": "livermore-differential"
+    },
+    {
+     "gate": "wasm-net"
+    },
+    {
+     "gate": "pbt-cluster-a"
+    },
+    {
+     "gate": "test-grammar"
+    },
+    {
+     "gate": "acceptor-demo"
+    },
+    {
+     "gate": "grammar-fuzz"
+    },
+    {
+     "gate": "test-readme"
+    },
+    {
+     "gate": "test-packaging"
+    },
+    {
+     "gate": "modname"
+    },
+    {
+     "gate": "modname-controls"
+    },
+    {
+     "gate": "web-parity-lib"
+    },
+    {
+     "gate": "pip-suite-pytest"
+    }
+   ]
+  },
+  "pre-push": {
+   "file": ".githooks/pre-push",
+   "sites": [
+    {
+     "gate": "evidence-gate"
+    },
+    {
+     "gate": "formalization-sync",
+     "cond": true,
+     "excused_by": [
+      "verification-unchanged"
+     ]
+    },
+    {
+     "gate": "formalization-sync",
+     "kind": "skip",
+     "reason": "verification-unchanged"
+    }
+   ]
+  },
+  "pretag_gate.py": {
+   "file": "scripts/pretag_gate.py",
+   "python": true,
+   "gates": [
+    "crm-blob-reproducible",
+    "crm-cast-trap",
+    "crm-feature-scan",
+    "crm-flag-independence",
+    "crm-js",
+    "crm-js-fresh",
+    "crm-js-host-math",
+    "crm-notices",
+    "crm-source-provenance",
+    "guard-tag-version",
+    "linc-binding",
+    "linc-table",
+    "lint-release-workflows",
+    "prepare-payloads",
+    "readme-spots",
+    "verify-runtime-mirror",
+    "verify-scaffolder-mirror",
+    "verify-wheel-clean",
+    "verify-wheel-license"
+   ]
+  }
+ },
+ "skips": {
+  "release.sh": {
+   "pip-suite": {
+    "PIP_GATE_DEFER": {
+     "why": "PIP_GATE_DEFER=1 defers (never skips) the pip suite to the public Linux CI, which Phase 7 watches to green before the tag; the no-publish verdict says NOT release-authorizing (opus r3 N8, accepted)",
+     "env": [
+      "PIP_GATE_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [
+      "scripts/pip_suite_gate.sh"
+     ],
+     "defer": "ci"
+    }
+   },
+   "require-ci-success": {
+    "ci-deferred-to-release.yml": {
+     "why": "see (require-ci-success, pretag_gate.py); Phase 7 additionally watches ci.yml green before the tag push",
+     "env": null,
+     "rc": null,
+     "covers": []
+    }
+   },
+   "conformance-harness": {
+    "evidence-already-emitted": {
+     "why": "Phase 5b re-run on the 'evidence: vX' child (a later phase failed): the records were emitted by the earlier run and are re-validated by the evidence-gate line right after; `sites` binds the skip to the EMISSION site (its command carries --emit-evidence) -- the Phase-3 ratchet site of the same row is never excused by it",
+     "env": null,
+     "rc": null,
+     "covers": []
+    },
+    "oracle-error": {
+     "why": "Phase 5b emission exit 3 (oracle_error) is a WARN, non-gating to the tag (Q2; R4-S3 dies if EVERY corpus is 3): the loop leaves a per-INSTANCE skip for that corpus (codex r9 B-2), bound by `sites` to the emission site only -- never the ratchet; `rc` binds it to the library-OBSERVED exit 3 of that corpus's emission run (opus r10 N-2: an unconditional skip carries no observed 3 and is RED)",
+     "env": null,
+     "rc": "3",
+     "covers": []
+    }
+   },
+   "cargo-test": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "cpython-differential": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "clones-iron-rule": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "message-shipped-binding": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "crm-source-provenance": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "crm-feature-scan": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "evidence-gate": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "evidence-emit-controls": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "branded-controls": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "linc-perf": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "release-drills": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "lean-ram-measure": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "gate-registry-controls": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "gate-fault-injection": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "linc-binding": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   },
+   "mirror-gate": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   }
+  },
+  "pre-push": {
+   "formalization-sync": {
+    "verification-unchanged": {
+     "why": "the push range does not touch verification/ (the hook's own diff), so the manifest cannot have drifted in it; ci.yml's verification job and lean_gate.sh re-check the manifest unconditionally",
+     "env": null,
+     "rc": null,
+     "covers": []
+    }
+   }
+  },
+  "pretag_gate.py": {
+   "verify-wheel-license": {
+    "skip-wheel-build": {
+     "why": "--skip-wheel-build is a diagnostic narrowing: the run is reported SKIPPED-PARTIAL and never release-authorizing; release.sh's line forbids `--skip-` (FORBID_GLOBAL)",
+     "env": null,
+     "rc": null,
+     "covers": []
+    }
+   },
+   "verify-wheel-clean": {
+    "skip-wheel-build": {
+     "why": "see verify-wheel-license",
+     "env": null,
+     "rc": null,
+     "covers": []
+    }
+   },
+   "require-ci-success": {
+    "ci-deferred-to-release.yml": {
+     "why": "pre-commit: the exact-SHA CI check cannot run on the pre-release SHA; release.yml enforces it (require_ci_success.py) before publication",
+     "env": null,
+     "rc": null,
+     "covers": []
+    }
+   },
+   "crm-source-provenance": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "crm-feature-scan": {
+    "public-ci": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): the public ci.yml runs this gate on the scrubbed commit; Phase 7 waits until it is green on a candidate branch before main and the tag are pushed, and release.yml re-checks the commit before npm",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "ci"
+    }
+   },
+   "linc-binding": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   }
+  },
+  "branded_gate.sh": {
+   "branded-controls": {
+    "controls-off-path": {
+     "why": "RELEASE_CI_DEFER=1 (the fast path): a check of the checks, whose result depends on the tooling and not on this cut; gate_registry.py CHECK_OF_CHECKS says where it runs instead",
+     "env": [
+      "RELEASE_CI_DEFER",
+      "1"
+     ],
+     "rc": null,
+     "covers": [],
+     "defer": "controls"
+    }
+   }
+  }
+ }
+}

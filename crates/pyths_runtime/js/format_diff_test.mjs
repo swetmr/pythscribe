@@ -13,13 +13,13 @@ import { pyFormatSpec, parseFormatSpec } from "./runtime.js";
 // Repo-test-only file (not part of the npm package): the oracle CPython is
 // resolved through the ONE shared module so PYTHS_ORACLE_PYTHON governs this
 // lane too (docs/python-oracle-policy.md).
-import { ORACLE_BIN, oracleArgs } from "../../../tests/differential/oracle_python.mjs";
+import { execOracle } from "../../../tests/differential/oracle_python.mjs";
 
 // Lightweight Python availability probe — skip the suite cleanly if
 // the oracle CPython isn't runnable (CI matrices that don't include it).
 let pythonOk = true;
 try {
-    execFileSync(ORACLE_BIN, oracleArgs(["-c", "print(format(3.14, '.2f'))"]), { stdio: "pipe" });
+    execOracle(["-c", "print(format(3.14, '.2f'))"], { stdio: "pipe" });
 } catch {
     pythonOk = false;
 }
@@ -123,7 +123,7 @@ const CASES = [
 function pyFormat(value, spec) {
     // Value embedded as JSON (Python-compatible for ints/floats/strings).
     const expr = `format(${JSON.stringify(value)}, ${JSON.stringify(spec)})`;
-    const out = execFileSync(ORACLE_BIN, oracleArgs(["-c", `import sys; sys.stdout.write(${expr})`]), { stdio: ["ignore", "pipe", "pipe"] });
+    const out = execOracle(["-c", `import sys; sys.stdout.write(${expr})`], { stdio: ["ignore", "pipe", "pipe"] });
     return out.toString();
 }
 
@@ -168,7 +168,7 @@ const __e3dir = path.dirname(fileURLToPath(import.meta.url));
 const GRAMMAR = JSON.parse(readFileSync(
     path.join(__e3dir, "..", "..", "..", "tests", "fixtures", "format_spec_grammar.json"), "utf8"));
 // Exact pins (codex r2): a shrunken or re-oracled fixture fails loud.
-assert.equal(GRAMMAR.rows.length, 172, "grammar fixture row count changed — regenerate deliberately and update BOTH pins (here + format_spec_grammar.rs)");
+assert.equal(GRAMMAR.rows.length, 191, "grammar fixture row count changed — regenerate deliberately and update BOTH pins (here + format_spec_grammar.rs)");
 assert.ok(String(GRAMMAR.oracle).startsWith("3.14"), `grammar fixture oracle ${GRAMMAR.oracle} — expected the pinned 3.14 line`);
 
 const E3_VALUES = {

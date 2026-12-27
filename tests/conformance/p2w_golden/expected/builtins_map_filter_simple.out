@@ -1,0 +1,51 @@
+map with empty list:
+[]
+map with single element:
+[10]
+map with type conversion:
+['1', '2', '3']
+[1, 2, 3]
+[1.0, 2.0, 3.0]
+map with len:
+[1, 2, 3]
+map with abs:
+[1, 2, 3, 4, 5]
+map with complex lambda:
+[2, 5, 10, 17]
+map on string:
+['H', 'E', 'L', 'L', 'O']
+map on tuple:
+[2, 3, 4]
+filter with empty list:
+[]
+filter with single element (passes):
+[5]
+filter with single element (fails):
+[]
+filter all pass:
+[1, 2, 3, 4, 5]
+filter none pass:
+[]
+filter with None (truthy filter):
+[1, 2, 3, 4]
+filter None on strings:
+['a', 'b', 'c']
+filter on tuple:
+[2, 4, 6]
+filter then map:
+[4, 16]
+map then filter:
+[6, 8, 10]
+map with named function:
+[1, 4, 9, 16, 25]
+filter with named function:
+[1, 2]
+combined named functions:
+[1, 4, 9]
+practical: transform strings:
+['hello', 'world', 'python']
+practical: filter and sum:
+30
+practical: length filtering:
+['ccc', 'dddd', 'eeeee']
+builtins_map_filter_simple tests done

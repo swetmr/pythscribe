@@ -1,0 +1,207 @@
+{
+ "mutants": [
+  {
+   "id": "td-total-unboxed",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return __pyF(x >= -9007199254740991n && x <= 9007199254740991n ? Number(x) / 1e6 : __intTrueDiv(x, 1000000n));",
+   "replacement": "return x >= -9007199254740991n && x <= 9007199254740991n ? Number(x) / 1e6 : __intTrueDiv(x, 1000000n);",
+   "reason": "total_seconds: drop the float box (the review's blocker 1 producer)"
+  },
+  {
+   "id": "td-total-ms",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return __pyF(x >= -9007199254740991n && x <= 9007199254740991n ? Number(x) / 1e6 : __intTrueDiv(x, 1000000n));",
+   "replacement": "return __pyF(this._ms / 1000);",
+   "reason": "total_seconds: back to the double-ms quotient"
+  },
+  {
+   "id": "td-days-negzero",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "this._days = __norm(d);",
+   "replacement": "this._days = d === 0n && x === 0n ? -0 : __norm(d);",
+   "reason": "days: a zero total gives JS -0 (the review's blocker 2 shape)"
+  },
+  {
+   "id": "td-divmod-trunc",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (r !== 0n && (r < 0n) !== (b < 0n)) { q -= 1n; r += b; }",
+   "replacement": "/* truncating divmod */",
+   "reason": "fields: a truncating divmod instead of the floor divmod"
+  },
+  {
+   "id": "td-halfeven-off",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (Math.abs(whole - leftover) === 0.5) {",
+   "replacement": "if (false) {",
+   "reason": "delta_new: drop the half-to-even correction"
+  },
+  {
+   "id": "td-cround-trunc",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return t;",
+   "reason": "the leftover rounds toward zero instead of C round"
+  },
+  {
+   "id": "td-leftover-drop",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "left[0] += fracpart;",
+   "replacement": "/* leftover dropped */",
+   "reason": "accum: the sub-microsecond leftover is lost"
+  },
+  {
+   "id": "td-bool-zero",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (typeof v === \"boolean\") return sofar + (v ? factor : 0n);",
+   "replacement": "if (typeof v === \"boolean\") return sofar;",
+   "reason": "accum: a bool component counts as 0"
+  },
+  {
+   "id": "td-float-trunc-only",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "        if (fracpart === 0) return sum;\n",
+   "replacement": "        return sum;\n",
+   "reason": "accum: a float component keeps only its integral part"
+  },
+  {
+   "id": "ctr-upd-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "this.set(key, empty ? value : pyAdd(value, this._count(key)));\n            }\n        } else if (typeof iterable === \"string\"",
+   "replacement": "this.set(key, empty ? value : value + this._count(key));\n            }\n        } else if (typeof iterable === \"string\"",
+   "reason": "Counter.update(mapping): raw JS + instead of the + authority"
+  },
+  {
+   "id": "ctr-upd-nofast",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "this.set(key, empty ? value : pyAdd(value, this._count(key)));\n            }\n        } else if (typeof iterable === \"string\"",
+   "replacement": "this.set(key, pyAdd(value, this._count(key)));\n            }\n        } else if (typeof iterable === \"string\"",
+   "reason": "Counter.update(mapping): no empty-counter copy (CPython's super().update fast path)"
+  },
+  {
+   "id": "ctr-elems-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "this.set(item, pyAdd(this._count(item), 1)); // _count_elements",
+   "replacement": "this.set(item, this._count(item) + 1); // _count_elements",
+   "reason": "_count_elements: raw JS +"
+  },
+  {
+   "id": "ctr-sub-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "                this.set(key, pySub(this._count(key), value));\n            }\n        } else if (typeof iterable === \"string\" || Array.isArray(iterable) || (iterable",
+   "replacement": "                this.set(key, this._count(key) - value);\n            }\n        } else if (typeof iterable === \"string\" || Array.isArray(iterable) || (iterable",
+   "reason": "Counter.subtract(mapping): raw JS -"
+  },
+  {
+   "id": "ctr-sub-it-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "this.set(item, pySub(this._count(item), 1));",
+   "replacement": "this.set(item, this._count(item) - 1);",
+   "reason": "Counter.subtract(iterable): raw JS -"
+  },
+  {
+   "id": "ctr-total-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "for (const count of this.values()) sum = pyAdd(sum, count);",
+   "replacement": "for (const count of this.values()) sum += count;",
+   "reason": "Counter.total: raw JS +"
+  },
+  {
+   "id": "ctr-add-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "const nv = pyAdd(v, other.has(k) ? other.get(k) : 0);",
+   "replacement": "const nv = v + (other.has(k) ? other.get(k) : 0);",
+   "reason": "Counter.__add__: raw JS +"
+  },
+  {
+   "id": "ctr-add-gt0",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "            if (pyGt(nv, 0)) result.set(k, nv);\n        }\n        for (const [k, v] of other.entries()) {\n            if (!this.has(k) && pyGt(v, 0)) result.set(k, v);",
+   "replacement": "            if (pyGt(nv, -1)) result.set(k, nv);\n        }\n        for (const [k, v] of other.entries()) {\n            if (!this.has(k) && pyGt(v, 0)) result.set(k, v);",
+   "reason": "Counter.__add__: keep a non-positive count"
+  },
+  {
+   "id": "ctr-sub2-raw",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "const nv = pySub(v, other.has(k) ? other.get(k) : 0);",
+   "replacement": "const nv = v - (other.has(k) ? other.get(k) : 0);",
+   "reason": "Counter.__sub__: raw JS -"
+  },
+  {
+   "id": "ctr-sub2-only",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "if (!this.has(k) && pyLt(v, 0)) result.set(k, pySub(0, v));",
+   "replacement": "if (!this.has(k) && pyGt(v, 0)) result.set(k, pySub(0, v));",
+   "reason": "Counter.__sub__: the other-only arm tests the wrong sign"
+  },
+  {
+   "id": "it-count-raw",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "while (true) { yield n; n = pyAdd(n, step); }",
+   "replacement": "while (true) { yield n; n += step; }",
+   "reason": "itertools.count: raw JS +"
+  },
+  {
+   "id": "it-acc-raw",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "else { total = func ? func(total, item) : pyAdd(total, item); }",
+   "replacement": "else { total = func ? func(total, item) : total + item; }",
+   "reason": "itertools.accumulate: raw JS +"
+  },
+  {
+   "id": "it-count-step-int",
+   "file": "runtime/src/stdlib/itertools.js",
+   "anchor": "while (true) { yield n; n = pyAdd(n, step); }",
+   "replacement": "while (true) { yield n; n = pyAdd(n, Number(step)); }",
+   "reason": "itertools.count: the step loses its float box"
+  },
+  {
+   "id": "sys-fimax-raw",
+   "file": "runtime/src/stdlib/sys.js",
+   "anchor": "export const float_info = { max: __pyF(Number.MAX_VALUE),",
+   "replacement": "export const float_info = { max: Number.MAX_VALUE,",
+   "reason": "sys.float_info.max: drop the float box"
+  },
+  {
+   "id": "frac-num-raw",
+   "file": "runtime/src/stdlib/fractions.js",
+   "anchor": "        return __norm(this.#n);",
+   "replacement": "        return this.#n;",
+   "reason": "Fraction.numerator: the raw BigInt"
+  },
+  {
+   "id": "frac-den-raw",
+   "file": "runtime/src/stdlib/fractions.js",
+   "anchor": "        return __norm(this.#d);",
+   "replacement": "        return this.#d;",
+   "reason": "Fraction.denominator: the raw BigInt"
+  },
+  {
+   "id": "td-eq-ne",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return other instanceof timedelta && this._us === other._us;",
+   "replacement": "return other instanceof timedelta && this._us !== other._us;",
+   "reason": "timedelta.__eq__: inverted"
+  },
+  {
+   "id": "td-lt-gt",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return this._us < other._us;",
+   "replacement": "return this._us > other._us;",
+   "reason": "timedelta.__lt__: inverted"
+  },
+  {
+   "id": "dt-sub-add",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return datetime._fromEpochUs(this._epochUs() - Number(other._us), this.tzinfo);",
+   "replacement": "return datetime._fromEpochUs(this._epochUs() + Number(other._us), this.tzinfo);",
+   "reason": "datetime - timedelta: adds"
+  },
+  {
+   "id": "dt-add-ms",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "return datetime._fromEpochUs(this._epochUs() + Number(other._us), this.tzinfo);",
+   "replacement": "return datetime._fromEpochUs(this._epochUs() + Math.trunc(other._ms) * 1000, this.tzinfo);",
+   "reason": "datetime + timedelta: whole milliseconds only"
+  }
+ ]
+}

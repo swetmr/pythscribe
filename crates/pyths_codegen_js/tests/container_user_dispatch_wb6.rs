@@ -109,7 +109,8 @@ fn user_update_dispatches_to_user_method() {
 fn real_dict_items_unchanged() {
     assert_behaves(
         "d = {\"a\": 1, \"b\": 2}\nprint(d.items())\nprint(d.setdefault(\"c\", 3))\nprint(d)\n",
-        "[('a', 1), ('b', 2)]\n3\n{'a': 1, 'b': 2, 'c': 3}",
+        // CPython's dict view repr (A.11 batch 2 P1 made `d.items()` a real view).
+        "dict_items([('a', 1), ('b', 2)])\n3\n{'a': 1, 'b': 2, 'c': 3}",
         "real_dict",
     );
 }

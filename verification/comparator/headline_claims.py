@@ -193,8 +193,8 @@ _CORE = [
          paper_claim="Paper C Tier-2; TRUST.md 'List-write index safety' row."),
     dict(decl="pyBool_iff_not_falsy",
          name="The shipping pyBool implements Python's OWN falsy rule over the value representation ({}->False, empty/zero exactly) — truthiness conformance.",
-         witness=None,
-         witness_note="Conformance iff over an INDEPENDENT falsy rule (pyBoolM vs pyFalsy); CPython-bound by 23 representatives. A wrong truthiness rule breaks the iff.",
+         witness="pyBool_total_stub_fails",
+         witness_note="Outcome equality over two INDEPENDENT Python rules (pyBoolM vs pyTruthPy = pyFalsy + pyLenOverflows), every PyValue; CPython-bound by 23 representatives and the bool_len_overflow message-table witnesses. A wrong truthiness rule, or a model that answers a boolean where Python raises OverflowError (pyBool_total_stub_fails), breaks it.",
          paper_claim="Paper C Tier-2; TRUST.md 'Truthiness conformance' row."),
     dict(decl="pyEqV_trans",
          name="pyEq is an EQUIVALENCE relation (reflexive+symmetric+transitive) on the full modeled domain incl. nested dict/list values, with bool-subset-int chains.",
@@ -421,6 +421,27 @@ _UNION = [
 ]
 
 
+# Data-engine Lean folds (spine ML, LEAN_B1_B2.md section 3). These decls live OUTSIDE PythExpandVerify: `module`
+# names the Lean module (axiom_footprint.py imports it and reads file/line from `verification/<module>.lean`).
+# B1 (D2a) -- one entry, its own block; B2 (D2b) adds its own.
+_ENGINE_B1 = [
+    dict(decl="batchIntOut_B1", module="JsWasmMirror",
+         name="B1: for every admitted int WExp kernel (lit/var/neg/add/sub/mul, literals in i64) and every batch of rows binding its variables to i64 ints, the emitted data-engine batch driver (overflow-checked ops setting the sticky __ovf per intermediate, read at the row boundary before the INT64 store, stop at the first flagged row) returns EITHER an OK column equal to CPython's per-row values OR a refusal at exactly the first row whose CPython trace has an intermediate or final value outside i64 -- never a wrapped value, never a spurious or misattributed refusal (B1Spec_unique: one outcome).",
+         witness="batchIntOut_wrapStore_fails",
+         paper_claim="Spine B1 / tag item 3a (V-L1, V-A2-8): an output-column int overflow is surfaced loudly, never wrapped. Bound to the shipped engine by verification/engine_b1_shipped_binding.py (Lean pins == real pyths Series.map/DataFrame.apply engine=wasm == CPython; false world engine_ovf_ignore RED). Scope: the INT64 output column over WExp only; //, %, **, comparisons, floats and the int(<float>) lowering are outside (TRUST.md B1 row). Companion refuters: batchIntOut_finalOnly_fails (final-value-only flag), batchIntOut_lastRow_fails (misattributed row)."),
+]
+
+
+# Spine ML L.2/L.3 (the data engine's Arrow boundary, B2). Lives in C2TypeRepr.lean (a lakefile default
+# target), so the entry names its module; axiom_footprint.py imports it beside PythExpandVerify.
+_ENGINE_B2 = [
+    dict(module="C2TypeRepr", decl="preservationB2",
+         name="B2: for every admitted pandas source column (numpy float64, masked Float64, masked Int64, an object float/None column holding a non-NaN float -- an all-None/NaN object column is refused object-dtype by the pip reader and is outside the domain, the refusal replayed on the shipped engine), every entry point (Series.map; DataFrame.apply(axis=1) with an object, masked or numpy common row dtype), every chunk size k >= 1 and every row, the observation the shipped writer + emitted batch-entry loader hand the kernel (an int, a float's exact bits incl. NaN, None or pd.NA) equals the engine=\"python\" observation (the A0 table). Refuted on the SAME predicate by the NaN->null writer (pandas' Arrow export) and seven companion stubs (pd.NA->None, apply-as-map, per-chunk Int64 NA, the loader reading None as nan, mask-only and object-row NaN rules).",
+         witness="nanToNull_stub_fails", witness_note=None,
+         paper_claim="Spine ML L.2 / V-L2 (plan.md B2 boundary blocker); TRUST.md 'Data engine: missingness (B2)' row; bound by verification/engine_b2_shipped_binding.py."),
+]
+
+
 def _flatten():
     out = []
     out += _EXPANDER
@@ -438,6 +459,8 @@ def _flatten():
     out += _LATTICE
     out += _COMPOSITION
     out += _UNION
+    out += _ENGINE_B1
+    out += _ENGINE_B2
     return out
 
 

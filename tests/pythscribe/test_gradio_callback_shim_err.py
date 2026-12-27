@@ -25,6 +25,7 @@ Gated (skips cleanly) without node + the pyths compiler.
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -33,7 +34,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import REPO, gate, gate_node
+from conftest import REPO, copy_js_closure, gate, gate_node
 from pythscribe.build import BuildError, build_kernel, find_pyths
 from pythscribe.ffi import SHIM
 
@@ -41,9 +42,6 @@ from pythscribe.ffi import SHIM
 # compiler's `needs_errors` ON (so `__err_code`/`__err_msg` are exported); the value-domain fns use
 # raw `f64.div` / `math.*` (JS `Math.*` host imports) which return non-finite where CPython raises.
 KERNEL_SRC = """
-class GainError(Exception):
-    pass
-
 def by_score(a: int, b: int) -> int:
     assert a != b
     return a - b
@@ -52,11 +50,6 @@ def safe_gain(x: float, k: float) -> float:
     if k < 0.0:
         raise ValueError("negative gain")
     return x * k
-
-def custom_raise(x: float) -> float:
-    if x < 0.0:
-        raise GainError("bad")
-    return x
 
 def ok_gain(x: float, k: float) -> float:
     return x * k
@@ -104,11 +97,32 @@ def wasm(tmp_path_factory) -> Path:
         gate(False, str(e))
     d = tmp_path_factory.mktemp("verr_kernels")
     src = d / "k.ps"
-    src.write_text(KERNEL_SRC)
+    src.write_text(KERNEL_SRC, encoding="utf-8")
     info = build_kernel(src, "k", KERNEL_SRC, pyths=pyths, force=True, quiet=True)
     w = next(info.dir.glob("*.wasm"))
     # sanity: the raising kernels flipped needs_errors ON (the channel exists to test)
     return w
+
+
+# a kernel that raises a class of its module: only an earlier compiler makes one, and the shim still takes it
+EARLIER_SRC = """
+class GainError(Exception):
+    pass
+
+
+def custom_raise(x: float) -> float:
+    if x < 0.0:
+        raise GainError("bad")
+    return x
+"""
+
+
+@pytest.fixture(scope="module")
+def earlier_wasm(tmp_path_factory) -> Path:
+    from test_custom_exc_585 import _compile_verbose
+
+    gate_node()
+    return _compile_verbose(tmp_path_factory.mktemp("verr_earlier"), EARLIER_SRC, "k")[0]
 
 
 def _run(wasm: Path, calls: list[dict], *, shim_text: str | None = None) -> list[dict]:
@@ -117,11 +131,12 @@ def _run(wasm: Path, calls: list[dict], *, shim_text: str | None = None) -> list
     node = shutil.which("node")
     with tempfile.TemporaryDirectory() as td:
         tdp = Path(td)
-        (tdp / "list_buffer.mjs").write_text(shim_text if shim_text is not None else SHIM.read_text(encoding="utf-8"), encoding="utf-8")
+        # relfix r2: the shim's module closure (THE derivation), not the shim alone; a mutant replaces the entry only
+        copy_js_closure(SHIM, tdp, shim_text)
         (tdp / "_runner.mjs").write_text(_RUNNER_MJS, encoding="utf-8")
         req = tdp / "req.json"
         req.write_text(json.dumps(calls), encoding="utf-8")
-        r = subprocess.run([node, str(tdp / "_runner.mjs"), str(wasm), str(req)], capture_output=True, text=True)
+        r = subprocess.run([node, str(tdp / "_runner.mjs"), str(wasm), str(req)], capture_output=True, text=True, encoding="utf-8")
         assert r.returncode == 0, f"runner failed: {r.stderr[-1200:]}"
         return json.loads(r.stdout)
 
@@ -137,11 +152,11 @@ def test_verr_raise_and_assert_throw_with_mapped_names(wasm):
     assert res[1]["ok"] is False and res[1]["name"] == "ValueError" and res[1]["code"] == 1, res[1]
 
 
-def test_verr_custom_exception_maps_to_generic_exception_with_code(wasm):
-    # a custom exception class (code >= 100) lives only in the per-module glue table; the shim
-    # cannot know its name -> throws `.name == "Exception"` carrying `.code == <n>` (never a sentinel)
-    res = _run(wasm, [{"fn": "custom_raise", "param_types": ["float"], "return_type": "float", "args": [-1.0]}])
-    assert res[0]["ok"] is False and res[0]["name"] == "Exception" and res[0]["code"] >= 100, res[0]
+def test_verr_custom_exception_maps_to_the_user_class_with_code(earlier_wasm):
+    # #585: a custom exception class (code >= 100) travels in the module's `pyths.abi` `exceptions` rows, so the
+    # shim throws `.name == "GainError"` carrying `.code == <n>` (never a sentinel, never a generic `Exception`)
+    res = _run(earlier_wasm, [{"fn": "custom_raise", "param_types": ["float"], "return_type": "float", "args": [-1.0]}])
+    assert res[0]["ok"] is False and res[0]["name"] == "GainError" and res[0]["code"] >= 100, res[0]
 
 
 def test_verr_normal_kernel_still_returns(wasm):
@@ -164,18 +179,35 @@ def test_verr_err_code_does_not_poison_next_call(wasm):
 # ---- V-nonfinite : value-domain divergence is pinned + isRenderableScalar classifies it ----------
 
 def test_value_domain_divergence_is_pinned_nonfinite(wasm):
-    # documented divergence (§6): the callback path mirrors the compiler's value domain (float
-    # `/` + math.* domain/overflow), which differs from CPython (which raises). Each surfaces as a
-    # NON-FINITE result -> an error state (never a rendered value).
+    # documented divergence (§6), now RETIRED: the callback path used to mirror the compiler's old value domain
+    # (math.* domain/overflow returned NaN / +-inf where CPython raises), each surfacing as a non-finite, non-
+    # renderable result. #493a OD2(a) (user 2026-09-23; M3 C.4-C.7, fbabadd7) made float `/` by zero raise CPython's
+    # ZeroDivisionError through channel E (code 5); #493a M3b (849ed999) did the same for the math.* domain and range
+    # errors (C7 B9): sqrt(-1) and log(0) raise ValueError (code 1), exp(1000) raises OverflowError (code 9), as
+    # CPython does -- each a structured error, never a rendered value. Finite inputs still return renderable values.
     res = _run(wasm, [
-        {"fn": "ratio", "param_types": ["float", "float"], "return_type": "float", "args": [1.0, 0.0]},  # /0 -> inf
-        {"fn": "root", "param_types": ["float"], "return_type": "float", "args": [-1.0]},   # sqrt(-1) -> NaN
-        {"fn": "lg", "param_types": ["float"], "return_type": "float", "args": [0.0]},      # log(0) -> -inf
-        {"fn": "big", "param_types": ["float"], "return_type": "float", "args": [1000.0]},  # exp(1000) -> inf
+        {"fn": "ratio", "param_types": ["float", "float"], "return_type": "float", "args": [1.0, 0.0]},  # /0 -> raise
+        {"fn": "root", "param_types": ["float"], "return_type": "float", "args": [-1.0]},   # sqrt(-1) -> ValueError
+        {"fn": "lg", "param_types": ["float"], "return_type": "float", "args": [0.0]},      # log(0) -> ValueError
+        {"fn": "big", "param_types": ["float"], "return_type": "float", "args": [1000.0]},  # exp(1000) -> OverflowError
+        {"fn": "root", "param_types": ["float"], "return_type": "float", "args": [4.0]},    # finite: renderable
+        {"fn": "big", "param_types": ["float"], "return_type": "float", "args": [1.0]},
     ])
-    for r in res:
-        # each RETURNS (no throw — float value domain has no __err_code) but is non-renderable
-        assert r["ok"] is True and r["renderable"] is False, r
+    # #565: each is a GENERATED raise, so it carries its generated-raise code and CPython's message: `float_div`'s
+    # "division by zero", `math_1`'s value-dependent domain text (not carried: the class alone), `math_1`'s ERANGE
+    # "math range error"
+    from pythscribe.runtime.generated_raises import GENERATED_RAISES as G
+    want = [("ZeroDivisionError", 34), ("ValueError", 60), ("ValueError", 60), ("OverflowError", 42)]
+    for r, (name, code), (f, a) in zip(res, want, [(None, None), (math.sqrt, -1.0), (math.log, 0.0), (math.exp, 1000.0)]):
+        assert r["ok"] is False and r["name"] == name and r["code"] == code, (name, r)
+        assert G[code][0] == name, (code, G[code])
+        msg = G[code][1]
+        assert r["message"] == (name if msg is None else f"{name}: {msg[0]}"), r
+        if f is not None:
+            with pytest.raises({"ValueError": ValueError, "OverflowError": OverflowError}[name]):
+                f(a)  # CPython raises the same class (the oracle side of the pin)
+    assert res[4] == {"ok": True, "value": "2", "renderable": True}, res[4]
+    assert res[5]["ok"] is True and res[5]["renderable"] is True and float(res[5]["value"]) == math.e, res[5]  # CR exp(1)
 
 
 def test_is_renderable_scalar_unit():
@@ -192,7 +224,7 @@ def test_is_renderable_scalar_unit():
         "for (const [v, want] of cases) if (isRenderableScalar(v) !== want) bad.push(String(v));\n"
         "process.stdout.write(JSON.stringify(bad));\n"
     )
-    r = subprocess.run([node, "--input-type=module", "-e", prog], capture_output=True, text=True)
+    r = subprocess.run([node, "--input-type=module", "-e", prog], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr[-800:]
     assert json.loads(r.stdout) == [], f"isRenderableScalar misclassified: {r.stdout}"
 
@@ -223,22 +255,25 @@ def _bridge_error_names(text: str | None = None) -> dict[int, str]:
     return {int(c): n for c, n in re.findall(r"(\d+)\s*:\s*'([A-Za-z]+)'", block) if 1 <= int(c) < _BUILTIN_MAX}
 
 
+def _hir_exception_pairs(text: str | None = None) -> list[tuple[str, int]]:
+    """EVERY `"Name" => code` arm of pyths_hir::exception_code, in source order (duplicates kept, so
+    an aliased code is visible to the injectivity check)."""
+    hir = _HIR_RS.read_text(encoding="utf-8") if text is None else text
+    body = hir.split("pub fn exception_code", 1)[1].split("_ => return None", 1)[0]
+    return [(n, int(c)) for n, c in re.findall(r'"([A-Za-z]+)"\s*=>\s*(\d+)', body) if 1 <= int(c) < _BUILTIN_MAX]
+
+
 def _hir_exception_codes(text: str | None = None) -> dict[str, int]:
     """The builtin exception -> code map in pyths_hir::exception_code (every code below the
-    custom-class 100+ range; ignores the `Exception => 7` alias, which is not a distinct name)."""
-    hir = _HIR_RS.read_text(encoding="utf-8") if text is None else text
-    body = hir.split("pub fn exception_code", 1)[1].split("}", 1)[0]
-    out: dict[str, int] = {}
-    for name, code in re.findall(r'"([A-Za-z]+)"\s*=>\s*(\d+)', body):
-        c = int(code)
-        if 1 <= c < _BUILTIN_MAX and name != "Exception":  # Exception aliases 7 (RuntimeError); not a distinct name
-            out[name] = c
-    return out
+    custom-class 100+ range). Since F-EXC-2 the map is INJECTIVE (`Exception` is 8, no longer an
+    alias of `RuntimeError` 7) -- asserted by `test_fexc2_error_codes_injective`."""
+    return dict(_hir_exception_pairs(text))
 
 
 # the 1-7 core every parser must at least find (the non-vacuity anchor: proves the parsers parsed)
 _CORE = {1: "ValueError", 2: "TypeError", 3: "IndexError", 4: "KeyError",
-         5: "ZeroDivisionError", 6: "AssertionError", 7: "RuntimeError"}
+         5: "ZeroDivisionError", 6: "AssertionError", 7: "RuntimeError",
+         8: "Exception", 9: "OverflowError"}
 
 
 def test_sf2_shim_error_names_pinned_to_codegen():
@@ -270,20 +305,42 @@ def test_sf2_negative_control_new_code_in_one_source_goes_red():
     real = (_shim_error_names(shim_src), _bridge_error_names(bridge_src), {v: k for k, v in _hir_exception_codes(hir_src).items()})
     assert real[0] == real[1] == real[2], "the real sources must agree for the control to be meaningful"
 
-    m_shim = shim_src.replace('7: "RuntimeError",', '7: "RuntimeError", 8: "OverflowError",', 1)
-    m_bridge = bridge_src.replace("7: 'RuntimeError',", "7: 'RuntimeError', 8: 'OverflowError',", 1)
-    m_hir = hir_src.replace('"RuntimeError" => 7,', '"RuntimeError" => 7,\n        "OverflowError" => 8,', 1)
+    # a NEW code (11) the real sources do not have (8/9 are real since F-EXC-2, 10 since A.4 A4-E)
+    m_shim = shim_src.replace('10: "AttributeError",', '10: "AttributeError", 11: "MemoryError",', 1)
+    m_bridge = bridge_src.replace("10: 'AttributeError',", "10: 'AttributeError', 11: 'MemoryError',", 1)
+    m_hir = hir_src.replace('"AttributeError" => 10,', '"AttributeError" => 10,\n        "MemoryError" => 11,', 1)
     assert m_shim != shim_src and m_bridge != bridge_src and m_hir != hir_src, "mutation anchors not found (control vacuous)"
 
     mut_shim = _shim_error_names(m_shim)
     mut_bridge = _bridge_error_names(m_bridge)
     mut_hir = {v: k for k, v in _hir_exception_codes(m_hir).items()}
     # each single-source mutant now carries code 8 -> visible to its parser (not filtered away) ...
-    assert mut_shim[8] == "OverflowError" and mut_bridge[8] == "OverflowError" and mut_hir[8] == "OverflowError"
+    assert mut_shim[11] == "MemoryError" and mut_bridge[11] == "MemoryError" and mut_hir[11] == "MemoryError"
     # ... and breaks the three-way key-set equality against the two unmutated sources (RED in each arm)
     assert not (set(mut_shim) == set(real[1]) == set(real[2])), "shim-only new code was NOT detected"
     assert not (set(real[0]) == set(mut_bridge) == set(real[2])), "bridge-only new code was NOT detected"
     assert not (set(real[0]) == set(real[1]) == set(mut_hir)), "hir-only new code was NOT detected (the SF-A blind spot)"
+
+
+def test_fexc2_error_codes_injective():
+    """F-EXC-2: every built-in exception has its OWN code. An aliased code makes a handler for one type
+    catch another: `Exception` shared 7 with `RuntimeError`, so `except RuntimeError` caught
+    `raise Exception` (a silent wrong value). Checked on the source-of-truth arms, duplicates kept."""
+    pairs = _hir_exception_pairs()
+    codes = [c for _, c in pairs]
+    assert len(codes) == len(set(codes)), f"exception_code aliases a code (F-EXC-2): {pairs}"
+    assert dict(pairs)["Exception"] != dict(pairs)["RuntimeError"]
+    assert dict(pairs)["OverflowError"] == 9, "OverflowError's reserved code (#493 channel) must stay 9"
+
+
+def test_fexc2_negative_control_aliased_code_goes_red():
+    """PAIRED CONTROL: re-introduce the v0.2.9 alias (`Exception => 7`) in a text mutant of the real
+    source -- the injectivity check must fail on it."""
+    src = _HIR_RS.read_text(encoding="utf-8")
+    mutant = src.replace('"Exception" => 8,', '"Exception" => 7,', 1)
+    assert mutant != src, "mutation anchor not found (control vacuous)"
+    codes = [c for _, c in _hir_exception_pairs(mutant)]
+    assert len(codes) != len(set(codes)), "the aliased mutant must be detected as non-injective"
 
 
 def test_verr_negative_control_mutant_shim_returns_sentinel(wasm):
@@ -293,13 +350,9 @@ def test_verr_negative_control_mutant_shim_returns_sentinel(wasm):
     import re
 
     shim = SHIM.read_text(encoding="utf-8")
-    # strip the whole `if (ex.__err_code && ex.__err_code.value) { ... throw e; }` block in call()
-    mutated = re.sub(
-        r"\n    if \(ex\.__err_code && ex\.__err_code\.value\) \{\n(?:.*\n)*?      throw e;\n    \}\n",
-        "\n",
-        shim,
-        count=1,
-    )
+    # spine M1: the status is settled by the ONE settleCall body; drop its step-4 raise (the
+    # `status_drop` body fault) in the copy
+    mutated = shim.replace("  if (status !== 0) __check_err(ex);\n", "", 1)
     assert mutated != shim, "the __err_code check block must be present to remove (else the control is vacuous)"
 
     real = _run(wasm, [{"fn": "safe_gain", "param_types": ["float", "float"], "return_type": "float", "args": [2.0, -1.0]}])
@@ -351,7 +404,7 @@ def _run_kc(runner_mjs: str, kcache_url: str, *args: str) -> dict:
     with tempfile.TemporaryDirectory() as td:
         r = Path(td) / "_kc_runner.mjs"
         r.write_text(runner_mjs.replace("KCACHE_URL", json.dumps(kcache_url)), encoding="utf-8")
-        p = subprocess.run([node, str(r), *args], capture_output=True, text=True)
+        p = subprocess.run([node, str(r), *args], capture_output=True, text=True, encoding="utf-8")
         assert p.returncode == 0, f"kernel-cache runner failed: {p.stderr[-1500:]}"
         return json.loads(p.stdout)
 

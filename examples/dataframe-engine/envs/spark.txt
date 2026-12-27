@@ -1,0 +1,10 @@
+# spark_demo.ipynb (PREVIEW: docs/spark.md). A JDK >= 17 on the PATH; Python 3.13 or 3.14 (run on 3.13). The Spark
+# entry is tested on pyspark 4.0.5 and 4.3.0 (docs/spark.md "Requirements").
+# The install line and the Jupyter kernel are in examples/dataframe-engine/README.md (demo_deps.NOTEBOOKS).
+pyspark==4.3.0
+pandas>=3.0.0,<3.1
+polars>=1.20.0
+pyarrow>=16
+ipykernel
+nbclient
+nbconvert

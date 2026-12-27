@@ -1,0 +1,492 @@
+[
+ {
+  "id": "jde_ev_empty",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('')"
+ },
+ {
+  "id": "jde_ev_ws_only",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe(' \\t\\n\\r ')"
+ },
+ {
+  "id": "jde_ev_open_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[')"
+ },
+ {
+  "id": "jde_ev_array_after_comma",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1,')"
+ },
+ {
+  "id": "jde_ev_leading_comma",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[,1]')"
+ },
+ {
+  "id": "jde_ev_object_member",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\":')"
+ },
+ {
+  "id": "jde_ev_object_member_ws",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": }')"
+ },
+ {
+  "id": "jde_ev_minus",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('-')"
+ },
+ {
+  "id": "jde_ev_minus_x",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('-x')"
+ },
+ {
+  "id": "jde_ev_nul",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('nul')"
+ },
+ {
+  "id": "jde_ev_tru",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[tru]')"
+ },
+ {
+  "id": "jde_ev_fals",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('fals')"
+ },
+ {
+  "id": "jde_ev_bare_word",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('x')"
+ },
+ {
+  "id": "jde_ev_plus",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('+1')"
+ },
+ {
+  "id": "jde_ev_dot",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('.5')"
+ },
+ {
+  "id": "jde_ev_minus_in_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[-]')"
+ },
+ {
+  "id": "jde_ev_neg_nan",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[-NaN]')"
+ },
+ {
+  "id": "jde_ev_lower_nan",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[nan]')"
+ },
+ {
+  "id": "jde_ev_single_quote",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe(\"['a']\")"
+ },
+ {
+  "id": "jde_ev_nested_deep",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[[[[{\"k\": [x]}]]]]')"
+ },
+ {
+  "id": "jde_ed_array_space",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1 2]')"
+ },
+ {
+  "id": "jde_ed_object_space",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1 \"b\": 2}')"
+ },
+ {
+  "id": "jde_ed_unclosed_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1')"
+ },
+ {
+  "id": "jde_ed_unclosed_object",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1')"
+ },
+ {
+  "id": "jde_ed_wrong_close",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1}')"
+ },
+ {
+  "id": "jde_ed_nested_unclosed",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[[1]')"
+ },
+ {
+  "id": "jde_ed_strings",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"a\" \"b\"]')"
+ },
+ {
+  "id": "jde_ed_leading_zero",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[01]')"
+ },
+ {
+  "id": "jde_ed_bad_fraction",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1.]')"
+ },
+ {
+  "id": "jde_ed_bad_exponent",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1e]')"
+ },
+ {
+  "id": "jde_ed_bad_exponent_sign",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1.5e+]')"
+ },
+ {
+  "id": "jde_ed_constant_tail",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[nullx]')"
+ },
+ {
+  "id": "jde_ed_bignum_then",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[123456789012345678901234567890 x]')"
+ },
+ {
+  "id": "jde_ep_open_object",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{')"
+ },
+ {
+  "id": "jde_ep_single_quote_key",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe(\"{'a': 1}\")"
+ },
+ {
+  "id": "jde_ep_bare_key",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{a: 1}')"
+ },
+ {
+  "id": "jde_ep_number_key",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{1: 2}')"
+ },
+ {
+  "id": "jde_ep_comma_only",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{,}')"
+ },
+ {
+  "id": "jde_ep_double_comma",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1,,}')"
+ },
+ {
+  "id": "jde_ep_after_comma_eof",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1,')"
+ },
+ {
+  "id": "jde_ec_missing_colon",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\" 1}')"
+ },
+ {
+  "id": "jde_ec_key_eof",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\"')"
+ },
+ {
+  "id": "jde_ec_key_close",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\"}')"
+ },
+ {
+  "id": "jde_et_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1,]')"
+ },
+ {
+  "id": "jde_et_array_ws",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1, \\n ]')"
+ },
+ {
+  "id": "jde_et_object",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1,}')"
+ },
+ {
+  "id": "jde_et_object_ws",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": 1 , \\n }')"
+ },
+ {
+  "id": "jde_ex_two_numbers",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('1 2')"
+ },
+ {
+  "id": "jde_ex_two_arrays",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[] []')"
+ },
+ {
+  "id": "jde_ex_object_tail",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{}x')"
+ },
+ {
+  "id": "jde_ex_two_strings",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"a\" \"b\"')"
+ },
+ {
+  "id": "jde_ex_null_tail",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('nullx')"
+ },
+ {
+  "id": "jde_ex_double_fraction",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('1.5.5')"
+ },
+ {
+  "id": "jde_ex_leading_zero",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('01')"
+ },
+ {
+  "id": "jde_ex_neg_leading_zero",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('-01')"
+ },
+ {
+  "id": "jde_ex_double_exponent",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('1e5e5')"
+ },
+ {
+  "id": "jde_ex_infinity_tail",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('Infinityx')"
+ },
+ {
+  "id": "jde_ex_ws_then_tail",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1]  \\n  ,')"
+ },
+ {
+  "id": "jde_ie_x",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\x\"')"
+ },
+ {
+  "id": "jde_ie_q_in_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"a\\\\q\"]')"
+ },
+ {
+  "id": "jde_ie_upper_u",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\U0041\"')"
+ },
+ {
+  "id": "jde_ie_single_quote",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\\\'\"')"
+ },
+ {
+  "id": "jde_iu_short",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\u12\"')"
+ },
+ {
+  "id": "jde_iu_bad_digit",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\u12g4\"')"
+ },
+ {
+  "id": "jde_iu_letters",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\uZZZZ\"')"
+ },
+ {
+  "id": "jde_iu_pair_short",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\u12\"')"
+ },
+ {
+  "id": "jde_iu_pair_bad",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\uzzzz\"')"
+ },
+ {
+  "id": "jde_iu_at_end",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\u0041')"
+ },
+ {
+  "id": "jde_iu_at_end_short",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\u00')"
+ },
+ {
+  "id": "jde_iu_pair_tail_short",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\udc0')"
+ },
+ {
+  "id": "jde_iu_pair_tail_bad",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\uzzzz')"
+ },
+ {
+  "id": "jde_iu_pair_unterminated",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\udc00')"
+ },
+ {
+  "id": "jde_iu_pair_then_escape",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\\\ud800\\\\x\"')"
+ },
+ {
+  "id": "jde_us_plain",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"abc')"
+ },
+ {
+  "id": "jde_us_in_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"abc')"
+ },
+ {
+  "id": "jde_us_key",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a')"
+ },
+ {
+  "id": "jde_us_trailing_backslash",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"abc\\\\')"
+ },
+ {
+  "id": "jde_us_escaped_quote",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"abc\\\\\"')"
+ },
+ {
+  "id": "jde_us_value",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": \"b')"
+ },
+ {
+  "id": "jde_cc_tab",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"a\\tb\"')"
+ },
+ {
+  "id": "jde_cc_newline",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\n\"')"
+ },
+ {
+  "id": "jde_cc_nul_in_array",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"\\x00\"]')"
+ },
+ {
+  "id": "jde_cc_unit_separator",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\\x1f\"')"
+ },
+ {
+  "id": "jde_cc_in_key",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\\x01\": 1}')"
+ },
+ {
+  "id": "jde_bom",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\\ufeff[]')"
+ },
+ {
+  "id": "jde_pos_lines",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[1,\\n2,\\n3 4]')"
+ },
+ {
+  "id": "jde_pos_object_lines",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\\n  \"a\": 1,\\n  \"b\": x\\n}')"
+ },
+ {
+  "id": "jde_pos_crlf",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\\r\\n[1,]')"
+ },
+ {
+  "id": "jde_pos_astral_string",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"\ud83d\ude00\", x]')"
+ },
+ {
+  "id": "jde_pos_astral_two",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('\"\ud83d\ude00\ud83d\ude00\" x')"
+ },
+ {
+  "id": "jde_pos_astral_lines",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"\ud83d\ude00\",\\n \"\ud83d\ude00\ud83d\ude00\" y]')"
+ },
+ {
+  "id": "jde_pos_bmp_wide",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"\u00e9\u4e2d\", ]')"
+ },
+ {
+  "id": "jde_ok_nan",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('NaN')"
+ },
+ {
+  "id": "jde_ok_infinities",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[Infinity, -Infinity, 1]')"
+ },
+ {
+  "id": "jde_ok_nan_member",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": NaN, \"b\": [1.5, -Infinity]}')"
+ },
+ {
+  "id": "jde_ok_neg_infinity",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('  -Infinity  ')"
+ },
+ {
+  "id": "jde_ok_plain",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('{\"a\": [1, 2.5, \"x\"], \"b\": null, \"c\": true}')"
+ },
+ {
+  "id": "jde_ok_escapes",
+  "_setup": "import json\ndef probe(doc):\n    try:\n        return (\"ok\", json.loads(doc))\n    except ValueError as e:\n        return (type(e).__name__, e.msg, e.pos, e.lineno, e.colno, str(e), e.doc == doc, e.args,\n                isinstance(e, ValueError))",
+  "expr": "probe('[\"\\\\u00e9\\\\n\\\\ud83d\\\\ude00\"]')"
+ }
+]

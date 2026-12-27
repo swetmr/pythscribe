@@ -11,9 +11,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-    Decimal,
+    Decimal, DivisionByZero, DivisionUndefined, InvalidOperation,
     ROUND_HALF_EVEN, ROUND_HALF_UP, ROUND_DOWN, ROUND_UP, ROUND_FLOOR, ROUND_CEILING,
 } from "./decimal.js";
+import { __pyNotImplemented } from "../runtime.js";
+import { pyAdd } from "../operators.js";
 
 test("construct from string preserves exponent/trailing zeros", () => {
     assert.equal(String(new Decimal("0.30")), "0.30");
@@ -53,13 +55,18 @@ test("arithmetic against a plain int operand", () => {
     assert.equal(String(new Decimal("1.5").__radd__(3)), "4.5");
 });
 
-test("arithmetic against float/str raises TypeError (CPython does not auto-coerce)", () => {
-    assert.throws(() => new Decimal("1").__add__(1.5), TypeError);
-    assert.throws(() => new Decimal("1").__add__("1"), TypeError);
+test("arithmetic against float/str: the slot declines (NotImplemented) and the operator raises TypeError (CPython)", () => {
+    assert.equal(new Decimal("1").__add__(1.5), __pyNotImplemented);
+    assert.equal(new Decimal("1").__add__("1"), __pyNotImplemented);
+    assert.throws(() => pyAdd(new Decimal("1"), 1.5), /unsupported operand type\(s\) for \+: 'decimal.Decimal' and 'float'/);
+    assert.throws(() => pyAdd(new Decimal("1"), "1"), /unsupported operand type\(s\) for \+: 'decimal.Decimal' and 'str'/);
 });
 
-test("division by zero raises ZeroDivisionError", () => {
-    assert.throws(() => new Decimal("1").__truediv__(new Decimal(0)), /ZeroDivisionError|division by zero/);
+test("division by zero raises decimal.DivisionByZero (a ZeroDivisionError), 0/0 InvalidOperation (CPython)", () => {
+    assert.throws(() => new Decimal("1").__truediv__(new Decimal(0)), (e) => e instanceof DivisionByZero
+        && e.args[0].length === 1 && e.args[0][0] === DivisionByZero);
+    assert.throws(() => new Decimal("0").__truediv__(new Decimal(0)), (e) => e instanceof InvalidOperation
+        && e.args[0].length === 1 && e.args[0][0] === DivisionUndefined);
 });
 
 test("comparisons: numeric equality across differing exponents", () => {
@@ -70,13 +77,12 @@ test("comparisons: numeric equality across differing exponents", () => {
     assert.equal(new Decimal("2").__lt__(3), true);
 });
 
-test("comparison against float: == is False (no throw), ordering throws (matches CPython)", () => {
-    // 1.0 is indistinguishable from the int 1 as a JS Number (PythScribe
-    // has no separate runtime float tag for whole values), so only a
-    // genuinely fractional float exercises the "unsupported operand"
-    // path here.
+test("comparison against float converts the float EXACTLY (CPython convert_op_cmp)", () => {
     assert.equal(new Decimal("1").__eq__(1.5), false);
-    assert.throws(() => new Decimal("1").__lt__(1.5), TypeError);
+    assert.equal(new Decimal("1.5").__eq__(1.5), true);
+    assert.equal(new Decimal("0.1").__eq__(0.1), false);
+    assert.equal(new Decimal(0.1).__eq__(0.1), true);
+    assert.equal(new Decimal("1").__lt__(1.5), true);
 });
 
 test("abs / neg", () => {
@@ -92,14 +98,16 @@ test("abs / neg", () => {
 test("quantize rounds to the target exponent under each rounding mode", () => {
     assert.equal(String(new Decimal("2.5").quantize(new Decimal("1"))), "2"); // HALF_EVEN default
     assert.equal(String(new Decimal("1.5").quantize(new Decimal("1"))), "2");
-    assert.equal(String(new Decimal("2.5").quantize(new Decimal("1"), { rounding: ROUND_HALF_UP })), "3");
-    assert.equal(String(new Decimal("2.7").quantize(new Decimal("1"), { rounding: ROUND_DOWN })), "2");
-    assert.equal(String(new Decimal("2.1").quantize(new Decimal("1"), { rounding: ROUND_UP })), "3");
-    assert.equal(String(new Decimal("-2.1").quantize(new Decimal("1"), { rounding: ROUND_FLOOR })), "-3");
-    assert.equal(String(new Decimal("2.1").quantize(new Decimal("1"), { rounding: ROUND_CEILING })), "3");
+    assert.equal(String(new Decimal("2.5").quantize(new Decimal("1"), ROUND_HALF_UP)), "3");
+    assert.equal(String(new Decimal("2.7").quantize(new Decimal("1"), ROUND_DOWN)), "2");
+    assert.equal(String(new Decimal("2.1").quantize(new Decimal("1"), ROUND_UP)), "3");
+    assert.equal(String(new Decimal("-2.1").quantize(new Decimal("1"), ROUND_FLOOR)), "-3");
+    assert.equal(String(new Decimal("2.1").quantize(new Decimal("1"), ROUND_CEILING)), "3");
     assert.equal(String(new Decimal("3.14159").quantize(new Decimal("0.01"))), "3.14");
-    // rounding= defaults to HALF_EVEN when omitted
-    assert.equal(String(new Decimal("2.5").quantize(new Decimal("1"), {})), "2");
+    // rounding=None (null) is the default HALF_EVEN; rounding is
+    // POSITIONAL-or-keyword (#490 B1), so a positional mode is honoured.
+    assert.equal(String(new Decimal("2.5").quantize(new Decimal("1"), null)), "2");
+    assert.equal(String(new Decimal("1.29").quantize(new Decimal("0.1"), ROUND_DOWN)), "1.2");
 });
 
 test("str/repr formatting edges (the CPython fidelity hot-spot)", () => {
@@ -116,9 +124,10 @@ test("float() conversion via valueOf()", () => {
     assert.equal(Number(new Decimal("100")), 100);
 });
 
-test("documented out-of-scope exclusion: non-finite float raises a clear error, never a silent wrong value", () => {
-    assert.throws(() => new Decimal(Infinity), /non-finite/);
-    assert.throws(() => new Decimal(NaN), /non-finite/);
+test("a non-finite float converts as CPython's from_float (Infinity, NaN unsigned)", () => {
+    assert.equal(String(new Decimal(Infinity)), "Infinity");
+    assert.equal(String(new Decimal(-Infinity)), "-Infinity");
+    assert.equal(String(new Decimal(NaN)), "NaN");
 });
 
 test("documented out-of-scope exclusion: quantize exceeding context precision raises rather than truncating silently", () => {

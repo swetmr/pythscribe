@@ -107,7 +107,7 @@ fn walrus_rebind_invalidates_cache_structurally() {
          print(floor(2.5))\n",
     );
     assert!(
-        js.matches("import { floor as __pyimp_floor_").count() >= 2,
+        js.matches("import { floor as $pyimp_floor_").count() >= 2,
         "re-import after a walrus rebind must re-emit, not dedup:\n{js}"
     );
 }
@@ -282,8 +282,9 @@ fn plain_def_class_emission_unchanged() {
         js.contains("export function foo("),
         "plain def must stay a declaration:\n{js}"
     );
+    // n623: a class is built under its construction identifier and declared by ONE store
     assert!(
-        js.contains("export class Bar"),
+        js.contains("export let Bar = $cls_0;"),
         "plain class must stay a declaration:\n{js}"
     );
 }

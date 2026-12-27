@@ -3,27 +3,36 @@
 //! subscript-routing cert: validate *this* compilation, don't re-prove the
 //! pass forever).
 //!
-//! `analyze_module` (crates/pyths_hir) is the single decision procedure for
-//! which functions the compiler admits to WASM lowering under
-//! `--target js+wasm`. A function is admitted iff (a) its boundary types are
+//! Admission is decided in two layers and SETTLED by codegen: `analyze_module`
+//! (crates/pyths_hir) admits a function iff (a) its boundary types are
 //! WASM-representable (`is_wasm_eligible` on every param + the return) and
-//! (b) its body lies in the WASM-compatible fragment (`check_body`). This
-//! module records every admission into a [`Certificate`] and
-//! [`check_certificate`] independently re-derives admission and cross-checks
-//! the emitted WASM artifact.
+//! (b) its body lies in the WASM-compatible fragment (`check_body`); then
+//! `codegen_wasm` DEMOTES functions its typed phase refuses (`refuse_at_emit`
+//! drain), that emit invalid WASM (#364), or that call a demoted function
+//! (the settle-call fixpoint). **The certificate is built from the SETTLED
+//! admitted set — the post-drain analysis `codegen_wasm_from` ships — never
+//! from the pre-codegen analysis (#562: a certificate built before the drain
+//! claimed functions that were then demoted; 40 corpus modules were pinned
+//! RED).** There is ONE constructor, [`certificate_from_analysis`], and ONE
+//! authority for its input: the analysis the emitted module was produced
+//! from (`WasmCodegenOutput::certificate`). [`check_certificate`]
+//! independently re-runs the shipped driver and cross-checks the emitted
+//! WASM artifact.
 //!
 //! ## What this certificate establishes (SOUNDNESS, not completeness)
 //!
 //! For every function the compiler admitted:
 //!   0. **Admission re-derivation** — `check_certificate` independently re-runs
-//!      the REAL decision procedure (`analyze_module`) on the module and
+//!      the REAL decision procedure — the shipped driver `codegen_wasm`, i.e.
+//!      `analyze_module` PLUS codegen's demotion drain — on the module and
 //!      confirms the certificate's admitted/rejected verdicts — INCLUDING
-//!      body-fragment membership — match. A record that claims `admitted: true`
-//!      for a function whose body is NOT in the WASM fragment (or whose
-//!      boundary the rule rejects) is caught here. This is the validate-a-
-//!      posteriori move (CompCert §4.2) applied to the WHOLE admission verdict,
-//!      not just the boundary half — see "trust boundary" below for exactly
-//!      what this does and does not buy.
+//!      body-fragment membership and the typed/validity demotions — match. A
+//!      record that claims `admitted: true` for a function whose body is NOT in
+//!      the WASM fragment, whose boundary the rule rejects, or that codegen
+//!      demoted (#562) is caught here. This is the validate-a-posteriori move
+//!      (CompCert §4.2) applied to the WHOLE admission verdict, not just the
+//!      boundary half — see "trust boundary" below for exactly what this does
+//!      and does not buy.
 //!   1. **Boundary re-check** — re-applies `is_wasm_eligible` to the recorded
 //!      param/return types; any admitted type the rule rejects is a
 //!      violation (catches over-admission at the boundary).
@@ -37,6 +46,13 @@
 //!      for every admitted name, and must NOT export any function the
 //!      certificate records as rejected. Binds the decision to the real
 //!      artifact (mirrors the subscript cert's JS call-site counts).
+//!   4. **Capability certificate** (v0.2.10 §A.3, review A9) — the emitted
+//!      `.wasm`'s IMPORT section is empty or lists only entries on the ONE
+//!      published allowlist of pure helpers ([`KERNEL_IMPORT_ALLOWLIST`]: the
+//!      `math.*` f64 functions, exact signature). Such a kernel cannot reach
+//!      the network, the file system, the clock, randomness or a secret. The
+//!      compile path runs the same check on EVERY emitted module
+//!      ([`certify_kernel_imports`]), not only under `--emit-cert`.
 //!
 //! This is **NOT**: completeness (we do not claim we admit everything
 //! admissible), nor value-equivalence (we do not claim the JS and WASM
@@ -94,7 +110,7 @@
 
 use std::fmt::Write as _;
 
-use pyths_hir::{analyze_module, is_wasm_eligible};
+use pyths_hir::{is_wasm_eligible, WasmAnalysis};
 use pyths_syntax::ast::Module;
 use pyths_types::types::Type;
 
@@ -156,13 +172,35 @@ impl Certificate {
         out.push_str("  ]\n}\n");
         out
     }
+
+    /// [`Certificate::to_json`] plus the module's certified import section
+    /// (point 4, the capability certificate) as the `"capability"` key.
+    pub fn to_json_with_capability(&self, capability: &ImportCertificate) -> String {
+        let base = self.to_json();
+        let body = base
+            .strip_suffix("\n}\n")
+            .expect("to_json ends with the closing brace");
+        format!("{body},\n  \"capability\": {}\n}}\n", capability.to_json())
+    }
 }
 
 /// Build the admission certificate for a module by running the REAL emit-path
-/// decision procedure (`analyze_module`) — the same analysis `codegen_wasm`
-/// consults, so the certificate describes the actual compilation.
+/// decision procedure — the shipped driver `codegen_wasm`, whose SETTLED
+/// (post-drain) analysis is the one authority (#562). Convenience over
+/// `codegen_wasm(module).certificate`; the CLI uses the output's field directly
+/// so the certificate and the written `.wasm` come from the SAME compilation.
 pub fn build_certificate(module: &Module) -> Certificate {
-    let analysis = analyze_module(module);
+    crate::codegen_wasm(module).certificate
+}
+
+/// THE certificate constructor: records the admitted/rejected verdicts of
+/// `analysis`. `codegen_wasm_from` calls it on the analysis it emits the
+/// shipped module from, AFTER every demotion (typed-phase refusals, #364
+/// invalid-module fallback, the settle-call fixpoint). Calling it on the
+/// PRE-drain `analyze_module` result is the #562 mistake: that certificate
+/// claims functions the build later demoted, and `check_certificate` rejects
+/// it (the paired control in `tests/cert_post_drain_562.rs`).
+pub fn certificate_from_analysis(analysis: &WasmAnalysis) -> Certificate {
     let mut funcs = Vec::new();
 
     // Admitted functions carry their boundary types + a proven-in-fragment body.
@@ -178,10 +216,18 @@ pub fn build_certificate(module: &Module) -> Certificate {
         });
     }
 
-    // Rejected functions: name only (types not needed for the "not exported"
-    // cross-check). Sorted for deterministic output.
-    let mut rejected: Vec<String> = analysis.rejected.into_iter().map(|(n, _)| n).collect();
+    // Rejected functions (the analysis's own rejections AND codegen's demotions,
+    // which `demote` appends to the same list): name only (types not needed for
+    // the "not exported" cross-check). Sorted + deduplicated for deterministic
+    // output.
+    let mut rejected: Vec<String> = analysis
+        .rejected
+        .iter()
+        .map(|(n, _)| n.clone())
+        .filter(|n| !analysis.eligible.contains_key(n))
+        .collect();
     rejected.sort();
+    rejected.dedup();
     for name in rejected {
         funcs.push(AdmissionRecord {
             name,
@@ -208,22 +254,26 @@ pub fn check_certificate(cert: &Certificate, wasm: &[u8], module: &Module) -> Ve
     let mut violations = Vec::new();
 
     // (0) Admission re-derivation — validate-a-posteriori over the WHOLE verdict
-    // (boundary + body-fragment membership), not just the boundary half. Re-run
-    // the SAME decision procedure `codegen_wasm` consults and confirm the
-    // certificate's admitted/rejected sets match. This is what moves
-    // `body_in_fragment` out of the trust boundary (see module header): a
-    // certificate that records `admitted: true` for a body the analyzer rejects
-    // is caught here. Trusted still: the `check_body` implementation itself (a
-    // shared-code bug survives), and lowering VALUE-equivalence (differential's
-    // job).
-    let analysis = analyze_module(module);
+    // (boundary + body-fragment membership + codegen's demotions), not just the
+    // boundary half. Re-run the SAME decision procedure that produced the shipped
+    // module — `codegen_wasm`, i.e. `analyze_module` followed by the demotion
+    // drain (#562) — and confirm the certificate's admitted/rejected sets match
+    // its SETTLED admitted set. This is what moves `body_in_fragment` out of the
+    // trust boundary (see module header): a certificate that records
+    // `admitted: true` for a body the analyzer rejects, or for a function codegen
+    // demoted, is caught here. Trusted still: the `check_body` implementation
+    // itself and the drain (a shared-code bug survives), and lowering
+    // VALUE-equivalence (the differential's job).
+    let settled = crate::codegen_wasm(module);
+    let settled_admit = |name: &str| settled.compiled_functions.iter().any(|n| n == name);
     for f in &cert.funcs {
-        let rederived_admit = analysis.eligible.contains_key(&f.name);
+        let rederived_admit = settled_admit(&f.name);
         if f.admitted && !rederived_admit {
             violations.push(format!(
                 "function `{}`: certificate records ADMITTED but re-derivation from the \
-                 module does not admit it (boundary rejected or body not in the WASM \
-                 fragment) — body-in-fragment evidence is checked, not trusted",
+                 module does not admit it (boundary rejected, body not in the WASM \
+                 fragment, or demoted by codegen's typed/validity drain) — \
+                 body-in-fragment evidence is checked, not trusted",
                 f.name
             ));
         }
@@ -235,7 +285,7 @@ pub fn check_certificate(cert: &Certificate, wasm: &[u8], module: &Module) -> Ve
         }
     }
     // The certificate must not silently OMIT an admitted function.
-    for name in analysis.eligible.keys() {
+    for name in &settled.compiled_functions {
         if !cert.funcs.iter().any(|f| &f.name == name && f.admitted) {
             violations.push(format!(
                 "function `{}`: re-derivation admits it but the certificate does not record \
@@ -315,7 +365,387 @@ pub fn check_certificate(cert: &Certificate, wasm: &[u8], module: &Module) -> Ve
             .push("could not parse the WASM export section from the emitted binary".to_string()),
     }
 
+    // (4) Capability certificate (A.3 / review A9): the IMPORT section is empty or
+    // lists only entries on the published pure-helper allowlist. Same authority as
+    // the compile path's `certify_kernel_imports`.
+    // Name the kernels the module actually exports (an admitted name codegen
+    // later demoted is not in this module).
+    let exported = parse_wasm_func_exports(wasm).unwrap_or_default();
+    let kernels: Vec<&str> = cert
+        .admitted_names()
+        .into_iter()
+        .filter(|n| exported.iter().any(|e| e == n))
+        .collect();
+    violations.extend(check_import_section_against(
+        wasm,
+        &kernels,
+        KERNEL_IMPORT_ALLOWLIST,
+    ));
+
     violations
+}
+
+// ---------------------------------------------------------------------------
+// (4) The capability certificate — v0.2.10 §A.3 "capability certificate"
+// (review A9). A WebAssembly module can call only the functions its import
+// section names, so the import section IS the kernel's capability set. The
+// certificate: the emitted module's import section is EMPTY or lists only
+// entries on ONE published allowlist of pure helpers with no I/O. Such a
+// kernel cannot reach the network, the file system, the clock, a source of
+// randomness or a secret. An unexpected import is RED: a build error naming
+// the import and the kernel(s) in the module.
+//
+// Granularity: WASM grants imports to the module instance, so the certificate
+// is per MODULE and names every kernel in it (the pip `@wasm` build compiles
+// one kernel per module). The certified bytes are the compiler-emitted module;
+// a later optimizer pass is not re-certified (binaryen only removes imports;
+// the server runtime's link-time sandbox refuses anything beyond `math.*`).
+// ---------------------------------------------------------------------------
+
+/// One entry of the published kernel import allowlist: a FUNCTION import
+/// `module.name` of exact signature `(f64 × arity) -> f64`, and why it is pure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AllowedImport {
+    pub module: &'static str,
+    pub name: &'static str,
+    /// Number of `f64` parameters; the single result is `f64`.
+    pub arity: u32,
+    /// Why the helper is pure: no network, file system, clock, randomness or secrets.
+    pub why_pure: &'static str,
+}
+
+const PURE_MATH_1: &str = "deterministic total function of one f64 (ECMAScript Math.<fn> in the \
+     glue, pythscribe/runtime/_jsmath.py on the server); no state, no host object, no I/O";
+const PURE_MATH_2: &str = "deterministic total function of two f64 (ECMAScript Math.<fn> in the \
+     glue, pythscribe/runtime/_jsmath.py on the server); no state, no host object, no I/O";
+
+/// Identifier of the allowlist below, recorded in the certificate evidence.
+pub const KERNEL_IMPORT_ALLOWLIST_ID: &str = "pure-math-f64.v1";
+
+/// THE published allowlist of pure kernel imports (the ONE list). Every entry
+/// is a `math.*` function the codegen can lower (`emit.rs::MATH_FUNCTIONS`;
+/// binding test `tests/capability_cert.rs`), bound to a pure f64 function by
+/// both hosts. Deliberately NOT here: the `__dict.*` handle-table helpers
+/// (I/O-free but stateful host-heap objects the server runtime refuses, and
+/// unreachable under today's admission) — a module importing them is RED.
+pub const KERNEL_IMPORT_ALLOWLIST: &[AllowedImport] = &[
+    AllowedImport {
+        module: "math",
+        name: "sqrt",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "sin",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "cos",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "tan",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "asin",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "acos",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "atan",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "log",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "log2",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "log10",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "exp",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "ceil",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "floor",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "fabs",
+        arity: 1,
+        why_pure: PURE_MATH_1,
+    },
+    AllowedImport {
+        module: "math",
+        name: "atan2",
+        arity: 2,
+        why_pure: PURE_MATH_2,
+    },
+    AllowedImport {
+        module: "math",
+        name: "pow",
+        arity: 2,
+        why_pure: PURE_MATH_2,
+    },
+];
+
+/// One entry of an emitted module's import section, as read from the bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImportEntry {
+    pub module: String,
+    pub name: String,
+    /// `func(<params>)-><results>` for a function import (wasm value-type
+    /// spellings), else `table` / `memory` / `global` / `tag`.
+    pub ty: String,
+    /// `Some(n)` for a function import `(f64 × n) -> f64`; `None` for any
+    /// other shape (which therefore never matches an allowlist entry).
+    f64_arity: Option<u32>,
+}
+
+/// The certified import section of one emitted module (the evidence).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ImportCertificate {
+    pub imports: Vec<ImportEntry>,
+}
+
+impl ImportCertificate {
+    /// The certificate as a JSON object (hand-rolled like `Certificate::to_json`).
+    pub fn to_json(&self) -> String {
+        let imports: Vec<String> = self
+            .imports
+            .iter()
+            .map(|i| {
+                format!(
+                    "{{\"module\": \"{}\", \"name\": \"{}\", \"type\": \"{}\"}}",
+                    json_escape(&i.module),
+                    json_escape(&i.name),
+                    json_escape(&i.ty)
+                )
+            })
+            .collect();
+        format!(
+            "{{\"allowlist\": \"{}\", \"certified\": \"import section {} -- cannot reach the network, the file system, the clock, randomness or a secret\", \"imports\": [{}]}}",
+            KERNEL_IMPORT_ALLOWLIST_ID,
+            if self.imports.is_empty() {
+                "empty"
+            } else {
+                "lists only allowlisted pure helpers"
+            },
+            imports.join(", ")
+        )
+    }
+}
+
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+fn valtype_name(v: &wasmparser::ValType) -> String {
+    match v {
+        wasmparser::ValType::I32 => "i32".into(),
+        wasmparser::ValType::I64 => "i64".into(),
+        wasmparser::ValType::F32 => "f32".into(),
+        wasmparser::ValType::F64 => "f64".into(),
+        wasmparser::ValType::V128 => "v128".into(),
+        wasmparser::ValType::Ref(r) => format!("{r}"),
+    }
+}
+
+/// Read the import section of a WASM module (fail closed: `Err` on any
+/// malformation, never a partial list). An empty byte string (no module was
+/// emitted) has no imports.
+pub fn parse_wasm_imports(bytes: &[u8]) -> Result<Vec<ImportEntry>, String> {
+    use wasmparser::{Parser, Payload, TypeRef};
+    if bytes.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut func_types: Vec<wasmparser::FuncType> = Vec::new();
+    let mut out = Vec::new();
+    for payload in Parser::new(0).parse_all(bytes) {
+        match payload.map_err(|e| e.to_string())? {
+            Payload::TypeSection(reader) => {
+                for ty in reader.into_iter_err_on_gc_types() {
+                    func_types.push(ty.map_err(|e| e.to_string())?);
+                }
+            }
+            Payload::ImportSection(reader) => {
+                for imp in reader {
+                    let imp = imp.map_err(|e| e.to_string())?;
+                    let (ty, f64_arity) = match imp.ty {
+                        TypeRef::Func(idx) => {
+                            let ft = func_types.get(idx as usize).ok_or_else(|| {
+                                format!(
+                                    "import `{}.{}` names missing type {idx}",
+                                    imp.module, imp.name
+                                )
+                            })?;
+                            let ps: Vec<String> = ft.params().iter().map(valtype_name).collect();
+                            let rs: Vec<String> = ft.results().iter().map(valtype_name).collect();
+                            let all_f64 =
+                                ft.params().iter().all(|p| *p == wasmparser::ValType::F64)
+                                    && ft.results() == [wasmparser::ValType::F64];
+                            (
+                                format!("func({})->({})", ps.join(","), rs.join(",")),
+                                all_f64.then_some(ft.params().len() as u32),
+                            )
+                        }
+                        TypeRef::Table(_) => ("table".to_string(), None),
+                        TypeRef::Memory(_) => ("memory".to_string(), None),
+                        TypeRef::Global(_) => ("global".to_string(), None),
+                        TypeRef::Tag(_) => ("tag".to_string(), None),
+                    };
+                    out.push(ImportEntry {
+                        module: imp.module.to_string(),
+                        name: imp.name.to_string(),
+                        ty,
+                        f64_arity,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
+/// The core of the capability certificate, parameterised by the allowlist (the
+/// allowlist-is-load-bearing control drops one entry). Production callers use
+/// [`certify_kernel_imports`] / [`check_certificate`], which pass the published
+/// [`KERNEL_IMPORT_ALLOWLIST`]. Returns violations (empty = certified).
+pub fn check_import_section_against(
+    wasm: &[u8],
+    kernels: &[&str],
+    allowlist: &[AllowedImport],
+) -> Vec<String> {
+    let who = if kernels.is_empty() {
+        "the emitted WASM module".to_string()
+    } else {
+        format!(
+            "kernel(s) {}",
+            kernels
+                .iter()
+                .map(|k| format!("`{k}`"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    };
+    match parse_wasm_imports(wasm) {
+        Err(e) => vec![format!(
+            "capability certificate: could not read the import section of {who}: {e}"
+        )],
+        Ok(imports) => imports
+            .iter()
+            .filter(|i| !is_crm_placeholder(i))
+            .filter(|i| {
+                !allowlist.iter().any(|a| {
+                    a.module == i.module && a.name == i.name && i.f64_arity == Some(a.arity)
+                })
+            })
+            .map(|i| {
+                format!(
+                    "capability certificate: {who} imports `{}.{}` ({}), which is not on the \
+                     published pure-helper allowlist `{}` -- a WASM kernel may import only \
+                     I/O-free math helpers (no network, file system, clock, randomness or \
+                     secrets); refused",
+                    i.module, i.name, i.ty, KERNEL_IMPORT_ALLOWLIST_ID
+                )
+            })
+            .collect(),
+    }
+}
+
+/// #534: a CORE-MATH placeholder import `pythscribe:crm.cr_<f>` (f64^arity -> f64) of a routine in the
+/// blob is NOT a host import: it is pipeline-internal, `crm::finalize` replaces it by the in-module
+/// routine and `crm::verify_final` refuses any that survives. So it is neither a violation nor part of
+/// the certified import section (which lists what the FINAL module imports). Any other name under the
+/// placeholder module, or a wrong signature, stays a violation.
+pub fn is_crm_placeholder(i: &ImportEntry) -> bool {
+    i.module == crate::crm::PLACEHOLDER_MODULE
+        && (i.name.strip_prefix("cr_").is_some_and(|f| {
+            crate::crm::CRM_ROUTINES.contains(&f)
+                && i.f64_arity == crate::emit::math_function_arity(f)
+        }) || is_i32_placeholder(i, "num_", "NUM")
+            || is_i32_placeholder(i, "ucd_", "UCD"))
+}
+
+/// A.4 A4-F / MU3 3.2: a placeholder `pythscribe:crm.<prefix><entry>` (i32^arity -> i32, the recipe arity) of an entry
+/// in the blob's `consumer` namespace (the NUM codec, the UCD helpers): pipeline-internal like a CORE-MATH placeholder
+/// (`crm::finalize` replaces it by the spliced entry, or refuses it; `crm::verify_final` refuses any that survives).
+/// Any other name under the prefix, or another signature, stays a violation.
+pub fn is_i32_placeholder(i: &ImportEntry, prefix: &str, consumer: &str) -> bool {
+    i.module == crate::crm::PLACEHOLDER_MODULE
+        && i.name.strip_prefix(prefix).is_some_and(|e| {
+            crate::crm::Blob::embedded()
+                .entry_in(consumer, e)
+                .is_some_and(|(_, ent)| {
+                    let ps = vec!["i32"; ent.arity as usize].join(",");
+                    i.ty == format!("func({ps})->(i32)")
+                })
+        })
+}
+
+/// The compile path's capability certificate for one emitted module: `Ok`
+/// with the certified import section, or `Err` with every violation (one per
+/// line). The SAME check `check_certificate` runs (point 4).
+pub fn certify_kernel_imports(wasm: &[u8], kernels: &[&str]) -> Result<ImportCertificate, String> {
+    let violations = check_import_section_against(wasm, kernels, KERNEL_IMPORT_ALLOWLIST);
+    if !violations.is_empty() {
+        return Err(violations.join("\n"));
+    }
+    Ok(ImportCertificate {
+        imports: parse_wasm_imports(wasm)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .filter(|i| !is_crm_placeholder(i))
+            .collect(),
+    })
 }
 
 // ---------------------------------------------------------------------------

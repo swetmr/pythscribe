@@ -1,247 +1,24 @@
 {
-  "subject": "pyths 0.2.3",
+  "subject": "pyths 0.2.10",
   "oracle": "Python 3.14.7",
-  "headline": {
-    "pass": 43,
-    "testlets": 47,
-    "checks_matched": 2303,
-    "checks_total": 2363
+  "upstream": {
+    "repo": "https://github.com/TranscryptOrg/Transcrypt",
+    "commit": "32b216bcd3cb08c81645528c1a108a78be0b2325",
+    "path": "transcrypt/development/automated_tests/transcrypt/<name>/__init__.py (ported: import-strip edits, see each header)",
+    "license": "Apache-2.0"
   },
-  "testlets": {
-    "arguments": {
-      "verdict": "pass",
-      "matched": 10,
-      "total": 10
+  "counts": {
+    "run": {
+      "pass": 43,
+      "compile_fail": 4,
+      "crash": 0,
+      "ps_runtime": 0,
+      "diverge": 0,
+      "oracle_error": 0
     },
-    "attribs_by_name": {
-      "verdict": "pass",
-      "matched": 4,
-      "total": 4
-    },
-    "builtin_super": {
-      "verdict": "pass",
-      "matched": 24,
-      "total": 24
-    },
-    "byte_arrays": {
-      "verdict": "pass",
-      "matched": 11,
-      "total": 11
-    },
-    "callable_test": {
-      "verdict": "pass",
-      "matched": 25,
-      "total": 25
-    },
-    "classes": {
-      "verdict": "pass",
-      "matched": 535,
-      "total": 535
-    },
-    "complex_numbers": {
-      "verdict": "pass",
-      "matched": 6,
-      "total": 6
-    },
-    "conditional_expressions": {
-      "verdict": "pass",
-      "matched": 21,
-      "total": 21
-    },
-    "control_structures": {
-      "verdict": "pass",
-      "matched": 175,
-      "total": 175
-    },
-    "dashed_numbers": {
-      "verdict": "pass",
-      "matched": 3,
-      "total": 3
-    },
-    "data_classes": {
-      "verdict": "pass",
-      "matched": 23,
-      "total": 23
-    },
-    "data_structures": {
-      "verdict": "pass",
-      "matched": 29,
-      "total": 29
-    },
-    "decorators": {
-      "verdict": "pass",
-      "matched": 78,
-      "total": 78
-    },
-    "dict_comprehensions": {
-      "verdict": "pass",
-      "matched": 2,
-      "total": 2
-    },
-    "dictionaries": {
-      "verdict": "pass",
-      "matched": 77,
-      "total": 77
-    },
-    "docstrings": {
-      "verdict": "pass",
-      "matched": 10,
-      "total": 10
-    },
-    "exceptions": {
-      "verdict": "pass",
-      "matched": 33,
-      "total": 33
-    },
-    "executable_comments": {
-      "verdict": "pass",
-      "matched": 22,
-      "total": 22
-    },
-    "extended_slices": {
-      "verdict": "pass",
-      "matched": 12,
-      "total": 12
-    },
-    "fstrings": {
-      "verdict": "pass",
-      "matched": 9,
-      "total": 9
-    },
-    "general_functions": {
-      "verdict": "pass",
-      "matched": 52,
-      "total": 52
-    },
-    "indices_and_slices": {
-      "verdict": "pass",
-      "matched": 216,
-      "total": 216
-    },
-    "iterators_and_generators": {
-      "verdict": "pass",
-      "matched": 112,
-      "total": 112
-    },
-    "lambda_functions": {
-      "verdict": "pass",
-      "matched": 4,
-      "total": 4
-    },
-    "list_comprehensions": {
-      "verdict": "pass",
-      "matched": 6,
-      "total": 6
-    },
-    "local_classes": {
-      "verdict": "pass",
-      "matched": 16,
-      "total": 16
-    },
-    "metaclasses": {
-      "verdict": "compile_fail",
-      "matched": 0,
-      "total": 3
-    },
-    "method_and_class_decorators": {
-      "verdict": "pass",
-      "matched": 30,
-      "total": 30
-    },
-    "module_builtin": {
-      "verdict": "pass",
-      "matched": 44,
-      "total": 44
-    },
-    "module_cmath": {
-      "verdict": "diverge",
-      "matched": 2,
-      "total": 24
-    },
-    "module_collections": {
-      "verdict": "pass",
-      "matched": 33,
-      "total": 33
-    },
-    "module_copy": {
-      "verdict": "pass",
-      "matched": 11,
-      "total": 11
-    },
-    "module_datetime": {
-      "verdict": "pass",
-      "matched": 53,
-      "total": 53
-    },
-    "module_itertools": {
-      "verdict": "pass",
-      "matched": 27,
-      "total": 27
-    },
-    "module_math": {
-      "verdict": "pass",
-      "matched": 43,
-      "total": 43
-    },
-    "module_unicodedata": {
-      "verdict": "pass",
-      "matched": 22,
-      "total": 22
-    },
-    "nonlocals": {
-      "verdict": "pass",
-      "matched": 2,
-      "total": 2
-    },
-    "operator_overloading": {
-      "verdict": "pass",
-      "matched": 51,
-      "total": 51
-    },
-    "properties": {
-      "verdict": "pass",
-      "matched": 6,
-      "total": 6
-    },
-    "proxies": {
-      "verdict": "diverge",
-      "matched": 0,
-      "total": 32
-    },
-    "reprtest": {
-      "verdict": "pass",
-      "matched": 99,
-      "total": 99
-    },
-    "set_comprehensions": {
-      "verdict": "pass",
-      "matched": 17,
-      "total": 17
-    },
-    "simple_and_augmented_assignment": {
-      "verdict": "pass",
-      "matched": 16,
-      "total": 16
-    },
-    "string_format": {
-      "verdict": "pass",
-      "matched": 53,
-      "total": 53
-    },
-    "transducers": {
-      "verdict": "pass",
-      "matched": 2,
-      "total": 2
-    },
-    "truthyness": {
-      "verdict": "pass",
-      "matched": 273,
-      "total": 273
-    },
-    "tuple_assignment": {
-      "verdict": "pass",
-      "matched": 7,
-      "total": 7
+    "checks": {
+      "matched": 2277,
+      "total": 2363
     }
   },
   "boundaries": [
@@ -256,10 +33,10 @@
     {
       "name": "proxies",
       "runner": "this-gate",
-      "verdict": "diverge",
+      "verdict": "compile_fail",
       "matched": 0,
       "total": 32,
-      "reason": "__getattr__/__setattr__/__dict__ attribute interception unsupported. Expansion lane: E4 receiver-dispatch model."
+      "reason": "__getattr__/__setattr__/__dict__ attribute interception unsupported: since A.11 batch 1 a LOUD compile-time refusal (boundary:object-model-dunder, lifted in v0.2.11 #609) on both `pyths compile` and `pyths run`. Expansion lane: E4 receiver-dispatch model."
     },
     {
       "name": "async_await_UNDER_CONSTRUCTION",
@@ -271,7 +48,7 @@
       "name": "modules",
       "runner": "external",
       "metric": "0/19",
-      "reason": "multi-file package imports; dotted `import a.b.c` (no `as`) emits invalid JS \u2014 REAL BUG, tracked as its own issue (E7 sub-part 5; FULL_SURFACE NEW BUGS #1). Runner: packages_ps.py."
+      "reason": "multi-file package imports; dotted `import a.b.c` (no `as`) emits invalid JS — REAL BUG, tracked as its own issue (E7 sub-part 5; FULL_SURFACE NEW BUGS #1). Runner: packages_ps.py."
     },
     {
       "name": "div_issues",
@@ -328,5 +105,241 @@
       "reason": "same async surface as the automated testlet; measured once by percheck.py::score_async, not re-run."
     }
   ],
-  "_comment": "TWO-SIDED ratchet baseline for run_autotester.py: any per-testlet change (regression OR improvement) fails CI until this file is updated in the same PR. `boundaries` = the 13 full-surface dispositions (E7 sub-part 5): 2 measured live by this gate, 11 pinned from the dedicated harnesses (reference-app experiments/autotester-ps FULL_SURFACE.md). Oracle: CPython only (PYTHS_ORACLE_PYTHON) \u2014 never Transcrypt's expected outputs."
+  "programs": {
+    "arguments": {
+      "run": "pass",
+      "matched": 10,
+      "total": 10
+    },
+    "attribs_by_name": {
+      "run": "pass",
+      "matched": 4,
+      "total": 4
+    },
+    "builtin_super": {
+      "run": "pass",
+      "matched": 24,
+      "total": 24
+    },
+    "byte_arrays": {
+      "run": "pass",
+      "matched": 11,
+      "total": 11
+    },
+    "callable_test": {
+      "run": "pass",
+      "matched": 25,
+      "total": 25
+    },
+    "classes": {
+      "run": "pass",
+      "matched": 535,
+      "total": 535
+    },
+    "complex_numbers": {
+      "run": "pass",
+      "matched": 6,
+      "total": 6
+    },
+    "conditional_expressions": {
+      "run": "pass",
+      "matched": 21,
+      "total": 21
+    },
+    "control_structures": {
+      "run": "pass",
+      "matched": 175,
+      "total": 175
+    },
+    "dashed_numbers": {
+      "run": "pass",
+      "matched": 3,
+      "total": 3
+    },
+    "data_classes": {
+      "run": "pass",
+      "matched": 23,
+      "total": 23
+    },
+    "data_structures": {
+      "run": "pass",
+      "matched": 29,
+      "total": 29
+    },
+    "decorators": {
+      "run": "pass",
+      "matched": 78,
+      "total": 78
+    },
+    "dict_comprehensions": {
+      "run": "pass",
+      "matched": 2,
+      "total": 2
+    },
+    "dictionaries": {
+      "run": "pass",
+      "matched": 77,
+      "total": 77
+    },
+    "docstrings": {
+      "run": "pass",
+      "matched": 10,
+      "total": 10
+    },
+    "exceptions": {
+      "run": "pass",
+      "matched": 33,
+      "total": 33
+    },
+    "executable_comments": {
+      "run": "pass",
+      "matched": 22,
+      "total": 22
+    },
+    "extended_slices": {
+      "run": "pass",
+      "matched": 12,
+      "total": 12
+    },
+    "fstrings": {
+      "run": "pass",
+      "matched": 9,
+      "total": 9
+    },
+    "general_functions": {
+      "run": "pass",
+      "matched": 52,
+      "total": 52
+    },
+    "indices_and_slices": {
+      "run": "pass",
+      "matched": 216,
+      "total": 216
+    },
+    "iterators_and_generators": {
+      "run": "pass",
+      "matched": 112,
+      "total": 112
+    },
+    "lambda_functions": {
+      "run": "pass",
+      "matched": 4,
+      "total": 4
+    },
+    "list_comprehensions": {
+      "run": "pass",
+      "matched": 6,
+      "total": 6
+    },
+    "local_classes": {
+      "run": "pass",
+      "matched": 16,
+      "total": 16
+    },
+    "metaclasses": {
+      "run": "compile_fail",
+      "matched": 0,
+      "total": 3
+    },
+    "method_and_class_decorators": {
+      "run": "pass",
+      "matched": 30,
+      "total": 30
+    },
+    "module_builtin": {
+      "run": "pass",
+      "matched": 44,
+      "total": 44
+    },
+    "module_cmath": {
+      "run": "compile_fail",
+      "matched": 0,
+      "total": 24
+    },
+    "module_collections": {
+      "run": "pass",
+      "matched": 33,
+      "total": 33
+    },
+    "module_copy": {
+      "run": "pass",
+      "matched": 11,
+      "total": 11
+    },
+    "module_datetime": {
+      "run": "pass",
+      "matched": 53,
+      "total": 53
+    },
+    "module_itertools": {
+      "run": "compile_fail",
+      "matched": 0,
+      "total": 27
+    },
+    "module_math": {
+      "run": "pass",
+      "matched": 43,
+      "total": 43
+    },
+    "module_unicodedata": {
+      "run": "pass",
+      "matched": 22,
+      "total": 22
+    },
+    "nonlocals": {
+      "run": "pass",
+      "matched": 2,
+      "total": 2
+    },
+    "operator_overloading": {
+      "run": "pass",
+      "matched": 51,
+      "total": 51
+    },
+    "properties": {
+      "run": "pass",
+      "matched": 6,
+      "total": 6
+    },
+    "proxies": {
+      "run": "compile_fail",
+      "matched": 0,
+      "total": 32
+    },
+    "reprtest": {
+      "run": "pass",
+      "matched": 99,
+      "total": 99
+    },
+    "set_comprehensions": {
+      "run": "pass",
+      "matched": 17,
+      "total": 17
+    },
+    "simple_and_augmented_assignment": {
+      "run": "pass",
+      "matched": 16,
+      "total": 16
+    },
+    "string_format": {
+      "run": "pass",
+      "matched": 53,
+      "total": 53
+    },
+    "transducers": {
+      "run": "pass",
+      "matched": 2,
+      "total": 2
+    },
+    "truthyness": {
+      "run": "pass",
+      "matched": 273,
+      "total": 273
+    },
+    "tuple_assignment": {
+      "run": "pass",
+      "matched": 7,
+      "total": 7
+    }
+  }
 }

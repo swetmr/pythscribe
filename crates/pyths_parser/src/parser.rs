@@ -18,6 +18,11 @@ use crate::ParseError;
 /// stack could overflow.
 pub const MAX_PARSE_DEPTH: usize = 1000;
 
+/// The key of every refusal of a parameter list CPython's compiler refuses (`parse_param_list`).
+pub const PARAM_LIST_KEY: &str = "parameter-list";
+/// The key of the refusal of a call that gives one keyword twice (`parse_call_args`).
+pub const KEYWORD_REPEATED_KEY: &str = "keyword-repeated";
+
 thread_local! {
     /// Current recursive-descent nesting depth for the active thread. Held in a
     /// thread-local (rather than a `Parser` field) so it survives the nested
@@ -60,9 +65,11 @@ impl Drop for DepthGuard {
 pub struct Parser<'a> {
     tokens: Vec<SpannedToken>,
     pos: usize,
-    #[allow(dead_code)]
     source: &'a str,
     errors: Vec<ParseError>,
+    /// `(byte offset, one-based line there)` of the last `line_at` query: queries come in source order, so each
+    /// one counts only the bytes after the previous one.
+    line_cursor: (usize, usize),
     /// B12: nesting depth of enclosing `def`/`async def` bodies. `return` is
     /// only legal when this is > 0 (Python: "'return' outside function").
     function_depth: usize,
@@ -71,18 +78,103 @@ pub struct Parser<'a> {
     /// when entering a nested function or class body — a loop in an enclosing
     /// scope does not make `break` legal inside a nested def/class.
     loop_depth: usize,
+    /// #529: nesting depth of `parse_stmt` calls. A statement parsed at depth
+    /// 1 is a MODULE-level statement; anything deeper sits inside a compound
+    /// statement's suite (def/class/if/for/while/with/try/match body).
+    stmt_depth: usize,
+    /// #529: number of module-level statements parsed so far.
+    top_level_stmts: usize,
+    /// #529: `from __future__ import …` is still legal here — true until the
+    /// first module-level statement that is neither the module docstring (the
+    /// FIRST statement, a plain string literal) nor another future import
+    /// (CPython: "from __future__ imports must occur at the beginning of the
+    /// file").
+    future_allowed: bool,
+    /// The construction seal: only [`boundary`] can make one, so a `Parser` is built only by its two
+    /// constructors (the root parser and the nested-unit parser), and no nested unit bypasses the boundary that
+    /// propagates its diagnostics. Enforced by the type checker, whatever spelling a new construction uses.
+    _seal: boundary::Seal,
+}
+
+/// The ONE place a `Parser` is built. `Seal`'s field is private to this module, so `Parser { .. }` or
+/// `Parser::new(..)` anywhere else does not compile.
+pub(crate) mod boundary {
+    use super::{Parser, SpannedToken};
+
+    /// Proof of construction at the boundary (its field is private to this module).
+    pub(crate) struct Seal(());
+
+    /// The root parser of a module (`crate::parse`).
+    pub(crate) fn root<'a>(tokens: Vec<SpannedToken>, source: &'a str) -> Parser<'a> {
+        Parser::new(tokens, source, Seal(()))
+    }
+
+    /// The temporary parser of a nested unit (an f-string replacement field), built only by
+    /// `parse_nested_unit`, which propagates its diagnostics.
+    pub(super) fn nested<'a>(tokens: Vec<SpannedToken>, source: &'a str) -> Parser<'a> {
+        Parser::new(tokens, source, Seal(()))
+    }
+}
+
+/// #529: the `__future__` feature names CPython 3.14 defines
+/// (`__future__.all_feature_names`). Every one of them except `barry_as_FLUFL`
+/// is mandatory (a no-op) in Python 3; `annotations` only changes the RUNTIME
+/// representation of `__annotations__` (strings) — PythScribe reads annotations
+/// at compile time only, so its compile-time behaviour is identical with or
+/// without it (and under 3.14's lazy annotations anyway).
+pub const FUTURE_FEATURES: &[&str] = &[
+    "nested_scopes",
+    "generators",
+    "division",
+    "absolute_import",
+    "with_statement",
+    "print_function",
+    "unicode_literals",
+    "barry_as_FLUFL",
+    "generator_stop",
+    "annotations",
+];
+
+/// #529: true iff `stmt` is a `from __future__ import …` compile-time
+/// directive (absolute, level 0 — `from .__future__ import x` is an ordinary
+/// relative import of a sibling module, exactly as in CPython).
+pub fn is_future_import(stmt: &Stmt) -> bool {
+    matches!(&stmt.kind, StmtKind::ImportFrom { module, level: 0, .. } if module == "__future__")
 }
 
 impl<'a> Parser<'a> {
-    pub fn new(tokens: Vec<SpannedToken>, source: &'a str) -> Self {
+    fn new(tokens: Vec<SpannedToken>, source: &'a str, seal: boundary::Seal) -> Self {
         Self {
+            _seal: seal,
             tokens,
             pos: 0,
             source,
             errors: Vec::new(),
+            line_cursor: (0, 1),
             function_depth: 0,
             loop_depth: 0,
+            stmt_depth: 0,
+            top_level_stmts: 0,
+            future_allowed: true,
         }
+    }
+
+    /// The one-based source line of byte `offset` (a line ends at `\n`, `\r\n` or a lone `\r`, as the lexer's
+    /// NEWLINE). Diagnostic metadata only: no parse decision reads it.
+    fn line_at(&mut self, offset: usize) -> usize {
+        let (from, mut line) = match self.line_cursor {
+            (at, line) if at <= offset => (at, line),
+            _ => (0, 1),
+        };
+        let bytes = self.source.as_bytes();
+        let offset = offset.min(bytes.len());
+        line += (from..offset)
+            .filter(|&i| {
+                bytes[i] == b'\n' || (bytes[i] == b'\r' && bytes.get(i + 1) != Some(&b'\n'))
+            })
+            .count();
+        self.line_cursor = (offset, line);
+        line
     }
 
     // ── Token access ──────────────────────────────────────
@@ -361,6 +453,24 @@ impl<'a> Parser<'a> {
 
     // ── Module ────────────────────────────────────────────
 
+    /// The parts of one f-string token. A lone-surrogate refusal (a literal part, a format spec, or
+    /// a string literal inside a replacement field) is recorded and the f-string stands as an empty
+    /// one, so the refusal is the diagnostic, not a cascade after a statement the recovery dropped
+    /// (the lexer does the same for a plain str literal).
+    fn fstring_parts(
+        &mut self,
+        s: &pyths_lexer::FStr,
+        start: Span,
+    ) -> Result<Vec<pyths_syntax::ast::FStringPart>, ParseError> {
+        match parse_fstring_parts(&s.body, s.raw, start) {
+            Err(e) if e.message.contains(pyths_lexer::LONE_SURROGATE_KEY) => {
+                self.errors.push(e);
+                Ok(Vec::new())
+            }
+            r => r,
+        }
+    }
+
     pub fn parse_module(&mut self) -> Result<Module, Vec<ParseError>> {
         let start = self.peek_span();
         self.skip_newlines();
@@ -421,6 +531,26 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_stmt(&mut self) -> Result<Stmt, ParseError> {
+        // #529: track statement nesting + the `__future__` position rule in
+        // ONE place — every statement (module-level, suite, one-line suite,
+        // `;`-separated) is parsed through here.
+        self.stmt_depth += 1;
+        let r = self.parse_stmt_inner();
+        self.stmt_depth -= 1;
+        if self.stmt_depth == 0 {
+            let is_docstring = self.top_level_stmts == 0
+                && matches!(&r, Ok(s) if matches!(&s.kind,
+                    StmtKind::Expr(e) if matches!(e.kind, ExprKind::StringLiteral(_))));
+            let keeps_future = matches!(&r, Ok(s) if is_future_import(s)) || is_docstring;
+            if !keeps_future {
+                self.future_allowed = false;
+            }
+            self.top_level_stmts += 1;
+        }
+        r
+    }
+
+    fn parse_stmt_inner(&mut self) -> Result<Stmt, ParseError> {
         // Recursion-depth guard for nested statement blocks: `if`/`while`/`for`/
         // `with`/`try`/… suites recurse `parse_stmt → parse_*_stmt → parse_block
         // → parse_stmt`. Sequential (non-nested) statements each enter and drop
@@ -540,6 +670,7 @@ impl<'a> Parser<'a> {
 
         Ok(Stmt::new(
             StmtKind::FuncDef {
+                source_name: None,
                 name,
                 params,
                 body,
@@ -552,103 +683,123 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_params(&mut self) -> Result<Vec<Param>, ParseError> {
-        let mut params = Vec::new();
-        if self.at(&Token::RParen) {
-            return Ok(params);
-        }
+        self.parse_param_list(&Token::RParen, true)
+    }
 
-        // B12 parameter-list validity tracking (each a clean parse-time
-        // diagnostic instead of a silently-miscompiled function):
-        //   • duplicate parameter names               `def f(a, a)`
-        //   • a required param after an optional one   `def f(a=1, b)`
-        //   • any parameter after `**kwargs`           `def f(**k, *a)`
+    /// The refusal of a parameter list CPython's grammar or symbol table refuses.
+    fn param_list_error(&self, what: &str, span: Span) -> ParseError {
+        self.error_at(format!("{what} [{PARAM_LIST_KEY}]"), span)
+    }
+
+    /// THE parameter list of a `def` (`end` = `)`, annotations allowed) and of a `lambda` (`end` = `:`), without the
+    /// closing token. Every list CPython refuses is refused here with [`PARAM_LIST_KEY`]: `Grammar/python.gram`
+    /// (`parameters` / `lambda_parameters` and their `invalid_*` rules) and the duplicate-name check of
+    /// `Python/symtable.c:symtable_add_def_helper`. The `/` and the bare `*` are markers, not parameters: they are
+    /// kept as `Param::pos_only` and `Param::kw_only`.
+    fn parse_param_list(
+        &mut self,
+        end: &Token,
+        annotations: bool,
+    ) -> Result<Vec<Param>, ParseError> {
+        let mut params: Vec<Param> = Vec::new();
         let mut seen_names: std::collections::HashSet<String> = std::collections::HashSet::new();
-        let mut seen_default = false; // an optional param seen in the current group
-        let mut after_star = false; // past a `*`/`*args` — keyword-only group
-        let mut seen_kwargs = false; // past a `**kwargs` — nothing may follow
+        let mut seen_default = false; // an optional positional parameter was seen (a `/` does not reset it)
+        let mut seen_slash = false;
+        let mut after_star = false; // past a `*` / `*args`: the keyword-only group
+        let mut seen_kwargs = false; // past a `**kwargs`: nothing may follow
+        let mut bare_star: Option<Span> = None; // a bare `*` that no named parameter follows yet
 
-        loop {
+        while !self.at(end) {
             let start = self.peek_span();
-            let mut is_args = false;
-            let mut is_kwargs = false;
-
-            // B12: a `**kwargs` parameter must be last. Any further list item
-            // (another name, `*`, `/`, ...) is invalid Python.
             if seen_kwargs {
-                return Err(self.error(
-                    "parameter after **kwargs — the var-keyword parameter must be last".into(),
+                return Err(self.param_list_error(
+                    "parameter after **kwargs — the var-keyword parameter must be last",
+                    start,
                 ));
             }
 
-            // Round-2 pythonic sweep: bare `*` (keyword-only separator)
-            // and `/` (positional-only separator) are structural markers,
-            // not parameters — consume them and continue. Binding
-            // enforcement is lenient (parameters stay ordinary JS params;
-            // keyword calls bind by name via __pyCallKw metadata).
-            if self.at(&Token::Slash) {
-                self.advance();
-                if !self.eat(&Token::Comma) {
-                    break;
+            if self.eat(&Token::Slash) {
+                if seen_slash {
+                    return Err(self.param_list_error("`/` may appear only once", start));
                 }
-                if self.at(&Token::RParen) {
+                if after_star {
+                    return Err(self.param_list_error("`/` must be ahead of `*`", start));
+                }
+                if params.is_empty() {
+                    return Err(
+                        self.param_list_error("at least one parameter must precede `/`", start)
+                    );
+                }
+                seen_slash = true;
+                // every parameter so far is positional-only
+                for p in &mut params {
+                    p.pos_only = true;
+                }
+                if !self.eat(&Token::Comma) {
                     break;
                 }
                 continue;
             }
 
-            if self.eat(&Token::Star) {
-                if self.at(&Token::Comma) {
-                    // bare `*,` — keyword-only separator. Params after it are
-                    // keyword-only, where a required param may follow an
-                    // optional one, so reset the default-ordering tracking.
-                    self.advance();
-                    after_star = true;
-                    seen_default = false;
-                    if self.at(&Token::RParen) {
+            let mut is_args = false;
+            let is_kwargs = self.eat(&Token::DoubleStar);
+            if !is_kwargs && self.eat(&Token::Star) {
+                if after_star {
+                    return Err(self.param_list_error("`*` may appear only once", start));
+                }
+                after_star = true;
+                if self.at(&Token::Comma) || self.at(end) {
+                    bare_star = Some(start);
+                    if !self.eat(&Token::Comma) {
                         break;
                     }
                     continue;
                 }
                 is_args = true;
-                // A `*args` also opens the keyword-only group.
-                after_star = true;
-                seen_default = false;
-            } else if self.eat(&Token::DoubleStar) {
-                is_kwargs = true;
             }
 
+            if is_kwargs {
+                if let Some(star) = bare_star {
+                    return Err(
+                        self.param_list_error("named parameters must follow a bare `*`", star)
+                    );
+                }
+            }
+            bare_star = None;
             let (name, name_span) = self.expect_identifier()?;
-
-            // B12: duplicate parameter name (covers `*args`/`**kwargs` names too).
             if !seen_names.insert(name.clone()) {
-                return Err(self.error_at(
-                    format!("duplicate parameter '{}' in function definition", name),
+                return Err(self.param_list_error(
+                    &format!("duplicate parameter '{name}' in function definition"),
                     name_span,
                 ));
             }
 
-            let annotation = if self.eat(&Token::Colon) {
+            let annotation = if annotations && self.eat(&Token::Colon) {
                 Some(Box::new(self.parse_expr()?))
             } else {
                 None
             };
 
+            let default_span = self.peek_span();
             let default = if self.eat(&Token::Eq) {
+                if is_args || is_kwargs {
+                    return Err(self.param_list_error(
+                        "a `*args` / `**kwargs` parameter cannot have a default value",
+                        default_span,
+                    ));
+                }
                 Some(self.parse_expr()?)
             } else {
                 None
             };
 
-            // B12: within the positional-or-keyword group (before any `*`), a
-            // required parameter may not follow an optional one. `*args` /
-            // `**kwargs` don't take part, and keyword-only params (after `*`)
-            // are exempt.
+            // among the positional parameters a required one may not follow an optional one
             if !is_args && !is_kwargs && !after_star {
                 if default.is_some() {
                     seen_default = true;
                 } else if seen_default {
-                    return Err(self.error_at(
-                        "non-default parameter follows a default parameter".into(),
+                    return Err(self.param_list_error(
+                        "non-default parameter follows a default parameter",
                         start,
                     ));
                 }
@@ -660,19 +811,18 @@ impl<'a> Parser<'a> {
                 default,
                 is_args,
                 is_kwargs,
+                kw_only: after_star && !is_args && !is_kwargs,
+                pos_only: false,
                 span: start,
             });
-
-            if is_kwargs {
-                seen_kwargs = true;
-            }
+            seen_kwargs = is_kwargs;
 
             if !self.eat(&Token::Comma) {
                 break;
             }
-            if self.at(&Token::RParen) {
-                break;
-            }
+        }
+        if let Some(star) = bare_star {
+            return Err(self.param_list_error("named parameters must follow a bare `*`", star));
         }
 
         Ok(params)
@@ -688,6 +838,14 @@ impl<'a> Parser<'a> {
             if !self.at(&Token::RParen) {
                 loop {
                     bases.push(self.parse_expr()?);
+                    if self.at(&Token::Eq) {
+                        // `class C(B, metaclass=M)` / `class C(B, k=v)`: CPython passes these to the metaclass
+                        // (`builtin___build_class__`, `__init_subclass__`); not supported -- refused by name
+                        return Err(self.error(
+                            "class keyword arguments (`metaclass=...`, `k=v`) are not supported [class-keywords]"
+                                .into(),
+                        ));
+                    }
                     if !self.eat(&Token::Comma) {
                         break;
                     }
@@ -716,6 +874,7 @@ impl<'a> Parser<'a> {
 
         Ok(Stmt::new(
             StmtKind::ClassDef {
+                source_name: None,
                 name,
                 bases,
                 body,
@@ -961,6 +1120,7 @@ impl<'a> Parser<'a> {
                 None
             };
             names.push(ImportAlias {
+                source_module: None,
                 name: full_name,
                 alias,
             });
@@ -1017,6 +1177,7 @@ impl<'a> Parser<'a> {
         // emits a namespace import for the rest.
         if self.eat(&Token::Star) {
             names.push(ImportAlias {
+                source_module: None,
                 name: "*".to_string(),
                 alias: None,
             });
@@ -1035,7 +1196,11 @@ impl<'a> Parser<'a> {
                 } else {
                     None
                 };
-                names.push(ImportAlias { name, alias });
+                names.push(ImportAlias {
+                    source_module: None,
+                    name,
+                    alias,
+                });
                 if !self.eat(&Token::Comma) {
                     break;
                 }
@@ -1046,6 +1211,40 @@ impl<'a> Parser<'a> {
             }
             if parenthesized {
                 self.expect(&Token::RParen)?;
+            }
+        }
+        // #529: `from __future__ import …` is a COMPILE-TIME DIRECTIVE, not a
+        // module import. Validate it exactly like CPython 3.14 (the feature
+        // names, `braces`, and the beginning-of-file rule) at the one parser
+        // authority; `crate::parse` then drops it from the module body so no
+        // backend (JS, WASM/routing, bundle/relstar import graph) ever sees an
+        // import of a `__future__` module.
+        if level == 0 && full_module == "__future__" {
+            if self.stmt_depth > 1 || !self.future_allowed {
+                return Err(self.error_at(
+                    "from __future__ imports must occur at the beginning of the file".to_string(),
+                    start,
+                ));
+            }
+            for n in &names {
+                if n.name == "braces" {
+                    return Err(self.error_at("not a chance".to_string(), start));
+                }
+                if !FUTURE_FEATURES.contains(&n.name.as_str()) {
+                    return Err(
+                        self.error_at(format!("future feature {} is not defined", n.name), start)
+                    );
+                }
+                if n.name == "barry_as_FLUFL" {
+                    // Valid in CPython, but it changes the grammar (`<>` for
+                    // `!=`), which PythScribe does not implement — refuse
+                    // loudly rather than compile under the wrong grammar.
+                    return Err(self.error_at(
+                        "future feature barry_as_FLUFL is not supported by PythScribe (it swaps `!=` for `<>`)"
+                            .to_string(),
+                        start,
+                    ));
+                }
             }
         }
         self.expect_stmt_end()?;
@@ -1070,7 +1269,9 @@ impl<'a> Parser<'a> {
         let mut finally_body = None;
 
         self.skip_newlines();
-        while self.eat(&Token::Except) {
+        while self.at(&Token::Except) {
+            let except_start = self.peek_span().start;
+            self.expect(&Token::Except)?;
             let handler_start = self.peek_span();
             let exc_type = if !self.at(&Token::Colon) {
                 Some(self.parse_expr()?)
@@ -1084,12 +1285,14 @@ impl<'a> Parser<'a> {
                 None
             };
             self.expect(&Token::Colon)?;
+            let line = self.line_at(except_start);
             let handler_body = self.parse_block()?;
             handlers.push(ExceptHandler {
                 exc_type,
                 name,
                 body: handler_body,
                 span: handler_start,
+                line,
             });
             self.skip_newlines();
         }
@@ -1444,6 +1647,88 @@ impl<'a> Parser<'a> {
         Ok(pattern)
     }
 
+    /// port: Grammar/python.gram `literal_pattern` -> `signed_number !('+' | '-')` | `complex_number`, with
+    /// `complex_number: signed_real_number ('+' | '-') imaginary_number` (`_PyPegen_ensure_real` /
+    /// `_PyPegen_ensure_imaginary` give the two messages). The AST is CPython's: a negative float or imaginary
+    /// NUMBER is `UnaryOp(Neg, number)`, a complex is `BinOp(real, Add | Sub, imaginary)`; an integer keeps the
+    /// folded `Expr::int(-n)` / `BigIntLiteral("-d")`.
+    fn parse_number_pattern(&mut self) -> Result<Pattern, ParseError> {
+        let (real, real_is_imag) = self.parse_signed_number_pattern()?;
+        let op = match self.peek() {
+            Token::Plus => BinOp::Add,
+            Token::Minus => BinOp::Sub,
+            _ => return Ok(Pattern::Literal(real)),
+        };
+        if real_is_imag {
+            return Err(self.error("real number required in complex literal".into()));
+        }
+        self.advance();
+        let imag = match self.peek().clone() {
+            Token::Imaginary(n) => {
+                self.advance();
+                Expr::new(ExprKind::ImagLiteral(n), self.prev_span())
+            }
+            Token::Integer(_) | Token::BigInteger(_) | Token::Float(_) => {
+                return Err(self.error("imaginary number required in complex literal".into()));
+            }
+            _ => return Err(self.error(format!("Unexpected token in pattern: {:?}", self.peek()))),
+        };
+        let span = real.span.merge(imag.span);
+        Ok(Pattern::Literal(Expr::new(
+            ExprKind::BinOp {
+                left: Box::new(real),
+                op,
+                right: Box::new(imag),
+            },
+            span,
+        )))
+    }
+
+    /// `signed_number: NUMBER | '-' NUMBER` -> (the literal, whether the NUMBER is imaginary).
+    fn parse_signed_number_pattern(&mut self) -> Result<(Expr, bool), ParseError> {
+        let neg_span = self.peek_span();
+        let neg = self.eat(&Token::Minus);
+        let negate = |e: Expr, neg: bool| {
+            if !neg {
+                return e;
+            }
+            let span = neg_span.merge(e.span);
+            Expr::new(
+                ExprKind::UnaryOp {
+                    op: UnaryOp::Neg,
+                    operand: Box::new(e),
+                },
+                span,
+            )
+        };
+        match self.peek().clone() {
+            Token::Integer(n) => {
+                self.advance();
+                Ok((Expr::int(if neg { -n } else { n }, self.prev_span()), false))
+            }
+            Token::BigInteger(d) => {
+                self.advance();
+                let d = if neg { format!("-{d}") } else { d };
+                Ok((
+                    Expr::new(ExprKind::BigIntLiteral(d), self.prev_span()),
+                    false,
+                ))
+            }
+            Token::Float(n) => {
+                self.advance();
+                let lit = Expr::new(ExprKind::FloatLiteral(n), self.prev_span());
+                Ok((negate(lit, neg), false))
+            }
+            Token::Imaginary(n) => {
+                self.advance();
+                let lit = Expr::new(ExprKind::ImagLiteral(n), self.prev_span());
+                Ok((negate(lit, neg), true))
+            }
+            _ if neg => Err(self.error("Expected number after '-' in pattern".into())),
+            _ => Err(self.error(format!("Unexpected token in pattern: {:?}", self.peek()))),
+        }
+    }
+
     fn parse_pattern_atom(&mut self) -> Result<Pattern, ParseError> {
         match self.peek().clone() {
             // Wildcard: _
@@ -1464,20 +1749,12 @@ impl<'a> Parser<'a> {
                 self.advance();
                 Ok(Pattern::Literal(Expr::bool_lit(false, self.prev_span())))
             }
-            // Number literal
-            Token::Integer(n) => {
-                self.advance();
-                Ok(Pattern::Literal(Expr::int(n, self.prev_span())))
-            }
-            Token::Minus => {
-                self.advance();
-                if let Token::Integer(n) = self.peek().clone() {
-                    self.advance();
-                    Ok(Pattern::Literal(Expr::int(-n, self.prev_span())))
-                } else {
-                    Err(self.error("Expected number after '-' in pattern".into()))
-                }
-            }
+            // Number literal: Grammar/python.gram `literal_pattern`'s `signed_number` and `complex_number`
+            Token::Integer(_)
+            | Token::BigInteger(_)
+            | Token::Float(_)
+            | Token::Imaginary(_)
+            | Token::Minus => self.parse_number_pattern(),
             // String literal
             Token::String_(ref s) => {
                 let s = s.clone();
@@ -1534,11 +1811,18 @@ impl<'a> Parser<'a> {
                 let name = name.clone();
                 self.advance();
 
+                // A class-pattern diagnostic is recorded and the pattern still parses, so the diagnostic is
+                // the one the user sees, not a cascade after a `case` the recovery dropped.
+                let mut diag = None;
+                let mut cls = name.clone();
+                let cls_span = self.prev_span();
+
                 // Check for dotted value pattern: Color.RED
                 if self.at(&Token::Dot) {
                     let mut expr = Expr::name(&name, self.prev_span());
                     while self.eat(&Token::Dot) {
                         let (attr, _) = self.expect_identifier()?;
+                        cls = format!("{cls}.{attr}");
                         let span = expr.span.merge(self.prev_span());
                         expr = Expr::new(
                             ExprKind::Attribute {
@@ -1549,21 +1833,60 @@ impl<'a> Parser<'a> {
                             span,
                         );
                     }
-                    return Ok(Pattern::Value(expr));
+                    if !self.at(&Token::LParen) {
+                        return Ok(Pattern::Value(expr));
+                    }
+                    let last = cls.rsplit('.').next().unwrap_or_default();
+                    diag = Some(self.error_at(format!(
+                        "match-form:class-pattern-dotted-class: `case {cls}(...)`: a class pattern whose \
+                         class is a dotted name is not supported by PythScribe; bind the class to a plain name \
+                         (`{last} = {cls}`) and write `case {last}(...)`"
+                    ), cls_span));
                 }
 
-                // Check for class pattern: Point(x, y)
+                // Class pattern: `Point(x, y)`, `Point(x=a, y=b)` (Grammar/python.gram `class_pattern`: the
+                // positional sub-patterns, then the keyword ones)
                 if self.at(&Token::LParen) {
                     self.advance();
                     let mut args = Vec::new();
+                    let mut attrs: Vec<String> = Vec::new();
                     while !self.at(&Token::RParen) {
-                        args.push(self.parse_pattern()?);
+                        let keyword = matches!(self.peek(), Token::Identifier(_))
+                            && self
+                                .tokens
+                                .get(self.pos + 1)
+                                .is_some_and(|t| t.token == Token::Eq);
+                        let span = self.peek_span();
+                        if keyword {
+                            let (attr, _) = self.expect_identifier()?;
+                            self.advance(); // `=`
+                            if attrs.contains(&attr) && diag.is_none() {
+                                // Python/codegen.c `validate_kwd_attrs`
+                                diag = Some(self.error_at(
+                                    format!("attribute name repeated in class pattern: {attr}"),
+                                    span,
+                                ));
+                            }
+                            attrs.push(attr.clone());
+                            let pattern = Box::new(self.parse_pattern()?);
+                            args.push(Pattern::Keyword { attr, pattern });
+                        } else {
+                            args.push(self.parse_pattern()?);
+                            if !attrs.is_empty() {
+                                // Grammar/python.gram `invalid_class_pattern` (a parse error: it wins)
+                                diag = Some(self.error_at(
+                                    "positional patterns follow keyword patterns".into(),
+                                    span,
+                                ));
+                            }
+                        }
                         if !self.eat(&Token::Comma) {
                             break;
                         }
                     }
                     self.expect(&Token::RParen)?;
-                    return Ok(Pattern::Class { cls: name, args });
+                    self.errors.extend(diag);
+                    return Ok(Pattern::Class { cls, args });
                 }
 
                 // Simple capture
@@ -1715,6 +2038,7 @@ impl<'a> Parser<'a> {
                     Token::String_(_)
                         | Token::FString(_)
                         | Token::Integer(_)
+                        | Token::BigInteger(_)
                         | Token::Float(_)
                         | Token::Identifier(_)
                         | Token::True_
@@ -1898,11 +2222,7 @@ impl<'a> Parser<'a> {
         if self.at(&Token::Lambda) {
             let start = self.peek_span();
             self.advance();
-            let params = if !self.at(&Token::Colon) {
-                self.parse_lambda_params()?
-            } else {
-                vec![]
-            };
+            let params = self.parse_param_list(&Token::Colon, false)?;
             self.expect(&Token::Colon)?;
             let body = self.parse_ternary()?;
             let end = body.span;
@@ -1951,44 +2271,6 @@ impl<'a> Parser<'a> {
             );
         }
         Ok(left)
-    }
-
-    fn parse_lambda_params(&mut self) -> Result<Vec<Param>, ParseError> {
-        let mut params = Vec::new();
-        loop {
-            let start = self.peek_span();
-            // autotester lambda_functions: `lambda *args:` / `lambda **kw:` —
-            // varargs/kwargs markers are legal in lambda parameter lists,
-            // exactly as in `def` signatures.
-            let (is_args, is_kwargs) = if self.eat(&Token::DoubleStar) {
-                (false, true)
-            } else if self.eat(&Token::Star) {
-                (true, false)
-            } else {
-                (false, false)
-            };
-            let (name, _) = self.expect_identifier()?;
-            let default = if !is_args && !is_kwargs && self.eat(&Token::Eq) {
-                Some(self.parse_expr()?)
-            } else {
-                None
-            };
-            params.push(Param {
-                name,
-                annotation: None,
-                default,
-                is_args,
-                is_kwargs,
-                span: start,
-            });
-            if !self.eat(&Token::Comma) {
-                break;
-            }
-            if self.at(&Token::Colon) {
-                break;
-            }
-        }
-        Ok(params)
     }
 
     fn parse_or(&mut self) -> Result<Expr, ParseError> {
@@ -2266,19 +2548,23 @@ impl<'a> Parser<'a> {
                     span,
                 ))
             }
-            Token::Await => {
-                let start = self.peek_span();
-                self.advance();
-                let operand = self.parse_unary()?;
-                let span = start.merge(operand.span);
-                Ok(Expr::new(ExprKind::Await(Box::new(operand)), span))
-            }
             _ => self.parse_power(),
         }
     }
 
     fn parse_power(&mut self) -> Result<Expr, ParseError> {
-        let base = self.parse_postfix()?;
+        // CPython's grammar: `power: await_primary ['**' factor]`, `await_primary: 'await'
+        // primary` — `await` binds TIGHTER than `**` and its operand is a primary, so
+        // `await x ** 2` is `(await x) ** 2` (609b: mp async_await2's `await wait(1)**2`).
+        let base = if matches!(self.peek(), Token::Await) {
+            let start = self.peek_span();
+            self.advance();
+            let operand = self.parse_postfix()?;
+            let span = start.merge(operand.span);
+            Expr::new(ExprKind::Await(Box::new(operand)), span)
+        } else {
+            self.parse_postfix()?
+        };
         if self.eat(&Token::DoubleStar) {
             let exp = self.parse_unary()?; // Right-associative
             let span = base.span.merge(exp.span);
@@ -2403,7 +2689,7 @@ impl<'a> Parser<'a> {
 
     fn parse_call_args(&mut self) -> Result<(Vec<Expr>, Vec<Keyword>), ParseError> {
         let mut args = Vec::new();
-        let mut kwargs = Vec::new();
+        let mut kwargs: Vec<Keyword> = Vec::new();
 
         if self.at(&Token::RParen) {
             return Ok((args, kwargs));
@@ -2476,6 +2762,19 @@ impl<'a> Parser<'a> {
             }
             if self.at(&Token::RParen) {
                 break;
+            }
+        }
+
+        // `Python/codegen.c:codegen_validate_keywords`: a name given twice is an error, never "the last one wins"
+        let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
+        for kw in &kwargs {
+            if let Some(name) = &kw.name {
+                if !seen.insert(name) {
+                    return Err(self.error_at(
+                        format!("keyword argument repeated: {name} [{KEYWORD_REPEATED_KEY}]"),
+                        kw.span,
+                    ));
+                }
             }
         }
 
@@ -2570,7 +2869,7 @@ impl<'a> Parser<'a> {
                 }
                 Token::FString(more) => {
                     self.advance();
-                    parts.extend(parse_fstring_parts(&more, start)?);
+                    parts.extend(self.fstring_parts(&more, start)?);
                 }
                 _ => return Ok(()),
             }
@@ -2584,6 +2883,10 @@ impl<'a> Parser<'a> {
             Token::Integer(n) => {
                 self.advance();
                 Ok(Expr::int(n, start))
+            }
+            Token::BigInteger(d) => {
+                self.advance();
+                Ok(Expr::new(ExprKind::BigIntLiteral(d), start))
             }
             Token::Float(n) => {
                 self.advance();
@@ -2633,7 +2936,7 @@ impl<'a> Parser<'a> {
             }
             Token::FString(s) => {
                 self.advance();
-                let mut parts = parse_fstring_parts(&s, start)?;
+                let mut parts = self.fstring_parts(&s, start)?;
                 // #109: implicit concatenation continues across adjacent
                 // String_/FString tokens.
                 self.parse_adjacent_string_parts(&mut parts, start)?;
@@ -2898,8 +3201,159 @@ impl<'a> Parser<'a> {
     }
 }
 
+/// Decode one literal part of an f-string with the str decoder
+/// (`Parser/action_helpers.c:_PyPegen_decode_fstring_part` -> `_PyPegen_decode_string`); a lone
+/// surrogate is refused exactly as in a plain str literal.
+///
+/// `raw`: the f-string's prefix holds `r` (`_PyPegen_decode_fstring_part`'s `is_raw`, read from the
+/// token): the text is kept verbatim.
+fn decode_fstring_literal(
+    s: &str,
+    raw: bool,
+    what: &str,
+    span: Span,
+) -> Result<String, ParseError> {
+    if raw {
+        return Ok(s.to_string());
+    }
+    pyths_lexer::decode_py_escapes(s).map_err(|fault| ParseError {
+        message: pyths_lexer::decode_fault_message(what, &fault),
+        span,
+        notes: vec![],
+    })
+}
+
+/// A format spec split as CPython's tokenizer splits it (`Parser/lexer/lexer.c:tok_get_fstring_mode`
+/// with `in_format_spec`): literal runs and nested replacement fields (read by the one field
+/// reader). A backslash is read by `read_backslash`, so `\N{...}` is one escape of its run, not a
+/// field. `None`: a nested field is not closed.
+enum SpecPiece {
+    Literal(String),
+    Field(pyths_lexer::fstring::FieldText),
+}
+
+fn split_format_spec(spec: &str, raw: bool) -> Option<Vec<SpecPiece>> {
+    let mut pieces = Vec::new();
+    let mut run = String::new();
+    let mut chars = spec.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '{' => {
+                pieces.push(SpecPiece::Literal(std::mem::take(&mut run)));
+                pieces.push(SpecPiece::Field(pyths_lexer::fstring::read_field(
+                    raw, &mut chars,
+                )?));
+            }
+            '\\' => {
+                run.push(c);
+                let _ = pyths_lexer::fstring::read_backslash(raw, None, &mut chars, &mut run);
+            }
+            _ => run.push(c),
+        }
+    }
+    pieces.push(SpecPiece::Literal(run));
+    Some(pieces)
+}
+
+/// CPython decodes the literal runs of a format spec with the str decoder too
+/// (`Parser/action_helpers.c:_PyPegen_decoded_constant_from_token`): checked here (a lone
+/// surrogate or a bad `\N` escape is refused before anything is lowered), decoded where the spec is
+/// lowered.
+fn check_format_spec_literal_runs(spec: &str, raw: bool, span: Span) -> Result<(), ParseError> {
+    for piece in split_format_spec(spec, raw).unwrap_or_default() {
+        if let SpecPiece::Literal(run) = piece {
+            decode_fstring_literal(&run, raw, "f-string format spec", span)?;
+        }
+    }
+    Ok(())
+}
+
+/// A unit of source the parser parses with a TEMPORARY parser of its own (the f-string is one
+/// token; its fields are re-lexed and parsed separately). Every kind goes through
+/// [`parse_nested_unit`], the one place such a parser is built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NestedUnit {
+    /// An f-string replacement field `{...}`: a `star_expressions` list
+    /// (`Grammar/python.gram:fstring_replacement_field`).
+    ReplacementField,
+    /// A replacement field nested in an f-string format spec (`{x:{w}}`): the same rule
+    /// (`Grammar/python.gram:fstring_format_spec`).
+    FormatSpecField,
+}
+
+impl NestedUnit {
+    #[cfg(test)]
+    pub(crate) const ALL: [NestedUnit; 2] =
+        [NestedUnit::ReplacementField, NestedUnit::FormatSpecField];
+
+    fn context(self) -> &'static str {
+        match self {
+            NestedUnit::ReplacementField => "f-string expression",
+            NestedUnit::FormatSpecField => "f-string format-spec expression",
+        }
+    }
+}
+
+/// Parse one nested unit and make the temporary parser's verdict the enclosing parse's verdict.
+///
+/// CPython parses a replacement field with the same parser as the rest of the module
+/// (`Grammar/python.gram:fstring_replacement_field`, `Parser/pegen.c:_PyPegen_run_parser`): any
+/// diagnostic inside it, at any nesting depth, fails the whole parse. Here the field is parsed by a
+/// parser that is dropped afterwards, so the unit fails when
+/// 1. the temporary parser RECORDED a diagnostic (`Parser::errors`: a refused nested f-string
+///    stands as an empty one and records its refusal) -- the first one is returned, it precedes
+///    the point where the parse stopped;
+/// 2. the parse itself failed;
+/// 3. a token is left after the unit's expression (`f'{1 2}'`; CPython:
+///    `Grammar/python.gram:invalid_replacement_field`).
+///
+/// A keyed lone-surrogate refusal keeps its own text so its key leads the message at every depth
+/// (and a message an inner unit already worded is not worded again).
+fn parse_nested_unit(src: &str, unit: NestedUnit, span: Span) -> Result<Expr, ParseError> {
+    let fail = |message: String| ParseError {
+        // a keyed refusal, or a message an inner unit already worded, keeps its text
+        message: if message.starts_with(pyths_lexer::LONE_SURROGATE_KEY)
+            || message.starts_with("Error in f-string")
+        {
+            message
+        } else {
+            format!("Error in {}: {}", unit.context(), message)
+        },
+        span,
+        notes: vec![],
+    };
+    // The field is lexed inside the bracket its `{` opened (`pyths_lexer::lex_bracketed`): a line
+    // break, a comment line or a deeper / shallower next line inside it is not a NEWLINE / INDENT /
+    // DEDENT (CPython `Parser/lexer/lexer.c:tok_get_normal_mode`, `tok->level > 0`). So every token
+    // left after the expression is a genuine one (`f'{1 2}'`, or the tail after an unmatched closer).
+    let tokens = pyths_lexer::lex_bracketed(src).map_err(|e| fail(e.message))?;
+    let mut parser = boundary::nested(tokens, src);
+    let parsed = parser.parse_expr_list();
+    if let Some(recorded) = parser.errors.drain(..).next() {
+        return Err(fail(recorded.message));
+    }
+    let expr = parsed.map_err(|e| fail(e.message))?;
+    // a lone starred expression is not a field's value (`f'{*x}'`; `{*x,}` is a tuple): CPython
+    // `Python/codegen.c:codegen_visit_expr` (`Starred_kind`: "can't use starred expression here")
+    if matches!(expr.kind, pyths_syntax::ast::ExprKind::Starred(_)) {
+        return Err(fail("can't use starred expression here".to_string()));
+    }
+    if !parser.at(&Token::Eof) {
+        return Err(fail(format!(
+            "invalid syntax: unexpected {} after the expression",
+            parser.peek()
+        )));
+    }
+    Ok(expr)
+}
+
 /// Parse f-string contents into literal and expression parts.
-fn parse_fstring_parts(s: &str, _base_span: Span) -> Result<Vec<FStringPart>, ParseError> {
+/// `raw`: the f-string's prefix holds `r` (literal parts and format specs are kept verbatim).
+fn parse_fstring_parts(
+    s: &str,
+    raw: bool,
+    _base_span: Span,
+) -> Result<Vec<FStringPart>, ParseError> {
     let mut parts = Vec::new();
     let mut chars = s.chars().peekable();
     let mut current_literal = String::new();
@@ -2918,117 +3372,30 @@ fn parse_fstring_parts(s: &str, _base_span: Span) -> Result<Vec<FStringPart>, Pa
                     // expression part; expression bodies are re-lexed as
                     // normal source (their nested string literals decode
                     // in the sub-lexer).
-                    parts.push(FStringPart::Literal(pyths_lexer::decode_py_escapes(
+                    parts.push(FStringPart::Literal(decode_fstring_literal(
                         &std::mem::take(&mut current_literal),
-                    )));
-                }
-                let mut expr_str = String::new();
-                let mut depth = 1;
-                while let Some(ch) = chars.next() {
-                    if ch == '{' {
-                        depth += 1;
-                    } else if ch == '}' {
-                        depth -= 1;
-                        if depth == 0 {
-                            break;
-                        }
-                    } else if ch == '\'' || ch == '"' {
-                        // PBT-3 (PEP 701): a nested string literal inside the
-                        // expression part — copy it verbatim so braces (and
-                        // the outer quote) inside it don't affect depth:
-                        // f'{d['}']}' selects key "}" like CPython.
-                        expr_str.push(ch);
-                        while let Some(c2) = chars.next() {
-                            expr_str.push(c2);
-                            if c2 == '\\' {
-                                if let Some(c3) = chars.next() {
-                                    expr_str.push(c3);
-                                }
-                            } else if c2 == ch {
-                                break;
-                            }
-                        }
-                        continue;
-                    }
-                    expr_str.push(ch);
+                        raw,
+                        "f-string literal part",
+                        _base_span,
+                    )?));
                 }
                 // PBT-3: CPython rejects an unterminated expression part
                 // (`f'{x`) with "expecting '}'" — the old lenient fallthrough
                 // parsed the tail as an expression, silently accepting
                 // malformed source the formal grammar (rightly) rejects.
-                if depth != 0 {
+                let Some(field) = pyths_lexer::fstring::read_field(raw, &mut chars) else {
                     return Err(ParseError {
                         message: "f-string: expecting '}'".to_string(),
                         span: _base_span,
                         notes: vec![],
                     });
-                }
-                // Split off Python format-spec (everything after ':') if
-                // present at top-level depth. Examples: `value:.2f` →
-                // expr `value`, spec `.2f`. The expression body is parsed
-                // as Python; the spec is lowered into a JS expression
-                // wrapping the parsed expr (e.g., `.2f` → `.toFixed(2)`).
-                let (raw0, format_spec) = split_fstring_format_spec(&expr_str);
-                // Pythonic-checks sweep: `!r` / `!s` conversions (PEP 3101)
-                // and self-documenting `{expr=}` (3.8+ debug specifier).
-                let (raw1, mut conversion) = split_fstring_conversion(raw0);
-                let mut raw_expr = raw1;
-                {
-                    // Self-doc: expression text ends with a bare `=` (not
-                    // `==`/`<=`/`>=`/`!=`). CPython emits the source text
-                    // (incl. the `=` and surrounding whitespace) as a
-                    // literal, then repr(value) — or str via the spec
-                    // when one is given.
-                    let trimmed = raw1.trim_end();
-                    let is_selfdoc = trimmed.ends_with('=')
-                        && !trimmed.ends_with("==")
-                        && !trimmed.ends_with("<=")
-                        && !trimmed.ends_with(">=")
-                        && !trimmed.ends_with("!=");
-                    if is_selfdoc {
-                        // Literal = the raw source text verbatim (no escape
-                        // decoding — it's expression text, like CPython).
-                        parts.push(FStringPart::Literal(raw1.to_string()));
-                        raw_expr = &raw1[..trimmed.len() - 1];
-                        if conversion.is_none() && format_spec.is_none() {
-                            conversion = Some('r');
-                        }
-                    }
-                }
-                // Gen-eval round-5: CPython allows whitespace padding
-                // inside the braces (`f"{ expr }"`) — the sub-lexer would
-                // otherwise see the leading spaces as INDENT. Trim before
-                // lexing. (Self-doc `{expr=}` text was captured verbatim
-                // above, so trimming here cannot corrupt it.)
-                let raw_expr = raw_expr.trim();
-                let tokens = pyths_lexer::lex(raw_expr).map_err(|e| ParseError {
-                    message: format!("Error in f-string expression: {}", e.message),
-                    span: _base_span,
-                    notes: vec![],
-                })?;
-                let mut parser = Parser::new(tokens, raw_expr);
-                let expr = parser.parse_expr().map_err(|e| ParseError {
-                    message: format!("Error in f-string expression: {}", e.message),
-                    span: _base_span,
-                    notes: vec![],
-                })?;
-                // Apply conversion BEFORE the format spec (CPython order:
-                // the spec formats the converted string).
-                let expr = match conversion {
-                    Some('r') => wrap_fstring_helper("pyRepr", expr, _base_span),
-                    Some('s') => wrap_fstring_helper("pyStr", expr, _base_span),
-                    // public #3: `!a` now has a real ascii() runtime helper
-                    // (pyAscii) — previously it silently fell through to the
-                    // plain str() interpolation.
-                    Some('a') => wrap_fstring_helper("pyAscii", expr, _base_span),
-                    _ => expr,
                 };
-                let final_expr = if let Some(spec_str) = format_spec {
-                    apply_fstring_format_spec(expr, spec_str, _base_span)?
-                } else {
-                    expr
-                };
-                parts.push(FStringPart::Expr(final_expr));
+                parts.extend(replacement_field_parts(
+                    &field,
+                    NestedUnit::ReplacementField,
+                    raw,
+                    _base_span,
+                )?);
             }
         } else if ch == '}' {
             if chars.peek() == Some(&'}') {
@@ -3037,6 +3404,12 @@ fn parse_fstring_parts(s: &str, _base_span: Span) -> Result<Vec<FStringPart>, Pa
             } else {
                 current_literal.push('}');
             }
+        } else if ch == '\\' {
+            // the escape as the lexer read it (`\N{...}` is one escape, not a field): decoded
+            // with the rest of the literal part
+            current_literal.push(ch);
+            let _ =
+                pyths_lexer::fstring::read_backslash(raw, None, &mut chars, &mut current_literal);
         } else {
             current_literal.push(ch);
         }
@@ -3044,59 +3417,88 @@ fn parse_fstring_parts(s: &str, _base_span: Span) -> Result<Vec<FStringPart>, Pa
 
     if !current_literal.is_empty() {
         // #95: decode escapes in the trailing literal part (see above).
-        parts.push(FStringPart::Literal(pyths_lexer::decode_py_escapes(
+        parts.push(FStringPart::Literal(decode_fstring_literal(
             &current_literal,
-        )));
+            raw,
+            "f-string literal part",
+            _base_span,
+        )?));
     }
 
     Ok(parts)
 }
 
-/// Split an f-string brace body into `(expression, optional format_spec)`.
-/// Format-spec begins after the *first* unbracketed `:` at depth 0. The
-/// expression itself may contain a `:` (e.g. dict/slice), so we only
-/// split when not inside `[]`/`()`/`{}`.
-fn split_fstring_format_spec(body: &str) -> (&str, Option<&str>) {
-    let bytes = body.as_bytes();
-    let mut depth_paren = 0i32;
-    let mut depth_brack = 0i32;
-    let mut depth_brace = 0i32;
-    let mut i = 0usize;
-    while i < bytes.len() {
-        let b = bytes[i];
-        match b {
-            // PBT-3 (PEP 701): skip nested string literals — a `:` inside
-            // one (f'{'a:b'}') is string content, not a format spec.
-            b'\'' | b'"' => {
-                let q = b;
-                i += 1;
-                while i < bytes.len() {
-                    if bytes[i] == b'\\' {
-                        i += 2;
-                        continue;
-                    }
-                    if bytes[i] == q {
-                        break;
-                    }
-                    i += 1;
-                }
-            }
-            b'(' => depth_paren += 1,
-            b')' => depth_paren -= 1,
-            b'[' => depth_brack += 1,
-            b']' => depth_brack -= 1,
-            b'{' => depth_brace += 1,
-            b'}' => depth_brace -= 1,
-            b':' if depth_paren == 0 && depth_brack == 0 && depth_brace == 0 => {
-                // f-string conversion `!r`/`!s`/`!a` is also legal Python
-                // but we don't support it; for now only split on `:`.
-                return (&body[..i], Some(&body[i + 1..]));
-            }
-            _ => {}
-        }
-        i += 1;
+/// The parts of ONE replacement field (the text between its braces): an optional self-documenting
+/// literal, then the expression with its conversion and format spec applied. A field of the
+/// f-string and a field nested in a format spec are the same grammar rule
+/// (`Grammar/python.gram:fstring_replacement_field`, used by `fstring_format_spec` too), so both go
+/// through here and every piece of the field's text is parsed: nothing is dropped unparsed.
+fn replacement_field_parts(
+    field: &pyths_lexer::fstring::FieldText,
+    unit: NestedUnit,
+    raw: bool,
+    span: Span,
+) -> Result<Vec<FStringPart>, ParseError> {
+    let mut parts = Vec::new();
+    // The format spec (after the top-level `:`, split by `read_field`) is lowered into a JS
+    // expression wrapping the parsed expr (e.g., `.2f` → `.toFixed(2)`).
+    let format_spec = field.spec.as_deref();
+    if let Some(spec) = format_spec {
+        check_format_spec_literal_runs(spec, raw, span)?;
     }
-    (body, None)
+    // Pythonic-checks sweep: `!r` / `!s` conversions (PEP 3101) and self-documenting `{expr=}`
+    // (3.8+ debug specifier). Both are decided on `field.code` (the expression part with its
+    // comments blanked, byte for byte as long as `field.src`), so a `!` / `=` in a comment is never
+    // syntax; the EXECUTABLE expression is then the same span of `field.src`, the original
+    // source (CPython parses the tokenizer's tokens of the source; the `=` debug text is a
+    // separate buffer, `field.debug`, used only for the literal of a `=` field).
+    let (code1, mut conversion) = split_fstring_conversion(&field.code);
+    let mut exec_len = code1.len();
+    {
+        // Self-doc: expression text ends with a bare `=` (not `==`/`<=`/`>=`/`!=`).
+        let trimmed = trim_field_text_end(code1);
+        let is_selfdoc = trimmed.ends_with('=')
+            && !trimmed.ends_with("==")
+            && !trimmed.ends_with("<=")
+            && !trimmed.ends_with(">=")
+            && !trimmed.ends_with("!=");
+        if is_selfdoc {
+            // CPython emits the debug text (with the `=` and the whitespace around it) as a
+            // literal, then repr(value), or str via the spec when one is given. The text is
+            // CPython's own (`ftstring_expr_text`, its quote-pairing quirk included), verbatim
+            // (no escape decoding: it is expression text), without the conversion.
+            let (debug1, _) = split_fstring_conversion(&field.debug);
+            parts.push(FStringPart::Literal(debug1.to_string()));
+            exec_len = trimmed.len() - 1;
+            if conversion.is_none() && format_spec.is_none() {
+                conversion = Some('r');
+            }
+        }
+    }
+    // Gen-eval round-5: CPython allows whitespace padding inside the braces (`f"{ expr }"`) —
+    // trimmed before lexing.
+    let raw_expr = trim_field_text_end(trim_field_text_start(&field.src[..exec_len]));
+    // A.11 C4 (#547): the replacement field holds a `star_expressions` list: a
+    // top-level comma makes a TUPLE (`f"{1,=}"` -> `1,=(1,)`, `f"{x, y}"` -> `(x, y)`).
+    let expr = parse_nested_unit(raw_expr, unit, span)?;
+    // Apply conversion BEFORE the format spec (CPython order:
+    // the spec formats the converted string).
+    let expr = match conversion {
+        Some('r') => wrap_fstring_helper("pyRepr", expr, span),
+        Some('s') => wrap_fstring_helper("pyStr", expr, span),
+        // public #3: `!a` now has a real ascii() runtime helper
+        // (pyAscii) — previously it silently fell through to the
+        // plain str() interpolation.
+        Some('a') => wrap_fstring_helper("pyAscii", expr, span),
+        _ => expr,
+    };
+    let final_expr = if let Some(spec_str) = format_spec {
+        apply_fstring_format_spec(expr, spec_str, raw, span)?
+    } else {
+        expr
+    };
+    parts.push(FStringPart::Expr(final_expr));
+    Ok(parts)
 }
 
 /// Split a trailing f-string conversion (`!r` / `!s` / `!a`) off the
@@ -3104,7 +3506,7 @@ fn split_fstring_format_spec(body: &str) -> (&str, Option<&str>) {
 /// public #3: `!a` now splits too — the pyAscii runtime helper implements
 /// real ascii() escaping (it previously surfaced as a lex error).
 fn split_fstring_conversion(body: &str) -> (&str, Option<char>) {
-    let b = body.trim_end();
+    let b = trim_field_text_end(body);
     let bytes = b.as_bytes();
     if b.len() >= 2 && bytes[b.len() - 2] == b'!' {
         let last = bytes[b.len() - 1];
@@ -3115,15 +3517,63 @@ fn split_fstring_conversion(body: &str) -> (&str, Option<char>) {
     (body, None)
 }
 
+/// A blank inside a replacement field, as CPython's tokenizer skips it between a field's tokens
+/// (`Parser/lexer/lexer.c:tok_get_normal_mode`): space, tab and form feed (its "skip spaces" loop),
+/// and a line break (inside the field's braces it is an NL token the parser ignores; a CR is read as
+/// a line break). Nothing else: U+000B, U+00A0, U+2028 and the other characters Rust's
+/// `char::is_whitespace` accepts stay in the text and the expression lexer refuses them, as
+/// CPython does ("invalid non-printable character").
+fn is_field_blank(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\x0c' | '\n' | '\r')
+}
+
+/// `rest` starts with a line continuation: a backslash followed by a line break
+/// (`Parser/lexer/lexer.c:tok_get_normal_mode`, `c == '\\'` then a line break, `goto again`).
+fn starts_with_continuation(rest: &str) -> bool {
+    rest.strip_prefix('\\')
+        .is_some_and(|r| r.starts_with('\n') || r.starts_with('\r'))
+}
+
+/// A field's text without its leading blanks ([`is_field_blank`]), where a line continuation counts
+/// as blank: CPython's tokenizer skips both before the field's first token.
+fn trim_field_text_start(text: &str) -> &str {
+    let mut t = text.trim_start_matches(is_field_blank);
+    while starts_with_continuation(t) {
+        t = t[1..].trim_start_matches(is_field_blank);
+    }
+    t
+}
+
+/// A field's text without its trailing blanks ([`is_field_blank`]), where a line continuation
+/// counts as blank: CPython's tokenizer skips it before the next token, so `{x\` NL `}` is the field
+/// `x` and `{x!r\` NL `}` keeps its conversion. (Outside a string literal a backslash in code is
+/// only ever a continuation, and a literal ends at its closing quote, so a trailing one is never
+/// literal text.)
+fn trim_field_text_end(text: &str) -> &str {
+    let mut t = text.trim_end_matches(is_field_blank);
+    loop {
+        let Some(head) = t.strip_suffix('\\') else {
+            return t;
+        };
+        // the line break this backslash continued (trimmed off above)
+        if !starts_with_continuation(&text[head.len()..]) {
+            return t;
+        }
+        t = head.trim_end_matches(is_field_blank);
+    }
+}
+
 /// Wrap `expr` in a call to a runtime helper (`pyRepr` / `pyStr`) — used
-/// by f-string conversions. The codegen imports these names when it sees
-/// them as bare Name nodes (same mechanism as pyFormatSpec/pyFixed).
+/// by f-string conversions. The helper is a bare Name node spelled with
+/// `runtime_ref` (`$rt:pyRepr`, #jsrt): the codegen imports and emits it
+/// verbatim, and no user binding can spell or shadow it (same mechanism
+/// as pyFormatSpec/pyFixed/pyFormatDynamic below).
 fn wrap_fstring_helper(helper: &str, expr: Expr, span: Span) -> Expr {
-    use pyths_syntax::ast::ExprKind as EK;
+    use pyths_syntax::ast::{runtime_ref, ExprKind as EK};
     Expr {
         kind: EK::Call {
             func: Box::new(Expr {
-                kind: EK::Name(helper.to_string()),
+                kind: EK::Name(runtime_ref(helper)),
                 span,
             }),
             args: vec![expr],
@@ -3140,7 +3590,12 @@ fn wrap_fstring_helper(helper: &str, expr: Expr, span: Span) -> Expr {
 /// inline (no runtime helper needed) so the codegen output stays
 /// readable. For complex specs (fill/align/sign/grouping/type combos)
 /// we delegate to the runtime helper `pyFormatSpec(value, opts)`.
-fn apply_fstring_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<Expr, ParseError> {
+fn apply_fstring_format_spec(
+    expr: Expr,
+    spec_str: &str,
+    raw: bool,
+    span: Span,
+) -> Result<Expr, ParseError> {
     use crate::format_spec::{is_noop, lower, parse, FormatSpec, FormatType};
     use pyths_syntax::ast::ExprKind as EK;
 
@@ -3150,9 +3605,16 @@ fn apply_fstring_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<E
     // helper (which mirrors format_spec.rs). Previously this fell into
     // the "unparseable → silently ignore" arm and printed the bare
     // value — wrong output with no diagnostic.
-    if spec_str.contains('{') {
-        return lower_dynamic_format_spec(expr, spec_str, span);
+    let pieces = split_format_spec(spec_str, raw);
+    if pieces
+        .as_ref()
+        .is_none_or(|p| p.iter().any(|x| matches!(x, SpecPiece::Field(_))))
+    {
+        return lower_dynamic_format_spec(expr, spec_str, raw, span);
     }
+    // a static spec: its one literal run, decoded (`f'{x:\N{BULLET}>5}'`: the fill is U+2022)
+    let decoded = decode_fstring_literal(spec_str, raw, "f-string format spec", span)?;
+    let spec_str = decoded.as_str();
 
     let spec = match parse(spec_str) {
         Some(s) if !is_noop(&s) => s,
@@ -3167,7 +3629,7 @@ fn apply_fstring_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<E
             return Ok(Expr {
                 kind: EK::Call {
                     func: Box::new(Expr {
-                        kind: EK::Name("pyFormatDynamic".to_string()),
+                        kind: EK::Name(pyths_syntax::ast::runtime_ref("pyFormatDynamic")),
                         span,
                     }),
                     args: vec![
@@ -3202,58 +3664,42 @@ fn apply_fstring_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<E
 /// itself parsed like a miniature f-string: literal runs + `{expr}`
 /// replacement fields (one nesting level, per the PEP 3101 grammar —
 /// nested fields cannot contain further format specs).
-fn lower_dynamic_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<Expr, ParseError> {
+fn lower_dynamic_format_spec(
+    expr: Expr,
+    spec_str: &str,
+    raw: bool,
+    span: Span,
+) -> Result<Expr, ParseError> {
     use pyths_syntax::ast::{ExprKind as EK, FStringPart};
 
+    let Some(pieces) = split_format_spec(spec_str, raw) else {
+        return Err(ParseError {
+            message: format!(
+                "Unterminated replacement field in f-string format spec: {:?}",
+                spec_str
+            ),
+            span,
+            notes: vec![],
+        });
+    };
     let mut parts: Vec<FStringPart> = Vec::new();
-    let mut literal = String::new();
-    let mut chars = spec_str.chars().peekable();
-    while let Some(ch) = chars.next() {
-        if ch == '{' {
-            if !literal.is_empty() {
-                parts.push(FStringPart::Literal(std::mem::take(&mut literal)));
-            }
-            let mut inner = String::new();
-            let mut depth = 1usize;
-            for c in chars.by_ref() {
-                if c == '{' {
-                    depth += 1;
-                } else if c == '}' {
-                    depth -= 1;
-                    if depth == 0 {
-                        break;
-                    }
-                }
-                inner.push(c);
-            }
-            if depth != 0 {
-                return Err(ParseError {
-                    message: format!(
-                        "Unterminated replacement field in f-string format spec: {:?}",
-                        spec_str
-                    ),
-                    span,
-                    notes: vec![],
-                });
-            }
-            let tokens = pyths_lexer::lex(&inner).map_err(|e| ParseError {
-                message: format!("Error in f-string format-spec expression: {}", e.message),
+    for piece in pieces {
+        match piece {
+            SpecPiece::Literal(run) if run.is_empty() => {}
+            // a literal run of the spec, decoded by the one str decoder
+            SpecPiece::Literal(run) => parts.push(FStringPart::Literal(decode_fstring_literal(
+                &run,
+                raw,
+                "f-string format spec",
                 span,
-                notes: vec![],
-            })?;
-            let mut parser = Parser::new(tokens, &inner);
-            let inner_expr = parser.parse_expr().map_err(|e| ParseError {
-                message: format!("Error in f-string format-spec expression: {}", e.message),
+            )?)),
+            SpecPiece::Field(inner) => parts.extend(replacement_field_parts(
+                &inner,
+                NestedUnit::FormatSpecField,
+                raw,
                 span,
-                notes: vec![],
-            })?;
-            parts.push(FStringPart::Expr(inner_expr));
-        } else {
-            literal.push(ch);
+            )?),
         }
-    }
-    if !literal.is_empty() {
-        parts.push(FStringPart::Literal(literal));
     }
 
     let spec_fstring = Expr {
@@ -3263,7 +3709,7 @@ fn lower_dynamic_format_spec(expr: Expr, spec_str: &str, span: Span) -> Result<E
     Ok(Expr {
         kind: EK::Call {
             func: Box::new(Expr {
-                kind: EK::Name("pyFormatDynamic".to_string()),
+                kind: EK::Name(pyths_syntax::ast::runtime_ref("pyFormatDynamic")),
                 span,
             }),
             args: vec![expr, spec_fstring],
@@ -3312,19 +3758,28 @@ fn try_direct_emission(
         && spec.frac_grouping.is_none()
     {
         if let Some(n) = spec.precision {
+            let mut args = vec![
+                expr.clone(),
+                Expr {
+                    kind: EK::IntLiteral(n as i128),
+                    span,
+                },
+            ];
+            // 609c r1 B6: `.NF` keeps its presentation type (CPython: `INF` / `NAN`, and an
+            // object's `__format__` receives the spec as written)
+            if matches!(spec.ty, Some(FormatType::FixedUpper)) {
+                args.push(Expr {
+                    kind: EK::IntLiteral(1),
+                    span,
+                });
+            }
             return Some(Expr {
                 kind: EK::Call {
                     func: Box::new(Expr {
-                        kind: EK::Name("pyFixed".to_string()),
+                        kind: EK::Name(pyths_syntax::ast::runtime_ref("pyFixed")),
                         span,
                     }),
-                    args: vec![
-                        expr.clone(),
-                        Expr {
-                            kind: EK::IntLiteral(n as i128),
-                            span,
-                        },
-                    ],
+                    args,
                     kwargs: vec![],
                     optional: false,
                 },
@@ -3371,6 +3826,447 @@ mod tests {
 
     fn parse_ok(source: &str) -> Module {
         crate::parse(source).expect("Parse failed")
+    }
+
+    /// Wrap `inner` (an expression's source) in ONE nested unit of `unit`'s kind, behind `wrapper`.
+    /// The match is exhaustive: a new `NestedUnit` kind cannot be added without a builder here.
+    fn nest(unit: NestedUnit, wrapper: &str, inner: &str) -> String {
+        let x = match wrapper {
+            "bare" => inner.to_string(),
+            "tuple" => format!("({inner},)"),
+            "list" => format!("[{inner}]"),
+            "call" => format!("str({inner})"),
+            _ => unreachable!("{wrapper}"),
+        };
+        match unit {
+            NestedUnit::ReplacementField => format!("f'{{{x}}}'"),
+            NestedUnit::FormatSpecField => format!("f'{{7:{{{x}}}>4}}'"),
+        }
+    }
+
+    /// The sub-parser propagation check. A diagnostic the parser RECORDS (a refused f-string
+    /// stands as an empty one and records its refusal) is planted at the bottom of 1..=3 nested
+    /// units of every `NestedUnit` kind (mixed per level), behind every wrapper; the top-level
+    /// parse must fail with that diagnostic first. The same programs without the planted escape
+    /// parse (the shape itself is valid), so the check is not vacuous.
+    #[test]
+    fn nested_unit_diagnostics_reach_the_top_level() {
+        let key = "refusal:lone-surrogate-literal: ";
+        let (mut checked, mut planted_n) = (0, 0);
+        for depth in 1..=3usize {
+            // every sequence of unit kinds of this depth
+            let n = NestedUnit::ALL.len().pow(depth as u32);
+            for code in 0..n {
+                let units: Vec<NestedUnit> = (0..depth)
+                    .map(|i| {
+                        NestedUnit::ALL
+                            [(code / NestedUnit::ALL.len().pow(i as u32)) % NestedUnit::ALL.len()]
+                    })
+                    .collect();
+                for wrapper in ["bare", "tuple", "list", "call"] {
+                    for (planted, esc) in [(true, "\\ud800"), (false, "\\ue000")] {
+                        // the innermost unit holds an f-string literal part, a static format spec
+                        // literal run, or a plain str literal holding the escape
+                        for leaf in [
+                            format!("f'a{esc}'"),
+                            format!("f'{{1:{esc}>2}}'"),
+                            format!("'{esc}'"),
+                        ] {
+                            let mut src = leaf.clone();
+                            for u in &units {
+                                src = nest(*u, wrapper, &src);
+                            }
+                            let prog = format!("s = {src}\nt = 1\n");
+                            let r = crate::parse(&prog);
+                            if planted {
+                                let errs = r.expect_err(&prog);
+                                assert!(errs[0].message.starts_with(key), "{prog:?}: {errs:?}");
+                                planted_n += 1;
+                            } else {
+                                assert!(r.is_ok(), "{prog:?}: {r:?}");
+                            }
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+        // (2 + 4 + 8 unit sequences) x 4 wrappers x 2 escapes x 3 leaves
+        assert_eq!((checked, planted_n), (14 * 4 * 2 * 3, 14 * 4 * 3));
+        println!("planted {planted_n} diagnostics; {checked} programs checked");
+    }
+
+    /// A token left after a nested unit's expression is the unit's syntax error (CPython:
+    /// `Grammar/python.gram:invalid_replacement_field`), in both kinds; a field nested in a spec
+    /// takes the whole replacement-field grammar (conversion, `=`, its own spec, a tuple, padding).
+    #[test]
+    fn nested_unit_is_consumed_whole() {
+        for (src, ctx) in [
+            ("s = f'{1 2}'\n", "f-string expression"),
+            ("s = f'{x;}'\n", "f-string expression"),
+            ("s = f'{7:{1 2}}'\n", "f-string format-spec expression"),
+            ("s = f'{f\"{1 2}\"}'\n", "f-string expression"),
+        ] {
+            let errs = crate::parse(src).expect_err(src);
+            assert!(
+                errs[0]
+                    .message
+                    .starts_with(&format!("Error in {ctx}: invalid syntax")),
+                "{src:?}: {errs:?}"
+            );
+        }
+        for src in [
+            "s = f'{7:{w!r}}'\n",
+            "s = f'{7:{w=}}'\n",
+            "s = f'{7:{w:}}'\n",
+            "s = f'{7:{w:{x}}}'\n",
+            "s = f'{7:{ w }}'\n",
+            "s = f'{7:{1,2}}'\n",
+            "s = f'{x, y}'\n",
+            "s = f'{*x,}'\n",
+        ] {
+            assert!(
+                crate::parse(src).is_ok(),
+                "{src:?}: {:?}",
+                crate::parse(src)
+            );
+        }
+    }
+
+    /// The executable expression of a field is parsed from its original source; the `=` debug
+    /// text (CPython's `_PyLexer_update_ftstring_expr`, quirk included) is only the literal of a
+    /// `=` field.
+    #[test]
+    fn field_executable_source_is_not_the_debug_text() {
+        use pyths_syntax::ast::{ExprKind as EK, FStringPart as FP, StmtKind as SK};
+        let parts_of = |src: &str| {
+            let m = crate::parse(src).unwrap_or_else(|e| panic!("{src:?}: {e:?}"));
+            let SK::Assign { value, .. } = &m.body[0].kind else {
+                panic!("{src:?}")
+            };
+            let EK::FString { parts } = &value.kind else {
+                panic!("{src:?}")
+            };
+            parts.clone()
+        };
+        // CPython's debug-text quirk (no escape skipping in its strip loop) would cut `#ok' # c`
+        // out of these fields; the EXECUTABLE expression is the original source, so the literal is
+        // whole, in a replacement field and in a format-spec field, under every field tail
+        for (field, want) in [
+            ("{'it\\'s#ok' # c\n}", "it's#ok"),
+            ("{\"say \\\"#\\\" x\" # c\n}", "say \"#\" x"),
+            ("{'a\\'#' + 'b' # c'\n}", "a'#"),
+            ("{'it\\'s#ok' # c\n!r}", "it's#ok"),
+            ("{'it\\'s#ok' # c\n:>9}", "it's#ok"),
+        ] {
+            let src = format!("s = f\"\"\"{field}\"\"\"\n");
+            let parts = parts_of(&src);
+            let FP::Expr(e) = &parts[0] else {
+                panic!("{src:?}: {parts:?}")
+            };
+            let text = format!("{e:?}");
+            assert!(text.contains(&format!("{want:?}")), "{src:?}: {text}");
+        }
+        let src = "s = f\"\"\"{7:{len('it\\'s#ok') # c\n}}\"\"\"\n";
+        let text = format!("{:?}", parts_of(src));
+        assert!(text.contains("\"it's#ok\""), "{src:?}: {text}");
+        // a `=` field: the literal is CPython's debug text (quirk included), the value is the
+        // original expression's
+        let parts = parts_of("s = f\"\"\"{'it\\'s#ok' # c\n=}\"\"\"\n");
+        assert!(
+            matches!(&parts[0], FP::Literal(t) if t == "'it\\'s\n="),
+            "{parts:?}"
+        );
+        assert!(
+            format!("{:?}", parts[1]).contains("\"it's#ok\""),
+            "{parts:?}"
+        );
+        // a `!` / `=` in a comment is never the conversion or the debug marker
+        let parts = parts_of("s = f\"\"\"{x # !r =\n}\"\"\"\n");
+        assert_eq!(parts.len(), 1, "{parts:?}");
+        assert!(
+            matches!(&parts[0], FP::Expr(e) if matches!(e.kind, EK::Name(_))),
+            "{parts:?}"
+        );
+    }
+
+    /// `\\N{...}` in an f-string literal part (and a spec) is one escape, decoded by the str
+    /// decoder (CPython `Parser/lexer/lexer.c:tok_get_fstring_mode`), never a replacement field.
+    #[test]
+    fn named_escape_is_not_a_field() {
+        use pyths_syntax::ast::{ExprKind as EK, FStringPart as FP, StmtKind as SK};
+        for (src, want) in [
+            ("s = f'\\N{BULLET}{n}'\n", "\u{2022}"),
+            ("s = f'\\N{bullet} {n}'\n", "\u{2022} "),
+            ("s = f'{n}\\N{HANGUL SYLLABLE GA}'\n", "\u{ac00}"),
+        ] {
+            let m = crate::parse(src).unwrap_or_else(|e| panic!("{src:?}: {e:?}"));
+            let SK::Assign { value, .. } = &m.body[0].kind else {
+                panic!("{src:?}")
+            };
+            let EK::FString { parts } = &value.kind else {
+                panic!("{src:?}")
+            };
+            assert_eq!(parts.len(), 2, "{src:?}: {parts:?}");
+            assert!(
+                parts
+                    .iter()
+                    .any(|p| matches!(p, FP::Literal(t) if t == want)),
+                "{src:?}: {parts:?}"
+            );
+        }
+        // an escaped backslash before `N{` is not a named escape: the braces are a field
+        let m = parse_ok("s = f'\\\\N{n}'\n");
+        let SK::Assign { value, .. } = &m.body[0].kind else {
+            panic!()
+        };
+        let EK::FString { parts } = &value.kind else {
+            panic!()
+        };
+        assert!(
+            matches!(&parts[0], FP::Literal(t) if t == "\\N"),
+            "{parts:?}"
+        );
+        // an unknown or malformed name is CPython's SyntaxError text, at compile time
+        for src in [
+            "s = f'\\N{NOSUCH}'\n",
+            "s = f'{n:\\N{NOSUCH}>3}'\n",
+            "s = '\\N{}'\n",
+        ] {
+            let e = crate::parse(src).expect_err(src);
+            assert!(
+                e.iter()
+                    .any(|e| e.message.contains("'unicodeescape' codec")),
+                "{src:?}: {e:?}"
+            );
+        }
+    }
+
+    /// #603 round 4: a field is lexed inside the bracket its `{` opened (CPython
+    /// `Parser/lexer/lexer.c:tok_get_normal_mode`, `tok->level > 0`): a line break, a comment, a
+    /// comment-only line, a deeper / shallower / tab-indented next line, `\` and CRLF inside a field
+    /// are not statement structure, in both unit kinds and nested; the whole field is the
+    /// expression (no tail dropped, no refusal). Genuine leftovers stay errors.
+    #[test]
+    fn nested_unit_keeps_its_bracket_context() {
+        use pyths_syntax::ast::{ExprKind as EK, StmtKind as SK};
+        let fields = [
+            "{display_name\nor 'anonymous'}",
+            "{a\n+ b}",
+            "{a\n        + b}",
+            "{\n    a\n+ b\n}",
+            "{a\n\t+ b}",
+            "{a # c } : ! = ' {\n+ b}",
+            "{a\n# only a comment\n\n+ b}",
+            "{a \\\n+ b}",
+            "{a\r\n+ b}",
+            "{7:{width\nor 0}}",
+            "{7:{w # c }\n}}",
+            "{f'{a}' +\n f'{b}'}",
+            // a quote in a comment of a field of an f-string nested in the field, a lone quote in
+            // a triple-quoted literal, a named escape in a nested f-string
+            "{f'''{a,  # it's\nb}''' + c}",
+            "{'''it's''' +\n s1}",
+            "{f'\\N{BULLET} {a}' +\n c}",
+        ];
+        for f in fields {
+            let src = format!("s = f\"\"\"{f}\"\"\"\n");
+            let m = crate::parse(&src).unwrap_or_else(|e| panic!("{src:?}: {e:?}"));
+            let SK::Assign { value, .. } = &m.body[0].kind else {
+                panic!("{src:?}")
+            };
+            let EK::FString { parts } = &value.kind else {
+                panic!("{src:?}")
+            };
+            // one part: the whole field's expression (a BoolOp / BinOp, or the dynamic spec call)
+            assert_eq!(parts.len(), 1, "{src:?}: {parts:?}");
+            let pyths_syntax::ast::FStringPart::Expr(e) = &parts[0] else {
+                panic!("{src:?}: {parts:?}")
+            };
+            assert!(
+                !matches!(e.kind, EK::Name(_)),
+                "{src:?}: the field's tail was dropped: {e:?}"
+            );
+        }
+        // a tuple across lines keeps both elements
+        let m = parse_ok("s = f\"\"\"{a,\n2}\"\"\"\n");
+        let SK::Assign { value, .. } = &m.body[0].kind else {
+            panic!()
+        };
+        let EK::FString { parts } = &value.kind else {
+            panic!()
+        };
+        let pyths_syntax::ast::FStringPart::Expr(e) = &parts[0] else {
+            panic!()
+        };
+        assert!(matches!(&e.kind, EK::Tuple(xs) if xs.len() == 2), "{e:?}");
+        // the `=` debug text is the source without its comments (CPython: `a \n=`)
+        let m = parse_ok("s = f\"\"\"{a # c\n=}\"\"\"\n");
+        let SK::Assign { value, .. } = &m.body[0].kind else {
+            panic!()
+        };
+        let EK::FString { parts } = &value.kind else {
+            panic!()
+        };
+        assert!(
+            matches!(&parts[0], pyths_syntax::ast::FStringPart::Literal(t) if t == "a \n="),
+            "{parts:?}"
+        );
+        // ... with CPython's own quote tracking: after a lone quote inside a triple-quoted literal it
+        // is "inside a string", so the comment stays in the debug text
+        let m = parse_ok("s = f\"\"\"{[s, '''it's'''][  # c\n1]=}\"\"\"\n");
+        let SK::Assign { value, .. } = &m.body[0].kind else {
+            panic!()
+        };
+        let EK::FString { parts } = &value.kind else {
+            panic!()
+        };
+        assert!(
+            matches!(&parts[0], pyths_syntax::ast::FStringPart::Literal(t)
+                if t == "[s, '''it's'''][  # c\n1]="),
+            "{parts:?}"
+        );
+        // genuine leftovers: two expressions on two lines, an unmatched closer, a conversion split
+        // by a line break, a comment that swallows the rest of a one-line field
+        for src in [
+            "s = f\"\"\"{a\nb}\"\"\"\n",
+            "s = f\"\"\"{a)\n+ b}\"\"\"\n",
+            "s = f\"\"\"{7:{w\nw}}\"\"\"\n",
+            "s = f\"\"\"{a!\nr}\"\"\"\n",
+            "s = f'{a # c}'\n",
+            "s = f'{*a}'\n",
+            "s = f'{7:{*a}}'\n",
+        ] {
+            assert!(crate::parse(src).is_err(), "{src:?}");
+        }
+    }
+
+    /// Structural half of the propagation check: a temporary parser is built ONLY by
+    /// `boundary::nested` (called by `parse_nested_unit`) and the root parser by `boundary::root`. The type
+    /// checker enforces it (the `Seal`); the paired compile-fail controls (a `Parser { .. }` literal and a
+    /// `Seal(())` outside `boundary`) are `plans/sweep14/controls_671_parser.sh`. Here: the seal is a field of
+    /// `Parser` and its constructor field is private (removing either turns this RED).
+    #[test]
+    fn temporary_parsers_are_built_only_at_the_boundary() {
+        let code = include_str!("parser.rs");
+        let code = &code[..code.find("#[cfg(test)]\nmod tests").expect("test module")];
+        assert!(
+            code.contains("    _seal: boundary::Seal,\n}"),
+            "the seal field of Parser"
+        );
+        assert!(
+            code.contains("    pub(crate) struct Seal(());"),
+            "the seal's field is private to `boundary`"
+        );
+        assert!(!code.contains("pub fn new(tokens"), "no public constructor");
+        let b = code
+            .find("pub(crate) mod boundary {")
+            .expect("the boundary module");
+        let b_end = code[b..].find("\n}\n").expect("its end") + b;
+        for (i, _) in code.match_indices("Seal(())") {
+            assert!(
+                b < i && i < b_end,
+                "a Seal is made outside `boundary` at byte {i}"
+            );
+        }
+        let nested = code
+            .find("fn parse_nested_unit(")
+            .expect("the nested-unit boundary");
+        assert!(
+            code[nested..].contains("boundary::nested("),
+            "parse_nested_unit builds the nested parser"
+        );
+        assert!(
+            include_str!("lib.rs").contains("parser::boundary::root("),
+            "the root parser"
+        );
+    }
+
+    /// #603: an f-string literal part or a format-spec literal run holding a lone-surrogate
+    /// escape is refused by key; nested replacement fields in a spec are not literal runs; an
+    /// f-string without one parses as before.
+    #[test]
+    fn test_fstring_lone_surrogate_is_a_keyed_refusal() {
+        let key = "refusal:lone-surrogate-literal: ";
+        for (src, what) in [
+            ("s = f'\\ud800{x}'\n", "f-string literal part"),
+            ("s = f'{x}a\\uDC00'\n", "f-string literal part"),
+            ("s = f'{x:>\\U0000d800}'\n", "f-string format spec"),
+            ("s = f'{x:{w}\\udfff}'\n", "f-string format spec"),
+        ] {
+            let msg = format!("{:?}", crate::parse(src).expect_err(src));
+            assert!(msg.contains(key) && msg.contains(what), "{src:?}: {msg}");
+        }
+        // an f-string refused inside a block, and a str literal in a replacement field: the keyed
+        // refusal is the FIRST diagnostic (no cascade before it from the emptied block)
+        for src in [
+            "def g():\n    return f'{1:>\\ud800}'\n",
+            "def g():\n    return f'a\\udc00{1}'\n",
+            "def g():\n    return f'{\"\\ud800\"}'\n",
+        ] {
+            let errs = crate::parse(src).expect_err(src);
+            assert!(errs[0].message.starts_with(key), "{src:?}: {errs:?}");
+        }
+        // a refused str literal is the program's ONLY diagnostic (no cascade after it)
+        let errs = crate::parse("s = '\\ud800'\nt = 1\n").expect_err("refused");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert!(errs[0].message.starts_with(key), "{errs:?}");
+        for src in [
+            "s = f'\\U000dd800{x}'\n",
+            "s = f'{x:>{w}}\\\\ud800'\n",
+            "s = f'{x:>10}'\n",
+        ] {
+            parse_ok(src);
+        }
+    }
+
+    /// 609b: CPython's `power: await_primary ['**' factor]` — `await` binds tighter than `**`
+    /// (`await x ** 2` is `(await x) ** 2`), its operand is a primary (`await f(1).y[0]`), and a
+    /// unary minus still applies to the whole power (`-await x` is `-(await x)`). The paired
+    /// negative: an explicit parenthesised `await (x ** 2)` keeps the power inside the await.
+    #[test]
+    fn test_await_binds_tighter_than_power() {
+        let value = |src: &str| match &parse_ok(src).body[0].kind {
+            StmtKind::Assign { value, .. } => value.clone(),
+            k => panic!("not an assignment: {k:?}"),
+        };
+        let v = value("y = await x ** 2");
+        match &v.kind {
+            ExprKind::BinOp {
+                left,
+                op: BinOp::Pow,
+                ..
+            } => assert!(matches!(left.kind, ExprKind::Await(_)), "{v:?}"),
+            k => panic!("`await x ** 2` must be Pow(Await(x), 2): {k:?}"),
+        }
+        let v = value("y = await (x ** 2)");
+        match &v.kind {
+            ExprKind::Await(inner) => {
+                assert!(matches!(inner.kind, ExprKind::BinOp { op: BinOp::Pow, .. }))
+            }
+            k => panic!("`await (x ** 2)` must be Await(Pow): {k:?}"),
+        }
+        let v = value("y = -await x");
+        match &v.kind {
+            ExprKind::UnaryOp { operand, .. } => {
+                assert!(matches!(operand.kind, ExprKind::Await(_)))
+            }
+            k => panic!("`-await x` must be Neg(Await(x)): {k:?}"),
+        }
+        let v = value("y = await f(1).y[0] + 1");
+        match &v.kind {
+            ExprKind::BinOp {
+                left,
+                op: BinOp::Add,
+                ..
+            } => match &left.kind {
+                ExprKind::Await(inner) => {
+                    assert!(matches!(inner.kind, ExprKind::Subscript { .. }))
+                }
+                k => panic!("{k:?}"),
+            },
+            k => panic!("{k:?}"),
+        }
     }
 
     // #233: `match` is a soft keyword — usable as an identifier (function name,
@@ -3712,6 +4608,47 @@ mod tests {
                 other => panic!("Expected fstring, got: {:?}", other),
             },
             other => panic!("Expected assign, got: {:?}", other),
+        }
+    }
+
+    /// A blank inside a replacement field is what CPython's tokenizer skips between tokens
+    /// (space, tab, form feed, a line break, a line continuation); every other character Rust calls
+    /// white space is refused at every trim site, with and without a continuation before it.
+    #[test]
+    fn test_fstring_field_blank_is_cpythons() {
+        let sites = [
+            "{12X}",
+            "{X12}",
+            "{12X!r}",
+            "{12!rX}",
+            "{12X:>5}",
+            "{12X=}",
+            "{12=X}",
+            "{12:>{wX}}",
+        ];
+        let refused = [
+            '\u{0B}', '\u{85}', '\u{A0}', '\u{1680}', '\u{2000}', '\u{200A}', '\u{2028}',
+            '\u{2029}', '\u{202F}', '\u{205F}', '\u{3000}', '\u{FEFF}',
+        ];
+        for site in sites {
+            for q in ["'", "'''"] {
+                for pre in ["", "\\\n"] {
+                    for c in [' ', '\t', '\u{0C}'] {
+                        let src = format!(
+                            "w = 5\nx = f{q}{}{q}\n",
+                            site.replace('X', &format!("{pre}{c}"))
+                        );
+                        parse_ok(&src);
+                    }
+                    for c in refused {
+                        let src = format!(
+                            "w = 5\nx = f{q}{}{q}\n",
+                            site.replace('X', &format!("{pre}{c}"))
+                        );
+                        assert!(crate::parse(&src).is_err(), "accepted: {src:?}");
+                    }
+                }
+            }
         }
     }
 

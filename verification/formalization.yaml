@@ -19,9 +19,10 @@ mathlib: false   # dependency-free core; axiom ceiling is Lean's own {propext, C
 headline_claims:
   - name: "Expansion applies tiers in the fixed order E->A->B->hooks->Dict and is left-total (every source expands)."
     declaration: PythExpandVerify.expand_order
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 108
+    line: 109
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -30,9 +31,10 @@ headline_claims:
 
   - name: "Expansion never shortens below the source token count (left-total length monotonicity)."
     declaration: PythExpandVerify.expand_length
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 124
+    line: 125
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -41,9 +43,10 @@ headline_claims:
 
   - name: "No tier rewrites inside string / comment / f-string zones (protected content is emitted verbatim)."
     declaration: PythExpandVerify.expand_zone_safety
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 156
+    line: 157
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -52,9 +55,10 @@ headline_claims:
 
   - name: "One-statement characterization of expansion: fixed tier order AND totality AND zone-safety simultaneously."
     declaration: PythExpandVerify.expand_characterization
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 390
+    line: 391
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -63,9 +67,10 @@ headline_claims:
 
   - name: "The SHIPPING 61-entry alias dictionary is inverse-consistent (the decidable hypothesis the round-trip needs holds on the real table)."
     declaration: PythExpandVerify.committed_inverse_consistent
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 371
+    line: 372
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -74,9 +79,10 @@ headline_claims:
 
   - name: "expand . compress = id on canonical code for the real shipping dictionary (alias round-trip on the committed table)."
     declaration: PythExpandVerify.committed_roundtrip
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 376
+    line: 377
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -85,9 +91,10 @@ headline_claims:
 
   - name: "For any inverse-consistent dictionary, expanding a compressed token recovers the original token."
     declaration: PythExpandVerify.roundtrip_tok
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 221
+    line: 222
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -96,9 +103,10 @@ headline_claims:
 
   - name: "For any inverse-consistent dictionary, expanding a compressed token stream recovers the original stream."
     declaration: PythExpandVerify.roundtrip_code
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 240
+    line: 241
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -107,9 +115,10 @@ headline_claims:
 
   - name: "Expansion of a single token is idempotent (expanding an already-expanded token is a no-op)."
     declaration: PythExpandVerify.expandTok_idem
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 257
+    line: 258
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -118,9 +127,10 @@ headline_claims:
 
   - name: "Expansion of a token stream is idempotent."
     declaration: PythExpandVerify.expandCode_idem
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 267
+    line: 268
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -129,9 +139,10 @@ headline_claims:
 
   - name: "Tier-B kwarg rewriting fires ONLY in call-argument position (never in statement position, before ==, in a string/comment, or on a non-table identifier)."
     declaration: PythExpandVerify.kwargs_position_discipline
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 1385
+    line: 1386
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -140,9 +151,10 @@ headline_claims:
 
   - name: "The Tier-B kwarg rewrite is decided to be EXACTLY the shipping 9-entry kwargs.rs table (concrete, not opaque)."
     declaration: PythExpandVerify.committed_kwargs_exact
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 1363
+    line: 1364
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -151,9 +163,10 @@ headline_claims:
 
   - name: "No Python-typed plain subscript READ lowers to a bare native subscript (every such read routes through a bounds-checked helper)."
     declaration: PythExpandVerify.route_read_safety
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 2183
+    line: 2190
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -162,9 +175,10 @@ headline_claims:
 
   - name: "If the subscript-routing certificate checker accepts a site, its recorded route IS routeOf's route and its in-bounds bit IS what the evidence justifies (Leroy Comp0 property 7)."
     declaration: PythExpandVerify.checkCert_sound
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 2320
+    line: 2327
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: PythExpandVerify.checkSite_sound
@@ -173,9 +187,10 @@ headline_claims:
 
   - name: "Every emitted Python-typed unsafe read is BOTH present in the certificate AND helper-routed — proved from a model of the emit.rs subscript loop, not an assumed coverage equation."
     declaration: PythExpandVerify.emitted_read_safety
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 2420
+    line: 2427
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -184,9 +199,10 @@ headline_claims:
 
   - name: "On a certificate that passes checkCert AND covers the emitted OCCURRENCES (multiset, not set), every emitted Python-typed unsafe read has >= its emitted multiplicity of helper-routed records."
     declaration: PythExpandVerify.covered_read_safety
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 2519
+    line: 2526
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -195,9 +211,10 @@ headline_claims:
 
   - name: "Every boundary type the compiler admits to WASM lowering has a concrete WASM representation (nothing un-lowerable is admitted)."
     declaration: PythExpandVerify.wasm_admission_sound
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 2743
+    line: 2757
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -206,9 +223,10 @@ headline_claims:
 
   - name: "On the numeric WASM fragment, the routed/wrapped i64 evaluation equals the Python reference on the in-range region (routing decision is value-safe)."
     declaration: PythExpandVerify.wasmRouteSafe
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 17251
+    line: 17558
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.wasmRouteSafe_wrapStub_fails
@@ -217,9 +235,10 @@ headline_claims:
 
   - name: "The js+wasm twin path never surfaces a wrong value: a returned .val n equals the CPython reference. The twin is MODELED as the arbitrary-precision reference (evalPyW) — a trust boundary BY CONSTRUCTION, NOT an independent JS/WASM differential; the LOAD-BEARING guard content (the __ovf range guard the wrap-stub refutes) lives in wasmRouteSafe (the edge path). Listed as a corollary of wasmRouteSafe, not a standalone independent claim."
     declaration: PythExpandVerify.wasmRouteSafe_jsWasm
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 17269
+    line: 17576
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.wasmRouteSafe_wrapStub_fails
@@ -228,9 +247,10 @@ headline_claims:
 
   - name: "Every boundary type the #364 admission accepts as a WASM parameter marshals ONLY through a value-exact numeric converter class (guarded-i64 / f64-identity / bool-i32 / matching-slot numeric list) — never a pointer marshaller or a mismatched element slot. Finitely witnessed by every `arg .. -> 1` row of marshalling-table.txt (cargo admitted_arg_rows_use_exact_marshallers)."
     declaration: PythExpandVerify.marshal_param_admitted_sound
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 19085
+    line: 19446
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.listInt_i32KindStub_fails
@@ -239,9 +259,10 @@ headline_claims:
 
   - name: "Every #364-admitted return type is a genuine no-value return or lowers to a value-exact scalar normalization (__i64ToJs / f64 / Boolean) — an admitted return NEVER marshals through a pointer converter."
     declaration: PythExpandVerify.marshal_ret_admitted_sound
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 19112
+    line: 19473
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -250,9 +271,10 @@ headline_claims:
 
   - name: "The i64 crossing (the only lossy-prone scalar) either passes the EXACT value (in i64 range) or diverts (reroute-to-twin / RangeError) — NEVER a silently wrapped pass, under the runtime int-representation invariant (JsInt.wf, differential-exercised)."
     declaration: PythExpandVerify.i64ArgMarshal_exact
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18758
+    line: 19119
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: PythExpandVerify.i64Marshal_unguardedStub_fails
@@ -261,9 +283,10 @@ headline_claims:
 
   - name: "Boundary round-trip: any value the i64 crossing passes in and __i64ToJs normalizes back out is the SAME integer — the js+wasm i64 boundary is the identity on everything it lets through."
     declaration: PythExpandVerify.i64_boundary_roundtrip
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18792
+    line: 19153
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: PythExpandVerify.i64Marshal_unguardedStub_fails
@@ -272,9 +295,10 @@ headline_claims:
 
   - name: "The finite 56-row table is EXHAUSTIVE over the whole (infinite) representable domain: every WasmRepr's conversion (any nesting) equals a table row's, because the conversion depends only on head constructor + element kind, all witnessed in the alphabet."
     declaration: PythExpandVerify.marshal_exhaustive
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 19141
+    line: 19549
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -283,9 +307,10 @@ headline_claims:
 
   - name: "The guard is load-bearing: the UNGUARDED conversion (raw ES ToBigInt64, wrapI64) passes wrap(2^63) = -2^63 for a legal BigInt — REFUTED. This stub IS the real pre-fix shipped behavior of the __list_to_wasm i64 element path (PoC 2026-08-16), fixed by the element RangeError guard (table rows list-elem-i64-oob)."
     declaration: PythExpandVerify.i64Marshal_unguardedStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18810
+    line: 19171
     sorry_count: 0
     axioms: []  # axiom-free (tighter than the pinned ceiling)
     witness: none
@@ -294,9 +319,10 @@ headline_claims:
 
   - name: "Every index pySlice/pySetSlice/pyDelSlice reads is a real in-bounds access 0<=i<len, for ANY start/stop, ANY nonzero step (both signs), ANY out-of-range endpoint (the silent-OOB class made impossible by proof)."
     declaration: PythExpandVerify.slice_walk_inbounds
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3005
+    line: 3019
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -305,9 +331,10 @@ headline_claims:
 
   - name: "Every on-grid index CPython's slice.indices walk produces IS visited, and the len+1 fuel provably never truncates (completeness — rules out a truncating/empty walk)."
     declaration: PythExpandVerify.slice_walk_complete
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3101
+    line: 3115
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: none
@@ -316,9 +343,10 @@ headline_claims:
 
   - name: "Scalar index normalization: pyGetItem admits an index only when it is a real in-bounds access 0<=i<n (the negative-index-OOB class made impossible by proof)."
     declaration: PythExpandVerify.getIndex_inbounds
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3184
+    line: 3198
     sorry_count: 0
     axioms: []  # axiom-free (tighter than the pinned ceiling)
     witness: none
@@ -327,9 +355,10 @@ headline_claims:
 
   - name: "pyGetItem's normalized index is EXACTLY CPython's (two-sided characterization pinning a single result — anti-vacuity for getIndex_inbounds)."
     declaration: PythExpandVerify.getIndex_spec
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3194
+    line: 3208
     sorry_count: 0
     axioms: []  # axiom-free (tighter than the pinned ceiling)
     witness: none
@@ -338,9 +367,10 @@ headline_claims:
 
   - name: "List-write index normalization is byte-identical to the read path, so writes are in-bounds by the very same theorem (the #278/#279 WRITE side)."
     declaration: PythExpandVerify.setIndex_inbounds
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3205
+    line: 3219
     sorry_count: 0
     axioms: []  # axiom-free (tighter than the pinned ceiling)
     witness: none
@@ -349,20 +379,22 @@ headline_claims:
 
   - name: "The shipping pyBool implements Python's OWN falsy rule over the value representation ({}->False, empty/zero exactly) — truthiness conformance."
     declaration: PythExpandVerify.pyBool_iff_not_falsy
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 3283
+    line: 3331
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
-    witness: none
-    witness_note: "Conformance iff over an INDEPENDENT falsy rule (pyBoolM vs pyFalsy); CPython-bound by 23 representatives. A wrong truthiness rule breaks the iff."
+    witness: PythExpandVerify.pyBool_total_stub_fails
+    witness_axioms: [Classical.choice, Quot.sound, propext]
     paper_claim: "Paper C Tier-2; TRUST.md 'Truthiness conformance' row."
 
   - name: "pyEq is an EQUIVALENCE relation (reflexive+symmetric+transitive) on the full modeled domain incl. nested dict/list values, with bool-subset-int chains."
     declaration: PythExpandVerify.pyEqV_trans
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 4297
+    line: 4386
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -371,9 +403,10 @@ headline_claims:
 
   - name: "SEED: evaluating the COMPILED arithmetic fragment equals Python semantics incl. the //,% floor-division deviation (two differently-defined evaluators)."
     declaration: PythExpandVerify.preservation
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 4906
+    line: 4995
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -382,9 +415,10 @@ headline_claims:
 
   - name: "C1 wave 1 (expressions): the compiled imperative-expression fragment computes the same value as the Python reference under the shipped floor-correction lowering."
     declaration: PythExpandVerify.preservationE
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5125
+    line: 5214
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationE_stub_fails
@@ -393,9 +427,10 @@ headline_claims:
 
   - name: "C1 wave 1 (statements): compiled control flow + state (assignment, if, bounded while) yields the same final environment as Python."
     declaration: PythExpandVerify.preservationS
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5269
+    line: 5358
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationS_stub_fails
@@ -404,9 +439,10 @@ headline_claims:
 
   - name: "C1 wave 3 (functions, expr side): compiled first-order functions incl. recursion + return short-circuit compute the same result as Python."
     declaration: PythExpandVerify.preservationFE
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5616
+    line: 5705
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationFE_stub_fails
@@ -415,9 +451,10 @@ headline_claims:
 
   - name: "C1 wave 3 (functions, stmt side): compiled function bodies compute the same result+environment as Python."
     declaration: PythExpandVerify.preservationFS
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5624
+    line: 5713
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationFS_stub_fails
@@ -426,9 +463,10 @@ headline_claims:
 
   - name: "C1 wave 4 (collections): compiled list values + literals + len + indexing (reusing verified-core getIndex) compute the same value as Python."
     declaration: PythExpandVerify.preservationC
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5943
+    line: 6032
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationC_stub_fails
@@ -437,9 +475,10 @@ headline_claims:
 
   - name: "C1 wave 4 (collections, list-level): the element-list value itself is preserved (observed at the list level, no indexing)."
     declaration: PythExpandVerify.preservationCs
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 5948
+    line: 6037
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationCs_stub_fails
@@ -448,9 +487,10 @@ headline_claims:
 
   - name: "C1 wave 5 (comprehensions): compiled list-comprehension fragment preserves the Python value; filter truthiness is full-domain valTruthy (F9 domain-complete)."
     declaration: PythExpandVerify.preservationG
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 6368
+    line: 6457
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationG_stub_fails
@@ -459,9 +499,10 @@ headline_claims:
 
   - name: "C1 wave 5 (lazy any): the lazy short-circuiting any(... for ...) — Python's REAL semantics — is preserved (rules out the #348 eager-materialize bug)."
     declaration: PythExpandVerify.anyG_preservation
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 6517
+    line: 6606
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.anyG_stub_fails
@@ -470,9 +511,10 @@ headline_claims:
 
   - name: "C1 wave 6 (itertools): compiled lazy core (count/islice/takewhile/chain) + combinatorial trio (product/permutations/combinations) preserve the Python value."
     declaration: PythExpandVerify.preservationI
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 7010
+    line: 7099
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationI_stub_fails
@@ -481,9 +523,10 @@ headline_claims:
 
   - name: "C1 wave 7 (dicts as values): compiled int-keyed dict literals (last-write-wins) + key lookup preserve the Python value."
     declaration: PythExpandVerify.preservationD
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 7595
+    line: 7684
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationD_stub_fails
@@ -492,9 +535,10 @@ headline_claims:
 
   - name: "C1 wave 8 (classes): compiled multi-class/multi-method fragment (new, attr get, single-dispatch method call, nested objects) preserves the Python value."
     declaration: PythExpandVerify.preservationCls
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 8198
+    line: 8287
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationCls_stub_fails
@@ -503,9 +547,10 @@ headline_claims:
 
   - name: "C1 wave 9 (strings): compiled string fragment (code-point values, concat, len, index, slice) preserves the Python value; D3/D5 UTF-16 deviation proved as a witness."
     declaration: PythExpandVerify.preservationS11
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 8636
+    line: 8725
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationS11_stub_fails
@@ -514,9 +559,10 @@ headline_claims:
 
   - name: "C1 wave 10 (bitwise): compiled &,|,^,<<,>> on non-negative ints preserve the arbitrary-precision Python value (no 32-bit ToInt32 truncation)."
     declaration: PythExpandVerify.preservationBw
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 9259
+    line: 9349
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationBw_stub_fails
@@ -525,9 +571,10 @@ headline_claims:
 
   - name: "C1 wave 11 (power): compiled integer ** preserves Python's EXACT arbitrary-precision bigint (not an IEEE double)."
     declaration: PythExpandVerify.preservationPow
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 9808
+    line: 9898
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationPow_stub_fails
@@ -536,9 +583,10 @@ headline_claims:
 
   - name: "C1 wave 12 (sorted): compiled sorted() preserves Python's numeric order (vs naive JS lexicographic .sort())."
     declaration: PythExpandVerify.preservationSort
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 10645
+    line: 10735
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationSort_stub_fails
@@ -547,9 +595,10 @@ headline_claims:
 
   - name: "C1 wave 13 (string offsets): compiled .index/.find/len return CODE-POINT offsets (vs naive JS UTF-16 code units)."
     declaration: PythExpandVerify.preservationSm
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 11178
+    line: 11268
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationSm_stub_fails
@@ -558,9 +607,10 @@ headline_claims:
 
   - name: "C1 wave 14 (negative bitwise): compiled ~x and negative-operand &,|,^ preserve Python's infinite two's-complement value — the wave whose shipping binding found the real unary-~ 32-bit miscompile."
     declaration: PythExpandVerify.preservationNb
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 11632
+    line: 11722
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationNb_stub_fails
@@ -569,9 +619,10 @@ headline_claims:
 
   - name: "C1 wave 15 (general string methods): compiled startswith/find/index/count/replace/strip/split/join preserve Python semantics incl. empty needles + astral handling."
     declaration: PythExpandVerify.preservationSg
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 13902
+    line: 14209
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationSg_stub_fails
@@ -580,9 +631,10 @@ headline_claims:
 
   - name: "C1 wave 16 (dict methods, int|str keys): compiled d[k]/get/in/len/keys/values/items preserve CPython 3.7+ order rules; the FINAL rollout wave (+ excluded unguarded + per F10)."
     declaration: PythExpandVerify.preservationD2
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 14853
+    line: 15160
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationD2_stub_fails
@@ -591,9 +643,10 @@ headline_claims:
 
   - name: "Tier-3 wave 8 (WASM numeric): the i64 fast path is a faithful WRAPPING implementation — evalW e = (evalPyW e).map wrapI64 for every expression."
     declaration: PythExpandVerify.preservationWasm
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 7287
+    line: 7376
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -602,9 +655,10 @@ headline_claims:
 
   - name: "LATTICE v2 arith fragment, under the tag-faithful IDEALIZED lowering: the compiled evaluator preserves value (C1), type-tag (C2) and error-KIND (C4) in ONE PyResult statement, each INDEPENDENTLY refuted (truncAL/d1CollapseAL/zeroKind+typeKindAL). C3 error-occurrence HOLDS but is a consequence of shared zero-guard structure — NOT independently refutable here (the fable F-1 gap); the fully-knobbed all-six version with an independent C3 (guardZero) refuter is preservationUnion. Shipped D1 deviation carried by preservationA_rho_holds_d1 / preservationA_tagStub_fails."
     declaration: PythExpandVerify.preservationA
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15464
+    line: 15771
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationA_valueStub_fails
@@ -613,9 +667,10 @@ headline_claims:
 
   - name: "C4 error-KIND stub litmus (ZERO site): a lowering that raises ZeroDivisionError where CPython raises a different kind is REFUTED — the error-kind axis has teeth."
     declaration: PythExpandVerify.preservationA_zeroKindStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15526
+    line: 15833
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -624,9 +679,10 @@ headline_claims:
 
   - name: "C4 error-KIND stub litmus (TYPE site): a lowering that raises the wrong exception kind on a type error is REFUTED."
     declaration: PythExpandVerify.preservationA_typeKindStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15534
+    line: 15841
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -635,9 +691,10 @@ headline_claims:
 
   - name: "C2 type-representation axis: the shipped lowering preserves the Python type tag of every arithmetic result."
     declaration: PythExpandVerify.preservationA_tag
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15717
+    line: 16024
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationA_tagStub_fails
@@ -646,9 +703,10 @@ headline_claims:
 
   - name: "The D1 exception-registry collapse is rho-faithful: quotienting error KINDS by the documented D1 registry still preserves the observable equivalence."
     declaration: PythExpandVerify.preservationA_rho_holds_d1
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15800
+    line: 16107
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationA_rhoStub_fails
@@ -657,9 +715,10 @@ headline_claims:
 
   - name: "The independent arithmetic target under the D1-collapse lowering computes the registry-collapsed reference semantics (binds d1CollapseAL to the reference)."
     declaration: PythExpandVerify.evalAtgt_d1_collapse
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 15737
+    line: 16044
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: none
@@ -668,9 +727,10 @@ headline_claims:
 
   - name: "The raw type-tag projection is NOT rho-faithful (bool vs int share observable behavior) — establishing why the D1/rho quotient is needed, not the naive tag."
     declaration: PythExpandVerify.typeTag_not_rhoFaithful
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16992
+    line: 17299
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -679,9 +739,10 @@ headline_claims:
 
   - name: "C4 on SUBSCRIPT: the compiled subscript fragment preserves value AND error-KIND (IndexError vs KeyError vs TypeError distinguished), over the independent target."
     declaration: PythExpandVerify.preservationSub
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16078
+    line: 16385
     sorry_count: 0
     axioms: [Quot.sound, propext]
     witness: PythExpandVerify.preservationSub_valueStub_fails
@@ -690,9 +751,10 @@ headline_claims:
 
   - name: "Subscript C4 refuter: a lowering that raises KeyError where CPython raises IndexError (or vice-versa) is REFUTED — subscript error-kind has teeth."
     declaration: PythExpandVerify.preservationSub_keyKindStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16107
+    line: 16414
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -701,9 +763,10 @@ headline_claims:
 
   - name: "C5 EFFECT-ORDER (short-circuit): the compiled short-circuit fragment preserves Python's effect/trace order — a wrong EAGER lowering is refuted even when it agrees on the final value."
     declaration: PythExpandVerify.preservationSc
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16473
+    line: 16780
     sorry_count: 0
     axioms: [Quot.sound]
     witness: PythExpandVerify.preservationSc_eagerStub_fails
@@ -712,9 +775,10 @@ headline_claims:
 
   - name: "C5 non-vacuity: the effect-order theorem constrains the TRACE even on successful (non-erroring) runs — an eager lowering with the same value but wrong effect order is refuted."
     declaration: PythExpandVerify.preservationSc_trace_fails_on_success
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16662
+    line: 16969
     sorry_count: 0
     axioms: []  # axiom-free (tighter than the pinned ceiling)
     witness: PythExpandVerify.preservationSc_eagerStub_fails
@@ -723,9 +787,10 @@ headline_claims:
 
   - name: "C5 EFFECT-ORDER (statement reordering): the compiled flatten lowering preserves the effect machine; a REORDER lowering that permutes observable effects is refuted."
     declaration: PythExpandVerify.preservationAy
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16807
+    line: 17114
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.preservationAy_reorderStub_fails
@@ -734,9 +799,10 @@ headline_claims:
 
   - name: "COMPOSITION meta-theorem (7b centerpiece): for any rho-faithful observation M, preservation of the per-component semantics COMPOSES to preservation of M across the boundary."
     declaration: PythExpandVerify.compositionThm
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16936
+    line: 17243
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.compositionThm_typeTagStub_fails
@@ -745,9 +811,10 @@ headline_claims:
 
   - name: "Composition instantiated on the arithmetic fragment: rho-faithful observations compose through the arith preservation."
     declaration: PythExpandVerify.compositionThm_arith
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16968
+    line: 17275
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.compositionThm_typeTagStub_fails
@@ -756,9 +823,10 @@ headline_claims:
 
   - name: "Composition instantiated on the arith fragment under the D1 exception-registry collapse (the shipped observation is rho-faithful, so it composes)."
     declaration: PythExpandVerify.compositionThm_arith_d1
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 16982
+    line: 17289
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.compositionThm_arith_d1_typeTagStub_fails
@@ -767,9 +835,10 @@ headline_claims:
 
   - name: "The D1 collapse map is rho-faithful (the hypothesis compositionThm needs, discharged for the real shipped observation — not assumed)."
     declaration: PythExpandVerify.d1c_rhoFaithful
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 17028
+    line: 17335
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.typeTag_not_rhoFaithful
@@ -778,9 +847,10 @@ headline_claims:
 
   - name: "Any domain-quotient observation nodeOf that respects rho is rho-faithful — the general marshalling lemma the boundary composition rests on."
     declaration: PythExpandVerify.M_dom_rhoFaithful
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 17115
+    line: 17422
     sorry_count: 0
     axioms: [propext]
     witness: PythExpandVerify.M_dom_reorderStub_fails
@@ -789,9 +859,10 @@ headline_claims:
 
   - name: "THE UNION (Paper-C centrepiece): ONE equation evalUjs fuel e = evalUpy fuel e over the combined arith(//,% - the % arm is a genuine ufmod constructor, jsFmod-lowered, proved via jsFmod_eq_fmod)+subscript+short-circuit+recursion fragment, carrier PyResult UVal x trace fuel-indexed. The HONEST composite claim, in two parts stated exactly: (1) preservationUnion is UNIVERSAL over the Lean model fragment (forall UExpr, forall fuel, in Lean) - BROAD observational preservation (value, type mod-D1, error-occurrence, error-KIND, effect-order, termination agree at every fuel); (2) it is BOUND to the shipped compiler by a full-observation pyths<->CPython differential over an N-program INT-typed corpus (union_shipped_binding.py: obs_sig(eval_model)==parse(pyths)==parse(CPython) on all axes at once for SCALAR values - container final values coarsen to their type-name; the D1 whole-float cases are bound SEPARATELY as model-derived tag+repr witnesses, not the full signature - plus a Lean<->Python drift guard via `lake env lean`), modulo the documented exception set {D1 whole-float type TAG - shipped type(2.0)->int, bound THROUGH the model obsTagModD1 (the separate repr-2.0 retention is a runtime fact, unmodeled); message text (unmodeled)}. The finite corpus is NOT claimed exhaustive - universality lives in the Lean proof, the differential binds it to the runtime. NOT six independent axes: the slices are DEPENDENT projections (tag=fn(value), C2 subset C1; order & termination share the eager knob). The Lean theorem is universal over UExpr (incl. ufloat, which stays float-tagged under jsUL = CPython-faithful); the SHIPPING differential is the int-typed corpus + separate partial D1 witnesses; lift to 16 waves is CONJECTURED-mechanical future work. Two documented out-of-fragment divergences (str % -> NotImplementedError vs TypeError; raise-by-name -> NameError) noted in the harness, outside the modeled domain."
     declaration: PythExpandVerify.preservationUnion
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 17945
+    line: 18252
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_occurrenceStub_fails
@@ -800,9 +871,10 @@ headline_claims:
 
   - name: "Value projection of the union (congrArg): compiled value equals CPython value at every fuel. Refuted per-projection by a truncating // lowering (obsValue teeth)."
     declaration: PythExpandVerify.preservationUnion_value
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18021
+    line: 18328
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_valueStub_fails
@@ -811,9 +883,10 @@ headline_claims:
 
   - name: "Type-tag projection MODULO D1: compiled type() (whole-float untagged to int) equals CPython's tag mod-D1 (int/list/dict). A DEPENDENT slice: obsTagModD1_factors proves the tag is a function of the value (C2 subset C1), so it has no separate refuter; the D1 whole-float deviation is the documented EXCEPTION, modeled by evalUtgt_d1_untag and witnessed on pyths."
     declaration: PythExpandVerify.preservationUnion_tag
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18026
+    line: 18333
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.evalUtgt_d1_untag
@@ -822,9 +895,10 @@ headline_claims:
 
   - name: "Error-occurrence projection of the union: an error occurs iff CPython raises — refuted per-projection by a NO-zero-guard lowering (silent value where CPython raises), the occurrence knob the earlier preservationA lacked (fable F-1 gap CLOSED)."
     declaration: PythExpandVerify.preservationUnion_occurrence
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18039
+    line: 18346
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_occurrenceStub_fails
@@ -833,9 +907,10 @@ headline_claims:
 
   - name: "Error-kind projection of the union: the exception CLASS matches CPython (ZeroDivisionError/IndexError/KeyError/TypeError). Refuted per-projection by a wrong-class lowering (obsKind teeth) even where value and occurrence agree."
     declaration: PythExpandVerify.preservationUnion_kind
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18043
+    line: 18350
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_kindStub_fails
@@ -844,9 +919,10 @@ headline_claims:
 
   - name: "Effect-order projection of the union: the observable print/effect trace matches CPython — refuted per-projection by an EAGER short-circuit lowering (same value, extra effect). Shares the eager knob with termination (dependent, not independent)."
     declaration: PythExpandVerify.preservationUnion_trace
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18047
+    line: 18354
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_orderStub_fails
@@ -855,9 +931,10 @@ headline_claims:
 
   - name: "Termination projection: the compiled program halts (exists a fuel) iff the CPython reference does — refuted by the EAGER lowering on '1 or (while True)', which diverges where the lazy reference halts. NB eager is NOT value-faithful in general (it errors on '1 or raise'); order and termination are two consequences of the one eager choice, not independent axes."
     declaration: PythExpandVerify.preservationUnion_terminates
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18183
+    line: 18490
     sorry_count: 0
     axioms: [Classical.choice, Quot.sound, propext]
     witness: PythExpandVerify.preservationUnion_terminationStub_fails
@@ -866,9 +943,10 @@ headline_claims:
 
   - name: "Fuel-monotonicity: if the reference halts at some budget with result r, it halts with the SAME r at any larger budget — makes the C6 'exists a halting fuel' predicate well-defined."
     declaration: PythExpandVerify.evalUpy_fuel_mono
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18065
+    line: 18372
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -877,9 +955,10 @@ headline_claims:
 
   - name: "Occurrence teeth (THE fable F-1 gap): a lowering with NO zero-guard returns a value where CPython raises ZeroDivisionError — REFUTED per-projection (obsErr). Establishes the occurrence slice of the union is load-bearing (guardZero knob)."
     declaration: PythExpandVerify.preservationUnion_occurrenceStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18231
+    line: 18538
     sorry_count: 0
     axioms: [propext]
     witness: none
@@ -888,19 +967,211 @@ headline_claims:
 
   - name: "Termination teeth: the EAGER lowering FAILS to preserve termination on '1 or (while True)' (lazy reference halts, eager diverges at every fuel) — the halting projection is refuted. NB eager is not value-faithful in general; order and termination both stem from the one eager knob."
     declaration: PythExpandVerify.preservationUnion_terminationStub_fails
+    module: PythExpandVerify
     kind: theorem
     file: verification/PythExpandVerify.lean
-    line: 18304
+    line: 18611
     sorry_count: 0
     axioms: [propext]
     witness: none
     witness_note: "This decl IS the per-projection refuter for the union's termination slice; establishes termination-preservation non-vacuity (a wrong lazy->eager lowering breaks it)."
     paper_claim: "Paper C union termination non-vacuity; semantic_preservance 6."
 
+  - name: "B1: for every admitted int WExp kernel (lit/var/neg/add/sub/mul, literals in i64) and every batch of rows binding its variables to i64 ints, the emitted data-engine batch driver (overflow-checked ops setting the sticky __ovf per intermediate, read at the row boundary before the INT64 store, stop at the first flagged row) returns EITHER an OK column equal to CPython's per-row values OR a refusal at exactly the first row whose CPython trace has an intermediate or final value outside i64 -- never a wrapped value, never a spurious or misattributed refusal (B1Spec_unique: one outcome)."
+    declaration: JsWasmMirror.batchIntOut_B1
+    module: JsWasmMirror
+    kind: theorem
+    file: verification/JsWasmMirror.lean
+    line: 909
+    sorry_count: 0
+    axioms: [Quot.sound, propext]
+    witness: JsWasmMirror.batchIntOut_wrapStore_fails
+    witness_axioms: [propext]
+    paper_claim: "Spine B1 / tag item 3a (V-L1, V-A2-8): an output-column int overflow is surfaced loudly, never wrapped. Bound to the shipped engine by verification/engine_b1_shipped_binding.py (Lean pins == real pyths Series.map/DataFrame.apply engine=wasm == CPython; false world engine_ovf_ignore RED). Scope: the INT64 output column over WExp only; //, %, **, comparisons, floats and the int(<float>) lowering are outside (TRUST.md B1 row). Companion refuters: batchIntOut_finalOnly_fails (final-value-only flag), batchIntOut_lastRow_fails (misattributed row)."
+
+  - name: "B2: for every admitted pandas source column (numpy float64, masked Float64, masked Int64, an object float/None column holding a non-NaN float -- an all-None/NaN object column is refused object-dtype by the pip reader and is outside the domain, the refusal replayed on the shipped engine), every entry point (Series.map; DataFrame.apply(axis=1) with an object, masked or numpy common row dtype), every chunk size k >= 1 and every row, the observation the shipped writer + emitted batch-entry loader hand the kernel (an int, a float's exact bits incl. NaN, None or pd.NA) equals the engine=\"python\" observation (the A0 table). Refuted on the SAME predicate by the NaN->null writer (pandas' Arrow export) and seven companion stubs (pd.NA->None, apply-as-map, per-chunk Int64 NA, the loader reading None as nan, mask-only and object-row NaN rules)."
+    declaration: C2TypeRepr.preservationB2
+    module: C2TypeRepr
+    kind: theorem
+    file: verification/C2TypeRepr.lean
+    line: 1362
+    sorry_count: 0
+    axioms: [Quot.sound, propext]
+    witness: C2TypeRepr.nanToNull_stub_fails
+    witness_axioms: [propext]
+    paper_claim: "Spine ML L.2 / V-L2 (plan.md B2 boundary blocker); TRUST.md 'Data engine: missingness (B2)' row; bound by verification/engine_b2_shipped_binding.py."
+
+modules:   # every lakefile.toml defaultTargets entry (comparator/axiom_footprint.py ledger_problems)
+  - target: PythExpandVerify
+    kind: lean_lib
+    module: PythExpandVerify
+    file: verification/PythExpandVerify.lean
+    theorems_and_lemmas: 475
+    sorry_count: 0
+    headline_claims: 80
+  - target: expanddiff
+    kind: lean_exe
+    module: Main
+    file: verification/Main.lean
+    theorems_and_lemmas: 0
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: RpcBoundary
+    kind: lean_lib
+    module: RpcBoundary
+    file: verification/RpcBoundary.lean
+    theorems_and_lemmas: 19
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: Union7
+    kind: lean_lib
+    module: Union7
+    file: verification/Union7.lean
+    theorems_and_lemmas: 65
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: RoutingSoundness
+    kind: lean_lib
+    module: RoutingSoundness
+    file: verification/RoutingSoundness.lean
+    theorems_and_lemmas: 20
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: JsWasmMirror
+    kind: lean_lib
+    module: JsWasmMirror
+    file: verification/JsWasmMirror.lean
+    theorems_and_lemmas: 28
+    sorry_count: 0
+    headline_claims: 1
+  - target: InternalConsistency
+    kind: lean_lib
+    module: InternalConsistency
+    file: verification/InternalConsistency.lean
+    theorems_and_lemmas: 31
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: EffectOrder
+    kind: lean_lib
+    module: EffectOrder
+    file: verification/EffectOrder.lean
+    theorems_and_lemmas: 7
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: C2TypeRepr
+    kind: lean_lib
+    module: C2TypeRepr
+    file: verification/C2TypeRepr.lean
+    theorems_and_lemmas: 56
+    sorry_count: 0
+    headline_claims: 1
+  - target: C8HostInterop
+    kind: lean_lib
+    module: C8HostInterop
+    file: verification/C8HostInterop.lean
+    theorems_and_lemmas: 14
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: Union8
+    kind: lean_lib
+    module: Union8
+    file: verification/Union8.lean
+    theorems_and_lemmas: 17
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: C1C3C4Outcome
+    kind: lean_lib
+    module: C1C3C4Outcome
+    file: verification/C1C3C4Outcome.lean
+    theorems_and_lemmas: 26
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: Utf8Deviation
+    kind: lean_lib
+    module: Utf8Deviation
+    file: verification/Utf8Deviation.lean
+    theorems_and_lemmas: 77
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: ExcPropagation
+    kind: lean_lib
+    module: ExcPropagation
+    file: verification/ExcPropagation.lean
+    theorems_and_lemmas: 105
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincAdmission
+    kind: lean_lib
+    module: LincAdmission
+    file: verification/LincAdmission.lean
+    theorems_and_lemmas: 100
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincData
+    kind: lean_lib
+    module: LincData
+    file: verification/LincData.lean
+    theorems_and_lemmas: 0
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincObserved
+    kind: lean_lib
+    module: LincObserved
+    file: verification/LincObserved.lean
+    theorems_and_lemmas: 14
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincObserved
+    kind: lean_lib
+    module: LincObserved00
+    file: verification/LincObserved00.lean
+    theorems_and_lemmas: 13
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincCall
+    kind: lean_lib
+    module: LincCall
+    file: verification/LincCall.lean
+    theorems_and_lemmas: 30
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: LincCallObserved
+    kind: lean_lib
+    module: LincCallObserved
+    file: verification/LincCallObserved.lean
+    theorems_and_lemmas: 12
+    sorry_count: 0
+    headline_claims: 0
+    coverage: whole-tree axiom gate (every declaration); no headline claim selected
+  - target: axiomgate
+    kind: lean_exe
+    module: AxiomGate
+    file: verification/AxiomGate.lean
+    theorems_and_lemmas: 0
+    sorry_count: 0
+    headline_claims: 0
+    coverage: gate infrastructure (the whole-tree gate's own meta-program; excluded from its audit as INFRA_MODULES); no headline claim
+
 aggregate_integrity:
-  total_theorems_and_lemmas: 467   # `grep -cE '^\s*(theorem|lemma) ' PythExpandVerify.lean`
+  total_theorems_and_lemmas: 475   # lines of PythExpandVerify.lean matching `^\s*(theorem|lemma) `, comments and strings blanked (comparator/lean_lex.py)
   global_sorry_count: 0   # sorry/admit/axiom/native_decide across the whole development
-  headline_claim_count: 80
+  headline_claim_count: 82
   pinned_axiom_footprint: [Classical.choice, Quot.sound, propext]   # the CEILING (ten-proofs pins exactly this trio)
   actual_axiom_union_over_headlines: [Classical.choice, Quot.sound, propext]   # the REAL footprint used
   footprint_within_pinned: true

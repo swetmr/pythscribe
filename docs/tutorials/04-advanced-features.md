@@ -543,18 +543,6 @@ def search(query):
     return fetch_results(query)
 ```
 
-### Planned Utility Decorators
-
-Future releases will add more decorators to `pyths.utils`:
-
-| Decorator | Description |
-|-----------|-------------|
-| `@debounce(wait)` | Delay execution until input settles |
-| `@throttle(interval)` | Limit execution frequency |
-| `@deprecated(message)` | Warn when a function is called |
-| `@timeout(seconds)` | Abort if function takes too long |
-| `@validate_args` | Validate function arguments from type annotations |
-
 ## Next Steps
 
 - [Language Reference](../language-reference.md) — Complete syntax documentation

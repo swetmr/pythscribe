@@ -1,0 +1,17 @@
+0
+10
+15
+18
+ready
+caught ValueError
+ready
+1
+None
+correctly closed
+1
+cleanup on close
+1
+3
+hello
+world
+generator protocol tests done

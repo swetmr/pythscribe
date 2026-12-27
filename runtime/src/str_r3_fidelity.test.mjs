@@ -15,6 +15,9 @@ import {
     pyStrSplit, pyStrRsplit, pyStrReplace, pyStrTranslate, pyStrEncode,
     pyStrMod, pyFormatDynamic, LookupError,
 } from "./runtime.js";
+// A.11 R2 (#541): special methods are looked up on the TYPE (CPython), so a protocol
+// object is an instance of a class carrying them -- a plain object literal is a dict.
+const inst = (m) => { class P {} Object.assign(P.prototype, m); return new P(); };
 
 const raises = (fn, errName, msg) => {
     let threw = null;
@@ -25,8 +28,8 @@ const raises = (fn, errName, msg) => {
     assert.equal(threw.message, msg);
 };
 
-const BadI = () => ({ __index__: () => "1" });
-const I = (v) => ({ __index__: () => v });
+const BadI = () => (inst({ __index__: () => "1" }));
+const I = (v) => (inst({ __index__: () => v }));
 const tup = (...xs) => {
     Object.defineProperty(xs, "__pytuple__", { value: true, enumerable: false });
     return xs;
@@ -163,8 +166,8 @@ test("printf: %x/%d integer protocols and messages", () => {
     raises(() => pyStrMod("%x", 1.5), "TypeError",
         "%x format: an integer is required, not float");
     raises(() => pyStrMod("%x", BadI()), "TypeError",
-        "%x format: an integer is required, not dict");
-    assert.equal(pyStrMod("%d", { __int__: () => 42 }), "42");
+        "%x format: an integer is required, not P");
+    assert.equal(pyStrMod("%d", inst({ __int__: () => 42 })), "42");
     assert.equal(pyStrMod("%d", I(15)), "15");
     raises(() => pyStrMod("%d", "s"), "TypeError",
         "%d format: a real number is required, not str");

@@ -1,0 +1,7 @@
+caught RuntimeError with cause
+has cause
+caught RuntimeError
+caught TypeError
+caught outer RuntimeError
+caught at level 3
+exception chaining tests done

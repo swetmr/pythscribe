@@ -65,7 +65,7 @@ TRIPLES = sorted(TRIPLE_TO_TAG)
 VERSION = "0.2.5"
 RUN_ID = 1001
 NODE = shutil.which("node")
-SKIP_PACKAGING = os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1"
+from _packaging_switch import skip_packaging_if_requested  # noqa: E402  (#518: the ONE reader of the switch)
 
 
 def _sha(b: bytes) -> str:
@@ -267,7 +267,7 @@ def test_c4_stamped_form_python_equals_node_json_stringify_on_every_package_json
                            capture_output=True, check=True)
         assert r.stdout.decode("utf-8") == py, rel
         assert raw == py.encode("utf-8"), f"{rel} is not committed in stamped form (run scripts/set_version.py --restamp)"
-    r = subprocess.run([NODE, str(REPO / "npm" / "publish.mjs"), "--check"], capture_output=True, text=True, env={**os.environ, "GITHUB_REF_NAME": "v" + json.loads((REPO / "npm" / "pythscribe" / "package.json").read_text())["version"]})
+    r = subprocess.run([NODE, str(REPO / "npm" / "publish.mjs"), "--check"], capture_output=True, text=True, env=os.environ | {"GITHUB_REF_NAME": "v" + json.loads((REPO / "npm" / "pythscribe" / "package.json").read_text())["version"]})
     assert r.returncode == 0 and "GREEN" in r.stdout, (r.stdout, r.stderr)
 
 
@@ -289,7 +289,7 @@ def test_c4_control_a_byte_stamping_would_change_is_red(mutation):
     else:
         mutated = text.replace('"name": "pythscribe",', '"name": "pythscribe", ', 1).encode("utf-8")
     assert mutated != original
-    env = {**os.environ, "GITHUB_REF_NAME": "v" + json.loads((REPO / "npm" / "pythscribe" / "package.json").read_text(encoding="utf-8"))["version"]}
+    env = os.environ | {"GITHUB_REF_NAME": "v" + json.loads((REPO / "npm" / "pythscribe" / "package.json").read_text(encoding="utf-8"))["version"]}
     try:
         target.write_bytes(mutated)
         r = subprocess.run([NODE, str(REPO / "npm" / "publish.mjs"), "--check"], capture_output=True, text=True, env=env)
@@ -430,7 +430,7 @@ def test_e1_identity_green_when_every_published_package_matches(tmp_path):
     out = tmp_path / "ev" / "R-NI.json"
     checkout = _cli_checkout(d, tmp_path / "checkout", m)
     r = subprocess.run([sys.executable, str(SCRIPTS / "verify_npm_identity.py"), "--manifest", str(_write_json(tmp_path / "m.json", m)), "--dist", str(dist), "--out", str(out), "--tarball-dir", str(d), "--checkout", str(checkout)],
-                       capture_output=True, text=True, env={**os.environ, **env_run(RUN_ID)})
+                       capture_output=True, text=True, env=os.environ | {**env_run(RUN_ID)})
     assert r.returncode == 0 and "R-NI: pass" in r.stdout and json.loads(out.read_text())["verdict"] == "pass", (r.stdout, r.stderr)
 
 
@@ -458,7 +458,7 @@ def test_e1b_platform_package_holding_another_binary_at_v_is_red(tmp_path):
     out = tmp_path / "ev" / "R-NI.json"
     checkout = _cli_checkout(d, tmp_path / "checkout", m)
     r = subprocess.run([sys.executable, str(SCRIPTS / "verify_npm_identity.py"), "--manifest", str(_write_json(tmp_path / "m.json", m)), "--dist", str(dist), "--out", str(out), "--tarball-dir", str(d), "--checkout", str(checkout)],
-                       capture_output=True, text=True, env={**os.environ, **env_run(RUN_ID)})
+                       capture_output=True, text=True, env=os.environ | {**env_run(RUN_ID)})
     assert r.returncode == 1 and "R-NI: fail" in r.stdout
 
 
@@ -625,7 +625,7 @@ def test_e2_rtp_and_verify_dist_manifest_bind_the_promoted_bytes(tmp_path):
     assert r.returncode == 1 and "RED" in r.stderr
     # the producer with a foreign dist: verdict fail (and exit 1)
     (pub / "extra.whl").write_bytes(b"x")
-    r = subprocess.run([sys.executable, str(SCRIPTS / "assemble_rtp.py"), "--manifest", str(tmp_path / "m.json"), "--dist", str(pub), "--repository-url", "u", "--out", str(tmp_path / "ev" / "R-TP.json")], capture_output=True, text=True, env={**os.environ, **promotion_env()})
+    r = subprocess.run([sys.executable, str(SCRIPTS / "assemble_rtp.py"), "--manifest", str(tmp_path / "m.json"), "--dist", str(pub), "--repository-url", "u", "--out", str(tmp_path / "ev" / "R-TP.json")], capture_output=True, text=True, env=os.environ | {**promotion_env()})
     assert r.returncode == 1 and "R-TP: fail" in r.stdout
 
 
@@ -664,7 +664,7 @@ def test_e3_rtv_assembly_pass_and_every_skipped_check_is_a_fail(tmp_path):
     rec6 = rtv.assemble(m, _legs_ok(tmp_path / "noa0", m, drop={TRIPLES[3]: ("a0.json",)}), promotion_env())
     assert rec6["targets"][TRIPLES[3]]["steps"]["A0"] == "fail" and rec6["verdict"] == "fail"
     r = subprocess.run([sys.executable, str(SCRIPTS / "assemble_rtv.py"), "--manifest", str(_write_json(tmp_path / "m.json", m)), "--legs", str(legs4), "--out", str(tmp_path / "ev" / "R-TV.json")],
-                       capture_output=True, text=True, env={**os.environ, **promotion_env()})
+                       capture_output=True, text=True, env=os.environ | {**promotion_env()})
     assert r.returncode == 1 and "R-TV: fail" in r.stdout
 
 
@@ -926,8 +926,7 @@ def test_k_controls_each_false_claim_is_red():
 @pytest.fixture(scope="module")
 def host_wheel(tmp_path_factory) -> dict:
     """A REAL wheel from this checkout with the dev compiler staged (the M1 fixture pattern) + a venv with it installed."""
-    if SKIP_PACKAGING:
-        pytest.skip("packaging gate skipped by env")
+    skip_packaging_if_requested()
     binname = "pyths.exe" if os.name == "nt" else "pyths"
     dev = REPO / "target" / "release" / binname
     gate(dev.is_file(), f"{dev} missing: `cargo build --release --bin pyths` first")
@@ -1122,7 +1121,7 @@ def test_b6_partial_run_is_not_release_authorizing_green_and_ci_gate_verifies_ex
     _p = Path(_tmp.mkdtemp()) / "ci.yml"
     _p.write_text(_yaml.safe_dump(_mut), encoding="utf-8")
     assert any("Lint" in x for x in rcs.binding_problems(_p))
-    # B6: a MANUAL workflow_dispatch run at the SHA (push-only packaging skips, overall green) -> refused
+    # B6: a MANUAL workflow_dispatch run at the SHA (every job may have run, overall green) -> refused
     dispatch = lambda wf, s: [push_run(event="workflow_dispatch")]
     assert any("no completed+successful PUSH-to-main" in x for x in rcs.verify(sha, fetch_runs=dispatch, fetch_jobs=all_jobs_green))
     # B6: a non-main push run -> refused

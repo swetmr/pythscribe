@@ -207,7 +207,9 @@ impl DtsGenerator {
                     // and prop-name-unsound even at arity 1).
                     self.write_indent();
                     self.output.push_str("export declare function ");
-                    self.output.push_str(name);
+                    // #jsrt r2: the declared name is the MODULE-INTERFACE name the
+                    // emitter publishes (`reserved::export_name`: `pyLen`, `default$`).
+                    self.output.push_str(&crate::reserved::export_name(name));
                     self.output.push('(');
                     self.emit_component_params(params);
                     self.output.push_str("): JSX.Element;\n");
@@ -220,6 +222,7 @@ impl DtsGenerator {
                 bases,
                 body,
                 decorator_list,
+                ..
             } => {
                 self.emit_class_decl(name, bases, body, decorator_list);
             }
@@ -369,10 +372,15 @@ impl DtsGenerator {
         self.write_indent();
         if is_export {
             self.output.push_str("export declare function ");
+            // #jsrt r2: an EXPORT is declared under its MODULE-INTERFACE name
+            // (`reserved::export_name`: `pyLen`, `default$`) -- the `.d.ts` is the
+            // module's public surface; a method name below is a property key and
+            // stays verbatim.
+            self.output.push_str(&crate::reserved::export_name(name));
         } else {
             // Method inside class — no export/declare
+            self.output.push_str(name);
         }
-        self.output.push_str(name);
         self.output.push('(');
         self.emit_params(params);
         self.output.push_str("): ");
@@ -405,7 +413,10 @@ impl DtsGenerator {
 
         self.write_indent();
         self.output.push_str("export declare class ");
-        self.output.push_str(name);
+        // #jsrt r2: the class EXPORT and its `extends` references are declared
+        // under their MODULE-INTERFACE names (`reserved::export_name`: `PyDict`,
+        // `default$`) -- the `.d.ts` describes the published surface.
+        self.output.push_str(&crate::reserved::export_name(name));
 
         // Emit extends clause
         if !bases.is_empty() {
@@ -414,7 +425,7 @@ impl DtsGenerator {
                 .iter()
                 .filter_map(|b| {
                     if let ExprKind::Name(n) = &b.kind {
-                        Some(n.clone())
+                        Some(crate::reserved::export_name(n).into_owned())
                     } else {
                         None
                     }
@@ -632,7 +643,8 @@ impl DtsGenerator {
     fn emit_var_decl(&mut self, name: &str, annotation: &Expr) {
         self.write_indent();
         self.output.push_str("export declare const ");
-        self.output.push_str(name);
+        // #jsrt r2: the exported binding's MODULE-INTERFACE name (`reserved::export_name`).
+        self.output.push_str(&crate::reserved::export_name(name));
         self.output.push_str(": ");
         let ts = resolve_ts_type(annotation);
         self.output.push_str(&ts_type_to_string(&ts));

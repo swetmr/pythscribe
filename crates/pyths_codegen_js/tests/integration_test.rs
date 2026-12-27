@@ -63,7 +63,7 @@ fn test_local_param_shadows_builtin() {
     // the param (Zustand: `lambda set_state: …`).
     let js1 = compile("f = lambda set: set([1])");
     assert!(
-        js1.contains("(set) => set([1])"),
+        js1.contains("(set) => set(__pyNewMadeL([1]))"),
         "lambda param `set` calls the param, JS: {}",
         js1
     );
@@ -252,10 +252,74 @@ fn test_stdlib_class_in_component_is_new_not_jsx() {
 fn test_function_def() {
     let js = compile("def greet(name):\n    return f\"Hello, {name}!\"");
     assert!(js.contains("function greet(name)"), "JS: {}", js);
-    // A4: plain (no-format-spec) f-string interpolation routes through
-    // pyStr so bool/None/floats/containers print CPython-style instead
-    // of JS's implicit template-literal ToString.
-    assert!(js.contains("return `Hello, ${pyStr(name)}!`"), "JS: {}", js);
+    // A4: plain (no-format-spec) f-string interpolation never uses JS's
+    // implicit template-literal ToString; a value of unknown type is
+    // CPython's `format(name, '')` (FORMAT_SIMPLE: its type's `__format__`).
+    assert!(
+        js.contains("return `Hello, ${__pyFormatField(name)}!`"),
+        "JS: {}",
+        js
+    );
+}
+
+#[test]
+fn test_fstring_plain_field_user_format_and_known_kind() {
+    // a user class's `__format__` answers a field without a spec (CPython FORMAT_SIMPLE)
+    let js = compile(
+        "class V:\n    def __format__(self, spec):\n        return 'fmt'\nv = V()\nmsg = f\"<{v}>\"",
+    );
+    assert!(js.contains("${__pyFormatField(v)}"), "JS: {}", js);
+    // a known int / str keeps `str()`: its `format(x, '')` is `str(x)` (a `range` loop target,
+    // arithmetic over it, a str bound from a literal)
+    let js = compile(
+        "def f(k):\n    s = 'a'\n    for i in range(k):\n        print(f\"{i}:{i * 2}:{s}\")",
+    );
+    assert!(
+        js.contains("${pyStr(i)}:${pyStr(pyMul(i, 2))}:${pyStr(s)}"),
+        "JS: {}",
+        js
+    );
+    // an annotation is not checked (CPython ignores it): the field goes through `format(x, '')`
+    let js = compile("def f(n: int, s: str):\n    return f\"{n}-{s}\"");
+    assert!(
+        js.contains("${__pyFormatField(n)}-${__pyFormatField(s)}"),
+        "JS: {}",
+        js
+    );
+}
+
+#[test]
+fn test_fstring_plain_field_certainty_r2() {
+    // fmtproto1 r2: a field keeps `str()` only when its type is certain for every binding of its names
+    // an accumulator augmented with list elements is not (an element can be any object)
+    let js =
+        compile("def f(ms):\n    t = 0\n    for m in ms:\n        t += m\n    return f\"{t}\"");
+    assert!(js.contains("${__pyFormatField(t)}"), "JS: {}", js);
+    // `sum` / `max` / a comparison answer an element's or a dunder's result
+    let js = compile("def f(ms):\n    return f\"{sum(ms)}|{max(ms)}|{ms[0] < ms[1]}\"");
+    assert!(
+        js.contains("${__pyFormatField(sum(ms))}") || js.contains("__pyFormatField(pySum(ms)"),
+        "JS: {}",
+        js
+    );
+    // a name a nested function rebinds through `nonlocal` is not certain where it is read
+    let js = compile(
+        "def f(o):\n    x = 1\n    def g():\n        nonlocal x\n        x = o\n    g()\n    return f\"{x}\"",
+    );
+    assert!(js.contains("${__pyFormatField(x)}"), "JS: {}", js);
+    // a float accumulator over unknown elements has no proof of its kind: the field dispatches like any other value
+    let js =
+        compile("def f(ms):\n    t = 0.0\n    for m in ms:\n        t += m\n    return f\"{t}\"");
+    assert!(js.contains("${__pyFormatField(t)}"), "JS: {}", js);
+    // certain: an int accumulator over a `range`, `len`, a comparison of two ints, a str bound from literals
+    let js = compile(
+        "def f(k):\n    t = 0\n    s = 'a'\n    for i in range(k):\n        t += i\n        s += 'b'\n    return f\"{t}:{len(s)}:{t < k}:{s}\"",
+    );
+    assert!(
+        js.contains("${pyStr(t)}:${pyStr(") && js.contains("${pyStr(s)}"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
@@ -284,7 +348,12 @@ fn test_while_loop() {
     assert!(js.contains("while ("), "JS: {}", js);
     // Round-2: name-target augassign routes through the Python-operator
     // helper (raw `-=` skips BigInt promotion).
-    assert!(js.contains("x = pyISub(x, 1)"), "JS: {}", js);
+    // (A.11 C1: `x` is never bound -- the read raises CPython's NameError)
+    assert!(
+        js.contains("x = pyISub(__pyChkGlobal(x, \"x\"), 1)"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
@@ -293,6 +362,7 @@ fn test_class_basic() {
     let js = compile(source);
     // Cooperative PyObject model: extend PyObject, __init__ as a prototype
     // method dispatched via the MRO (not the JS constructor).
+    let js = n623_view(&js);
     assert!(js.contains("class Dog extends PyObject"), "JS: {}", js);
     assert!(js.contains("__init__(name)"), "JS: {}", js);
     assert!(js.contains("this.name = name"), "JS: {}", js);
@@ -303,9 +373,10 @@ fn test_class_basic() {
 fn test_class_inheritance() {
     let source = "class Animal:\n    def __init__(self, name):\n        self.name = name\nclass Dog(Animal):\n    pass";
     let js = compile(source);
+    let js = n623_view(&js);
     assert!(js.contains("class Dog extends Animal"), "JS: {}", js);
     // The cooperative-MRO model is installed for classes with bases.
-    assert!(js.contains("__pyClass(Dog, [Animal])"), "JS: {}", js);
+    assert!(js.contains("__pyClassOpen(Dog, [Animal])"), "JS: {}", js);
 }
 
 #[test]
@@ -317,13 +388,14 @@ fn test_multiple_inheritance_installs_mro() {
                   class B:\n    def world(self):\n        return 2\n\
                   class C(A, B):\n    pass";
     let js = compile(source);
+    let js = n623_view(&js);
     assert!(
         js.contains("class C extends A"),
         "first base on chain: {}",
         js
     );
     assert!(
-        js.contains("__pyClass(C, [A, B])"),
+        js.contains("__pyClassOpen(C, [A, B])"),
         "MRO install for both bases: {}",
         js
     );
@@ -337,6 +409,7 @@ fn test_super_method_uses_cooperative_proxy() {
     let source = "class A:\n    def m(self):\n        return 1\n\
                   class B(A):\n    def m(self):\n        return super().m()";
     let js = compile(source);
+    let js = n623_view(&js);
     assert!(
         js.contains("__pySuper(B, this).m()"),
         "cooperative super: {}",
@@ -355,8 +428,9 @@ fn test_regular_class_uses_pyobject_model() {
     // PyObject (so `new` routes through the MRO __init__ dispatcher) and
     // installs `__mro__` via __pyClass — even with no explicit base.
     let js = compile("class Solo:\n    def f(self):\n        return 1");
+    let js = n623_view(&js);
     assert!(js.contains("class Solo extends PyObject"), "JS: {}", js);
-    assert!(js.contains("__pyClass(Solo, [])"), "JS: {}", js);
+    assert!(js.contains("__pyClassOpen(Solo, [])"), "JS: {}", js);
 }
 
 #[test]
@@ -368,6 +442,7 @@ fn test_init_is_cooperative_method_not_constructor() {
                   class B(A):\n    def __init__(self):\n        super().__init__()\n        self.y = 2";
     let js = compile(source);
     assert!(js.contains("__init__()"), "init as method: {}", js);
+    let js = n623_view(&js);
     assert!(
         js.contains("__pySuper(B, this).__init__()"),
         "cooperative init super: {}",
@@ -391,6 +466,7 @@ fn test_class_extending_external_base_uses_native_constructor() {
     let source = "from react import Component\n\
                   class Boundary(Component):\n    def __init__(self, props):\n        super().__init__(props)\n        self.state = {\"hasError\": False}\n    def render(self):\n        return self.props.children";
     let js = compile(source);
+    let js = n623_view(&js);
     assert!(
         js.contains("class Boundary extends Component"),
         "JS: {}",
@@ -408,7 +484,7 @@ fn test_class_extending_external_base_uses_native_constructor() {
         js
     );
     assert!(
-        !js.contains("__pyClass(Boundary"),
+        !js.contains("__pyClassOpen(Boundary"),
         "no cooperative MRO wrap for native base: {}",
         js
     );
@@ -420,8 +496,9 @@ fn test_class_extending_local_base_keeps_pyobject_model() {
     // PythScribe hierarchy — keeps the cooperative model exactly as before.
     let source = "class Animal:\n    def __init__(self, name):\n        self.name = name\nclass Dog(Animal):\n    pass";
     let js = compile(source);
+    let js = n623_view(&js);
     assert!(js.contains("class Dog extends Animal"), "JS: {}", js);
-    assert!(js.contains("__pyClass(Dog, [Animal])"), "JS: {}", js);
+    assert!(js.contains("__pyClassOpen(Dog, [Animal])"), "JS: {}", js);
 }
 
 #[test]
@@ -436,7 +513,7 @@ fn test_dataclass_keeps_native_constructor() {
         js
     );
     assert!(
-        !js.contains("__pyClass(P"),
+        !js.contains("__pyClassOpen(P"),
         "dataclass skips MRO install: {}",
         js
     );
@@ -456,7 +533,9 @@ fn test_isinstance_uses_mro_helper() {
 
 #[test]
 fn test_list_comprehension() {
-    let js = compile("evens = [x for x in numbers if x % 2 == 0]");
+    // a provable list keeps the snapshot fast path (an unknown iterable,
+    // which may be a set, takes the loop path)
+    let js = compile("numbers = [1, 2, 3]\nevens = [x for x in numbers if x % 2 == 0]");
     assert!(js.contains(".filter("), "JS: {}", js);
     assert!(js.contains(".map("), "JS: {}", js);
 }
@@ -538,9 +617,9 @@ async def fetch_all(sources):
 "#,
     );
     assert!(js.contains("for await"), "for-await emitted: {}", js);
-    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `__comp_it`.
+    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `$comp_it`.
     assert!(
-        js.contains("async (__comp_it) =>"),
+        js.contains("async ($comp_it) =>"),
         "async IIFE wrapper: {}",
         js
     );
@@ -563,8 +642,8 @@ async def gather(stream):
 "#,
     );
     assert!(js.contains("for await"), "for-await: {}", js);
-    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `__comp_it`.
-    assert!(js.contains("async (__comp_it) =>"), "async IIFE: {}", js);
+    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `$comp_it`.
+    assert!(js.contains("async ($comp_it) =>"), "async IIFE: {}", js);
     // Confirm the .map() fast path was NOT taken.
     assert!(
         !js.contains(".map("),
@@ -592,7 +671,11 @@ fn test_fstring() {
     // str() semantics) instead of JS's implicit template-literal
     // ToString.
     let js = compile("msg = f\"hello {name}\"");
-    assert!(js.contains("`hello ${pyStr(name)}`"), "JS: {}", js);
+    assert!(
+        js.contains("`hello ${__pyFormatField(name)}`"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
@@ -634,9 +717,12 @@ fn test_import_non_stdlib() {
 
 #[test]
 fn test_from_import() {
-    let js = compile("from os.path import join, exists");
+    // A dotted NON-stdlib module keeps the npm sub-path fallback (`os.path`
+    // itself is a CPython stdlib module the runtime does not ship: refused at
+    // compile time since #536).
+    let js = compile("from my_lib.path import join, exists");
     assert!(
-        js.contains("import { join, exists } from \"os/path\""),
+        js.contains("import { join, exists } from \"my-lib/path\""),
         "JS: {}",
         js
     );
@@ -687,7 +773,7 @@ fn test_try_except() {
 #[test]
 fn test_except_exception_is_unconditional_catch_all() {
     // `except Exception` / `except BaseException` are Python's catch-all bases
-    // with no JS runtime class. Emitting `__exc instanceof Exception` throws a
+    // with no JS runtime class. Emitting `$exc instanceof Exception` throws a
     // ReferenceError the moment the handler runs (regression: surfaced when a
     // mounted .ps component's async error handler actually executed).
     for base in ["Exception", "BaseException"] {
@@ -698,17 +784,17 @@ fn test_except_exception_is_unconditional_catch_all() {
             !js.contains(&format!("instanceof {base}")),
             "{base} must not be referenced as a JS class: {js}"
         );
-        assert!(js.contains("catch (__exc)"), "JS: {js}");
+        assert!(js.contains("catch ($exc)"), "JS: {js}");
         // #491 B1: a module-level `e` bound only inside the handler is a
-        // module-hoisted `let e;`, so the alias is WRITTEN bare (`e = __exc;`)
-        // rather than shadowed by a catch-block `let e = __exc` — the outer
+        // module-hoisted `let e;`, so the alias is WRITTEN bare (`e = $exc;`)
+        // rather than shadowed by a catch-block `let e = $exc` — the outer
         // binding is the one Python binds (and unbinds on handler exit).
-        assert!(js.contains("e = __exc;"), "binds the caught value: {js}");
+        assert!(js.contains("e = $exc;"), "binds the caught value: {js}");
     }
-    // A user/builtin exception class still gets the instanceof guard.
+    // A user/builtin exception class is still guarded, by THE exception-class authority.
     let js = compile("try:\n    x = 1\nexcept ValueError as e:\n    print(e)");
     assert!(
-        js.contains("instanceof ValueError"),
+        js.contains("__pyExcMatch($exc, ValueError)"),
         "specific types still guarded: {js}"
     );
 }
@@ -724,19 +810,15 @@ fn test_assert() {
     let js = compile("assert x > 0, \"must be positive\"");
     assert!(js.contains("if (!("), "JS: {}", js);
     assert!(js.contains("throw"), "JS: {}", js);
-    assert!(js.contains("new Error"), "JS: {}", js);
-    // Python fidelity: thrown object's `.name` reads "AssertionError"
-    // so `try/except AssertionError` matches it.
+    // A.11 C5 (#545): the thrown object is the REAL runtime `AssertionError`
+    // class (was `Object.assign(new Error(), {name: "AssertionError"})`), so
+    // `str(e)` is `str(m)` of the evaluated message and `e.args` is `(m,)`.
     assert!(
-        js.contains("\"AssertionError\""),
-        "AssertionError name: {}",
+        js.contains("throw new AssertionError(\"must be positive\")"),
+        "AssertionError(message): {}",
         js
     );
-    assert!(
-        js.contains("\"must be positive\""),
-        "Message preserved: {}",
-        js
-    );
+    assert!(!js.contains("new Error"), "no bare Error: {}", js);
 }
 
 #[test]
@@ -744,13 +826,8 @@ fn test_assert_without_message() {
     let js = compile("assert x > 0");
     // CPython: a bare `assert x` raises AssertionError() with NO message.
     assert!(
-        js.contains("new Error()"),
+        js.contains("throw new AssertionError()"),
         "no default message (CPython bare AssertionError): {}",
-        js
-    );
-    assert!(
-        js.contains("\"AssertionError\""),
-        "AssertionError name: {}",
         js
     );
 }
@@ -758,10 +835,9 @@ fn test_assert_without_message() {
 #[test]
 fn test_assert_message_with_f_string() {
     let js = compile("assert n >= 0, f\"got {n}\"");
-    assert!(js.contains("`got "), "f-string message: {}", js);
     assert!(
-        js.contains("\"AssertionError\""),
-        "AssertionError name: {}",
+        js.contains("throw new AssertionError(`got "),
+        "f-string message: {}",
         js
     );
 }
@@ -787,6 +863,52 @@ fn test_dict_literal() {
 }
 
 #[test]
+fn test_u1b_brand_emission_and_keyword_entries() {
+    // U-1b (spec R1′): a literal of never-callable values is a plain object;
+    // a callable-capable value under a brand key is tested once; a
+    // computed key or a plain-key comprehension of a callable-capable value
+    // is scanned; a never-callable comprehension is plain.
+    let js = compile("d = {'id': 1, 'title': 'x'}");
+    assert!(js.contains("({\"id\": 1, \"title\": \"x\"})"), "JS: {}", js);
+    let js = compile("d = {'title': t, 'x': 1}");
+    // (jsc1 R1: the exact-arity form; every key whose value may be callable is tested, not only brand keys)
+    assert!(
+        js.contains("__pyDictBrandKeys1({\"title\": t, \"x\": 1}, \"title\")"),
+        "JS: {}",
+        js
+    );
+    let js = compile("d = {'a': t, 'b': t, 'c': t, 'd': t, 'e': t}");
+    assert!(js.contains("__pyDictBrandKeys1(__pyDictBrandKeys4({\"a\": t, \"b\": t, \"c\": t, \"d\": t, \"e\": t}, \"a\", \"b\", \"c\", \"d\"), \"e\")"), "JS: {}", js);
+    let js = compile("d = {f'g{k}': g}");
+    assert!(js.contains("__pyDictBrandScan({"), "JS: {}", js);
+    let js = compile("d = {f'k{i}': f for i in range(3)}");
+    assert!(
+        js.contains("__pyDictBrandScan(Object.fromEntries("),
+        "JS: {}",
+        js
+    );
+    let js = compile("d = {f'k{i}': 0 for i in range(3)}");
+    assert!(
+        js.contains("(Object.fromEntries(") && !js.contains("__pyDictBrandScan"),
+        "JS: {}",
+        js
+    );
+    // V5: a keyword-shaped call of a twin with a `$K` entry passes the
+    // positional count and the keyword names as constants, values flat.
+    let js = compile("xs.sort(key=f)");
+    assert!(js.contains("pyListSort$K(xs, 0, \"key\", f)"), "JS: {}", js);
+    let js = compile("s.split(',', maxsplit=1)");
+    assert!(
+        js.contains("pyStrSplit$K(s, 1, \"maxsplit\", \",\", 1)"),
+        "JS: {}",
+        js
+    );
+    // A `**` spread keeps the generic twin with the marked carrier.
+    let js = compile("xs.sort(**kw)");
+    assert!(!js.contains("pyListSort$K"), "JS: {}", js);
+}
+
+#[test]
 fn test_dict_spread() {
     // #83: spread-containing dict literals route through the runtime
     // shape-dispatching pyDictMerge — a spread arg can be a Map-backed
@@ -797,9 +919,20 @@ fn test_dict_spread() {
     assert!(js.contains("pyDictMerge(other)"), "JS: {}", js);
 
     // Spread with key-value pairs: the literal run becomes a plain chunk
+    // U-1b (spec R1′): creation never brands — "a" is no brand key and 1 is
+    // never callable, so the chunk is a plain literal (pyDictMerge's write
+    // authority brands the result if `other` brings a callable under a
+    // brand key).
     let js = compile("d = {\"a\": 1, **other}");
     assert!(
-        js.contains("pyDictMerge(({\"a\": 1}), other)"),
+        js.contains("pyDictMerge(__pyNewMadeD(({\"a\": 1})), other)"),
+        "JS: {}",
+        js
+    );
+    // ...and a brand-key key whose value may be callable is tested once.
+    let js = compile("d = {\"get\": h, **other}");
+    assert!(
+        js.contains("pyDictMerge(__pyNewMadeD(__pyDictBrandKeys1({\"get\": h}, \"get\")), other)"),
         "JS: {}",
         js
     );
@@ -837,10 +970,26 @@ fn test_tuple_unpack_swap_idiom() {
 
 #[test]
 fn test_nested_unpack_target() {
-    // #85: a nested tuple target must emit a nested destructuring
-    // PATTERN, not a pyTuple(...) value expression.
+    // #85: a nested tuple target is a nested PATTERN (never a pyTuple(...)
+    // value expression). A.11 C8 (#606): it now goes ELEMENT-WISE — the RHS
+    // is read once, the outer level by index, and the inner pattern's arity is
+    // checked by its own `__pyUnpack` (a JS pattern `[c, [d, e]]` checked
+    // neither level, silently padding / truncating).
     let js = compile("c, (d, e) = 1, (2, 3)");
-    assert!(js.contains("([c, [d, e]] ="), "JS: {}", js);
+    assert!(
+        // jsc1s5: the RHS is a constant of the module (one object, declared in the preamble;
+        // the nested constant first, as CPython's compiler merges it)
+        js.contains("const $k0 = pyTuple(2, 3);\nconst $k1 = pyTuple(1, $k0);\n")
+            && js.contains("const $unpack0 = $k1;"),
+        "JS: {}",
+        js
+    );
+    assert!(
+        js.contains("([d, e] = __pyUnpack($unpack0_1, 2));"),
+        "JS: {}",
+        js
+    );
+    assert!(!js.contains("pyTuple(d, e)"), "JS: {}", js);
 }
 
 #[test]
@@ -852,9 +1001,9 @@ fn test_chained_assignment() {
 
     // Non-trivial RHS goes through a hidden once-evaluated const.
     let js2 = compile("a = b = f()");
-    assert!(js2.contains("const __chain_0 = f()"), "JS: {}", js2);
-    assert!(js2.contains("let a = __chain_0"), "JS: {}", js2);
-    assert!(js2.contains("let b = __chain_0"), "JS: {}", js2);
+    assert!(js2.contains("const $chain_0 = f()"), "JS: {}", js2);
+    assert!(js2.contains("let a = $chain_0"), "JS: {}", js2);
+    assert!(js2.contains("let b = $chain_0"), "JS: {}", js2);
 }
 
 #[test]
@@ -862,17 +1011,17 @@ fn test_for_else_break_sets_flag() {
     // #91: break inside for/else must set the loop's flag so the else
     // clause is suppressed; nested loops get distinct flags.
     let js = compile("for x in [1, 2]:\n    if x == 1:\n        break\nelse:\n    print('done')");
-    assert!(js.contains("let __for_broke_0 = false;"), "JS: {}", js);
-    assert!(js.contains("__for_broke_0 = true;"), "JS: {}", js);
-    assert!(js.contains("if (!__for_broke_0)"), "JS: {}", js);
+    assert!(js.contains("let $for_broke_0 = false;"), "JS: {}", js);
+    assert!(js.contains("$for_broke_0 = true;"), "JS: {}", js);
+    assert!(js.contains("if (!$for_broke_0)"), "JS: {}", js);
 }
 
 #[test]
 fn test_while_else_break_sets_flag() {
     let js = compile("i = 0\nwhile i < 3:\n    break\nelse:\n    print('done')");
-    assert!(js.contains("let __while_broke_0 = false;"), "JS: {}", js);
-    assert!(js.contains("__while_broke_0 = true;"), "JS: {}", js);
-    assert!(js.contains("if (!__while_broke_0)"), "JS: {}", js);
+    assert!(js.contains("let $while_broke_0 = false;"), "JS: {}", js);
+    assert!(js.contains("$while_broke_0 = true;"), "JS: {}", js);
+    assert!(js.contains("if (!$while_broke_0)"), "JS: {}", js);
 }
 
 #[test]
@@ -890,14 +1039,16 @@ fn test_capitalized_function_not_new_called() {
 
 #[test]
 fn test_proto_attribute_assignment() {
-    // #81: `self.__proto__ = v` must emit an own data property, not hit
-    // the Object.prototype.__proto__ accessor (which silently no-ops).
+    // #81: `self.__proto__ = v` must never hit the Object.prototype.__proto__
+    // accessor (which silently no-ops or re-parents): the store goes through
+    // THE `__proto__` store authority (a Python setter, else an own attribute),
+    // never a JS assignment -- plain or augmented.
     let js = compile("def f(o):\n    o.__proto__ = 7");
-    assert!(
-        js.contains("Object.defineProperty(o, \"__proto__\""),
-        "JS: {}",
-        js
-    );
+    assert!(js.contains("__pySetProto(o, 7)"), "JS: {}", js);
+    assert!(!js.contains("o.__proto__ ="), "JS: {}", js);
+    let js = compile("def f(o):\n    o.__proto__ += 7");
+    assert!(js.contains("__pySetProto("), "JS: {}", js);
+    assert!(!js.contains(".__proto__ ="), "JS: {}", js);
 }
 
 #[test]
@@ -908,8 +1059,12 @@ fn test_del_subscript_and_attribute() {
     let js = compile("d = {'a': 1}\ndel d['a']");
     assert!(js.contains("pyDelItem(d, \"a\")"), "JS: {}", js);
 
+    // A.11 batch 2 R1: `del obj.attr` routes through the attribute-protocol
+    // authority (pyDelattr → user `__delattr__` / AttributeError), no raw
+    // `delete`.
     let js2 = compile("def f(o):\n    del o.attr");
-    assert!(js2.contains("delete o.attr;"), "JS: {}", js2);
+    assert!(js2.contains("pyDelattr(o, \"attr\")"), "JS: {}", js2);
+    assert!(!js2.contains("delete o.attr"), "JS: {}", js2);
 
     let js3 = compile("x = 1\ndel x");
     assert!(!js3.contains("delete x"), "JS: {}", js3);
@@ -972,23 +1127,23 @@ fn test_nested_aug_assign_implicit_local() {
 #[test]
 fn test_sibling_match_unique_subject() {
     // #324: two sibling module-level match statements must not both emit
-    // `const __match0 = ...` (a redeclaration SyntaxError). Each gets a
+    // `const $match0 = ...` (a redeclaration SyntaxError). Each gets a
     // unique per-statement subject name.
     let js =
         compile("match 7:\n    case x:\n        print(x)\nmatch 8:\n    case y:\n        print(y)");
     assert!(
-        !js.contains("const __match ="),
+        !js.contains("const $match ="),
         "fixed-name subject collides: {}",
         js
     );
     assert_eq!(
-        js.matches("const __match").count(),
+        js.matches("const $match").count(),
         2,
         "expected 2 distinct subjects: {}",
         js
     );
     assert!(
-        js.contains("__match0") && js.contains("__match1"),
+        js.contains("$match0") && js.contains("$match1"),
         "subjects not uniquely numbered: {}",
         js
     );
@@ -1043,9 +1198,15 @@ fn test_list_literal() {
 
 #[test]
 fn test_string_method_call() {
-    // After Python→JS method lowering, `.upper()` becomes `.toUpperCase()`.
+    // A.4-U R-U-L4: `.upper()` lowers to the runtime helper on the pinned
+    // tables for EVERY receiver (the host `toUpperCase` rename read the
+    // engine's own Unicode version, D-S8); an untyped receiver takes the same
+    // twin (#490s R-B: a user class's own upper() must be called, not shadowed).
+    let js = compile("x = \"ab\".upper()");
+    assert!(js.contains("pyStrUpper$0(\"ab\")"), "JS: {}", js);
+    assert!(!js.contains("toUpperCase"), "no host casing rename: {}", js);
     let js = compile("x = name.upper()");
-    assert!(js.contains("name.toUpperCase()"), "JS: {}", js);
+    assert!(js.contains("pyStrUpper$0(name)"), "JS: {}", js);
 }
 
 #[test]
@@ -1074,15 +1235,30 @@ fn test_break_continue() {
 fn test_async_function() {
     let source = "async def fetch_data(url):\n    result = await fetch(url)\n    return result";
     let js = compile(source);
-    assert!(js.contains("async function"), "JS: {}", js);
-    assert!(js.contains("await fetch(url)"), "JS: {}", js);
+    // jsc1 R3 round 5: a coroutine function's body opens its exception frame (runtime `__pyExcRun`): the
+    // function returns the Promise of an `async` arrow, and every native `await` is a suspension point of the frame.
+    assert!(
+        js.contains("export function fetch_data(url)")
+            && js.contains("return __pyExcRun(async ($xs) => {"),
+        "JS: {}",
+        js
+    );
+    assert!(
+        js.contains("await __pyExcSuspend($xs, fetch(url))"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
 fn test_async_for() {
     let source = "async def consume(iter):\n    async for item in iter:\n        process(item)";
     let js = compile(source);
-    assert!(js.contains("async function"), "JS: {}", js);
+    assert!(
+        js.contains("return __pyExcRun(async ($xs) => {"),
+        "JS: {}",
+        js
+    );
     assert!(js.contains("for await"), "JS: {}", js);
 }
 
@@ -1099,7 +1275,12 @@ fn test_pyths_asyncio_import() {
 fn test_async_method() {
     let source = "class Api:\n    async def fetch(self):\n        return await get()";
     let js = compile(source);
-    assert!(js.contains("async fetch"), "Has async method: {}", js);
+    // (round 5: a coroutine method opens its frame in its body, like a function)
+    assert!(
+        js.contains("fetch() {") && js.contains("return __pyExcRun(async ($xs) => {"),
+        "Has async method: {}",
+        js
+    );
 }
 
 #[test]
@@ -1149,6 +1330,7 @@ fn test_classes_fixture_compiles() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("classes.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(js.contains("class Animal"), "JS: {}", js);
     assert!(js.contains("class Dog extends Animal"), "JS: {}", js);
 }
@@ -1231,7 +1413,7 @@ fn test_pyths_stdlib_alias_resolves() {
 #[test]
 fn test_except_builtin_name_matching_and_rethrow() {
     // Twitter-clone find: `except ValueError:` swallowed a KeyError (no
-    // re-throw branch) AND `__exc instanceof ValueError` was both a
+    // re-throw branch) AND `$exc instanceof ValueError` was both a
     // ReferenceError (class never imported at except-sites) and wrong for
     // runtime-raised builtins (plain Error with .name set).
     let js = compile(
@@ -1241,28 +1423,65 @@ except ValueError:
     pass
 ",
     );
+    // A runtime-raised builtin (a plain Error with `.name` set) is matched by THE runtime match
+    // authority, which maps a host error by its name; a Python exception object is matched by its
+    // class only (CPython's PyErr_GivenExceptionMatches), so no clause reads `$exc.name` itself.
     assert!(
-        js.contains("__exc.name === \"ValueError\""),
-        "name-based match: {}",
+        js.contains("__pyExcMatch($exc, ValueError)"),
+        "the match authority: {}",
         js
     );
     assert!(
-        js.contains("__exc instanceof ValueError"),
-        "instanceof leg (subclasses): {}",
+        !js.contains("$exc.name ==="),
+        "an instance attribute decides no clause: {}",
+        js
+    );
+    // no `instanceof` leg of its own: the JS chain is the first base line only (one runtime copy)
+    assert!(
+        !js.contains("$exc instanceof ValueError"),
+        "no instanceof leg outside the authority: {}",
         js
     );
     assert!(
-        js.contains("import { ValueError }") || js.contains("ValueError }"),
+        js.lines().any(|l| l.starts_with("import {")
+            && l.split(['{', '}', ',']).any(|n| n.trim() == "ValueError")),
         "auto-import: {}",
         js
     );
+    // A.11 #539 + C1 + jsc1 R3 round 2: THE catch entry (__pyExcEnter: the normaliser
+    // __pyNormExc, composing the host-error normaliser __pyExcNorm, then _PyErr_SetObject for an
+    // unraised error) runs once, before the clause tests (the try body is unchanged). Its second argument
+    // says whose catch entry it is: `null` at module level, the context in a native coroutine, none in a
+    // plain function.
     assert!(
-        js.contains("throw __exc;"),
+        js.contains(
+            "} catch ($exc) {\n    $exc = __pyExcEnter($exc, null);\n    const $c = __pyX.cur, $p = $c.v; $c.v = $exc;\n    try {\n        if ("
+        ),
+        "catch-entry normalisation: {}",
+        js
+    );
+    assert!(
+        js.contains("throw $exc;"),
         "non-matching exceptions re-throw: {}",
         js
     );
-    // catch-all handler → no dangling else-throw
+    // catch-all handler (BaseException) → no dangling else-throw
     let js2 = compile(
+        "try:
+    x = 1
+except BaseException:
+    pass
+",
+    );
+    assert!(
+        !js2.contains("throw $exc;"),
+        "catch-all keeps swallowing tail: {}",
+        js2
+    );
+    // A.11 batch 2 B1: `except Exception:` is NOT a catch-all — it matches
+    // through the ONE predicate (`!__pyExcIsBaseOnly`) and re-throws the
+    // BaseException-only kinds (KeyboardInterrupt/SystemExit/GeneratorExit).
+    let js2b = compile(
         "try:
     x = 1
 except Exception:
@@ -1270,9 +1489,14 @@ except Exception:
 ",
     );
     assert!(
-        !js2.contains("throw __exc;"),
-        "catch-all keeps swallowing tail: {}",
-        js2
+        js2b.contains("!__pyExcIsBaseOnly($exc)"),
+        "Exception matches via the base-only predicate: {}",
+        js2b
+    );
+    assert!(
+        js2b.contains("throw $exc;"),
+        "BaseException-only kinds re-throw past `except Exception`: {}",
+        js2b
     );
     // tuple form ORs conditions
     let js3 = compile(
@@ -1287,7 +1511,7 @@ except (KeyError, IndexError):
         "tuple form: {}",
         js3
     );
-    // user classes keep plain instanceof
+    // user classes: THE authority too (the complete MRO, a base of either runtime copy)
     let js4 = compile(
         "class MyErr(Exception):
     pass
@@ -1298,8 +1522,8 @@ except MyErr:
 ",
     );
     assert!(
-        js4.contains("__exc instanceof MyErr"),
-        "user class instanceof: {}",
+        js4.contains("__pyExcMatch($exc, MyErr)") && !js4.contains("$exc instanceof MyErr"),
+        "user class through the authority: {}",
         js4
     );
 }
@@ -1324,7 +1548,8 @@ def App(children):
         "member component: {}",
         js
     );
-    // lowercase member calls stay plain method calls
+    // lowercase member calls stay plain method calls — on an untyped
+    // receiver through the A.11 #539 guard (same receiver, same `this`)
     let js2 = compile(
         "from pyths.react import component
 @component
@@ -1332,7 +1557,8 @@ def B(e):
     return button(on_click=lambda: e.preventDefault(), \"x\")",
     );
     assert!(
-        js2.contains("e.preventDefault()"),
+        js2.contains("($cr = e, $cm = $cr.preventDefault, typeof $cm === \"function\" && !__pyIsDict($cr) ? $cm : __pyCallMiss($cr, \"preventDefault\", $cm)), $cr, [])")
+            && !js2.contains("createElement(e."),
         "method call untouched: {}",
         js2
     );
@@ -1351,7 +1577,7 @@ def Q():
 ",
     );
     assert!(
-        js.contains("throw new Exception(\"boom\")"),
+        js.contains("throw __pyRaise(new Exception(\"boom\"))"),
         "raise in PSX: {}",
         js
     );
@@ -1371,7 +1597,7 @@ def R():
 ",
     );
     assert!(
-        js2.contains("throw new QuizError(\"q\")"),
+        js2.contains("throw __pyRaise(new QuizError(\"q\"))"),
         "custom raise in PSX: {}",
         js2
     );
@@ -1550,12 +1776,15 @@ match command:
 "#,
     );
     assert!(
-        js.contains("const __match0 = command"),
+        js.contains("const $match0 = command"),
         "Match temp var: {}",
         js
     );
-    assert!(js.contains("__match0 === \"quit\""), "First case: {}", js);
-    assert!(js.contains("__match0 === \"hello\""), "Second case: {}", js);
+    // 609c r2 NB2: a str literal pattern compares with CPython's `==` on the SUBJECT's type
+    // (`__pyMatchEq`), never `===` (a subject class with `__eq__` decides)
+    // (its two fast exits inline: identity, then a non-identical str is unequal)
+    assert!(js.contains("($match0 === \"quit\" || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, \"quit\")))"), "First case: {}", js);
+    assert!(js.contains("($match0 === \"hello\" || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, \"hello\")))"), "Second case: {}", js);
     assert!(js.contains("else if (true)"), "Wildcard case: {}", js);
 }
 
@@ -1568,12 +1797,8 @@ match point:
         print(x)
 "#,
     );
-    assert!(
-        js.contains("Array.isArray(__match0)"),
-        "Array check: {}",
-        js
-    );
-    assert!(js.contains("__match0.length === 2"), "Length check: {}", js);
+    assert!(js.contains("Array.isArray($match0)"), "Array check: {}", js);
+    assert!(js.contains("$match0.length === 2"), "Length check: {}", js);
 }
 
 #[test]
@@ -1585,8 +1810,9 @@ match status:
         print("ok")
 "#,
     );
+    // 609c r1 B4: a numeric literal pattern compares with CPython's `==` (`__pyMatchEq`)
     assert!(
-        js.contains("__match0 === 200 || __match0 === 201"),
+        js.contains("($match0 === 200 || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, 200))) || ($match0 === 201 || (typeof $match0 !== \"string\" && typeof $match0 !== \"number\" && __pyMatchEq($match0, 201)))"),
         "OR pattern: {}",
         js
     );
@@ -1661,7 +1887,11 @@ async def stream_numbers(n):
         "async generator declaration: {}",
         js
     );
-    assert!(js.contains("yield i"), "yield body: {}", js);
+    assert!(
+        js.contains("yield __pyExcYield($xs, i)"),
+        "yield body: {}",
+        js
+    );
 }
 
 #[test]
@@ -1681,8 +1911,16 @@ async def fetch_stream(urls):
         "async generator: {}",
         js
     );
-    assert!(js.contains("await fetch(url)"), "await preserved: {}", js);
-    assert!(js.contains("yield result"), "yield preserved: {}", js);
+    assert!(
+        js.contains("await __pyExcSuspend($xs, fetch(url))"),
+        "await preserved: {}",
+        js
+    );
+    assert!(
+        js.contains("yield __pyExcYield($xs, result)"),
+        "yield preserved: {}",
+        js
+    );
 }
 
 #[test]
@@ -1734,14 +1972,23 @@ class Point:
 "#,
     );
     assert!(!js.contains("dataclasses"), "No dataclasses import: {}", js);
-    assert!(js.contains("constructor(x, y)"), "Constructor: {}", js);
+    assert!(js.contains("__init__(x, y)"), "__init__: {}", js);
     assert!(js.contains("this.x = x"), "Field init: {}", js);
     assert!(js.contains("this.y = y"), "Field init: {}", js);
     assert!(js.contains("toString()"), "toString: {}", js);
     assert!(js.contains("__eq__(other)"), "Equality: {}", js);
+    let js = n623_view(&js);
+    // CPython's generated __eq__: `other.__class__ is self.__class__` (else NotImplemented), then the
+    // fields compared with `==`, never by identity.
     assert!(
-        js.contains("other instanceof Point"),
-        "instanceof check: {}",
+        js.contains("other[__PY_PROTOCLASS] !== this[__PY_PROTOCLASS]) return __pyNotImplemented;"),
+        "exact-class check: {}",
+        js
+    );
+    assert!(js.contains("pyEq($cmpl, $cmp)"), "field ==: {}", js);
+    assert!(
+        !js.contains("this.x === other.x"),
+        "identity compare: {}",
         js
     );
 }
@@ -1760,7 +2007,7 @@ class Config:
 "#,
     );
     assert!(
-        js.contains("constructor(name, debug = false, port = 8080)"),
+        js.contains("__init__(name, debug = false, port = 8080)"),
         "Defaults: {}",
         js
     );
@@ -1781,7 +2028,7 @@ class User:
         return f"Hello, {self.name}"
 "#,
     );
-    assert!(js.contains("constructor(name, age)"), "Constructor: {}", js);
+    assert!(js.contains("__init__(name, age)"), "__init__: {}", js);
     assert!(js.contains("greet()"), "Method preserved: {}", js);
     assert!(js.contains("this.name"), "Self → this: {}", js);
 }
@@ -2231,6 +2478,7 @@ fn test_dataclass_fixture() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("dataclass.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(js.contains("class Point"), "Point class: {}", js);
     assert!(js.contains("class User"), "User class: {}", js);
     assert!(js.contains("constructor("), "Has constructor: {}", js);
@@ -2437,8 +2685,11 @@ async def fetch_data(url):
     // Round-2: kwargs calls route through __pyCallKw; `retry` (a JS
     // runtime util, no __pyparams__ metadata) takes the legacy
     // options-object fallback inside the helper — same behavior.
+    let js = n623_view(&js);
     assert!(
-        js.contains("fetch_data = __pyCall(__pyCallKw(retry, [], {max_attempts: 3, delay: __pyF(1)}), [fetch_data])"),
+        // jsc1s5: `1.0` is the module's one object for the constant (`$k0`, the preamble)
+        js.contains("const $k0 = __pyF(1);\n")
+            && js.contains("fetch_data = __pyCall(__pyCallKw(retry, [], {max_attempts: 3, delay: $k0}), [fetch_data])"),
         "Decorator applied: {}",
         js
     );
@@ -2711,6 +2962,7 @@ fn test_dataclass_from_dict() {
         "fromDict method: {}",
         js
     );
+    let js = n623_view(&js);
     assert!(
         js.contains("return new Pt(data.x, data.y)"),
         "fromDict body: {}",
@@ -2721,8 +2973,12 @@ fn test_dataclass_from_dict() {
 #[test]
 fn test_dataclass_default_factory() {
     let js = compile("from dataclasses import dataclass, field\n\n@dataclass\nclass Container:\n    items: list = field(default_factory=list)\n    meta: dict = field(default_factory=dict)\n");
-    assert!(js.contains("items = []"), "list factory: {}", js);
-    assert!(js.contains("meta = {}"), "dict factory: {}", js);
+    assert!(
+        js.contains("items = __pyNewMadeL([])"),
+        "list factory: {}",
+        js
+    );
+    assert!(js.contains("meta = new PyDict([])"), "dict factory: {}", js);
 }
 
 #[test]
@@ -2758,6 +3014,7 @@ fn test_dataclass_validated_fixture() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("dataclass_validated.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(js.contains("class Point"), "Point class: {}", js);
     assert!(js.contains("class User"), "User class: {}", js);
     assert!(js.contains("Object.freeze(this)"), "User frozen: {}", js);
@@ -2833,26 +3090,26 @@ fn test_dataclass_includes() {
 #[test]
 fn test_dataclass_trim_transform() {
     let js = compile("@dataclass\nclass C:\n    name: str = Field(trim=True)\n");
-    assert!(js.contains("name = name.trim()"), "trim: {}", js);
+    assert!(js.contains("name = pyStrStrip(name)"), "trim: {}", js);
 }
 
 #[test]
 fn test_dataclass_to_lower_transform() {
     let js = compile("@dataclass\nclass C:\n    tag: str = Field(to_lower=True)\n");
-    assert!(js.contains("tag = tag.toLowerCase()"), "to_lower: {}", js);
+    assert!(js.contains("tag = pyStrLower(tag)"), "to_lower: {}", js);
 }
 
 #[test]
 fn test_dataclass_to_upper_transform() {
     let js = compile("@dataclass\nclass C:\n    code: str = Field(to_upper=True)\n");
-    assert!(js.contains("code = code.toUpperCase()"), "to_upper: {}", js);
+    assert!(js.contains("code = pyStrUpper(code)"), "to_upper: {}", js);
 }
 
 #[test]
 fn test_dataclass_transform_before_constraint() {
     let js = compile("@dataclass\nclass C:\n    name: str = Field(trim=True, min_length=1)\n");
     // trim should appear before min_length check
-    let trim_pos = js.find("name.trim()").expect("trim present");
+    let trim_pos = js.find("pyStrStrip(name)").expect("trim present");
     let min_pos = js.find("name.length < 1").expect("min_length present");
     assert!(trim_pos < min_pos, "trim before constraint: {}", js);
 }
@@ -2914,12 +3171,13 @@ fn test_dataclass_extended_fixture() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("dataclass_extended.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(
         js.contains("class EmailRecord"),
         "EmailRecord class: {}",
         js
     );
-    assert!(js.contains("email.trim()"), "trim in fixture: {}", js);
+    assert!(js.contains("pyStrStrip(email)"), "trim in fixture: {}", js);
     assert!(
         js.contains(".startsWith("),
         "starts_with in fixture: {}",
@@ -2987,15 +3245,15 @@ fn test_dataclass_coerce_order() {
 #[test]
 fn test_dataclass_collect_errors() {
     let js = compile("@dataclass(collect_errors=True)\nclass C:\n    x: int\n    y: str\n");
-    assert!(js.contains("const __errors = []"), "errors array: {}", js);
-    assert!(js.contains("__errors.push("), "push errors: {}", js);
-    assert!(js.contains("__errors.length > 0"), "errors check: {}", js);
+    assert!(js.contains("const $errors = []"), "errors array: {}", js);
+    assert!(js.contains("$errors.push("), "push errors: {}", js);
+    assert!(js.contains("$errors.length > 0"), "errors check: {}", js);
 }
 
 #[test]
 fn test_dataclass_collect_errors_constraint() {
     let js = compile("@dataclass(collect_errors=True)\nclass C:\n    x: int = Field(gt=0)\n");
-    assert!(js.contains("__errors.push("), "push on constraint: {}", js);
+    assert!(js.contains("$errors.push("), "push on constraint: {}", js);
     assert!(
         !js.contains("throw new TypeError(\"C.x: must be >"),
         "no throw for constraint: {}",
@@ -3007,7 +3265,7 @@ fn test_dataclass_collect_errors_constraint() {
 fn test_dataclass_collect_errors_message() {
     let js = compile("@dataclass(collect_errors=True)\nclass C:\n    x: int\n");
     assert!(
-        js.contains("__errors.join(\"; \")"),
+        js.contains("$errors.join(\"; \")"),
         "joined message: {}",
         js
     );
@@ -3017,14 +3275,14 @@ fn test_dataclass_collect_errors_message() {
 fn test_dataclass_coerce_and_collect() {
     let js = compile("@dataclass(coerce=True, collect_errors=True)\nclass C:\n    x: int\n");
     assert!(js.contains("parseInt(x, 10)"), "coerce: {}", js);
-    assert!(js.contains("__errors.push("), "collect: {}", js);
+    assert!(js.contains("$errors.push("), "collect: {}", js);
 }
 
 #[test]
 fn test_dataclass_no_coerce_no_collect() {
     let js = compile("@dataclass\nclass C:\n    x: int\n");
     assert!(!js.contains("parseInt"), "no coerce: {}", js);
-    assert!(!js.contains("__errors"), "no collect: {}", js);
+    assert!(!js.contains("$errors"), "no collect: {}", js);
 }
 
 #[test]
@@ -3039,9 +3297,10 @@ fn test_dataclass_coerce_fixture() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("dataclass_coerce.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(js.contains("class CoercedConfig"), "CoercedConfig: {}", js);
     assert!(js.contains("parseInt(port, 10)"), "coerce port: {}", js);
-    assert!(js.contains("__errors.push("), "collect errors: {}", js);
+    assert!(js.contains("$errors.push("), "collect errors: {}", js);
 }
 
 // --- Tier 3: Cross-Field Validation (@check) ---
@@ -3073,9 +3332,20 @@ fn test_dataclass_check_after_validator() {
 #[test]
 fn test_dataclass_check_before_freeze() {
     let js = compile("@dataclass(frozen=True)\nclass C:\n    x: int\n\n    @check\n    def verify(self):\n        pass\n");
-    let check_pos = js.find("this.verify()").expect("check present");
+    // dcrest1: the ctor (type_call) runs `__init__` -- whose body runs the checks -- then freezes.
+    let call_pos = js
+        .find("this.__init__(...$dcargs)")
+        .expect("__init__ call present");
     let freeze_pos = js.find("Object.freeze(this)").expect("freeze present");
-    assert!(check_pos < freeze_pos, "check before freeze: {}", js);
+    assert!(call_pos < freeze_pos, "__init__ runs before freeze: {}", js);
+    let init_pos = js.find("    __init__(x) {").expect("__init__ present");
+    let check_pos = js.find("this.verify()").expect("check present");
+    let init_end = init_pos + js[init_pos..].find("\n    }\n").expect("__init__ end");
+    assert!(
+        init_pos < check_pos && check_pos < init_end,
+        "check inside __init__: {}",
+        js
+    );
 }
 
 #[test]
@@ -3092,6 +3362,7 @@ fn test_dataclass_check_fixture() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("dataclass_check.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(js.contains("class DateRange"), "DateRange class: {}", js);
     assert!(js.contains("this.validate_range()"), "check call: {}", js);
     assert!(js.contains("this.check_overlap()"), "second check: {}", js);
@@ -3124,6 +3395,7 @@ fn test_stress_large_class_compiles() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("stress_large_class.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(
         js.contains("class BigClass"),
         "Class defined: {}",
@@ -3151,6 +3423,7 @@ fn test_stress_dataclass_compiles() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
     let source = std::fs::read_to_string(fixtures.join("stress_dataclass.ps")).unwrap();
     let js = compile(&source);
+    let js = n623_view(&js);
     assert!(
         js.contains("class BigConfig"),
         "Dataclass defined: {}",
@@ -3215,7 +3488,12 @@ fn test_pipeline_bare_name() {
     // helper (previously the emitted `sorted(data)` was an unbound
     // identifier — ReferenceError at runtime).
     let js = compile("result = data |> sorted");
-    assert!(js.contains("pySorted(data)"), "Bare pipe: {}", js);
+    // (a builtin FUNCTION read as a value is its counted wrapper when its table entry has run-time arity bounds)
+    assert!(
+        js.contains("pySorted(data)") || js.contains("__lincBV(\"sorted\", pySorted)(data)"),
+        "Bare pipe: {}",
+        js
+    );
 }
 
 #[test]
@@ -3306,12 +3584,20 @@ fn test_wasm_bridge_reexport() {
     // binding, which broke component code that called WASM helpers.
     let source = "def add(a: int, b: int) -> int:\n    return a + b";
     let js = compile_with_wasm_bridge(source, &["add"], "./test.glue.js");
+    // B1/B2: the module binds the glue's INTERNAL (exact-repr) entry and exports THAT local
+    // binding -- a compiled importer gets the exact Python version; the host-float rule lives
+    // only at the glue's own public export (and the packagers), never re-exported here.
     assert!(
-        js.contains("import { add } from \"./test.glue.js\""),
+        js.contains("import { __pyx$add as add } from \"./test.glue.js\""),
         "Local import: {}",
         js
     );
-    assert!(js.contains("export { add };"), "Re-export: {}", js);
+    assert!(js.contains("export { add };"), "Local export: {}", js);
+    assert!(
+        !js.contains("export { add } from"),
+        "the module must not re-export the glue's public host-float entry: {}",
+        js
+    );
 }
 
 #[test]
@@ -3320,7 +3606,7 @@ fn test_wasm_bridge_keeps_non_wasm() {
     let js = compile_with_wasm_bridge(source, &["add"], "./test.glue.js");
     assert!(js.contains("function greet("), "Should keep greet: {}", js);
     assert!(
-        js.contains("return `Hello, ${pyStr(name)}!`"),
+        js.contains("return `Hello, ${__pyFormatField(name)}!`"),
         "greet body intact: {}",
         js
     );
@@ -3342,12 +3628,14 @@ fn test_method_lowering_list_append() {
 
 #[test]
 fn test_method_lowering_str_lower() {
+    // A.4-U R-U-L4: Runtime on the pinned tables, never the host rename.
     let js = compile("name = \"Alice\"\nx = name.lower()");
     assert!(
-        js.contains("name.toLowerCase()"),
-        ".lower→.toLowerCase: {}",
+        js.contains("pyStrLower$0(name)"),
+        ".lower -> pyStrLower: {}",
         js
     );
+    assert!(!js.contains("toLowerCase"), "no host casing rename: {}", js);
     assert!(!js.contains("name.lower()"), "no .lower() leftover: {}", js);
 }
 
@@ -3355,10 +3643,11 @@ fn test_method_lowering_str_lower() {
 fn test_method_lowering_str_upper() {
     let js = compile("name = \"Alice\"\nx = name.upper()");
     assert!(
-        js.contains("name.toUpperCase()"),
-        ".upper→.toUpperCase: {}",
+        js.contains("pyStrUpper$0(name)"),
+        ".upper -> pyStrUpper: {}",
         js
     );
+    assert!(!js.contains("toUpperCase"), "no host casing rename: {}", js);
     assert!(!js.contains("name.upper()"), "no .upper() leftover: {}", js);
 }
 
@@ -3368,7 +3657,7 @@ fn test_method_lowering_str_startswith() {
     // Full-spec runtime helper (tuple prefixes + start/end), not the bare
     // JS rename that dropped every optional argument.
     assert!(
-        js.contains("pyStrStartswith(s, \"he\")"),
+        js.contains("pyStrStartswith$1(s, \"he\")"),
         "startswith→pyStrStartswith: {}",
         js
     );
@@ -3383,7 +3672,7 @@ fn test_method_lowering_str_startswith() {
 fn test_method_lowering_str_endswith() {
     let js = compile("s = \"hello\"\nb = s.endswith(\"lo\")");
     assert!(
-        js.contains("pyStrEndswith(s, \"lo\")"),
+        js.contains("pyStrEndswith$1(s, \"lo\")"),
         "endswith→pyStrEndswith: {}",
         js
     );
@@ -3400,7 +3689,7 @@ fn test_method_lowering_str_find() {
     // routes through the receiver-dispatching pyFind helper (which also
     // adds the previously-ignored start/end args for strings).
     let js = compile("s = \"hello\"\ni = s.find(\"l\")");
-    assert!(js.contains("pyFind(s, \"l\")"), "find→pyFind: {}", js);
+    assert!(js.contains("pyFind$1(s, \"l\")"), "find→pyFind: {}", js);
     assert!(
         !js.contains("s.indexOf(\"l\")"),
         "no blind indexOf rename: {}",
@@ -3414,7 +3703,7 @@ fn test_method_lowering_str_rfind() {
     // helper (raw lastIndexOf counts UTF-16 units and diverges on astral).
     let js = compile("s = \"hello\"\ni = s.rfind(\"l\")");
     assert!(
-        js.contains("pyStrRfind(s, \"l\")"),
+        js.contains("pyStrRfind$1(s, \"l\")"),
         "rfind→pyStrRfind: {}",
         js
     );
@@ -3429,13 +3718,13 @@ fn test_method_lowering_str_replace() {
     // path when an arg is a RegExp / function at runtime.
     let js = compile("s = \"foo foo\"\nx = s.replace(\"foo\", \"bar\")");
     assert!(
-        js.contains("pyStrReplaceSmart(s, \"foo\", \"bar\")"),
+        js.contains("pyStrReplaceSmart$2(s, \"foo\", \"bar\")"),
         "replace→pyStrReplaceSmart: {}",
         js
     );
     let jc = compile("s = \"aaa\"\nx = s.replace(\"a\", \"b\", 1)");
     assert!(
-        jc.contains("pyStrReplaceSmart(s, \"a\", \"b\", 1)"),
+        jc.contains("pyStrReplaceSmart$3(s, \"a\", \"b\", 1)"),
         "count passed through: {}",
         jc
     );
@@ -3445,7 +3734,7 @@ fn test_method_lowering_str_replace() {
 fn test_method_lowering_chained() {
     // Lowering must work on chained method calls.
     let js = compile("s = \"  Hello  \"\nx = s.lower()");
-    assert!(js.contains(".toLowerCase()"), "chained: {}", js);
+    assert!(js.contains("pyStrLower$0(s)"), "chained: {}", js);
 }
 
 #[test]
@@ -3455,8 +3744,11 @@ fn test_method_lowering_complex_receiver() {
     // through pyGetItem so `xs[0]` becomes `pyGetItem(xs, 0)` and the
     // `.lower()` lowering still applies on top of that.
     let js = compile("xs = [\"A\", \"B\"]\ny = xs[0].lower()");
+    // #490s R-B: the rename fires only for a PROVABLY-str receiver; an
+    // element read is Unknown, so it takes the runtime twin (which binds a
+    // str exactly and forwards a user object's own lower()).
     assert!(
-        js.contains("pyGetItem(xs, 0).toLowerCase()"),
+        js.contains("pyStrLower$0(pyGetItem(xs, 0))"),
         "complex receiver: {}",
         js
     );
@@ -3475,8 +3767,8 @@ fn test_method_lowering_user_method_unchanged() {
         "class Foo:\n    def custom_method(self, x):\n        return x\n\nf = Foo()\nr = f.custom_method(1)",
     );
     assert!(
-        js.contains(".custom_method(1)"),
-        "user method unchanged: {}",
+        js.contains("$cm = $cr.custom_method, typeof $cm === \"function\" && !__pyIsDict($cr) ? $cm : __pyCallMiss($cr, \"custom_method\", $cm)), $cr, [1])"),
+        "user method unchanged (A.11 #539: the untyped receiver is guarded, never lowered): {}",
         js
     );
 }
@@ -3487,9 +3779,23 @@ fn test_method_lowering_user_method_unchanged() {
 
 #[test]
 fn test_method_lowering_list_extend() {
+    // only a list / tuple display keeps the spread; any other
+    // source goes through THE list-extend authority (pyExtend's list arm),
+    // which appends each item as the source yields it
     let js = compile("xs = []\nys = [1, 2]\nxs.extend(ys)");
-    assert!(js.contains("xs.push(...ys)"), "extend→push spread: {}", js);
+    assert!(
+        js.contains("pyExtend$1(xs, ys)"),
+        "extend through the authority: {}",
+        js
+    );
+    assert!(!js.contains("xs.push(...ys)"), "no draining spread: {}", js);
     assert!(!js.contains("xs.extend("), "no .extend leftover: {}", js);
+    let js = compile("xs = []\nxs.extend([1, 2])");
+    assert!(
+        js.contains("xs.push(...__pyNewMadeL([1, 2]))"),
+        "a display keeps the spread: {}",
+        js
+    );
 }
 
 #[test]
@@ -3508,7 +3814,8 @@ fn test_method_lowering_list_copy() {
 #[test]
 fn test_method_lowering_list_clear_simple() {
     let js = compile("xs = [1, 2]\nxs.clear()");
-    assert!(js.contains("(xs.length = 0)"), "clear simple: {}", js);
+    // #490s: list.clear() evaluates to None, not the assignment's 0.
+    assert!(js.contains("(xs.length = 0, null)"), "clear simple: {}", js);
     assert!(!js.contains(".clear("), "no .clear leftover: {}", js);
 }
 
@@ -3520,7 +3827,7 @@ fn test_method_lowering_list_clear_complex() {
     // returning undefined and crashing later.
     let js = compile("d = {}\nd[\"k\"] = [1, 2]\nd[\"k\"].clear()");
     assert!(
-        js.contains("pyClear(pyGetItem(d, \"k\"))"),
+        js.contains("pyClear$0(pyGetItem(d, \"k\"))"),
         "clear complex→runtime: {}",
         js
     );
@@ -3534,14 +3841,14 @@ fn test_method_lowering_list_count_simple() {
     // Without type info we can't pick safely at codegen time, so the
     // runtime helper sniffs the receiver shape.
     let js = compile("xs = [1, 2, 1]\nn = xs.count(1)");
-    assert!(js.contains("pyCount(xs, 1)"), "count→pyCount: {}", js);
+    assert!(js.contains("pyCount$1(xs, 1)"), "count→pyCount: {}", js);
 }
 
 #[test]
 fn test_method_lowering_list_count_complex() {
     let js = compile("xs = []\nn = (xs + xs).count(1)");
     // Multi-type helper after refactor.
-    assert!(js.contains("pyCount("), "count complex→runtime: {}", js);
+    assert!(js.contains("pyCount$1("), "count complex→runtime: {}", js);
 }
 
 // E3: strip/lstrip/rstrip/zfill/capitalize lower to their runtime helpers
@@ -3551,32 +3858,32 @@ fn test_method_lowering_list_count_complex() {
 #[test]
 fn test_method_lowering_str_strip() {
     let js = compile("s = \"  hi  \"\nx = s.strip()");
-    assert!(js.contains("pyStrStrip(s)"), "strip: {}", js);
+    assert!(js.contains("pyStrStrip$0(s)"), "strip: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_lstrip() {
     let js = compile("s = \"  hi\"\nx = s.lstrip()");
-    assert!(js.contains("pyStrLstrip(s)"), "lstrip: {}", js);
+    assert!(js.contains("pyStrLstrip$0(s)"), "lstrip: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_rstrip() {
     let js = compile("s = \"hi  \"\nx = s.rstrip()");
-    assert!(js.contains("pyStrRstrip(s)"), "rstrip: {}", js);
+    assert!(js.contains("pyStrRstrip$0(s)"), "rstrip: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_zfill() {
     let js = compile("s = \"7\"\nx = s.zfill(3)");
-    assert!(js.contains("pyStrZfill(s, 3)"), "zfill: {}", js);
+    assert!(js.contains("pyStrZfill$1(s, 3)"), "zfill: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_capitalize_simple() {
     let js = compile("s = \"hello\"\nx = s.capitalize()");
     assert!(
-        js.contains("pyStrCapitalize(s)"),
+        js.contains("pyStrCapitalize$0(s)"),
         "capitalize (titlecase-first per 3.8+ spec): {}",
         js
     );
@@ -3587,7 +3894,7 @@ fn test_method_lowering_str_capitalize_complex() {
     // List-typed `xs` → subscript goes through pyGetItem.
     let js = compile("xs = [\"a\"]\nx = xs[0].capitalize()");
     assert!(
-        js.contains("pyStrCapitalize(pyGetItem(xs, 0))"),
+        js.contains("pyStrCapitalize$0(pyGetItem(xs, 0))"),
         "capitalize complex→runtime: {}",
         js
     );
@@ -3598,20 +3905,22 @@ fn test_method_lowering_str_isdigit() {
     // E3: isdecimal/isdigit/isnumeric are THREE distinct Unicode predicates
     // (generated tables) — runtime helpers, never the old ASCII regex.
     let js = compile("s = \"42\"\nb = s.isdigit()");
-    assert!(js.contains("pyStrIsdigit(s)"), "isdigit: {}", js);
+    assert!(js.contains("pyStrIsdigit$0(s)"), "isdigit: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_isalpha() {
-    // E3: Unicode category L — the inline regex is now \p{L}-based.
+    // A.4-U R-U-L4: Runtime-only (the inline `\p{L}` mirror read the host's
+    // Unicode data, D-S8); the runtime reads the pinned PROPS alpha bit.
     let js = compile("s = \"abc\"\nb = s.isalpha()");
-    assert!(js.contains("p{L}+$/u.test(s)"), "isalpha: {}", js);
+    assert!(js.contains("pyStrIsalpha$0(s)"), "isalpha: {}", js);
+    assert!(!js.contains("p{L}"), "no inline host class: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_isalnum() {
     let js = compile("s = \"abc123\"\nb = s.isalnum()");
-    assert!(js.contains("pyStrIsalnum(s)"), "isalnum: {}", js);
+    assert!(js.contains("pyStrIsalnum$0(s)"), "isalnum: {}", js);
 }
 
 #[test]
@@ -3620,7 +3929,7 @@ fn test_method_lowering_dict_get_simple_no_default() {
     // Map/URLSearchParams work too, not just plain-object dicts. (B-038 / #55)
     let js = compile("d = {}\nv = d.get(\"k\")");
     assert!(
-        js.contains("pyDictGet(d, \"k\")"),
+        js.contains("pyDictGet$1(d, \"k\")"),
         "get(k) → pyDictGet: {}",
         js
     );
@@ -3630,7 +3939,7 @@ fn test_method_lowering_dict_get_simple_no_default() {
 fn test_method_lowering_dict_get_simple_with_default() {
     let js = compile("d = {}\nv = d.get(\"k\", 0)");
     assert!(
-        js.contains("pyDictGet(d, \"k\", 0)"),
+        js.contains("pyDictGet$2(d, \"k\", 0)"),
         "get(k, default) → pyDictGet: {}",
         js
     );
@@ -3644,7 +3953,7 @@ fn test_method_lowering_get_on_param_uses_runtime_dispatch() {
     // on receiver shape at runtime.
     let js = compile("def action(form):\n    return form.get(\"title\")");
     assert!(
-        js.contains("pyDictGet(form, \"title\")"),
+        js.contains("pyDictGet$1(form, \"title\")"),
         "form.get → pyDictGet: {}",
         js
     );
@@ -3660,7 +3969,7 @@ fn test_method_lowering_dict_get_complex() {
     // List-typed `xs` → subscript routes through pyGetItem.
     let js = compile("xs = [{}]\nv = xs[0].get(\"k\", 0)");
     assert!(
-        js.contains("pyDictGet(pyGetItem(xs, 0), \"k\", 0)"),
+        js.contains("pyDictGet$2(pyGetItem(xs, 0), \"k\", 0)"),
         "get complex→runtime: {}",
         js
     );
@@ -3671,19 +3980,19 @@ fn test_method_lowering_dict_keys() {
     // #83: shape-dispatching runtime helpers (were Object.keys/values/
     // entries inlines, which cannot see Map-backed dicts).
     let js = compile("d = {}\nks = d.keys()");
-    assert!(js.contains("pyDictKeys(d)"), "keys: {}", js);
+    assert!(js.contains("pyDictKeys$0(d)"), "keys: {}", js);
 }
 
 #[test]
 fn test_method_lowering_dict_values() {
     let js = compile("d = {}\nvs = d.values()");
-    assert!(js.contains("pyDictValues(d)"), "values: {}", js);
+    assert!(js.contains("pyDictValues$0(d)"), "values: {}", js);
 }
 
 #[test]
 fn test_method_lowering_dict_items() {
     let js = compile("d = {}\nits = d.items()");
-    assert!(js.contains("pyDictItems(d)"), "items: {}", js);
+    assert!(js.contains("pyDictItems$0(d)"), "items: {}", js);
 }
 
 #[test]
@@ -3691,7 +4000,7 @@ fn test_method_lowering_dict_update() {
     // After consolidation with set.update, both go through pyUpdate
     // (runtime helper sniffs Set vs object).
     let js = compile("d = {}\nother = {}\nd.update(other)");
-    assert!(js.contains("pyUpdate(d, other)"), "update: {}", js);
+    assert!(js.contains("pyUpdate$1(d, other)"), "update: {}", js);
 }
 
 // =====================================================================
@@ -3702,14 +4011,14 @@ fn test_method_lowering_dict_update() {
 fn test_method_lowering_list_remove() {
     let js = compile("xs = [1, 2, 3]\nxs.remove(2)");
     // Multi-type helper (sniffs Array.isArray vs Set instanceof).
-    assert!(js.contains("pyRemove(xs, 2)"), "remove→pyRemove: {}", js);
+    assert!(js.contains("pyRemove$1(xs, 2)"), "remove→pyRemove: {}", js);
     assert!(!js.contains(".remove("), "no .remove leftover: {}", js);
 }
 
 #[test]
 fn test_method_lowering_list_index() {
     let js = compile("xs = [1, 2, 3]\ni = xs.index(2)");
-    assert!(js.contains("pyIndex(xs, 2)"), "index→pyIndex: {}", js);
+    assert!(js.contains("pyIndex$1(xs, 2)"), "index→pyIndex: {}", js);
 }
 
 #[test]
@@ -3717,13 +4026,13 @@ fn test_method_lowering_list_pop_no_arg() {
     // Even no-arg pop routes through pyPop because we can't statically
     // distinguish list-pop from dict-pop without type info.
     let js = compile("xs = [1, 2]\nv = xs.pop()");
-    assert!(js.contains("pyPop(xs)"), "pop()→pyPop: {}", js);
+    assert!(js.contains("pyPop$0(xs)"), "pop()→pyPop: {}", js);
 }
 
 #[test]
 fn test_method_lowering_list_pop_with_arg() {
     let js = compile("xs = [1, 2, 3]\nv = xs.pop(0)");
-    assert!(js.contains("pyPop(xs, 0)"), "pop(0)→pyPop: {}", js);
+    assert!(js.contains("pyPop$1(xs, 0)"), "pop(0)→pyPop: {}", js);
 }
 
 #[test]
@@ -3731,7 +4040,7 @@ fn test_method_lowering_str_join() {
     // Python `sep.join(it)` → `pyStrJoin(sep, it)` — receiver is sep.
     let js = compile("xs = [\"a\", \"b\"]\ns = \", \".join(xs)");
     assert!(
-        js.contains("pyStrJoin(\", \", xs)"),
+        js.contains("pyStrJoin$1(\", \", xs)"),
         "join arg-reversal: {}",
         js
     );
@@ -3741,14 +4050,14 @@ fn test_method_lowering_str_join() {
 #[test]
 fn test_method_lowering_str_split_no_arg() {
     let js = compile("s = \"a b c\"\nws = s.split()");
-    assert!(js.contains("pyStrSplit(s)"), "split()→pyStrSplit: {}", js);
+    assert!(js.contains("pyStrSplit$0(s)"), "split()→pyStrSplit: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_split_with_arg() {
     let js = compile("s = \"a,b,c\"\nws = s.split(\",\")");
     assert!(
-        js.contains("pyStrSplit(s, \",\")"),
+        js.contains("pyStrSplit$1(s, \",\")"),
         "split(sep)→pyStrSplit: {}",
         js
     );
@@ -3757,14 +4066,14 @@ fn test_method_lowering_str_split_with_arg() {
 #[test]
 fn test_method_lowering_str_title() {
     let js = compile("s = \"hello world\"\nx = s.title()");
-    assert!(js.contains("pyStrTitle(s)"), "title→pyStrTitle: {}", js);
+    assert!(js.contains("pyStrTitle$0(s)"), "title→pyStrTitle: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_format() {
     let js = compile("s = \"hi {}\"\nx = s.format(\"alice\")");
     assert!(
-        js.contains("pyStrFormat(s, \"alice\")"),
+        js.contains("pyStrFormat$1(s, \"alice\")"),
         "format→pyStrFormat: {}",
         js
     );
@@ -3774,7 +4083,7 @@ fn test_method_lowering_str_format() {
 fn test_method_lowering_dict_setdefault() {
     let js = compile("d = {}\nv = d.setdefault(\"k\", 0)");
     assert!(
-        js.contains("pyDictSetdefault(d, \"k\", 0)"),
+        js.contains("pyDictSetdefault$2(d, \"k\", 0)"),
         "setdefault→runtime: {}",
         js
     );
@@ -4137,9 +4446,10 @@ def Card():
 }
 
 #[test]
-fn test_dataclass_constructor_accepts_kwargs_object() {
-    // The constructor must accept both `new Foo(a, b)` and `new Foo({a, b})`
-    // — the codegen emits a head-of-body branch detecting the object form.
+fn test_dataclass_constructor_binds_by_call_form() {
+    // CPython binds `P(x)` positionally whatever `x` is (`Python/ceval.c:initialize_locals`);
+    // keywords are bound by name before the call (`__pyKwArgs`). The constructor never reads
+    // the shape of an argument to decide how it binds.
     let source = r#"
 @dataclass
 class P:
@@ -4148,13 +4458,13 @@ class P:
 "#;
     let js = compile(source);
     assert!(
-        js.contains("if (arguments.length === 1"),
-        "constructor branches on arguments shape: {}",
+        js.contains("if (arguments.length < 2) __pyArityErr("),
+        "the arity guard has no value-dependent exemption: {}",
         js
     );
     assert!(
-        js.contains("({name, age} = name)") || js.contains("({name = "),
-        "destructures props object: {}",
+        !js.contains("typeof name === \"object\"") && !js.contains("} = name)"),
+        "no binding by the shape of the first argument: {}",
         js
     );
 }
@@ -4239,7 +4549,7 @@ fn test_unsupported_method_emits_throw_and_diagnostic() {
         "encode() must compile clean now: {errors:?}"
     );
     let js = gen.finish();
-    assert!(js.contains("pyStrEncode(s)"), "encode lowering: {}", js);
+    assert!(js.contains("pyStrEncode$0(s)"), "encode lowering: {}", js);
 }
 
 #[test]
@@ -4247,7 +4557,7 @@ fn test_method_lowering_str_casefold() {
     // E3: FULL Unicode casefold (ß→ss) via the generated fold table.
     let js = compile("s = \"HEY\"\nx = s.casefold()");
     assert!(
-        js.contains("pyStrCasefold(s)"),
+        js.contains("pyStrCasefold$0(s)"),
         "casefold→runtime helper: {}",
         js
     );
@@ -4259,7 +4569,7 @@ fn test_method_lowering_str_removeprefix() {
     // twice (side effects ran twice) and silently coerced non-str affixes.
     let js = compile("s = \"abc-foo\"\nx = s.removeprefix(\"abc-\")");
     assert!(
-        js.contains("pyStrRemoveprefix(s, \"abc-\")"),
+        js.contains("pyStrRemoveprefix$1(s, \"abc-\")"),
         "removeprefix -> runtime helper: {}",
         js
     );
@@ -4269,7 +4579,7 @@ fn test_method_lowering_str_removeprefix() {
 fn test_method_lowering_str_removesuffix() {
     let js = compile("s = \"foo-abc\"\nx = s.removesuffix(\"-abc\")");
     assert!(
-        js.contains("pyStrRemovesuffix(s, \"-abc\")"),
+        js.contains("pyStrRemovesuffix$1(s, \"-abc\")"),
         "removesuffix -> runtime helper: {}",
         js
     );
@@ -4285,7 +4595,7 @@ fn test_method_lowering_str_isascii() {
 fn test_method_lowering_str_partition() {
     let js = compile("s = \"a-b-c\"\nt = s.partition(\"-\")");
     assert!(
-        js.contains("pyStrPartition(s, \"-\")"),
+        js.contains("pyStrPartition$1(s, \"-\")"),
         "partition→runtime: {}",
         js
     );
@@ -4294,19 +4604,23 @@ fn test_method_lowering_str_partition() {
 #[test]
 fn test_method_lowering_str_ljust() {
     let js = compile("s = \"hi\"\nx = s.ljust(5)");
-    assert!(js.contains("pyStrLjust(s, 5)"), "ljust→runtime: {}", js);
+    assert!(js.contains("pyStrLjust$1(s, 5)"), "ljust→runtime: {}", js);
 }
 
 #[test]
 fn test_method_lowering_str_swapcase() {
     let js = compile("s = \"AbC\"\nx = s.swapcase()");
-    assert!(js.contains("pyStrSwapcase(s)"), "swapcase→runtime: {}", js);
+    assert!(
+        js.contains("pyStrSwapcase$0(s)"),
+        "swapcase→runtime: {}",
+        js
+    );
 }
 
 #[test]
 fn test_method_lowering_set_union() {
     let js = compile("a = set([1])\nb = set([2])\nc = a.union(b)");
-    assert!(js.contains("pySetUnion(a, b)"), "union→runtime: {}", js);
+    assert!(js.contains("pySetUnion$1(a, b)"), "union→runtime: {}", js);
 }
 
 // =====================================================================
@@ -4362,7 +4676,7 @@ fn test_method_lowering_table_is_self_consistent() {
 /// JS String.prototype / Array.prototype, where the codegen *itself*
 /// emits `.X(...)` legitimately as part of Inline lowerings (e.g.,
 /// `.replace(/regex/g, "")` to implement `s.strip()`, or
-/// `__errors.join("; ")` from dataclass collect_errors). For those
+/// `$errors.join("; ")` from dataclass collect_errors). For those
 /// names a substring sweep can't distinguish lowered-correctly from
 /// leaked-through; coverage is provided by the per-method unit tests.
 fn forbidden_method_names() -> Vec<&'static str> {
@@ -4841,8 +5155,10 @@ x = use_query()
         "non-React import unchanged: {}",
         js
     );
+    // (a name imported from a module that may be a project module's is called through `__pyExcHost`: the function
+    // itself unless it is a host-called coroutine function's deferred twin)
     assert!(
-        js.contains("use_query()"),
+        js.contains("__pyExcHost(use_query)()"),
         "non-React call unchanged: {}",
         js
     );
@@ -4959,7 +5275,9 @@ def Table(items):
     // Unknown-typed iterables are materialized via pySeq before .map
     // (Pythonic-checks sweep — comprehension over arbitrary iterables).
     assert!(
-        js.contains("pySeq(items).map") || js.contains("items.map") || js.contains("...items"),
+        // an unknown iterable takes the comprehension loop path
+        // through pyForIter (a set's iterator checks its size per item)
+        js.contains("(pyForIter(items))") || js.contains("items.map") || js.contains("...items"),
         "component iterates items: {}",
         js
     );
@@ -5105,9 +5423,12 @@ async def UserCard(user_id):
     return div()(h2()(user["name"]))
 "#;
     let js = compile(source);
-    // Async helper is async.
+    // The async helper is a coroutine function (jsc1 R3 round 5: it returns the Promise of an `async` arrow; the
+    // `@component` below is host-called: an engine `async function`). asyncframe1: its body has no suspension
+    // point, so it is one segment (`__pyExcRun1`: no frame of its own).
     assert!(
-        js.contains("async function fetch_user"),
+        js.contains("export function fetch_user(user_id)")
+            && js.contains("return __pyExcRun1(async () => {"),
         "helper async: {}",
         js
     );
@@ -5118,7 +5439,13 @@ async def UserCard(user_id):
         js
     );
     // Await inside the body works.
-    assert!(js.contains("await fetch_user"), "await in body: {}", js);
+    // jsc1 R3 round 3: every native await is a suspension point of the activation's exception frame
+    // (asyncframe1: `await NAME(names)` routes the callee through `__pyExcAw`, the direct send)
+    assert!(
+        js.contains("await __pyExcSuspend($xs, __pyExcAw($xs, fetch_user)("),
+        "await in body: {}",
+        js
+    );
     // Body still emits createElement.
     assert!(
         js.contains("createElement(\"div\""),
@@ -5695,7 +6022,7 @@ def boom():
         js
     );
     assert!(
-        js.contains("throw new ValueError(\"nope\")"),
+        js.contains("throw __pyRaise(new ValueError(\"nope\"))"),
         "throw statement intact: {}",
         js
     );
@@ -5715,7 +6042,7 @@ def boom():
         js
     );
     assert!(
-        js.contains("throw new Exception(\"generic\")"),
+        js.contains("throw __pyRaise(new Exception(\"generic\"))"),
         "throw statement intact: {}",
         js
     );
@@ -5752,7 +6079,7 @@ def all_raises(x):
         "Exception",
     ] {
         assert!(
-            js.contains(&format!("throw new {}", name)),
+            js.contains(&format!("throw __pyRaise(new {}", name)),
             "{} must appear in a throw statement: {}",
             name,
             js
@@ -5782,7 +6109,9 @@ def boom():
         js
     );
     assert!(
-        js.contains("throw new MyCustomError(\"user-defined\")"),
+        // (A.11 C11 + jsc1 R3 round 2: an unknown callee's result goes to THE raise authority --
+        // a class becomes an instance, a non-exception is CPython's TypeError, then the chaining)
+        js.contains("throw __pyRaise(new MyCustomError(\"user-defined\"))"),
         "throw statement intact: {}",
         js
     );
@@ -5998,7 +6327,8 @@ fn test_bounded_int_arithmetic_emits_bare_ops() {
         "len(list)*k → bare native: {}",
         js
     );
-    assert!(!js.contains("pySub"), "no pySub for bounded: {}", js);
+    // (`pySub(`: the 609c registration line `__pySubAssume(...)` is not the helper)
+    assert!(!js.contains("pySub("), "no pySub for bounded: {}", js);
     assert!(
         !js.contains("pyLen(items)"),
         "pyLen not needed for typed list: {}",
@@ -6123,7 +6453,8 @@ fn test_list_eq_uses_pyeq() {
 fn test_list_neq_uses_negated_pyeq() {
     let js = compile("a = [1, 2]\nb = [1, 2]\nc = a != b\n");
     assert!(
-        js.contains("(!pyEq(a, b))"),
+        // (A.11 R2: `!=` is CPython's own __ne__ protocol)
+        js.contains("pyNe(a, b)"),
         "list!= must use !pyEq: {}",
         js
     );
@@ -6226,7 +6557,8 @@ fn test_aug_assign_subscript_routes_through_helper() {
     // Shift-assign in particular must not emit a raw JS `<<=`.
     let jsh = compile("xs = [1]\nxs[0] <<= 50\n");
     assert!(
-        jsh.contains("pyShiftLeft(pyGetItem"),
+        // (A.11 R2: the in-place helper dispatches `__ilshift__` first, then `<<`)
+        jsh.contains("pyIShiftLeft(pyGetItem"),
         "shift-assign must route through pyShiftLeft: {}",
         jsh
     );
@@ -6562,7 +6894,7 @@ class ConnectionLostError(Exception):
         js
     );
     assert!(
-        js.contains("import { Exception }"),
+        js.contains("import { Exception,") || js.contains("import { Exception }"),
         "Exception base must be auto-imported: {}",
         js
     );
@@ -6591,7 +6923,7 @@ class ConnectionLostError(Exception):
 fn test_module_level_class_and_function_are_exported() {
     let js = compile("class Foo(Exception):\n    def __init__(self):\n        super().__init__(\"x\")\n\ndef helper(a):\n    return a + 1\n");
     assert!(
-        js.contains("export class Foo"),
+        js.contains("export let Foo = $cls_0;"),
         "top-level class must export: {}",
         js
     );
@@ -6737,7 +7069,7 @@ fn test_issue22b_list_literal_inbounds_native() {
     // [10, 20, 30] has 3 elements; index 1 is 0 ≤ 1 < 3 → in-bounds.
     let js = compile("y = [10, 20, 30][1]\n");
     assert!(
-        js.contains("[10, 20, 30][1]"),
+        js.contains("__pyNewMadeL([10, 20, 30])[1]"),
         "in-bounds literal → native: {}",
         js
     );
@@ -6890,7 +7222,8 @@ __default__ = handler(my_fetch)
     );
     // The function compiles normally (no decorator)
     assert!(
-        js.contains("async function my_fetch("),
+        // (asyncframe1: no suspension point, so one segment)
+        js.contains("function my_fetch(") && js.contains("return __pyExcRun1(async () => {"),
         "function emitted: {}",
         js
     );
@@ -7065,7 +7398,7 @@ fn test_dict_aug_assign_routes_through_helpers() {
     // pyGetItem/pySetItem + the Python operator helper.
     let js = compile("d = {1: 10}\nd[1] += 5");
     assert!(
-        js.contains("pySetItem(__aug_o0, __aug_k0, pyIAdd(pyGetItem(__aug_o0, __aug_k0), 5))"),
+        js.contains("pySetItem($aug_o0, $aug_k0, pyIAdd(pyGetItem($aug_o0, $aug_k0), 5))"),
         "aug: {}",
         js
     );
@@ -7106,8 +7439,8 @@ fn test_hybrid_clear_copy_gated_on_list_type() {
     // simple-Name DICT receiver inlined the LIST fast path (`d.slice()`,
     // `d.length = 0` — the latter leaves a bogus `length` key).
     let js = compile("d = {\"a\": 1}\ne = d.copy()\nd.clear()");
-    assert!(js.contains("pyCopy(d)"), "dict copy -> runtime: {}", js);
-    assert!(js.contains("pyClear(d)"), "dict clear -> runtime: {}", js);
+    assert!(js.contains("pyCopy$0(d)"), "dict copy -> runtime: {}", js);
+    assert!(js.contains("pyClear$0(d)"), "dict clear -> runtime: {}", js);
 
     // Lists keep the inline fast path.
     let js = compile("xs = [1]\nys = xs.copy()\nxs.clear()");
@@ -7255,10 +7588,21 @@ fn test_repr_of_int_division_uses_format_float() {
 
 #[test]
 fn test_repr_of_annotated_float_call_uses_format_float() {
-    let js = compile("def f(x: int) -> float:\n    return x * 1.0\nprint(repr(f(702)))");
+    // #493a M2 F.1 (D8): the #136 fast path keys on a BODY-derived fact, never the annotation.
+    // CPython witness (W34): `def f(a: int) -> float: return a`; `repr(f(5))` prints `5` -- the
+    // annotation does not narrow the value, so the call takes the runtime repr path (pyRepr),
+    // which is #451-faithful. A body whose every return is definitely float still pre-formats
+    // (`return 5.0` -> `5.0`), and `return x * 1.0` prints `702.0` through the runtime box.
+    let js = compile("def f(a: int) -> float:\n    return a\nprint(repr(f(5)))");
     assert!(
-        js.contains("pyFormatFloat("),
-        "-> float call routes to pyFormatFloat: {}",
+        !js.contains("pyFormatFloat(f("),
+        "an int-returning `-> float` body must not be float-formatted: {}",
+        js
+    );
+    let js = compile("def h() -> float:\n    return 5.0\nprint(repr(h()))");
+    assert!(
+        js.contains("pyFormatFloat(h("),
+        "a definitely-float body routes to pyFormatFloat: {}",
         js
     );
 }
@@ -7335,7 +7679,7 @@ fn test_event_handler_self_default_lambda_captures() {
          \x20   return div(*[button(on_click=lambda i=i: toggle(i), \"x\") for i in range(len(items))])\n",
     );
     assert!(
-        js.contains("((i) => () => toggle(i))(i)"),
+        js.contains("((i) => __pyFnMeta(() => toggle(i), [], false, false))(i)"),
         "self-default becomes creation-time capture: {}",
         js
     );
@@ -7359,7 +7703,8 @@ fn test_event_handler_mixed_defaults() {
          \x20   return input(on_change=lambda e=None, i=i: update(i, e))\n",
     );
     assert!(
-        js.contains("((i) => (e = null) => update(i, e))(i)"),
+        // (A.11 R25: the lambda metadata carries its trailing-defaults count)
+        js.contains("((i) => __pyFnMeta((e = null) => update(i, e), [\"e\"], false, false, 1))(i)"),
         "mixed: capture i, keep e as event param: {}",
         js
     );
@@ -7442,7 +7787,11 @@ fn test_walrus_in_fstring() {
 #[test]
 fn test_iter_builtin_maps_to_py_iter() {
     let js = compile("it = iter([1, 2])\nx = next(it)");
-    assert!(js.contains("pyIter([1, 2])"), "iter() lowered: {}", js);
+    assert!(
+        js.contains("pyIter(__pyNewMadeL([1, 2]))"),
+        "iter() lowered: {}",
+        js
+    );
     assert!(js.contains("pyNext(it)"), "next() lowered: {}", js);
 }
 
@@ -7457,15 +7806,34 @@ fn test_walrus_comprehension_single_pass() {
         "walrus comprehension takes the single-pass loop path: {}",
         js
     );
-    assert!(js.contains("__result.push("), "loop path used: {}", js);
+    assert!(js.contains("$result.push("), "loop path used: {}", js);
 }
 
 #[test]
 fn test_star_target_for_loop_destructures_rest() {
     // Round-2 pythonic sweep: `for a, *bs in ...` lowers to a JS rest
     // pattern (previously a parse error).
+    // #610: the item is unpacked by __pyUnpack with the star index; the
+    // starred name takes a NEW list filled by index after the leading names
+    // (UNPACK_EX's `PySequence_List`; no method of the source is looked up)
     let js = compile("for a, *bs in [[1, 2, 3]]:\n    print(a, bs)");
-    assert!(js.contains("[a, ...bs]"), "rest pattern emitted: {}", js);
+    assert!(
+        js.contains("__pyUnpack($for_it"),
+        "unpacked through the authority: {}",
+        js
+    );
+    assert!(
+        js.contains(", 2, 1); const a = $unpack"),
+        "star index passed: {}",
+        js
+    );
+    assert!(
+        js.contains(".length - 1); for (let $ri_")
+            && js.contains("] = $unpack")
+            && !js.contains(".slice("),
+        "rest list filled by index: {}",
+        js
+    );
 }
 
 // ── Round-2 pythonic sweep: match-statement lowering (r2_m_match_*) ────
@@ -7478,12 +7846,12 @@ fn test_match_builtin_class_pattern() {
         "def g(x):\n    match x:\n        case int() if x > 10:\n            return 'big'\n        case str() as s:\n            return s\n        case _:\n            return 'other'",
     );
     assert!(
-        js.contains("__pyIsInstance(__match0, \"int\")"),
+        js.contains("__pyIsInstance($match0, \"int\")"),
         "int() pattern uses sentinel: {}",
         js
     );
     assert!(
-        js.contains("__pyIsInstance(__match0, \"str\")"),
+        js.contains("__pyIsInstance($match0, \"str\")"),
         "str() pattern uses sentinel: {}",
         js
     );
@@ -7502,12 +7870,12 @@ fn test_match_mapping_pattern_shape_guarded() {
         "def kind(x):\n    match x:\n        case {'k': v}:\n            return v\n        case _:\n            return None",
     );
     assert!(
-        js.contains("typeof __match0 === \"object\""),
+        js.contains("typeof $match0 === \"object\""),
         "shape guard present: {}",
         js
     );
     assert!(
-        js.contains("__match0 instanceof Map ? __match0.has("),
+        js.contains("$match0 instanceof Map ? $match0.has("),
         "Map-aware key check: {}",
         js
     );
@@ -7520,12 +7888,12 @@ fn test_match_sequence_star_pattern() {
         "def f(x):\n    match x:\n        case [first, *rest]:\n            return rest\n        case _:\n            return None",
     );
     assert!(
-        js.contains("__match0.length >= 1"),
+        js.contains("$match0.length >= 1"),
         "star sequence uses minimum length: {}",
         js
     );
     assert!(
-        js.contains("__match0.slice(1, __match0.length - 0)"),
+        js.contains("$match0.slice(1, $match0.length - 0)"),
         "star binds the slice: {}",
         js
     );
@@ -7549,7 +7917,7 @@ fn test_chained_comparison_single_evaluation() {
     // `1 < mid() < 10` must evaluate mid() exactly once.
     let js = compile("ok = 1 < mid() < 10");
     assert!(
-        js.contains("((__cmp0) =>"),
+        js.contains("(($cmp0) =>"),
         "middle operand captured once: {}",
         js
     );
@@ -7567,7 +7935,7 @@ fn test_mid_star_unpack_element_wise() {
         js
     );
     assert!(
-        js.contains("pySlice(__unpack0, 1, -1"),
+        js.contains("pySlice($unpack0, 1, -1"),
         "star gets slice: {}",
         js
     );
@@ -7579,7 +7947,7 @@ fn test_kwargs_call_binds_by_name() {
         "def f(a, b, c):\n    return a\nx = f(1, b=2, c=3)\ny = f(1, **{\"b\": 2, \"c\": 3})",
     );
     assert!(
-        js.contains("f.__pyparams__ = [\"a\", \"b\", \"c\"];"),
+        js.contains("__pyOwnMade(f).__pyparams__ = [\"a\", \"b\", \"c\"];"),
         "metadata attached: {}",
         js
     );
@@ -7595,12 +7963,15 @@ fn test_keyword_only_separator_parses() {
     // `def g(a, *, scale=2)` — the bare `*` is a separator, not a param.
     let js = compile("def g(a, *, scale=2):\n    return a * scale\nr = g(3, scale=5)");
     assert!(
-        js.contains("function g(a, scale ="),
+        // (A.11 R25: kw-only params are bound by the keyword-channel prologue)
+        js.contains("function g(a, ...$pykwrest)")
+            && js.contains("let scale = __pyKwPop($kwonly1, \"scale\", \"g\", 2);"),
         "kw-only param emitted: {}",
         js
     );
     assert!(
-        js.contains("g.__pyparams__ = [\"a\", \"scale\"];"),
+        js.contains("__pyOwnMade(g).__pyparams__ = [\"a\"];")
+            && js.contains("g.__pykwonly__ = [\"scale\"];"),
         "metadata: {}",
         js
     );
@@ -7625,7 +7996,7 @@ fn test_reserved_word_param_kwarg_binding() {
     );
     // __pyparams__ stores the raw names (NOT "default$").
     assert!(
-        js.contains("greet.__pyparams__ = [\"name\", \"default\"];"),
+        js.contains("__pyOwnMade(greet).__pyparams__ = [\"name\", \"default\"];"),
         "metadata stores raw param names: {}",
         js
     );
@@ -7653,13 +8024,13 @@ fn test_reserved_word_params_new_and_in() {
     let js = compile("def f(new, in_=1):\n    return new\n");
     // `in` is a reserved word; `in_` is not — cover the sanitized case `new`.
     assert!(
-        js.contains("f.__pyparams__ = [\"new\", \"in_\"];"),
+        js.contains("__pyOwnMade(f).__pyparams__ = [\"new\", \"in_\"];"),
         "raw reserved-word param names in metadata: {}",
         js
     );
     let js2 = compile("def g(case, switch):\n    return case\n");
     assert!(
-        js2.contains("g.__pyparams__ = [\"case\", \"switch\"];"),
+        js2.contains("__pyOwnMade(g).__pyparams__ = [\"case\", \"switch\"];"),
         "raw reserved-word param names in metadata: {}",
         js2
     );
@@ -7687,7 +8058,7 @@ fn test_nextjs_renamed_export_pyparams_target() {
         js
     );
     assert!(
-        js.contains("generateMetadata.__pyparams__ = [\"params\"];"),
+        js.contains("__pyOwnMade(generateMetadata).__pyparams__ = [\"params\"];"),
         "__pyparams__ targets the renamed (declared) name: {}",
         js
     );
@@ -7709,6 +8080,7 @@ fn test_class_attribute_installed_post_class() {
         "class Animal:\n    kind = 'generic'\n    def speak(self):\n        return self.kind",
     );
     assert!(!js.contains("let kind"), "no let in class body: {}", js);
+    let js = n623_view(&js);
     assert!(
         js.contains("__pyClassAttr(Animal, \"kind\", \"generic\")"),
         "class attr installed: {}",
@@ -7722,13 +8094,20 @@ fn test_classmethod_static_with_cls() {
         "class Counter:\n    def __init__(self, n):\n        self.n = n\n    @classmethod\n    def make(cls):\n        return cls(42)",
     );
     assert!(js.contains("static make("), "classmethod is static: {}", js);
-    assert!(js.contains("const cls = this;"), "cls bound: {}", js);
+    // J1 #503: the receiver is an ordinary (rebindable) local of the method.
+    assert!(js.contains("let cls = this;"), "cls bound: {}", js);
     assert!(js.contains("new cls(42)"), "cls(...) constructs: {}", js);
+    let js = n623_view(&js);
+    // the classmethod object's instance-side slot closes over the function read at install
+    // (`cm_descr_get`); it never looks `type(self).make` up by name when called
     assert!(
-        js.contains(
-            "Counter.prototype.make = function (...a) { return this.constructor.make(...a); };"
-        ),
-        "instance access wrapper: {}",
+        js.contains("Counter.prototype.make = __pyClassMethodSlot(Counter.make);"),
+        "instance access slot: {}",
+        js
+    );
+    assert!(
+        !js.contains("__pyTypeOf(this).make"),
+        "no by-name lookup at call time: {}",
         js
     );
 }
@@ -7737,6 +8116,7 @@ fn test_classmethod_static_with_cls() {
 fn test_staticmethod_reachable_from_instances() {
     let js = compile("class Util:\n    @staticmethod\n    def double(x):\n        return x * 2");
     assert!(js.contains("static double("), "static emitted: {}", js);
+    let js = n623_view(&js);
     assert!(
         js.contains("Util.prototype.double = Util.double;"),
         "prototype alias: {}",
@@ -7773,6 +8153,7 @@ fn test_dunder_repr_str_keep_names_with_tostring_alias() {
     );
     assert!(js.contains("__repr__("), "__repr__ keeps its name: {}", js);
     assert!(js.contains("__str__("), "__str__ keeps its name: {}", js);
+    let js = n623_view(&js);
     assert!(
         js.contains("Money.prototype.toString = Money.prototype.__str__;"),
         "toString alias prefers __str__: {}",
@@ -7786,7 +8167,7 @@ fn test_dataclass_generates_repr_via_py_repr() {
         "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n",
     );
     assert!(
-        js.contains("return \"Point(\" + \"x=\" + pyRepr(this.x) + \", \" + \"y=\" + pyRepr(this.y) + \")\";"),
+        js.contains("return Object.getPrototypeOf(this).constructor.__qualname__ + \"(\" + \"x=\" + pyRepr(pyBoundMethod(this, \"x\")) + \", \" + \"y=\" + pyRepr(pyBoundMethod(this, \"y\")) + \")\";"),
         "generated __repr__ is repr-exact: {}",
         js
     );
@@ -7816,8 +8197,9 @@ fn test_with_statement_context_manager_protocol() {
 #[test]
 fn test_bare_raise_builtin_exception_instantiates_and_imports() {
     let js = compile("def f(n):\n    if n <= 0:\n        raise StopIteration\n    return n");
+    // (jsc1 R3 round 2: the class reaches THE raise authority uninstantiated -- do_raise calls it)
     assert!(
-        js.contains("throw new StopIteration();"),
+        js.contains("throw __pyRaise(StopIteration);"),
         "instantiated: {}",
         js
     );
@@ -7835,8 +8217,9 @@ fn test_class_constructor_kwargs_bind_by_name() {
     let js = compile(
         "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\np = Point(y=4, x=3)",
     );
+    let js = n623_view(&js);
     assert!(
-        js.contains("Point.__pyparams__ = [\"x\", \"y\"];"),
+        js.contains("__pyOwnMade(Point).__pyparams__ = [\"x\", \"y\"];"),
         "ctor metadata: {}",
         js
     );
@@ -7852,14 +8235,15 @@ fn test_method_kwargs_bind_by_name_this_preserved() {
     let js = compile(
         "class Num:\n    def __init__(self, v):\n        self.v = v\n    def scale(self, factor=1):\n        return self.v * factor\np = Num(7)\nr = p.scale(factor=3)",
     );
+    let js = n623_view(&js);
     assert!(
-        js.contains("Num.prototype.scale.__pyparams__ = [\"factor\"];"),
+        js.contains("__pyOwnMade(Num.prototype.scale).__pyparams__ = [\"factor\"];"),
         "method metadata: {}",
         js
     );
     assert!(
-        js.contains("p.scale(...__pyKwArgs(p.scale, [], {factor: 3}))"),
-        "call keeps receiver (this): {}",
+        js.contains("__pyApply(($cr = p, $cm = $cr.scale, typeof $cm === \"function\" && !__pyIsDict($cr) ? $cm : ($cm = __pyCallMiss($cr, \"scale\", $cm))), $cr, __pyKwArgs($cm, [], {factor: 3}))"),
+        "call keeps receiver (this), keywords bound against the callee that runs (A.11 #539 guard): {}",
         js
     );
 }
@@ -7869,8 +8253,9 @@ fn test_dataclass_kwargs_metadata() {
     let js = compile(
         "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\np = Point(y=2, x=1)",
     );
+    let js = n623_view(&js);
     assert!(
-        js.contains("Point.__pyparams__ = [\"x\", \"y\"];"),
+        js.contains("__pyOwnMade(Point).__pyparams__ = [\"x\", \"y\"];"),
         "dataclass field metadata: {}",
         js
     );
@@ -7898,16 +8283,24 @@ fn test_try_else_runs_outside_handler_protection() {
     // exceptions are NOT caught by this try's handlers -> completion-flag
     // lowering, not inlining at the end of the try body.
     let js = compile("try:\n    x = 1\nexcept ValueError:\n    x = 2\nelse:\n    x = 3");
-    assert!(js.contains("let __else_0 = false;"), "JS: {}", js);
-    assert!(js.contains("__else_0 = true;"), "JS: {}", js);
-    assert!(js.contains("if (__else_0) {"), "JS: {}", js);
+    assert!(js.contains("let $else_0 = false;"), "JS: {}", js);
+    assert!(js.contains("$else_0 = true;"), "JS: {}", js);
+    assert!(js.contains("if ($else_0) {"), "JS: {}", js);
 }
 
 #[test]
 fn test_bare_raise_rethrows_active_exception() {
-    // Bare `raise` used to emit `throw;` -- a JS SyntaxError.
+    // Bare `raise` used to emit `throw;` -- a JS SyntaxError. jsc1 R3 round 2: it re-raises THE
+    // topmost handled exception (ceval.c do_raise(NULL)), wherever it is written.
     let js = compile("try:\n    x = 1\nexcept ValueError:\n    raise");
-    assert!(js.contains("throw __exc;"), "JS: {}", js);
+    assert!(js.contains("throw __pyReraise();"), "JS: {}", js);
+    // PUSH_EXC_INFO / POP_EXCEPT are stores in the handling frame, never calls
+    assert!(
+        js.contains("const $c = __pyX.cur, $p = $c.v; $c.v = $exc;"),
+        "JS: {}",
+        js
+    );
+    assert!(js.contains("finally { $c.v = $p; }"), "JS: {}", js);
     assert!(!js.contains("throw;"), "JS: {}", js);
 }
 
@@ -7915,9 +8308,8 @@ fn test_bare_raise_rethrows_active_exception() {
 fn test_raise_from_sets_cause() {
     let js = compile("raise RuntimeError(\"outer\") from ValueError(\"inner\")");
     assert!(
-        js.contains(
-            "Object.assign(new RuntimeError(\"outer\"), { __cause__: new ValueError(\"inner\") });"
-        ),
+        // jsc1 R3 round 2 (#545): ONE raise authority (do_raise's cause arm + _PyErr_SetObject)
+        js.contains("throw __pyRaiseFrom(new RuntimeError(\"outer\"), new ValueError(\"inner\"));"),
         "JS: {}",
         js
     );
@@ -7926,35 +8318,61 @@ fn test_raise_from_sets_cause() {
 #[test]
 fn test_raise_from_bare_class_cause_instantiates() {
     let js = compile("raise RuntimeError(\"x\") from ValueError");
-    assert!(js.contains("{ __cause__: new ValueError() }"), "JS: {}", js);
-}
-
-#[test]
-fn test_class_gets_dunder_name() {
-    let js = compile("class Foo:\n    pass");
-    assert!(js.contains("Foo.__name__ = \"Foo\";"), "JS: {}", js);
-}
-
-#[test]
-fn test_dunder_name_read_falls_back_to_js_name() {
-    // type(e).__name__ / f.__name__: compiled + runtime classes carry
-    // __name__, native JS classes and functions only carry .name.
-    let js = compile("n = type(e).__name__");
+    // (jsc1 R3: the cause is decided at run time -- a class instantiates, None is no cause, else TypeError)
     assert!(
-        js.contains("((__o) => __o?.__name__ ?? __o?.name)"),
+        js.contains("throw __pyRaiseFrom(new RuntimeError(\"x\"), ValueError);"),
+        "JS: {}",
+        js
+    );
+    let js = compile("raise RuntimeError(\"x\") from None");
+    assert!(
+        js.contains("throw __pyRaiseFrom(new RuntimeError(\"x\"), null);"),
         "JS: {}",
         js
     );
 }
 
 #[test]
-fn test_raise_typeerror_uses_native_global() {
-    // TypeError is a real JS global; the runtime class must NOT be
-    // imported over it at raise sites.
+fn test_class_gets_dunder_name() {
+    let js = compile("class Foo:\n    pass");
+    let js = n623_view(&js);
+    assert!(
+        js.contains("__pyOwnMade(Foo).__name__ = \"Foo\";"),
+        "JS: {}",
+        js
+    );
+}
+
+#[test]
+fn test_dunder_name_read_falls_back_to_js_name() {
+    // type(e).__name__ / f.__name__: compiled + runtime classes carry
+    // __name__, native JS classes and functions only carry .name.
+    // the READ goes through THE attribute authority (`pyBoundMethod`, whose function / class
+    // arm answers `__name__ ?? name`); the old inline arrow answered a silent `None` for a value with
+    // no `__name__` where CPython raises AttributeError.
+    let js = compile("n = type(e).__name__");
+    assert!(
+        js.contains("pyBoundMethod(pyType(e), \"__name__\")"),
+        "JS: {}",
+        js
+    );
+}
+
+#[test]
+fn test_raise_typeerror_constructs_the_runtime_class() {
+    // `TypeError` is also a JS global. The name denotes the runtime's class
+    // (the one the runtime raises and `type()` returns), imported under the
+    // runtime's own declaration name so the host global is never shadowed.
     let js = compile("raise TypeError(\"bad\")");
-    assert!(js.contains("throw new TypeError(\"bad\")"), "JS: {}", js);
+    assert!(
+        js.contains("throw __pyRaise(new TypeError_(\"bad\"))"),
+        "JS: {}",
+        js
+    );
     let import_line = js.lines().find(|l| l.starts_with("import {")).unwrap_or("");
-    assert!(!import_line.contains("TypeError"), "JS: {}", js);
+    assert!(import_line.contains("TypeError_"), "JS: {}", js);
+    assert!(!import_line.contains("TypeError,"), "JS: {}", js);
+    assert!(!import_line.contains("TypeError }"), "JS: {}", js);
 }
 
 // ── Round-4 pythonic sweep: asyncio + async constructs ──────────────────
@@ -7978,13 +8396,23 @@ fn test_from_asyncio_import_maps_to_runtime_shim() {
 #[test]
 fn test_asyncio_run_awaited_at_top_level() {
     let js = compile("import asyncio\nasync def main():\n    return 1\nres = asyncio.run(main())");
-    assert!(js.contains("(await asyncio.run(main()))"), "JS: {}", js);
+    // (`asyncio.run` returns a future's result: the await passes through the sender step; the coroutine
+    // call that is its argument is claimed for the loop)
+    assert!(
+        js.contains("(await __pyExcSuspend(null, asyncio.run(main())))"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
 fn test_from_asyncio_run_awaited_at_top_level() {
     let js = compile("from asyncio import run\nasync def main():\n    return 1\nres = run(main())");
-    assert!(js.contains("(await run(main()))"), "JS: {}", js);
+    assert!(
+        js.contains("(await __pyExcSuspend(null, run(main())))"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
@@ -8000,7 +8428,7 @@ fn test_asyncio_run_not_awaited_in_sync_function() {
 fn test_async_for_bridges_protocol() {
     let js = compile("async def main():\n    async for v in obj:\n        print(v)");
     assert!(
-        js.contains("for await (const v of __pyAsyncIter(obj))"),
+        js.contains("for await (const v of __pyExcAsyncIter($xs, __pyAsyncIter(obj)))"),
         "JS: {}",
         js
     );
@@ -8009,20 +8437,24 @@ fn test_async_for_bridges_protocol() {
 #[test]
 fn test_async_comprehension_awaited_in_async_context() {
     let js = compile("async def main():\n    vals = [v async for v in obj]\n    return vals");
-    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `__comp_it`.
-    assert!(js.contains("(await (async (__comp_it) => {"), "JS: {}", js);
+    // WB-15 B3: the loop-path IIFE takes the outermost iterable as `$comp_it`.
+    assert!(
+        js.contains("(__pyExcResume($xs, await (async ($comp_it) => {"),
+        "JS: {}",
+        js
+    );
 }
 
 #[test]
 fn test_async_with_dispatches_async_protocol() {
     let js = compile("async def main():\n    async with mgr as t:\n        print(t)");
     assert!(
-        js.contains(".__aenter__ === \"function\") ? await __cm0.__aenter__()"),
+        js.contains(".__aenter__ === \"function\") ? __pyExcResume($xs, await __pyExcSuspend($xs, $cm0.__aenter__()))"),
         "JS: {}",
         js
     );
     assert!(
-        js.contains("await __cm0.__aexit__(null, null, null)"),
+        js.contains("await __pyExcSuspend($xs, $cm0.__aexit__(null, null, null))"),
         "JS: {}",
         js
     );
@@ -8054,7 +8486,7 @@ fn test_generator_throw_lowered_to_runtime_bridge() {
 fn test_genexp_lowers_to_lazy_generator_iife() {
     let js = compile("g = (x * 2 for x in xs if x > 1)");
     assert!(
-        js.contains("(function* (__gen_it) {"),
+        js.contains("(function* ($gen_it) {"),
         "genexp must be a function* IIFE, not an eager array: {}",
         js
     );
@@ -8080,7 +8512,7 @@ fn test_genexp_next_with_default_uses_pynext() {
     let js = compile("active = next((p for p in items if p == target), fallback)");
     assert!(js.contains("pyNext("), "routes through pyNext: {}", js);
     assert!(
-        js.contains("(function* (__gen_it)"),
+        js.contains("(function* ($gen_it)"),
         "lazy generator arg: {}",
         js
     );
@@ -8090,14 +8522,14 @@ fn test_genexp_next_with_default_uses_pynext() {
 fn test_genexp_nested_fors_and_filter() {
     let js = compile("g = (x * y for x in xs for y in ys if x != y)");
     assert!(
-        js.contains("(function* (__gen_it)"),
+        js.contains("(function* ($gen_it)"),
         "generator IIFE: {}",
         js
     );
-    // Outer loop drives the pre-evaluated __gen_it; inner iterable stays
+    // Outer loop drives the pre-evaluated $gen_it; inner iterable stays
     // lazy (evaluated inside the generator body).
     assert!(
-        js.contains("for (const x of __gen_it)"),
+        js.contains("for (const x of $gen_it)"),
         "outer loop over param: {}",
         js
     );
@@ -8142,13 +8574,13 @@ async def collect(stream):
 "#,
     );
     assert!(
-        js.contains("(async function* (__gen_it)"),
-        "async genexp is an async generator object: {}",
+        js.contains("(__pyGenFn(async function* ($gen_it)"),
+        "async genexp is an async generator object (hooked: it owns a frame): {}",
         js
     );
     assert!(
-        js.contains("for await (const x of __gen_it)"),
-        "for-await over bridged source: {}",
+        js.contains("for await (const x of __pyExcAsyncIter($xs, $gen_it))"),
+        "for-await over bridged source, each step a suspension point of the genexp's frame: {}",
         js
     );
     // #463 async twin: GET_AITER at creation — the async iterator is
@@ -8165,7 +8597,8 @@ async def collect(stream):
 fn test_genexp_spread_into_call() {
     let js = compile("total = add3(*(x + 1 for x in xs))");
     assert!(
-        js.contains("add3(...(function* (__gen_it)"),
+        // (A.11 R25: the spread validates through __pyStarArgs -- a generator passes through)
+        js.contains("add3(...__pyStarArgs(\"add3\", __pyNewMade((function* ($gen_it)"),
         "JS spread consumes the generator directly: {}",
         js
     );
@@ -8175,9 +8608,17 @@ fn test_genexp_spread_into_call() {
 fn test_listcomp_still_eager() {
     // Regression guard: ListComp/SetComp keep the eager pipeline — only
     // GeneratorExp went lazy.
-    let js = compile("evens = [x for x in numbers if x % 2 == 0]");
+    let js = compile("numbers = [1, 2, 3]\nevens = [x for x in numbers if x % 2 == 0]");
     assert!(
         js.contains(".filter(") && js.contains(".map("),
+        "JS: {}",
+        js
+    );
+    // an unknown iterable takes the loop path, eager all the same (the
+    // IIFE runs at the comprehension's position and returns the array)
+    let js = compile("evens = [x for x in numbers if x % 2 == 0]");
+    assert!(
+        js.contains("$result.push(x)") && js.contains("return $result; })(pyForIter(numbers))"),
         "JS: {}",
         js
     );
@@ -8267,7 +8708,7 @@ fn test_component_kwargs_only_binds_whole_props_object() {
         "from pyths.react import component\n@component\ndef Greet(**props):\n    return div(props[\"name\"])",
     );
     assert!(
-        js.contains("function Greet(props = {})"),
+        js.contains("function Greet(props = __pyNewDict())"),
         "kwargs-only component must bind the props object positionally:\n{}",
         js
     );
@@ -8424,9 +8865,9 @@ fn test_inline_suite_semicolon_chain() {
     // pyAppend rather than a blind .push rename — the point of this test
     // is the semicolon chain, which must yield BOTH statements.)
     let js = compile("def add(v, log):\n    if v: log.append(v); log.append(v * 10)");
-    assert!(js.contains("pyAppend(log, v)"), "first stmt: {}", js);
+    assert!(js.contains("pyAppend$1(log, v)"), "first stmt: {}", js);
     assert!(
-        js.contains("pyAppend(log, pyMul(v, 10))"),
+        js.contains("pyAppend$1(log, pyMul(v, 10))"),
         "second stmt after ';': {}",
         js
     );
@@ -8671,6 +9112,58 @@ fn test_set_intersection_unbound_form() {
 }
 
 #[test]
+fn test_unbound_builtin_call_carries_its_method_twin() {
+    // J2a r5: `list.copy(xs)` dispatches at run time through the method-twin registry, which the inline
+    // runtime fills only with the twins the program carries -- the call must carry its twin (`pyCopy`).
+    let js = compile("xs = [1]\ny = list.copy(xs)");
+    assert!(
+        js.contains("__pyTypeList.copy(xs)"),
+        "the unbound call form: {}",
+        js
+    );
+    assert!(
+        js.contains("pyCopy"),
+        "the call must carry the copy twin: {}",
+        js
+    );
+    // a user binding named `list` is not the builtin: no twin is pulled in for it
+    let shadow = compile("class list:\n    def copy(self, x): return x\ny = list.copy(list(), 1)");
+    assert!(
+        !shadow.contains("pyCopy"),
+        "a shadowing class carries no twin: {}",
+        shadow
+    );
+}
+
+#[test]
+fn test_set_unbound_rewrite_keeps_the_receiver_check() {
+    // J2a r5: `set.m(a, ...)` -> `a.m(...)` skips the method descriptor's receiver check, so only a set BY
+    // CONSTRUCTION is rewritten; a name (it may hold a frozenset, a list, ...) and `frozenset.m(...)` reach the
+    // type object's unbound method (`set.copy(frozenset({1}))` is CPython's "doesn't apply" TypeError).
+    let named = compile("x = frozenset({1})\ny = set.copy(x)");
+    assert!(
+        named.contains("__pyTypeSet.copy(x)"),
+        "a named receiver must reach the unbound method: {}",
+        named
+    );
+    // (the type object is the receiver -- `__pyTypeFrozenset.union(...)` or the method helper over it, which
+    // forwards to the unbound method -- never the first argument)
+    let frozen = compile("y = frozenset.union({1}, {2})");
+    assert!(
+        frozen.contains("__pyTypeFrozenset.union(")
+            || frozen.contains("(__pyTypeFrozenset, new PySet([1])"),
+        "frozenset.m must reach the unbound method: {}",
+        frozen
+    );
+    let display = compile("b = {2, 3}\ny = set.intersection({1, 2}, b)");
+    assert!(
+        !display.contains("__pyTypeSet.intersection"),
+        "a set display receiver keeps the #260 rewrite: {}",
+        display
+    );
+}
+
+#[test]
 fn test_for_target_reassigned_uses_let() {
     // #262: a for-target reassigned in the body can't be `const`. A simple-name
     // target is hoisted to a function/module `let` (#269) and the loop binds it
@@ -8689,8 +9182,9 @@ fn test_for_target_reassigned_uses_let() {
         "tuple target names should be hoisted: {}",
         jt
     );
+    // #610: the item is unpacked through __pyUnpack, the names written bare
     assert!(
-        jt.contains("for ([k, v]"),
+        jt.contains("); k = $unpack") && jt.contains("[0]; v = $unpack"),
         "tuple target should write hoisted lets: {}",
         jt
     );
@@ -8788,7 +9282,7 @@ fn test_star_import() {
     );
     let jm = compile("from math import *\nx = 1");
     assert!(
-        jm.contains("import * as __pyStar") && jm.contains("stdlib/math"),
+        jm.contains("import * as $pyStar") && jm.contains("stdlib/math"),
         "math star import → namespace import:\n{}",
         jm
     );
@@ -8847,16 +9341,17 @@ fn test_module_redefinition_is_reassignment() {
         jf
     );
     let jc = compile("class C:\n    def m(self):\n        return 1\nclass C:\n    def m(self):\n        return 2");
-    // Exactly one `class C` declaration (the first); the redefinition is a
-    // `C = class …` reassignment (no duplicate `class C` declaration).
+    // Exactly one `C` declaration (the first); the redefinition is a bare
+    // `C = …` reassignment (no duplicate declaration). n623: each class is
+    // built under its construction identifier and stored once.
     assert_eq!(
-        jc.matches("class C extends").count(),
+        jc.matches("let C = ").count(),
         1,
-        "only the first is a class decl:\n{}",
+        "only the first is a declaration:\n{}",
         jc
     );
     assert!(
-        jc.contains("C = class"),
+        jc.contains("export let C = $cls_0;") && jc.contains("\nC = $cls_1;"),
         "class redefinition must be a reassignment:\n{}",
         jc
     );
@@ -8879,9 +9374,10 @@ fn test_bitwise_whole_float_threads_fctx() {
     // the runtime raises TypeError even for a whole-valued float (3.0 & 5).
     let js = compile("print(3.0 & 5)");
     assert!(
-        // Option B: the whole-float operand carries its box (__pyF(3)) AND
+        // Option B: the whole-float operand carries its box (__pyF(3); jsc1s5: the
+        // module's one object for the constant, declared in the preamble) AND
         // the static float-context flag (brand + flag, belt and suspenders).
-        js.contains("pyBitAnd(__pyF(3), 5, "),
+        js.contains("const $k0 = __pyF(3);\n") && js.contains("pyBitAnd($k0, 5, "),
         "float bitwise operand must pass fctx:\n{}",
         js
     );
@@ -8918,11 +9414,7 @@ fn test_range_for_lowers_to_native_counting_loop() {
     // #235 / #349(b): `for i in range(...)` must NOT materialise a pyRange
     // array — it lowers to a native counting loop over a private counter.
     let js = compile("total = 0\nfor i in range(10):\n    total += i");
-    assert!(
-        js.contains("__ri_"),
-        "expected native counter loop:\n{}",
-        js
-    );
+    assert!(js.contains("$ri_"), "expected native counter loop:\n{}", js);
     assert!(
         !js.contains("of pyRange("),
         "range for-loop must not build a pyRange array:\n{}",
@@ -8931,14 +9423,14 @@ fn test_range_for_lowers_to_native_counting_loop() {
     // 3-arg form threads start/stop/step temps.
     let js3 = compile("acc = []\nfor i in range(2, 20, 3):\n    acc.append(i)");
     assert!(
-        js3.contains("__r_start_") && js3.contains("__r_stop_") && js3.contains("__r_step_"),
+        js3.contains("$r_start_") && js3.contains("$r_stop_") && js3.contains("$r_step_"),
         "3-arg range must bind start/stop/step temps:\n{}",
         js3
     );
     // A shadowed `range` (user binding) falls back to the generic path.
     let jshadow = compile("def range(n):\n    return [0]\nfor i in range(3):\n    print(i)");
     assert!(
-        !jshadow.contains("__ri_"),
+        !jshadow.contains("$ri_"),
         "shadowed range must not take the native path:\n{}",
         jshadow
     );
@@ -8986,7 +9478,7 @@ fn test_for_target_sibling_loops_not_bare() {
         js
     );
     assert_eq!(
-        js.matches("let i = __ri_").count(),
+        js.matches("let i = $ri_").count(),
         2,
         "both loops bind i from their own counter:\n{}",
         js
@@ -9045,7 +9537,7 @@ fn test_zero_iter_for_target_read_raises_unbound() {
         jt
     );
     assert!(
-        jt.contains("for ([a, b] of "),
+        jt.contains("); a = $unpack") && jt.contains("[0]; b = $unpack"),
         "destructuring loop must write the hoisted lets bare:\n{}",
         jt
     );
@@ -9072,8 +9564,9 @@ fn test_keyword_named_method_metadata_unsanitized() {
     // `X.prototype.default$.__pyparams__ = ...` — a TypeError on undefined —
     // for any method named like a JS keyword (json.JSONEncoder's `default`).
     let js = compile("class E:\n    def default(self, obj, extra=1):\n        return obj");
+    let js = n623_view(&js);
     assert!(
-        js.contains("E.prototype.default.__pyparams__"),
+        js.contains("__pyOwnMade(E.prototype.default).__pyparams__"),
         "metadata must target the raw method name:\n{}",
         js
     );
@@ -9140,27 +9633,28 @@ fn test_tuple_for_target_leak_and_preassigned_writes() {
         ja
     );
     assert!(
-        ja.contains("for ([a, b] of "),
+        ja.contains("); a = $unpack") && ja.contains("[0]; b = $unpack"),
         "loop must write hoisted lets bare:\n{}",
         ja
     );
     // Nested and starred patterns take the same bare form.
     let jn = compile("def f(ps):\n    for i, (j, k) in ps:\n        pass\n    return (i, j, k)");
     assert!(
-        jn.contains("for ([i, [j, k]] of "),
+        jn.contains("); i = $unpack1[0]; const $nest2 = $unpack1[1]; const $unpack3 = __pyUnpack($nest2, 2); j = $unpack3[0]; k = $unpack3[1];"),
         "nested pattern must be bare:\n{}",
         jn
     );
     let js = compile("def f(ps):\n    for a, *rest in ps:\n        pass\n    return (a, rest)");
     assert!(
-        js.contains("for ([a, ...rest] of "),
+        js.contains("__pyUnpack($for_it0, 2, 1); a = $unpack1[0]; const $nest2 = new Array($unpack1.length - 1); for (let $ri_3 = 0; $ri_3 < $nest2.length; $ri_3++) $nest2[$ri_3] = $unpack1[$ri_3 + 1]; rest = $nest2;"),
         "star pattern must be bare:\n{}",
         js
     );
     // A destructuring loop with NO outside use keeps its per-iteration const.
     let jc = compile("def f(ps):\n    for a, b in ps:\n        print(a + b)");
     assert!(
-        jc.contains("for (const [a, b] of "),
+        jc.contains("for (const $for_it0 of ")
+            && jc.contains("const a = $unpack1[0]; const b = $unpack1[1];"),
         "no-leak pattern stays const:\n{}",
         jc
     );
@@ -9236,12 +9730,12 @@ fn test_sentinel_write_positions_stay_bare() {
         "def h():\n    for u in []:\n        pass\n    match 5:\n        case u:\n            pass\n    return u",
     );
     assert!(
-        jm.contains("u = __match0;"),
+        jm.contains("u = $match0;"),
         "capture must write the hoisted let:\n{}",
         jm
     );
     assert!(
-        !jm.contains("let u = __match0;"),
+        !jm.contains("let u = $match0;"),
         "capture must not shadow the hoisted let:\n{}",
         jm
     );
@@ -9252,19 +9746,21 @@ fn test_sentinel_write_positions_stay_bare() {
         "def k():\n    for i in [1]:\n        print(i)\n    match 5:\n        case i:\n            pass\n    return i",
     );
     assert!(
-        jc.contains("i = __match0;"),
+        jc.contains("i = $match0;"),
         "capture must write hoisted binding:\n{}",
         jc
     );
-    // ...but a name only ever declared as a per-iteration `const` for-target
-    // (no reads outside the loop) has NO function-scope binding — the
-    // capture keeps its own `let`.
+    // A capture name read anywhere outside its own case is hoisted to the
+    // function scope (sweep2c R3.8, ports CPython codegen_pattern_capture ->
+    // codegen_nameop: the capture is a STORE_FAST of the function's one `i`).
+    // Here the only other read is the for-loop's `print(i)`; the capture then
+    // writes the hoisted binding instead of a case-block `let`. Same output.
     let jc2 = compile(
         "def k2():\n    for i in [1]:\n        print(i)\n    match 5:\n        case i:\n            pass\n    return 0",
     );
     assert!(
-        jc2.contains("let i = __match0;"),
-        "const-only target: capture keeps block let:\n{}",
+        jc2.contains("i = $match0;") && !jc2.contains("let i = $match0;"),
+        "capture read elsewhere writes the hoisted binding:\n{}",
         jc2
     );
     // Comprehension targets are arrow parameters / `for (const …)` bindings.
@@ -9281,57 +9777,34 @@ fn test_sentinel_write_positions_stay_bare() {
     );
 }
 
-// --- #306: PSX lowers ANY unbound lowercase tag call, not just the allowlist ---
+// --- #306 -> comp1 (#697): only element-list names lower to elements ---
 
 #[test]
-fn test_psx_unbound_nonallowlist_tags_lower_to_create_element() {
-    // `ins`/`del` are standard HTML5; `font`/`center`/`strike`/`marquee`
-    // are obsolete-but-rendering. None are in the fixed allowlist; all
-    // previously emitted bare identifier calls (ReferenceError at mount).
-    let js = compile(
+fn test_psx_unbound_nonallowlist_tags_are_refused() {
+    // `ins` / `font` / `center` / `strike` / `marquee` are not on the element list
+    // (`react::is_html_element`); #306 lowered any unbound lower-case call to an element, so
+    // `replace(...)` became `createElement("replace")`. Now each is a keyed compile error.
+    let (_js, errors) = compile_with_errors(
         "from pyths.react import component\n\
          \n\
          @component\n\
          def BrokenTags():\n\
          \x20   return div(\n\
          \x20       ins(\"inserted\"),\n\
-         \x20       font(color=\"red\", \"legacy\"),\n\
+         \x20       font(\"legacy\", color=\"red\"),\n\
          \x20       center(\"legacy center\"),\n\
          \x20       strike(\"struck\"),\n\
          \x20       marquee(\"scrolling\"),\n\
          \x20   )\n",
     );
-    assert!(
-        js.contains("createElement(\"ins\""),
-        "ins must lower to a string tag: {}",
-        js
-    );
-    assert!(
-        js.contains("createElement(\"font\""),
-        "font must lower to a string tag: {}",
-        js
-    );
-    assert!(
-        js.contains("createElement(\"center\""),
-        "center must lower: {}",
-        js
-    );
-    assert!(
-        js.contains("createElement(\"strike\""),
-        "strike must lower: {}",
-        js
-    );
-    assert!(
-        js.contains("createElement(\"marquee\""),
-        "marquee must lower: {}",
-        js
-    );
-    // The font props must be a props object, not __pyCallKw on an undefined name.
-    assert!(
-        !js.contains("__pyCallKw(font"),
-        "font must not emit as a bare kw call: {}",
-        js
-    );
+    for tag in ["ins", "font", "center", "strike", "marquee"] {
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("PSX:not-an-element") && e.contains(&format!("`{tag}`"))),
+            "{tag} must be refused: {errors:?}"
+        );
+    }
 }
 
 #[test]
@@ -9445,8 +9918,9 @@ fn test_psx_snake_case_unbound_name_not_claimed() {
 
 #[test]
 fn test_psx_unbound_tag_curried_form() {
-    // Curried PSX form `font(color=...)(children)` gets the same fallback.
-    let js = compile(
+    // Curried PSX form `font(color=...)(children)`: `font` is not on the list (comp1), refused;
+    // a list name keeps the curried lowering.
+    let (_js, errors) = compile_with_errors(
         "from pyths.react import component\n\
          \n\
          @component\n\
@@ -9454,8 +9928,21 @@ fn test_psx_unbound_tag_curried_form() {
          \x20   return font(color=\"red\")(\"legacy\")\n",
     );
     assert!(
-        js.contains("createElement(\"font\""),
-        "curried font must lower: {}",
+        errors
+            .iter()
+            .any(|e| e.contains("PSX:not-an-element") && e.contains("`font`")),
+        "curried font must be refused: {errors:?}"
+    );
+    let js = compile(
+        "from pyths.react import component\n\
+         \n\
+         @component\n\
+         def App():\n\
+         \x20   return span(class_name=\"x\")(\"legacy\")\n",
+    );
+    assert!(
+        js.contains("createElement(\"span\""),
+        "curried span must lower: {}",
         js
     );
 }
@@ -9480,6 +9967,7 @@ fn test_relative_import_base_takes_pyobject_model() {
          \x20   def area(self):\n\
          \x20       return self.width * self.height\n",
     );
+    let js = n623_view(&js);
     assert!(js.contains("class Rectangle extends Shape"), "JS: {}", js);
     assert!(
         js.contains("__init__(width, height)"),
@@ -9492,7 +9980,7 @@ fn test_relative_import_base_takes_pyobject_model() {
         js
     );
     assert!(
-        js.contains("__pyClass(Rectangle, [Shape])"),
+        js.contains("__pyClassOpen(Rectangle, [Shape])"),
         "MRO installed: {}",
         js
     );
@@ -9540,7 +10028,7 @@ fn test_absolute_import_base_stays_native() {
     );
     assert!(js.contains("super(props)"), "hoisted native super: {}", js);
     assert!(
-        !js.contains("__pyClass(Clock"),
+        !js.contains("__pyClassOpen(Clock"),
         "no cooperative model for native base: {}",
         js
     );
@@ -9577,7 +10065,7 @@ fn test_append_provable_list_receiver_stays_inline_push() {
         js
     );
     assert!(
-        !js.contains("pyAppend("),
+        !(js.contains("pyAppend(") || js.contains("pyAppend$")),
         "no runtime dispatch needed: {}",
         js
     );
@@ -9590,7 +10078,7 @@ fn test_append_unknown_receiver_dispatches_via_py_append() {
     // the receiver-dispatching helper, NOT a blind `.push` rename.
     let js = compile("def add(el, node):\n    el.append(node)");
     assert!(
-        js.contains("pyAppend(el, node)"),
+        js.contains("pyAppend$1(el, node)"),
         "unknown receiver dispatches: {}",
         js
     );
@@ -9600,9 +10088,9 @@ fn test_append_unknown_receiver_dispatches_via_py_append() {
 #[test]
 fn test_extend_insert_unknown_receiver_dispatch() {
     let js = compile("def f(xs):\n    xs.extend([1])\n    xs.insert(0, 2)");
-    assert!(js.contains("pyExtend(xs, "), "extend dispatches: {}", js);
+    assert!(js.contains("pyExtend$1(xs, "), "extend dispatches: {}", js);
     assert!(
-        js.contains("pyInsert(xs, 0, 2)"),
+        js.contains("pyInsert$2(xs, 0, 2)"),
         "insert dispatches: {}",
         js
     );
@@ -9628,7 +10116,11 @@ fn test_extend_insert_provable_list_stays_inline() {
 #[test]
 fn test_discard_dispatches_via_py_discard() {
     let js = compile("s = {1, 2}\ns.discard(1)");
-    assert!(js.contains("pyDiscard(s, 1)"), "discard dispatches: {}", js);
+    assert!(
+        js.contains("pyDiscard$1(s, 1)"),
+        "discard dispatches: {}",
+        js
+    );
     assert!(!js.contains("s.delete("), "no blind delete rename: {}", js);
 }
 
@@ -9639,7 +10131,7 @@ fn test_classlist_and_map_receivers_keep_runtime_dispatch() {
         "def demo(el, node, m):\n    el.append(node)\n    el.remove()\n    el.classList.remove(\"active\")\n    return m.get(\"k\")",
     );
     assert!(
-        js.contains("pyAppend(el, node)"),
+        js.contains("pyAppend$1(el, node)"),
         "append dispatches: {}",
         js
     );
@@ -9650,12 +10142,12 @@ fn test_classlist_and_map_receivers_keep_runtime_dispatch() {
     // `pyRemove(el)` (which called `el.remove(undefined)` ≡ `el.remove()`),
     // just without the spurious runtime hop.
     assert!(
-        js.contains("el.remove()"),
+        js.contains("__pyMethArity(el, \"remove\", [])"),
         "0-arg remove is verbatim DOM remove: {}",
         js
     );
     assert!(
-        !js.contains("pyRemove(el)"),
+        !(js.contains("pyRemove(el)") || js.contains("pyRemove$0(el)")),
         "0-arg remove must not route through the 1-arg container helper: {}",
         js
     );
@@ -9664,11 +10156,15 @@ fn test_classlist_and_map_receivers_keep_runtime_dispatch() {
         // non-provably-container receiver keeps runtime dispatch (which then
         // calls the native method). autotester bound-method fix: the receiver
         // read is value-position, so it routes through pyBoundMethod.
-        js.contains("pyRemove(pyBoundMethod(el, \"classList\"), \"active\")"),
+        js.contains("pyRemove$1(pyBoundMethod(el, \"classList\"), \"active\")"),
         "classList.remove dispatches: {}",
         js
     );
-    assert!(js.contains("pyDictGet(m, \"k\")"), "get dispatches: {}", js);
+    assert!(
+        js.contains("pyDictGet$1(m, \"k\")"),
+        "get dispatches: {}",
+        js
+    );
     assert!(!js.contains("el.push("), "no blind push: {}", js);
 }
 
@@ -9688,12 +10184,12 @@ fn test_f2_formdata_append_two_arg_verbatim() {
     // arguments — never the arg-dropping list lowering.
     let js = compile("form = FormData()\nform.append(\"file\", f)");
     assert!(
-        js.contains("form.append(\"file\", f)"),
+        js.contains("__pyMethArity(form, \"append\", [\"file\", f])"),
         "2-arg FormData append must be verbatim, both args preserved: {}",
         js
     );
     assert!(
-        !js.contains("pyAppend(") && !js.contains("form.push("),
+        !(js.contains("pyAppend(") || js.contains("pyAppend$") || js.contains("form.push(")),
         "must NOT lower a 2-arg foreign append as list.append: {}",
         js
     );
@@ -9707,12 +10203,12 @@ fn test_f2_arity_backstop_untyped_receiver() {
     // silent arg drop.
     let js = compile("def send(form, f):\n    form.append(\"file\", f)");
     assert!(
-        js.contains("form.append(\"file\", f)"),
+        js.contains("__pyMethArity(form, \"append\", [\"file\", f])"),
         "2-arg append on an untyped receiver is verbatim (arity backstop): {}",
         js
     );
     assert!(
-        !js.contains("pyAppend("),
+        !(js.contains("pyAppend(") || js.contains("pyAppend$")),
         "arity backstop must divert BEFORE the arg-dropping helper: {}",
         js
     );
@@ -9733,12 +10229,21 @@ fn test_f2_list_append_unchanged() {
 
 #[test]
 fn test_f2_typed_list_param_append_pushes() {
-    // A `list`-annotated parameter is provably a container → keep the list
-    // lowering even though the receiver is a bare Name.
+    // Spec 29-09-26-lib-js-branded-repr R4 (#136 / D-11, r1-review B2): a
+    // parameter ANNOTATION never narrows the value domain — `f((1, 2), 9)`
+    // must raise AttributeError, so an annotated receiver takes the runtime
+    // twin's check-once fast entry, never the `.push` inline. A BODY-proven
+    // list (a local list literal) keeps the inline.
     let js = compile("def f(xs: list, x):\n    xs.append(x)");
     assert!(
+        js.contains("pyAppend$1(xs, x)") && !js.contains("xs.push(x)"),
+        "annotated param → runtime fast entry, never the inline: {}",
+        js
+    );
+    let js = compile("def g(x):\n    xs = []\n    xs.append(x)\n    return xs");
+    assert!(
         js.contains("xs.push(x)"),
-        "typed-list param append → push: {}",
+        "body-proven list keeps the inline: {}",
         js
     );
 }
@@ -9755,7 +10260,7 @@ fn test_f2_foreign_one_arg_colliding_method_verbatim() {
         js
     );
     assert!(
-        !js.contains("pyDictGet("),
+        !(js.contains("pyDictGet(") || js.contains("pyDictGet$")),
         "provably-foreign receiver must not take the dict lowering: {}",
         js
     );
@@ -9770,18 +10275,31 @@ fn test_f2_extend_insert_pop_too_many_args_verbatim() {
         "def demo(xs, d):\n    xs.extend([1], [2])\n    xs.insert(0, 1, 2)\n    d.pop(1, 2, 3)",
     );
     assert!(
-        js.contains("xs.extend([1], [2])"),
+        js.contains("__pyMethArity(xs, \"extend\", [__pyNewMadeL([1]), __pyNewMadeL([2])])"),
         "3-effective-arg extend verbatim: {}",
         js
     );
     assert!(
-        js.contains("xs.insert(0, 1, 2)"),
+        js.contains("__pyMethArity(xs, \"insert\", [0, 1, 2])"),
         "3-arg insert verbatim: {}",
         js
     );
-    assert!(js.contains("d.pop(1, 2, 3)"), "3-arg pop verbatim: {}", js);
+    // #490s R-B: `pop` is a NATIVE_ARG_IGNORING name (Array.prototype.pop
+    // ignores extras), so the verbatim arm routes through __pyMethArity: a
+    // builtin container raises TypeError, a foreign receiver's own pop runs
+    // with the exact arguments.
     assert!(
-        !js.contains("pyExtend(") && !js.contains("pyInsert(") && !js.contains("pyPop("),
+        js.contains("__pyMethArity(d, \"pop\", [1, 2, 3])"),
+        "3-arg pop verbatim-with-arity-guard: {}",
+        js
+    );
+    assert!(
+        !(js.contains("pyExtend(")
+            || js.contains("pyExtend$")
+            || js.contains("pyInsert(")
+            || js.contains("pyInsert$")
+            || js.contains("pyPop(")
+            || js.contains("pyPop$")),
         "no arg-dropping helper for over-arity calls: {}",
         js
     );
@@ -9812,7 +10330,7 @@ fn test_psx_js_globals_stay_plain_calls() {
         js
     );
     assert!(
-        js.contains("await fetch("),
+        js.contains("await __pyExcSuspend($xs, fetch("),
         "fetch stays a plain global call: {}",
         js
     );
@@ -9911,7 +10429,9 @@ fn test_varargs_kwargs_together_signature() {
         js
     );
     assert!(
-        js.contains("const kwargs = __pyTakeKw(args);"),
+        js.contains(
+            "const kwargs = __pyTakeKwArity(args, \"f\", [], 0, 0, arguments.length, true);"
+        ),
         "kw prologue: {}",
         js
     );
@@ -9921,6 +10441,27 @@ fn test_varargs_kwargs_together_signature() {
         "kw channel marker: {}",
         js
     );
+}
+
+#[test]
+fn test_kwonly_prologue_internal_carrier() {
+    // Without `**kwargs` the keyword carrier is the prologue's own temporary: the prologue says so (trailing
+    // `true`), so the runtime keeps it as passed. With `**kwargs` the carrier becomes the user's dict and the
+    // prologue must not say so.
+    let js = compile("def f(a, b=1, *, c=2):\n    return a + b + c\n");
+    assert!(
+        js.contains("__pyTakeKwArity($pykwrest, \"f\", [\"a\", \"b\"], 1, 2, arguments.length, false, true);"),
+        "internal carrier: {}",
+        js
+    );
+    let js2 = compile("def g(a, *, c=2, **kw):\n    return kw\n");
+    assert!(
+        js2.contains("__pyTakeKwArity($pykwrest, \"g\", [\"a\"], 1, 1, arguments.length, false);"),
+        "user **kwargs carrier: {}",
+        js2
+    );
+    let js3 = compile("h = lambda a, *, c=1: (a, c)\n");
+    assert!(js3.contains(", true);"), "lambda internal carrier: {}", js3);
 }
 
 #[test]
@@ -9939,7 +10480,7 @@ fn test_varargs_keyword_only_params() {
         js
     );
     assert!(
-        js.contains("g.__pyparams__ = [\"x\", \"y\"];"),
+        js.contains("__pyOwnMade(g).__pyparams__ = [\"x\", \"y\"];"),
         "positional names only (before *args): {}",
         js
     );
@@ -10003,13 +10544,17 @@ fn test_method_decorators_apply() {
     let js = compile(
         "def deco(f):\n    return f\nclass A:\n    @deco\n    def m(self, x):\n        return x\n    @staticmethod\n    @deco\n    def s(x):\n        return x\n",
     );
+    // J1 r3: the decorator EXPRESSION is evaluated at the def's position (before its defaults)
+    // into a const, and applied from it.
+    let js = n623_view(&js);
     assert!(
-        js.contains("A.prototype.m = __pyDecorateMethod(deco, A.prototype.m);"),
+        js.contains("const $dec0 = deco;\n")
+            && js.contains("A.prototype.m = __pyDecorateMethod($dec0, A.prototype.m);"),
         "instance-method decoration: {}",
         js
     );
     assert!(
-        js.contains("A.s = __pyCall(deco, [A.s]);"),
+        js.contains("const $dec1 = deco;\n") && js.contains("A.s = __pyCall($dec1, [A.s]);"),
         "static-method decoration: {}",
         js
     );
@@ -10038,17 +10583,17 @@ fn test_self_param_kept_in_plain_function() {
 #[test]
 fn test_nested_def_in_method_uses_self_alias() {
     // A nested `function` def loses JS `this`; the method aliases the
-    // receiver as `__self` and the nested def's `self` lowers to it.
+    // receiver as `$self` and the nested def's `self` lowers to it.
     let js = compile(
         "class A:\n    def m(self):\n        def inner():\n            return self.x\n        return inner()\n",
     );
     assert!(
-        js.contains("const __self = this;"),
+        js.contains("const $self = this;"),
         "method emits the alias: {}",
         js
     );
     assert!(
-        js.contains("pyBoundMethod(__self, \"x\")") || js.contains("__self.x"),
+        js.contains("pyBoundMethod($self, \"x\")") || js.contains("$self.x"),
         "nested def reads through the alias: {}",
         js
     );
@@ -10059,8 +10604,10 @@ fn test_classmethod_decoration_threads_cls() {
     let js = compile(
         "def deco(f):\n    return f\nclass A:\n    @classmethod\n    @deco\n    def cm(cls, x):\n        return x\n",
     );
+    let js = n623_view(&js);
     assert!(
-        js.contains("A.cm = __pyDecorateClassMethod(deco, A.cm, A);"),
+        js.contains("const $dec0 = deco;\n")
+            && js.contains("A.cm = __pyDecorateClassMethod($dec0, A.cm, A);"),
         "classmethod decoration threads the class: {}",
         js
     );
@@ -10083,12 +10630,13 @@ fn test_decorated_function_keeps_kw_metadata() {
     // Metadata attaches to the ORIGINAL function (what the decorator
     // receives), so `f(*args, **kwargs)` inside a decorator binds keywords.
     let js = compile("def deco(f):\n    return f\n@deco\ndef plain(x, y=1):\n    return x\n");
+    let js = n623_view(&js);
     assert!(
-        js.contains("plain.__pyparams__ = [\"x\", \"y\"];"),
+        js.contains("__pyOwnMade(plain).__pyparams__ = [\"x\", \"y\"];"),
         "decorated fn metadata: {}",
         js
     );
-    let meta_pos = js.find("plain.__pyparams__").unwrap();
+    let meta_pos = js.find("__pyOwnMade(plain).__pyparams__").unwrap();
     let apply_pos = js.find("plain = __pyCall(deco, [plain]);").unwrap();
     assert!(
         meta_pos < apply_pos,
@@ -10112,8 +10660,8 @@ fn test_extracted_bound_method_keeps_self() {
     );
     assert!(js.contains("a.x = 2;"), "write position stays raw: {}", js);
     assert!(
-        js.contains("let b = a.f();"),
-        "direct call stays raw (this flows naturally): {}",
+        js.contains("let b = __pyApply(($cr = a, $cm = $cr.f, typeof $cm === \"function\" && !__pyIsDict($cr) ? $cm : __pyCallMiss($cr, \"f\", $cm)), $cr, []);"),
+        "direct call keeps this (A.11 #539 guard on the untyped receiver), never a bound wrapper: {}",
         js
     );
 }
@@ -10125,6 +10673,7 @@ fn test_nested_class_in_class_body() {
     // class attribute inside a bare block (no module-scope leak).
     let js =
         compile("class Outer:\n    class Inner:\n        def f(self):\n            return 42\n");
+    let js = n623_view(&js);
     assert!(
         js.contains("__pyClassAttr(Outer, \"Inner\", Inner);"),
         "nested class installed as class attribute: {}",
@@ -10179,6 +10728,7 @@ fn test_property_value_in_class_body() {
     let js = compile(
         "class A:\n    def getX(self):\n        return self._x\n    def setX(self, v):\n        self._x = v\n    x = property(getX, setX)\n",
     );
+    let js = n623_view(&js);
     assert!(
         js.contains("__pyClassAttr(A, \"x\", pyProperty(A.prototype.getX, A.prototype.setX));"),
         "property attr with class-local names: {}",
@@ -10187,14 +10737,23 @@ fn test_property_value_in_class_body() {
 }
 
 #[test]
-fn test_class_body_expression_statements_dropped() {
+fn test_class_body_expression_statements_run_post_class() {
     // autotester arguments: bare expression statements in a class body
-    // (__pragma__ shims, docstrings) cannot exist in a JS class body — they
-    // are dropped instead of emitting invalid JS.
+    // (__pragma__ shims, docstrings) cannot exist in a JS class body. A.11 C2
+    // (#535): they are no longer DROPPED (CPython runs them at class creation)
+    // — they run post-class, in body order, in the enclosing scope; the class
+    // body itself stays valid JS.
     let js = compile("class A:\n    __pragma__('kwargs')\n    def m(self):\n        return 1\n");
     assert!(
-        !js.contains("__pragma__"),
-        "class-body expression statement dropped: {}",
+        js.contains("\n__pragma__(\"kwargs\");\n"),
+        "class-body expression statement runs post-class: {}",
+        js
+    );
+    let js = n623_view(&js);
+    let body_end = js.find("\n}\n").expect("class body closes");
+    assert!(
+        !js[..body_end].contains("__pragma__"),
+        "nothing emitted inside the JS class body: {}",
         js
     );
 }
@@ -10272,9 +10831,11 @@ fn test_public3_no_false_positive_on_shadows_imports_and_forward_defs() {
     let src = "from date_fns import format\n\
                from math import *\n\
                def main():\n    \
-                   return open(\"path\")\n\
-               def open(p):\n    \
-                   return p\n\
+                   def run():\n        \
+                       return open(\"path\")\n    \
+                   def open(p):\n        \
+                       return p\n    \
+                   return run()\n\
                def with_param(id):\n    \
                    return id\n\
                hash = 42\n\
@@ -10291,19 +10852,45 @@ fn test_public3_no_false_positive_on_shadows_imports_and_forward_defs() {
     gen.emit_module(&module);
     let errors = gen.take_errors();
     assert!(errors.is_empty(), "no false positives: {:?}", errors);
+    // A MODULE-level binding of a refused builtin name is refused with the
+    // read's key (sweep2c F2, ports symtable.c: a module-level name read
+    // before its binding runs resolves to the builtin; the compiled module
+    // cannot follow that order).
+    let module =
+        pyths_parser::parse("def main():\n    return open(\"p\")\ndef open(p):\n    return p\n")
+            .unwrap();
+    let mut gen = pyths_codegen_js::JsCodegen::new();
+    gen.emit_module(&module);
+    let errors = gen.take_errors();
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("LINC:B:builtins.open: a binding of the builtin name")),
+        "module-level def open is refused: {:?}",
+        errors
+    );
 }
 
 #[test]
 fn test_public3_user_binding_named_eval_shadows() {
     // Folding #225 into the unified gate fixed a false positive: the old
     // dedicated eval/exec/compile branch fired even for user bindings.
-    let js = compile("def eval(s):\n    return s\nx = eval(\"ok\")\n");
+    // A function-scope binding shadows (no diagnostic); a module-level one is
+    // refused with the read's key (sweep2c F2).
+    let js =
+        compile("def f():\n    def eval(s):\n        return s\n    return eval(\"ok\")\nx = f()\n");
     assert!(
         js.contains("eval$(\"ok\")") || js.contains("eval(\"ok\")"),
         "user eval callable: {}",
         js
     );
     assert!(!js.contains("not supported"), "no diagnostic: {}", js);
+    let jm = compile("def eval(s):\n    return s\nx = eval(\"ok\")\n");
+    assert!(
+        jm.contains("LINC:B:builtins.eval: a binding of the builtin name"),
+        "module-level def eval is refused: {}",
+        jm
+    );
 }
 
 #[test]
@@ -10327,7 +10914,6 @@ fn test_public3_unsupported_set_is_exactly_the_deferred_list() {
             "eval",
             "exec",
             "globals",
-            "hash",
             "help",
             "id",
             "input",
@@ -10346,4 +10932,95 @@ fn test_public3_fstring_ascii_conversion_wraps_pyascii() {
     // it now wraps the real ascii() helper like !r/!s wrap pyRepr/pyStr.
     let js = compile("s = \"cafe\"\nx = f\"{s!a}\"\n");
     assert!(js.contains("pyAscii(s)"), "!a wraps pyAscii: {}", js);
+}
+
+/// n623: a class is built under a hidden construction identifier and its name is stored once, last
+/// (`const $cls_<n> = { "X": class ... } }["X"]; ...; export let X = $cls_<n>;`); a decorated def
+/// likewise (`let $fn_<n> = { "f": function ... } }["f"]; ...; export let f = __pyCall(d, [$fn_<n>]);`).
+/// The assertions that pin OTHER properties of the emitted class / def (its bases, MRO install,
+/// members, metadata) read the construction identifier back as the user name through this view;
+/// the binding order itself is pinned by `n623_*` tests and the n623 differential generator.
+fn n623_view(js: &str) -> String {
+    let mut out = js.to_string();
+    let mut names: Vec<(String, String)> = Vec::new();
+    for fam in ["$cls_", "$fn_"] {
+        let mut rest = js;
+        while let Some(i) = rest
+            .find(&format!("const {fam}"))
+            .or_else(|| rest.find(&format!("let {fam}")))
+        {
+            let tail = &rest[i..];
+            let start = tail.find(fam).unwrap();
+            let id_end = start
+                + tail[start + 1..]
+                    .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .unwrap()
+                + 1;
+            let id = tail[start..id_end].to_string();
+            let key_start = tail.find("{ \"").unwrap() + 3;
+            let key_end = key_start + tail[key_start..].find('"').unwrap();
+            names.push((id, tail[key_start..key_end].to_string()));
+            rest = &tail[id_end..];
+        }
+    }
+    // longest identifiers first so `$cls_1` never rewrites inside `$cls_10`
+    names.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    for (id, name) in &names {
+        out = out.replace(
+            &format!("const {id} = {{ \"{name}\": class"),
+            &format!("class {name}"),
+        );
+        out = out.replace(
+            &format!("let {id} = {{ \"{name}\": "),
+            &format!("{name} = "),
+        );
+        out = out.replace(&format!("}} }}[\"{name}\"];"), "}");
+        out = out.replace(id.as_str(), name);
+    }
+    out
+}
+
+/// sweep18b A22: a module that imports a USER module can be part of an import cycle whose other module calls one of
+/// its functions before its body has run (ESM evaluates the dependency first; CPython keeps the constant in the code
+/// object). Its pooled constants are `var`s created at their first evaluation; a module without a user import keeps
+/// the `const` preamble (jsc1s5). The pair is the control: the `const` form is the W-C22 TDZ `ReferenceError`.
+#[test]
+fn test_sweep18b_a22_cyclic_capable_module_constants_are_created_on_first_use() {
+    let cyclic = compile("import math\ndef f():\n    return math.exp(1.0)\nfrom .b import g\n");
+    assert!(
+        cyclic.contains("var $k0;\n$k0 ??= __pyF(1);\n")
+            && cyclic.contains("return math.exp(($k0 ??= __pyF(1)));"),
+        "cyclic-capable module: {cyclic}"
+    );
+    assert!(
+        !cyclic.contains("const $k0"),
+        "cyclic-capable module: {cyclic}"
+    );
+    let plain =
+        compile("import math\ndef f():\n    return math.exp(1.0)\nfrom pyths import math as m\n");
+    assert!(
+        plain.contains("const $k0 = __pyF(1);\n") && plain.contains("return math.exp($k0);"),
+        "stdlib-only module: {plain}"
+    );
+}
+
+/// sweep18b A24: `rect` bound by `from cmath import *` while `cmath.rect` is OFF the inclusion table (LINC eviction,
+/// VAL-SILENT) is refused with its table key, not by NB-1's "intrinsic HTML/SVG element tag" arm (the name is bound
+/// in CPython). The pair is the control: an unbound `rect(...)` outside a component keeps the NB-1 diagnostic.
+#[test]
+fn test_sweep18b_a24_a_star_bound_evicted_tag_name_is_refused_with_its_table_key() {
+    let star = compile("from cmath import *\nprint(rect(1.0, 0.0))\n");
+    assert!(
+        star.contains("LINC:A:cmath.rect"),
+        "star-bound evicted name: {star}"
+    );
+    assert!(
+        !star.contains("intrinsic HTML/SVG element tag"),
+        "star-bound evicted name: {star}"
+    );
+    let unbound = compile("print(rect(1.0, 0.0))\n");
+    assert!(
+        unbound.contains("intrinsic HTML/SVG element tag"),
+        "unbound tag name: {unbound}"
+    );
 }

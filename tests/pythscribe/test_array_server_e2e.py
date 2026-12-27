@@ -105,6 +105,7 @@ def kernel(tmp_path_factory) -> ServerKernel:
     assert wasm.is_file() and wasm.stat().st_size > 0, "no .wasm emitted (array kernel not admitted?)"
     # Every kernel above must have been WASM-admitted (not JS-routed): the export exists.
     k = ServerKernel.from_wasm(wasm, name="k")
+    k._wasm_bytes_for_tests = wasm.read_bytes()  # the table-less (v0.2.9) twin is derived from these bytes
     for fn in ("add1_i32", "add1_u8", "add1_i64", "scale_i32", "scale_f64", "madd_f32", "total_i64", "cube_i32",
                "scale_i32_2d", "threshold_u8_2d", "total_f64_2d"):
         assert fn in k.exports, f"{fn} not exported — array admission did not flip ON: {k.exports}"
@@ -195,13 +196,21 @@ def test_e2_wrap_boundary_uint8(kernel):
 
 
 def test_e2_wrap_boundary_int64(kernel):
-    # int64 max + 1 wraps to int64 min (mod-2⁶⁴) — the suppress-__ovf array-wrap mode
-    # (NOT the Python-int refuse-on-overflow). NumPy int64 wraps identically.
+    # #493b Mb1a (OD5(a), channel R): int64 max + 1 is NOT wrapped (the pre-Mb1a suppress-__ovf
+    # array-wrap mode is gone) -- a checked 64-bit element op that would wrap REFUSES with
+    # `np64-wrap`, never NumPy's silent -2**63 and never a Python-int widening; the caller's
+    # out-buffer is untouched. The in-range twin on the same kernel is exact (paired control).
+    from pythscribe.runtime import WasmRefused
     a = np.array([2 ** 63 - 1, 0, -5], dtype=np.int64)
     out = np.zeros_like(a)
-    kernel.call("add1_i64", ["Array[int64]", "Array[int64]"], [a, out], read_back=[1], return_type="None")
-    assert out[0] == -(2 ** 63), f"int64 2⁶³-1 +1 must WRAP to -2⁶³, got {out[0]}"
-    np.testing.assert_array_equal(out, a + np.int64(1))
+    with pytest.raises(WasmRefused) as ei:
+        kernel.call("add1_i64", ["Array[int64]", "Array[int64]"], [a, out], read_back=[1], return_type="None")
+    assert "np64-wrap" in str(ei.value), str(ei.value)
+    assert not out.any(), f"a refused call writes nothing back, got {out.tolist()}"
+    b = np.array([2 ** 62, 0, -5], dtype=np.int64)
+    out = np.zeros_like(b)
+    kernel.call("add1_i64", ["Array[int64]", "Array[int64]"], [b, out], read_back=[1], return_type="None")
+    np.testing.assert_array_equal(out, b + np.int64(1))
 
 
 # ---- f32 tolerance witness (option (b): f64 compute, narrow on store) ----------------------
@@ -259,6 +268,17 @@ def test_e3_2d_ndim_mismatch_refused_on_call_path(kernel):
                     read_back=[1], return_type="None")
 
 
+def test_e3b_misdeclared_ndim_refused_by_the_row(kernel):
+    # spine 2.7a: with an `exports` table the descriptors are the MODULE's -- a misdeclared ndim is refused
+    # by the row BEFORE anything crosses (`param-types-mismatch`); the kernel-entry guard below is the
+    # second line, exercised on the table-less (v0.2.9) form whose descriptors are the caller's.
+    from pythscribe.runtime import BoundaryFinding
+    a1 = np.array([1, 2, 3, 4, 5, 6], dtype=np.int32)
+    with pytest.raises(BoundaryFinding, match="param-types-mismatch"):
+        kernel.call("scale_i32_2d", ["Array[int32]", "Array[int32]", "int"], [a1, np.zeros_like(a1), 10],
+                    read_back=[1], return_type="None")
+
+
 def test_e3b_misdeclared_ndim_traps_in_kernel_never_silent(kernel):
     # The derived SILENT arm (Fable r1): the server caller DECLARES param types, so a 2-D
     # kernel handed a 1-D buffer under the 1-D spelling `Array[int32]` gets a header with
@@ -266,6 +286,11 @@ def test_e3b_misdeclared_ndim_traps_in_kernel_never_silent(kernel):
     # and returned with `out` untouched and NO error. The kernel-entry header guard
     # (emit.rs, ndim@4 vs compiled-for) now TRAPS (WasmTrap, loud). Mirror control: a
     # 2-D-spelled 2-D buffer into a 1-D kernel traps too (same class, both ndims guarded).
+    # Driven on the TABLE-LESS form (spine 2.7a: a tabled module refuses the misdeclaration first, above).
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from _abi_helpers import rewrite_abi_section
+    kernel = ServerKernel(rewrite_abi_section(kernel._wasm_bytes_for_tests, exports=None), name="k-v029")
     a1 = np.array([1, 2, 3, 4, 5, 6], dtype=np.int32)
     out1 = np.zeros_like(a1)
     with pytest.raises(WasmTrap):
@@ -326,14 +351,20 @@ def test_e6_forder_and_strided_2d_refused_on_call_path(kernel):
 
 # ---- E4: RED mutant — no write-back leaves the out-buffer unchanged ------------------------
 
-def test_e4_no_writeback_leaves_out_unchanged(kernel):
-    # The paired negative control for the out-buffer write-back: if read_back is empty, the
+def test_e4_no_writeback_leaves_out_unchanged(kernel, monkeypatch):
+    # The paired negative control for the out-buffer write-back: if the write-back is skipped, the
     # WASM still ran and mutated its OWN linear-memory copy, but nothing is copied back into
     # the caller's out-buffer — so it stays zeros. (With read_back=[1] it holds the result,
     # proven by E1.) This is what a "drop the copy-back" mutant would silently do.
+    # Spine 2.7a (plan §1.8 E4 re-key; review r1 B1): `read_back=()` on this mutating row is now a LOUD
+    # `read-back-mismatch` (frozen rows too), so the mutant is the pip fault `skip_write_back`.
+    from pythscribe.runtime import BoundaryFinding
     a = np.array([10, 20, 30], dtype=np.int32)
+    with pytest.raises(BoundaryFinding, match="read-back-mismatch"):
+        kernel.call("add1_i32", ["Array[int32]", "Array[int32]"], [a, np.zeros_like(a)], read_back=(), return_type="None")
+    monkeypatch.setenv("PYTHSCRIBE_TEST_FAULT", "skip_write_back")
     out = np.zeros_like(a)
-    kernel.call("add1_i32", ["Array[int32]", "Array[int32]"], [a, out], read_back=(), return_type="None")
+    kernel.call("add1_i32", ["Array[int32]", "Array[int32]"], [a, out], return_type="None")
     np.testing.assert_array_equal(out, np.zeros_like(a))  # unchanged — write-back is load-bearing
 
 
@@ -345,10 +376,12 @@ def test_scalar_return_sum_int64(kernel):
     assert r.value == int(a.sum())
 
 
-# ---- admission guards G1 (array iteration) + G2 (sub-64-bit non-ring op) -------------------
-# The independent-opus R1 blockers: both are routed to JS (sound-by-refusal), never mis-lowered.
+# ---- admission guard G1 (array iteration, now the D.29 value-use classifier) + the D.2 per-op wrap
+# The independent-opus R1 blockers. G1: routed to JS (sound-by-refusal), never mis-lowered. G2 (the
+# sub-64-bit non-ring refusal) is GONE since #493b Mb1a: every element op wraps AT THE DTYPE (D.2,
+# the `Np(uint8)`/`Np(int32)` cells), so `(a + b) // 2` on uint8 is NumPy's value, not a refusal.
 
-def _exports_of(tmp_path, src: str) -> set[str]:
+def _kernel_of(tmp_path, src: str):
     from pythscribe.build import find_pyths
     d = tmp_path
     p = d / "g.ps"
@@ -358,9 +391,13 @@ def _exports_of(tmp_path, src: str) -> set[str]:
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     if not w.is_file():
-        return set()  # no WASM-eligible functions
-    k = ServerKernel.from_wasm(w, name="g")
-    return set(k.exports)
+        return None  # no WASM-eligible functions
+    return ServerKernel.from_wasm(w, name="g")
+
+
+def _exports_of(tmp_path, src: str) -> set[str]:
+    k = _kernel_of(tmp_path, src)
+    return set(k.exports) if k is not None else set()
 
 
 def test_g1_array_iteration_refused(tmp_path):
@@ -381,10 +418,13 @@ def test_g1_array_iteration_refused(tmp_path):
     assert "byindex" in exps, "range(len(a)) form must stay WASM-admitted (paired control)"
 
 
-def test_g2_sub64_nonring_refused(tmp_path):
-    # uint8/int32 non-ring ops (//, %, >>, &, ...) route to JS (G2 wrap-fidelity guard);
-    # the +/-/* twin and the int64 // twin stay admitted (paired controls).
-    exps = _exports_of(tmp_path,
+def test_d2_sub64_nonring_admitted_and_wraps_per_op(tmp_path):
+    # #493b Mb1a (D.2; the G2 class CLOSED by the element cells): uint8/int32 non-ring ops
+    # (//, %, >>, &, ...) are ADMITTED and every op wraps at the dtype, so the shipped kernel
+    # computes NumPy's value -- (200 + 100) wraps to 44 FIRST, then // 2 = 22 -- never the
+    # i64-wide intermediate's 150 (the silent divergence G2 used to refuse). The +/-/* twin and
+    # the int64 // twin stay admitted.
+    k = _kernel_of(tmp_path,
         "def u8avg(a: Array[uint8], b: Array[uint8], out: Array[uint8]) -> None:\n"
         "    for i in range(len(a)):\n"
         "        out[i] = (a[i] + b[i]) // 2\n"
@@ -394,22 +434,29 @@ def test_g2_sub64_nonring_refused(tmp_path):
         "def i64div(a: Array[int64], out: Array[int64]) -> None:\n"
         "    for i in range(len(a)):\n"
         "        out[i] = a[i] // 2\n")
-    assert "u8avg" not in exps, "sub-64-bit non-ring op must route to JS (G2)"
+    assert k is not None, "the module must admit at least one kernel"
+    exps = set(k.exports)
+    assert "u8avg" in exps, "D.2: a sub-64-bit non-ring op is a wrapping element cell (G2 is gone)"
     assert "u8add" in exps, "uint8 +/-/* stays WASM-admitted (paired control)"
     assert "i64div" in exps, "int64 // is exact (i64 wrap == NumPy) — not over-refused"
+    a = np.array([200, 4, 255], dtype=np.uint8)
+    b = np.array([100, 2, 1], dtype=np.uint8)
+    out = np.zeros_like(a)
+    k.call("u8avg", ["Array[uint8]", "Array[uint8]", "Array[uint8]"], [a, b, out], read_back=[2], return_type="None")
+    with np.errstate(over="ignore"):
+        expect = (a + b) // np.uint8(2)  # [22, 3, 0]
+    np.testing.assert_array_equal(out, expect)
+    assert out[0] == 22 and out[2] == 0, f"per-op wrap: got {out.tolist()}"
 
 
-def test_g1_g2_nested_in_try_and_assert_refused(tmp_path):
-    # Independent-opus R2 blocker: the guard walker must descend into Try/Assert bodies
-    # (check_body admits them), else a non-ring op or `for x in a` nested in a `try`
-    # escapes both guards. Paired control: the safe try-wrapped +1 still admits.
+def test_g1_nested_in_try_refused(tmp_path):
+    # Independent-opus R2 blocker: the guard walker must descend into Try bodies (check_body
+    # admits them), else `for x in a` nested in a `try` escapes the guard. Since #493b Mb1a the
+    # D.29 value-use classifier owns the refusal (the iterable position IS a value use of `a`).
+    # Paired control: the safe try-wrapped store still admits. (The G2 arms of this test --
+    # `try_u8avg`, `assert_nonring` -- left with G2: those ops are wrapping cells now, see
+    # test_d2_sub64_nonring_admitted_and_wraps_per_op.)
     exps = _exports_of(tmp_path,
-        "def try_u8avg(a: Array[uint8], b: Array[uint8], out: Array[uint8]) -> None:\n"
-        "    for i in range(len(a)):\n"
-        "        try:\n"
-        "            out[i] = (a[i] + b[i]) // 2\n"
-        "        except ValueError:\n"
-        "            out[i] = 0\n"
         "def try_foriter(a: Array[int64]) -> int:\n"
         "    s = 0\n"
         "    try:\n"
@@ -418,28 +465,29 @@ def test_g1_g2_nested_in_try_and_assert_refused(tmp_path):
         "    except ValueError:\n"
         "        pass\n"
         "    return s\n"
-        "def assert_nonring(a: Array[int32], out: Array[int32]) -> None:\n"
-        "    for i in range(len(a)):\n"
-        "        assert (a[i] * a[i]) // 3 < 100\n"
-        "        out[i] = a[i]\n"
         "def safe_ctrl(a: Array[uint8], out: Array[uint8]) -> None:\n"
         "    for i in range(len(a)):\n"
         "        try:\n"
-        "            out[i] = a[i] + 1\n"
+        "            out[i] = 7\n"
         "        except ValueError:\n"
-        "            out[i] = 0\n")
-    assert "try_u8avg" not in exps, "G2 must descend into try bodies"
-    assert "try_foriter" not in exps, "G1 must descend into try bodies"
-    assert "assert_nonring" not in exps, "G2 must descend into assert tests"
-    assert "safe_ctrl" in exps, "safe try-wrapped +1 stays admitted (paired control)"
+        "            pass\n")
+    assert "try_foriter" not in exps, "G1 / D.29 must descend into try bodies"
+    # Paired control: the guards do not refuse `try` wholesale. The control was `out[i] = a[i] + 1`,
+    # but the #445 interim try-admission guard (fix/497-488-445-wasm-loud, fable r1 SHOULD-FIX-1)
+    # now refuses an overflowable op after an error site inside `try` (row A22). v0.2.10 spine M1b
+    # (native Wasm EH everywhere) lifts A22; restore the `a[i] + 1` shape there. The handler is `pass`
+    # since excm46's handler-raise gate ([wasm-handler-unproven]: a handler the analysis cannot prove
+    # raise-free stays off WASM; the old `out[i] = 0` handler may raise IndexError).
+    assert "safe_ctrl" in exps, "safe try-wrapped store stays admitted (paired control)"
 
 
-def test_g2_divergence_is_real(tmp_path):
-    # Proof the G2 guard is load-bearing: the refused kernel, computed the way the WASM
-    # design WOULD (compute-in-i64, wrap-on-store once), diverges from NumPy uint8.
+def test_d2_divergence_witness_is_real(tmp_path):
+    # The D.2 SPOT above is discriminating: NumPy's per-op wrap and the once-wrapped i64 design
+    # (compute-in-i64, wrap-on-store) differ on the same inputs -- a compiler that widened would
+    # print 150 where the shipped kernel prints 22.
     a, b = np.uint8(200), np.uint8(100)
     with np.errstate(over="ignore"):
         numpy_result = (a + b) // np.uint8(2)          # NumPy: (200+100 wraps to 44)//2 = 22
-    i64_wrap_once = np.uint8((int(a) + int(b)) // 2)   # design-if-admitted: 300//2=150 -> uint8 150
+    i64_wrap_once = np.uint8((int(a) + int(b)) // 2)   # the once-wrapped design: 300//2=150 -> uint8 150
     assert int(numpy_result) == 22 and int(i64_wrap_once) == 150, (int(numpy_result), int(i64_wrap_once))
-    assert numpy_result != i64_wrap_once, "the guard prevents a real silent divergence"
+    assert numpy_result != i64_wrap_once, "the witness separates per-op wrap from wrap-once"

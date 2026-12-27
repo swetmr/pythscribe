@@ -1,0 +1,16 @@
+{
+  "programs": {
+    "main_block.py": "598900a2fa378786f0cd16db642f1b65d85ab7c6c24d809f89c6795b8de65cfc",
+    "raise_cause.py": "5c83dbf6d0568abe053323e9f5cf97558059c612f3e64c9478e0dfc86487b76e",
+    "raise_context.py": "be8b23aea8dfd3f4a4e3abdfc21d2e998cc01f68fac0e319576f6a36e1eac423",
+    "raise_plain.py": "c1712fbf42017bbbea3fd5c25da066a6bdf40bc81ba6435d1ee80be3601e44ea",
+    "self_check.py": "9b8a02dd77bde7e48ae956de224e74c935eea04bf3e89e72e54ab69a5493092f"
+  },
+  "pinned": {},
+  "upstream": {
+    "repo": "(this repo)",
+    "commit": "-",
+    "path": "tests/conformance/_selftest/programs",
+    "license": "(our own work)"
+  }
+}

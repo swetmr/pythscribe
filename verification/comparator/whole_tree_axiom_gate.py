@@ -34,14 +34,25 @@ This driver:
 Usage (from verification/):
     python comparator/whole_tree_axiom_gate.py gate           # CI gate (build + gate + completeness + coverage)
     python comparator/whole_tree_axiom_gate.py gate --no-build
+    python comparator/whole_tree_axiom_gate.py gate --emit-evidence   # + one evidence summary (0/3/4)
     python comparator/whole_tree_axiom_gate.py completeness    # completeness/coverage meta-check only
     python comparator/whole_tree_axiom_gate.py selftest        # paired negative-control mutation drill
+    python comparator/whole_tree_axiom_gate.py count           # the ONE source-theorem count (no build)
+
+M2 pin (v0.2.10): `gate` additionally REQUIRES the exe's enforced whitelist to equal the
+TRUST-pinned trio (== headline_claims.PINNED_AXIOMS) and prints the launch-claim line
+`LEAN_PIN theorems=<n> kernel_checked_decls=<d> sorry_decls=0 pinned=[...]` only on a full pass.
+`selftest` adds N8a (a planted `sorry` ALONE -> RED), N8b (a planted stray `axiom` ALONE ->
+RED on both the declared-axiom and footprint-escape arms), N8c (both, through the real
+`gate` command -- the shipped path), N10 (a widened whitelist -> RED).
 
 Exit codes: 0 = pass; 1 = a violation / coverage gap / self-test failure;
 2 = usage error or a Lean/`lake` build failure.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -52,6 +63,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 VERIF = HERE.parent                       # verification/
 LEAN_DIR = VERIF / ".lake" / "build" / "lib" / "lean"
+sys.path.insert(0, str(HERE))
+from headline_claims import PINNED_AXIOMS  # noqa: E402  (whitelist copy 2 of a 3-way drift net)
+from lean_lex import LeanLexError, code_lines  # noqa: E402  (the ONE comment/string-aware Lean view)
+
+# The TRUST.md-pinned whole-tree whitelist (M2 pin); 3 copies cross-checked as a drift net (this,
+# headline_claims.PINNED_AXIOMS, AxiomGate.pinned). The gate exe prints the list it
+# enforces (`pinned_footprint: [...]`); the driver REQUIRES it to equal the one
+# authority (`headline_claims.PINNED_AXIOMS`) AND this trio, so a widened Lean
+# `AxiomGate.pinned` (or a widened authority) turns the gate RED instead of silently
+# admitting e.g. `Lean.ofReduceBool`/`sorryAx`. Widening it is a TRUST-BASE change.
+TRUST_PINNED = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 # The gate meta-program itself is infrastructure (imports `Lean`, uses the meta
 # API); it is NOT a shipping proof module and is excluded from the audited set.
@@ -132,6 +154,27 @@ def run_gate(mods, do_build=True):
     return (r.returncode, r.stdout, r.stderr)
 
 
+def pinned_problems(stdout):
+    """The whitelist-strength check (M2 / N10): the exe's `pinned_footprint:` line
+    must be present and name EXACTLY the pinned trio, equal to the one authority."""
+    lines = [l.strip() for l in stdout.splitlines() if l.strip().startswith("pinned_footprint:")]
+    if len(lines) != 1:
+        return [f"gate printed {len(lines)} `pinned_footprint:` line(s) (expected exactly 1) -- "
+                f"the enforced whitelist is unverifiable"]
+    body = lines[0].split(":", 1)[1].strip()
+    if not (body.startswith("[") and body.endswith("]")):
+        return [f"malformed pinned_footprint line: {lines[0]!r}"]
+    got = {x.strip() for x in body[1:-1].split(",") if x.strip()}
+    problems = []
+    if set(PINNED_AXIOMS) != TRUST_PINNED:
+        problems.append(f"headline_claims.PINNED_AXIOMS {sorted(PINNED_AXIOMS)} != the TRUST-pinned "
+                        f"trio {sorted(TRUST_PINNED)} -- the whitelist authority was widened/changed")
+    if got != TRUST_PINNED:
+        problems.append(f"the gate enforces pinned_footprint {sorted(got)} != the TRUST-pinned trio "
+                        f"{sorted(TRUST_PINNED)} -- AxiomGate.pinned was widened/changed")
+    return problems
+
+
 def parse_gate_output(stdout):
     """Return (modules, checked_thms, checked_decls, replay, replay_constants)."""
     modules, thms = set(), set()
@@ -160,7 +203,6 @@ def parse_gate_output(stdout):
 
 
 # ---- source theorem/lemma enumeration (recursive) ---------------------------
-_BLOCK = re.compile(r"/-.*?-/", re.DOTALL)   # /- ... -/ and /-- ... -/ (non-nested; adequate)
 _MODIF = r"(?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|scoped|local|unsafe|partial)\s+)*"
 # A statement-position theorem/lemma: at line start (after attrs/modifiers), OR
 # introduced by `set_option … in` / `open … in` (the S6 case). Precise enough to
@@ -169,23 +211,22 @@ _DECL = re.compile(r"^\s*" + _MODIF + r"(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9
 _DECL_IN = re.compile(r"\bin\s+" + _MODIF + r"(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)")
 
 
-def strip_block_comments(text):
-    prev = None
-    while prev != text:
-        prev = text
-        text = _BLOCK.sub("", text)
-    return text
-
-
 def source_theorems():
-    """Map module -> list of top-level theorem/lemma SHORT names in the source."""
+    """Map module -> list of top-level theorem/lemma SHORT names in the source.
+
+    Read through `lean_lex.code_only` (the ONE comment/string-aware Lean view shared with
+    axiom_footprint's escape-hatch scan and lean_gate.sh's sorry/admit grep): nested `/- -/` block
+    comments, `--` line comments (also mid-line) and string content are blanked, so prose naming a
+    `theorem` is not a source theorem. A source that does not lex raises LeanLexError naming the file
+    (fail closed); `completeness_check` and `main` report it as an UNLEXABLE gate failure."""
     out = {}
     for name, path in discover_source_modules().items():
-        body = strip_block_comments(path.read_text(encoding="utf-8"))
+        try:
+            lines = code_lines(path.read_text(encoding="utf-8"))
+        except LeanLexError as e:
+            raise LeanLexError(f"{path.name}: {e}") from None
         names = []
-        for ln in body.splitlines():
-            if ln.lstrip().startswith("--"):
-                continue
+        for ln in lines:
             m = _DECL.search(ln) or _DECL_IN.search(ln)   # line-start OR `… in theorem x`
             if m:
                 names.append(m.group(1).split(".")[-1])
@@ -202,7 +243,11 @@ def completeness_check(modules, thms, verbose=True):
         if m not in modules:
             failures.append(f"module `{m}` is a shipping verification module but the gate did NOT report covering it")
     checked_short = {t.split(".")[-1] for t in thms}
-    src = source_theorems()
+    try:
+        src = source_theorems()
+    except LeanLexError as e:              # fail closed, as a gate failure (not a traceback)
+        failures.append(f"UNLEXABLE (fail closed): {e} -- the source theorems cannot be enumerated")
+        return failures
     total = 0
     for stem, names in src.items():
         for nm in names:
@@ -242,13 +287,32 @@ def cmd_gate(do_build=True):
         failures.append(f"KERNEL_REPLAY status is `{replay}` (expected ok) — the kernel re-check did not confirm")
     if replay_n != checked:                # NS2: replay must have been fed the whole audited set
         failures.append(f"REPLAY_CONSTANTS ({replay_n}) != CHECKED_DECLS ({checked}) — the kernel re-check did not cover every audited decl")
+    failures += pinned_problems(out)
     failures += completeness_check(modules, thms)
     if failures:
         print("\nGATE/COVERAGE/COMPLETENESS FAILED:")
         for f in failures:
             print("  - " + f)
         return 1
+    # The launch-claim line ("N Lean theorems, zero `sorry`"): N is the SOURCE
+    # theorem/lemma count by the completeness definition -- every one of which the
+    # completeness check above proved is in the kernel-replayed checked set; sorry_decls=0 is IMPLIED
+    # because a `sorryAx` in ANY decl's footprint is a gate violation above.
+    print(f"LEAN_PIN theorems={source_theorem_count()} kernel_checked_decls={checked} sorry_decls=0 "
+          f"pinned=[{', '.join(sorted(TRUST_PINNED))}] modules={len(modules)}")
     print("OK: whole-tree axiom gate (kernel-replayed) + coverage + completeness passed.")
+    return 0
+
+
+def source_theorem_count():
+    """The ONE definition of "how many Lean theorems" (launch claim, doc numbers):
+    top-level theorem/lemma declarations in every source module, as enumerated by
+    the completeness check (so each counted theorem is proved kernel-checked)."""
+    return sum(len(v) for v in source_theorems().values())
+
+
+def cmd_count():
+    print(source_theorem_count())
     return 0
 
 
@@ -267,7 +331,7 @@ def cmd_completeness(do_build=True):
         print("completeness: gate itself failed — cannot assess completeness")
         return 1
     modules, thms, checked, replay, replay_n = parse_gate_output(out)
-    failures = list(cov_errs) + completeness_check(modules, thms)
+    failures = list(cov_errs) + completeness_check(modules, thms) + pinned_problems(out)
     if replay != "ok":
         failures.append(f"KERNEL_REPLAY status is `{replay}` (expected ok)")
     if replay_n != checked:
@@ -356,6 +420,22 @@ SUBCHEAT = "_agstsub/Cheat.lean"
 SUBCHEAT_SRC = "theorem agst_sub_false : False := sorry\n"
 
 
+# M2 pin (the launch claim "N theorems, zero `sorry`"): each forbidden thing ALONE must
+# turn the gate RED -- a combined victim (N1) cannot prove that each suffices by itself.
+SORRY_ONLY = "_agstSorryOnly.lean"
+SORRY_ONLY_SRC = "theorem agst_sorry_only : (1 : Nat) = 2 := sorry\n"
+AXIOM_ONLY = "_agstAxiomOnly.lean"
+AXIOM_ONLY_SRC = ("axiom agst_stray_axiom : False\n"
+                  "theorem agst_uses_stray : (1 : Nat) = 2 := agst_stray_axiom.elim\n")
+
+
+def _violation_lines(err):
+    """The gate's VIOLATION stream (stderr `  - ...` lines) -- never its stdout
+    CHECKED_THM inventory, so a control cannot be satisfied by the gate merely
+    listing a planted theorem name (the S2 tautology class)."""
+    return [l.strip() for l in err.splitlines() if l.strip().startswith("- ")]
+
+
 def cmd_selftest(do_build=True):
     print("== whole-tree axiom gate — paired negative-control self-test ==")
     ok = True
@@ -373,8 +453,10 @@ def cmd_selftest(do_build=True):
     # ---- POSITIVE P0: clean tree PASSES, kernel replay ok, replay covers all -
     rc, out, err = run_gate(mods, do_build=False)
     modules, thms, checked, replay, replay_n = parse_gate_output(out)
+    clean_pinned_line = next((l.strip() for l in out.splitlines()
+                              if l.strip().startswith("pinned_footprint:")), "")
     if (rc == 0 and "GATE PASSED" in out and replay == "ok"
-            and replay_n == checked and not coverage_errors()):
+            and replay_n == checked and not coverage_errors() and not pinned_problems(out)):
         print(f"  [PASS] P0  clean tree -> gate GREEN (exit 0), KERNEL_REPLAY ok "
               f"(replayed {replay_n} == {checked} audited), coverage exact")
     else:
@@ -497,6 +579,77 @@ def cmd_selftest(do_build=True):
     finally:
         _cleanup_selftest()
 
+    # ---- NEGATIVE N8a: a planted `sorry` ALONE (nothing else wrong) -> RED ----
+    #      (M2 pin: the "zero `sorry`" half of the launch claim, as a paired control)
+    try:
+        (VERIF / SORRY_ONLY).write_text(SORRY_ONLY_SRC, encoding="utf-8")
+        compiled, clog = _compile_module(SORRY_ONLY)
+        smod = _module_name(VERIF / SORRY_ONLY, VERIF)
+        rc, out, err = run_gate([smod], do_build=False) if compiled else (0, "", "")
+        viol = _violation_lines(err)
+        if compiled and rc != 0 and any("agst_sorry_only" in l and "sorryAx" in l for l in viol):
+            print("  [PASS] N8a planted `sorry` ALONE -> gate RED (violation names `agst_sorry_only` + `sorryAx`)")
+        else:
+            ok = False
+            print(f"  [FAIL] N8a planted sorry not caught (compiled={compiled}, rc={rc})\n{clog}\n{out}\n{err}")
+    finally:
+        _cleanup_selftest()
+
+    # ---- NEGATIVE N8b: a planted stray `axiom` ALONE -> RED, on BOTH arms:
+    #      (B) the declaration itself, and (A) a theorem whose footprint escapes the pin
+    try:
+        (VERIF / AXIOM_ONLY).write_text(AXIOM_ONLY_SRC, encoding="utf-8")
+        compiled, clog = _compile_module(AXIOM_ONLY)
+        amod = _module_name(VERIF / AXIOM_ONLY, VERIF)
+        rc, out, err = run_gate([amod], do_build=False) if compiled else (0, "", "")
+        viol = _violation_lines(err)
+        declared = any("agst_stray_axiom" in l and "AXIOM declared" in l for l in viol)
+        escapes = any(l.lstrip("- ").startswith("agst_uses_stray") and "agst_stray_axiom" in l
+                      for l in viol)
+        if compiled and rc != 0 and declared and escapes:
+            print("  [PASS] N8b planted stray `axiom` ALONE -> gate RED (declared-axiom arm AND "
+                  "footprint-escape arm both fire)")
+        else:
+            ok = False
+            print(f"  [FAIL] N8b stray axiom not caught on both arms (compiled={compiled}, rc={rc}, "
+                  f"declared={declared}, escapes={escapes})\n{clog}\n{out}\n{err}")
+    finally:
+        _cleanup_selftest()
+
+    # ---- NEGATIVE N8c: SHIPPED-PATH SPOT -- both planted as built modules, then the
+    #      REAL `gate` command (discovery -> covered set -> exe -> completeness), exactly
+    #      as release.sh (scripts/lean_gate.sh) and ci.yml run it -> exit 1 naming both.
+    try:
+        for rel, src in ((SORRY_ONLY, SORRY_ONLY_SRC), (AXIOM_ONLY, AXIOM_ONLY_SRC)):
+            (VERIF / rel).write_text(src, encoding="utf-8")
+        built = all(_compile_module(rel)[0] for rel in (SORRY_ONLY, AXIOM_ONLY))
+        buf_out, buf_err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(buf_out), contextlib.redirect_stderr(buf_err):
+            rc = cmd_gate(do_build=False) if built else 0
+        blob = buf_out.getvalue() + buf_err.getvalue()
+        viol = "\n".join(_violation_lines(buf_err.getvalue()))   # the VIOLATION stream, not CHECKED_THM
+        if built and rc == 1 and "agst_sorry_only" in viol and "agst_stray_axiom" in viol \
+                and "LEAN_PIN" not in blob:
+            print("  [PASS] N8c planted sorry + stray axiom through the real `gate` command -> exit 1, "
+                  "both named, no LEAN_PIN claim line printed")
+        else:
+            ok = False
+            print(f"  [FAIL] N8c shipped-path gate did not go RED on the planted modules "
+                  f"(built={built}, rc={rc})\n{blob[-4000:]}")
+    finally:
+        _cleanup_selftest()
+
+    # ---- NEGATIVE N10 (a PARSER-level control on a synthetic line, not an edit of AxiomGate.pinned): whitelist strength -- a WIDENED pinned list is RED at the driver
+    widened = clean_pinned_line.replace("Quot.sound]", "Quot.sound, Lean.ofReduceBool]")
+    narrowed_missing = ""
+    if (pinned_problems(clean_pinned_line) == [] and pinned_problems(widened)
+            and pinned_problems(narrowed_missing)):
+        print("  [PASS] N10 clean pinned_footprint GREEN; widened (+Lean.ofReduceBool) RED; missing line RED")
+    else:
+        ok = False
+        print(f"  [FAIL] N10 whitelist-strength check not paired (clean={pinned_problems(clean_pinned_line)}, "
+              f"widened={pinned_problems(widened)})")
+
     # ---- NEGATIVE N3/N4: completeness parser RED on a dropped thm/module,
     #      asserted GREEN-BEFORE, RED-AFTER (the S3 fix) ---------------------
     rc, clean_out, err = run_gate(mods, do_build=False)
@@ -529,11 +682,173 @@ def cmd_selftest(do_build=True):
     return 0 if ok else 1
 
 
+# ---------------------------------------------------------------- evidence emission
+# `gate --emit-evidence` (spec 25-09-26 unified-evidence-schema, plan 7.2; release.sh Phase 5b):
+# on a GREEN gate, write ONE `lean-whole-tree-gate` summary about HEAD through the one validating
+# writer (tools/evidence/write.py; path `lean-kernel`, subject_binding `tree`). Exit codes, which
+# Phase 5b dispatches on: 0 = emitted (or an identical re-emit, a no-op); 3 = the gate is RED (no
+# record; non-gating to the tag, Q2); 4 = the emit was refused (oracle identity, writer refusal).
+# A crash is any other status, and Phase 5b aborts on it.
+EMIT_OK, EMIT_GATE_RED, EMIT_REFUSED = 0, 3, 4
+# The record's `axiom_pin` is the ONE authority `headline_claims.PINNED_AXIOMS` imported at the top of this file
+# (never a second literal here: tests/assurance/test_lean_emit.py::test_pinned_axioms_have_one_source pins that no
+# other module assigns PINNED_AXIOMS, and that it == AxiomGate.lean `pinned`).
+LEAN_CLAIM = ("Every theorem and lemma in the Lean source tree is kernel-replayed, its axiom footprint is "
+              "within the pinned axiom set, and the built module set equals the source module set.")
+
+
+def lean_kernel_version():
+    """req 4.1 item 7: the oracle is DERIVED from `lake env lean --version` run in verification/,
+    and must agree with verification/lean-toolchain. Returns the version or raises ValueError."""
+    r = subprocess.run(["lake", "env", "lean", "--version"], cwd=VERIF, capture_output=True, text=True,
+                       timeout=300)
+    m = re.search(r"version ([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?)", r.stdout or "")
+    pin = (VERIF / "lean-toolchain").read_text(encoding="utf-8").strip().rsplit(":v", 1)[-1]
+    if r.returncode != 0 or not m:
+        raise ValueError(f"`lake env lean --version` did not report a version (rc {r.returncode})")
+    if m.group(1) != pin:
+        raise ValueError(f"lean {m.group(1)} disagrees with verification/lean-toolchain ({pin})")
+    return m.group(1)
+
+
+def lean_summary_record(root, head, counts_n, modules, lean_version, write_mod):
+    version, release = write_mod.derive_identity(root, write_mod.cargo_version_at(root, head), head)
+    return {
+        "record_kind": "summary", "producer": "lean-whole-tree-gate", "producer_version": head,
+        "subject": {"kind": "commit", "id": "verification",
+                    "implementation": {"name": "pythscribe", "version": version},
+                    "subject_commit": head, "release": release},
+        "path": "lean-kernel", "claim": LEAN_CLAIM, "binding_strength": "machine-checked",
+        "authorship": {"kind": "internal"}, "oracle": {"name": "lean4-kernel", "version": lean_version},
+        "derivation": "oracle", "class": "deterministic",   # A5: the Lean kernel is the oracle
+        "verdict": "match", "divergence": None,
+        "counts": {"n": counts_n, "match": counts_n, "refused": 0, "diverges_silent": 0,
+                   "diverges_loud": 0, "inconclusive": 0},
+        "findings": [],
+        "detail": {"axiom_pin": sorted(PINNED_AXIOMS), "modules": modules},
+        "raw_ref": {"artifact": "verification/AxiomGate.lean",
+                    "command": "python verification/comparator/whole_tree_axiom_gate.py gate", "ledger": None},
+    }
+
+
+#: The Lean model the guarantee holds over (spec 19-11-26 INV-27): a model registered in
+#: assurance/policies.json `models` by id; its listed files' pins must equal HEAD's bytes, so a toolchain or
+#: lake-manifest change needs a new registered model version (the emit is refused until one is registered).
+LEAN_MODEL_ID = "lean-verified-core"
+LEAN_CONSTRUCT_ID = "lean-whole-tree"
+LEAN_SUBJECT = "verification/formalization.yaml"
+
+
+def _registered_model(root, write_mod):
+    """(id, version, definition) of the greatest registered model version whose file pins equal HEAD's blobs."""
+    import hashlib
+    import json
+    pol = json.loads((Path(root) / "assurance/policies.json").read_text(encoding="utf-8"))
+    best = None
+    for ver, m in sorted((pol.get("models", {}).get(LEAN_MODEL_ID) or {}).items(), key=lambda kv: int(kv[0])):
+        pins_ok = True
+        for f in m.get("files", []):
+            b = write_mod.core.show_bytes(root, "HEAD", f["path"])
+            if b is None or hashlib.sha256(b).hexdigest() != f["sha256"]:
+                pins_ok = False
+        if pins_ok:
+            best = (LEAN_MODEL_ID, int(ver), m)
+    if best is None:
+        raise ValueError(f"no registered {LEAN_MODEL_ID} model version pins HEAD's Lean model files (register a new "
+                         f"version in assurance/policies.json `models`)")
+    con = (pol.get("constructs", {}).get(LEAN_CONSTRUCT_ID) or {})
+    if not con:
+        raise ValueError(f"construct {LEAN_CONSTRUCT_ID} is not registered")
+    cver = max(con, key=int)
+    return best, (LEAN_CONSTRUCT_ID, int(cver), con[cver])
+
+
+def lean_v2_draft(root, rec, lean_version):
+    """Schema v2 (spec 19-11-26, P2): one FORMAL_PROOF summary over its registered model with a guarantee whose
+    property is its own registered claim, supported by itself (`self`, S10). Severity, origin and the id are the
+    writer's."""
+    import hashlib
+    import json
+    import platform
+    from tools.evidence import v2, write as write_mod
+    (mid, mver, model), (cid, cver, con) = _registered_model(root, write_mod)
+    head = rec["producer_version"]
+    subj_b = write_mod.core.show_bytes(root, "HEAD", LEAN_SUBJECT)
+    if subj_b is None:
+        raise ValueError(f"{LEAN_SUBJECT} is not committed at HEAD")
+    subj = {"path": LEAN_SUBJECT, "sha256": hashlib.sha256(subj_b).hexdigest()}
+    lm = write_mod.core.show_bytes(root, "HEAD", "verification/lake-manifest.json")
+    model_ident = {"digest": v2.sha256_obj(model), "id": mid, "version": mver}
+    sc = {"subjects": subj, "constructs": [{"digest": v2.sha256_obj(con["definition"]), "id": cid, "version": cver}],
+          "model": model_ident, "inputs": v2.NA, "space": v2.NA, "sample": v2.NA, "oracle_statement": v2.NA,
+          "assumptions": [], "external": [],
+          "platform": {"os": platform.system().lower() or v2.UNKNOWN, "arch": platform.machine() or v2.UNKNOWN,
+                       "js_engine": "not run (the Lean kernel is the oracle)",
+                       "oracle_build": f"lean4-kernel {lean_version}"},
+          "versions": {"analyser": head, "dependencies": [f"lean4@{lean_version}"], "oracle": rec["oracle"],
+                       "subject_build": {"implementation": rec["subject"]["implementation"],
+                                         "subject_commit": rec["subject"]["subject_commit"]}}}
+    d = dict(rec)
+    d.update({"evidence_kind": "FORMAL_PROOF", "scope": sc,
+              "repro": {"source": {"commit": head, "digest": subj["sha256"]},
+                        "dependencies": hashlib.sha256(lm).hexdigest() if lm else v2.UNKNOWN,
+                        "configuration": hashlib.sha256(json.dumps({"command": rec["raw_ref"]["command"],
+                                                                    "axiom_pin": rec["detail"]["axiom_pin"]},
+                                                                   sort_keys=True).encode()).hexdigest()},
+              "provenance": [{"ref": "lean-whole-tree-gate", "source": "tool"}], "establishes": [], "establishing": [],
+              "guarantee": {"assumptions": [], "model": model_ident, "property": rec["claim"],
+                            "scope_digest": v2.guarantee_scope_digest(sc), "supported_by": ["self"]}})
+    return d
+
+
+def cmd_emit(do_build=True, root=None):
+    root = Path(root) if root is not None else VERIF.parent
+    g = cmd_gate(do_build=do_build)
+    if g != 0:
+        # both are exit 3 (Q2: no record, non-gating to the tag), but a toolchain/build breakage and a
+        # RED kernel gate are different problems, so the WARN line says which (r1 N-1)
+        why = ("`lake build` FAILED (toolchain/build breakage, not a kernel verdict)" if g == 2
+               else "the kernel/axiom/completeness gate is RED")
+        print(f"evidence: {why} -- no machine-checked record is emitted (Q2: non-gating)")
+        return EMIT_GATE_RED
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from tools.evidence import write as write_mod        # the ONE validating writer
+    try:
+        lean_version = lean_kernel_version()
+        head = write_mod.head(root)
+        # req 6.2 count semantics: n = every source theorem/lemma of the completeness set; the gate
+        # emits only when GREEN, so match == n and every other count is 0.
+        n = sum(len(v) for v in source_theorems().values())
+        rec = lean_summary_record(root, head, n, len(covered_modules()), lean_version, write_mod)
+        if write_mod.cutover_at_head(root):
+            rec = lean_v2_draft(root, rec, lean_version)
+        appended, skipped = write_mod.append([rec], subject=None, root=root)
+    except (write_mod.WriteRefused, ValueError, OSError, subprocess.TimeoutExpired) as e:
+        print(f"evidence: emit REFUSED: {e}", file=sys.stderr)
+        return EMIT_REFUSED
+    print(f"evidence: lean-whole-tree-gate summary {'appended' if appended else 'already present'} "
+          f"({n} theorems/lemmas kernel-replayed, lean4-kernel {lean_version})")
+    return EMIT_OK
+
+
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("gate", "completeness", "selftest"):
+    try:
+        return _dispatch(argv)
+    except LeanLexError as e:              # any other path that enumerates the source: fail closed, readably
+        print(f"GATE FAILED: UNLEXABLE (fail closed): {e}")
+        return 1
+
+
+def _dispatch(argv):
+    if len(argv) < 2 or argv[1] not in ("gate", "completeness", "selftest", "count"):
         print(__doc__)
         return 2
+    if argv[1] == "count":
+        return cmd_count()
     do_build = "--no-build" not in argv
+    if argv[1] == "gate" and "--emit-evidence" in argv:
+        return cmd_emit(do_build=do_build)
     if argv[1] == "gate":
         return cmd_gate(do_build=do_build)
     if argv[1] == "completeness":

@@ -1,0 +1,152 @@
+def cmp_eq(a: list[int], b: list[int]) -> bool:
+    return a == b
+
+def cmp_ne(a: list[int], b: list[int]) -> bool:
+    return a != b
+
+def cmp_lt(a: list[int], b: list[int]) -> bool:
+    return a < b
+
+def cmp_le(a: list[int], b: list[int]) -> bool:
+    return a <= b
+
+def cmp_gt(a: list[int], b: list[int]) -> bool:
+    return a > b
+
+def cmp_ge(a: list[int], b: list[int]) -> bool:
+    return a >= b
+
+def cmp_chain(a: list[int], b: list[int], c: list[int]) -> bool:
+    return a == b == c
+
+def self_eq(a: list[int]) -> bool:
+    return a == a
+
+def self_ne(a: list[int]) -> bool:
+    return a != a
+
+def self_lt(a: list[int]) -> bool:
+    return a < a
+
+def self_le(a: list[int]) -> bool:
+    return a <= a
+
+def self_gt(a: list[int]) -> bool:
+    return a > a
+
+def self_ge(a: list[int]) -> bool:
+    return a >= a
+
+def sub_value(k: int) -> int:
+    return [[1, 2]][0] and k
+
+def for_value(xs: list[int], k: int) -> int:
+    for b in [xs]:
+        return b and k
+    return 0
+
+def ret_list(xs: list[int]) -> int:
+    return xs
+
+def ret_list_bool(xs: list[int]) -> bool:
+    return xs
+
+def two_lists(xs: list[int], ys: list[int]) -> int:
+    if xs or ys:
+        return (xs or ys)[0]
+    return -1
+
+def ret_ifexp(xs: list[int], ys: list[int], c: int) -> int:
+    return xs if c else ys
+
+def ret_concat(xs: list[int], ys: list[int]) -> int:
+    return xs + ys
+
+def ifexp_and_value(xs: list[int], ys: list[int], c: int, k: int) -> int:
+    return (xs if c else ys) and k
+
+def len_ifexp(xs: list[int], ys: list[int], c: int) -> int:
+    return len(xs if c else ys)
+
+def assert_msg(ys: list[int], c: int) -> int:
+    assert c, ys[100]
+    return 1
+
+def store_float_into_int(xs: list[int], v: float) -> float:
+    xs[0] = v
+    return xs[0]
+
+def store_list_into_elem(xs: list[int], ys: list[int]) -> int:
+    xs[0] = ys
+    return xs[0]
+
+def raise_msg(ys: list[int], c: int) -> int:
+    if c:
+        raise ValueError(ys[100])
+    return 0
+
+def ret_none_value(xs: list[int]) -> None:
+    return xs
+
+def ann_int_from_float(fs: list[float]) -> float:
+    x: int = fs[0]
+    return x + 0.5
+
+def ann_int_from_list(xs: list[int], ys: list[int]) -> int:
+    x: int = ys
+    return x - x
+
+def ret_float_as_int(a: float) -> int:
+    return a
+
+def ret_div_as_int(a: int, b: int) -> int:
+    return a / b
+
+def ret_elem_as_int(fs: list[float]) -> int:
+    return fs[0]
+
+def callee_int(n: int) -> int:
+    return n + 1
+
+def call_arg_float_into_int(fs: list[float]) -> int:
+    return callee_int(fs[0])
+
+def truth_if(xs: list[int]) -> int:
+    if xs:
+        return 1
+    return 0
+
+def truth_while(xs: list[int]) -> int:
+    while xs:
+        return 1
+    return 0
+
+def truth_assert(xs: list[int]) -> int:
+    assert xs
+    return 1
+
+def truth_not(xs: list[int]) -> bool:
+    return not xs
+
+def truth_ifexp(xs: list[int]) -> int:
+    return 1 if xs else 0
+
+def truth_and(xs: list[int], k: int) -> int:
+    if xs and k > 0:
+        return 1
+    return 0
+
+def truth_or(xs: list[int], k: int) -> int:
+    if xs or k > 0:
+        return 1
+    return 0
+
+def and_value(xs: list[int], k: int) -> int:
+    return xs and k
+
+def eq_branch(out: list[int], o: list[int]) -> int:
+    if out == o:
+        out[0] = 9
+    else:
+        out[0] = 8
+    return 0

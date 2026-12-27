@@ -1,0 +1,2378 @@
+{
+ "SN.dec.adjusted.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.adjusted.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.adjusted.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.adjusted.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.adjusted.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.adjusted.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'adjusted'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'adjusted'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'adjusted'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.ratio.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Decimal' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Decimal' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Decimal' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.float": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.neg": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.round.type": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.dec.trunc.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Decimal doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Decimal doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Decimal doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "decimal.Decimal: round / math.trunc / as_integer_ratio / adjusted are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.frac.fdiv.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.fdiv.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.fdiv.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.fdiv.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.fdiv.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.fdiv.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for //: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for //: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for //: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.mod.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"unsupported operand type(s) for %: 'Fraction' and 'int'\",)|deep={\"e\":[{\"r\":\"\\\"unsupported operand type(s) for %: 'Fraction' and 'int'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unsupported operand type(s) for %: 'Fraction' and 'int'",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.ratio.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"'Fraction' object has no attribute 'as_integer_ratio'\",)|deep={\"e\":[{\"r\":\"\\\"'Fraction' object has no attribute 'as_integer_ratio'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "'Fraction' object has no attribute 'as_integer_ratio'",
+    "type": "builtins.AttributeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.float": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.float": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.neg": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.nd.type": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.neg": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.round.type": {
+  "compile": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "('type cannot be interpreted as a number',)|deep={\"e\":[{\"r\":\"'type cannot be interpreted as a number'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type cannot be interpreted as a number",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.copysign": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.float": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.neg": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.frac.trunc.type": {
+  "compile": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  },
+  "run": {
+   "obs": {
+    "args": "(\"type Fraction doesn't define __trunc__ method\",)|deep={\"e\":[{\"r\":\"\\\"type Fraction doesn't define __trunc__ method\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "type Fraction doesn't define __trunc__ method",
+    "type": "builtins.TypeError"
+   },
+   "reason": "fractions.Fraction: math.trunc / round / // / % / as_integer_ratio are not implemented (a loud exception on main and head; backlog, not a number-representation defect)"
+  }
+ },
+ "SN.json.pf.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pf.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pf.float": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pf.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pf.neg": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pf.type": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.float": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.neg": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.json.pi.type": {
+  "compile": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  },
+  "run": {
+   "obs": {
+    "args": "('keyword arguments to json.loads() are not supported yet; pass them positionally',)|deep={\"e\":[{\"r\":\"'keyword arguments to json.loads() are not supported yet; pass them positionally'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "keyword arguments to json.loads() are not supported yet; pass them positionally",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "json.loads parse_float= / parse_int= hooks are not implemented (a loud exception on main and head; backlog)"
+  }
+ },
+ "SN.ucd.combining.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.combining.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.combining.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.combining.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.combining.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.combining.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.combining() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.decimal.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.decimal() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.digit.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.digit() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.1.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.copysign": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.fdivneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.float": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.half.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.mulneg1": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.neg": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ },
+ "SN.ucd.numeric.type": {
+  "compile": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  },
+  "run": {
+   "obs": {
+    "args": "('unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.',)|deep={\"e\":[{\"r\":\"'unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}",
+    "kind": "raise",
+    "proc": "ok",
+    "str": "unicodedata.numeric() is not supported by PythScribe (requires the Unicode character database tables; planned see the coverage policy in docs/known-limitations.md). Only unicodedata.normalize() and unicodedata.is_normalized() are available.",
+    "type": "builtins.NotImplementedError"
+   },
+   "reason": "unicodedata.numeric / digit / decimal / combining are refused at run time (a loud exception on main and head; documented unsupported surface)"
+  }
+ }
+}

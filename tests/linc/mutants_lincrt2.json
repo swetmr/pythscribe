@@ -1,0 +1,102 @@
+{
+ "mutants": [
+  {
+   "id": "dict_rule_no_enumerable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return d !== undefined && d.enumerable === true && !name.startsWith(\"__py\");\n",
+   "replacement": "    return d !== undefined && !name.startsWith(\"__py\");\n",
+   "reason": "__lincStored: an own HOST member of a function (`length`, `name`) counts as a stored attribute"
+  },
+  {
+   "id": "dict_rule_off",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__lincHasDict(owner) && __lincStored(obj, name)) return __LINC_GO;\n",
+   "replacement": "",
+   "reason": "__lincGate: an attribute the program stored on a function is ABSENT (the compile-time session's need 1)"
+  },
+  {
+   "id": "fn_meta_unstamped_is_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return __lincRefuse(\"T\", \"function\", name);\n",
+   "replacement": "            return null;\n",
+   "reason": "function metadata: a function without the def-time stamp reads None instead of refusing (main's silent answer)"
+  },
+  {
+   "id": "fn_meta_bound_no_forward",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const f = typeof obj.__pyboundfunc__ === \"function\" ? obj.__pyboundfunc__ : obj;\n",
+   "replacement": "        const f = obj;\n",
+   "reason": "function metadata: a bound method does not forward to its function"
+  },
+  {
+   "id": "fn_meta_doc_refuses",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (name === \"__doc__\" && Object.prototype.hasOwnProperty.call(f, \"__pyparams__\")) return null;\n",
+   "replacement": "",
+   "reason": "function metadata: `__doc__` of a compiled function without a docstring refuses instead of None"
+  },
+  {
+   "id": "owner_coroutine_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (obj.__pycoro__ === obj) return \"types.CoroutineType\";\n",
+   "replacement": "",
+   "reason": "__lincOwnerOf: a coroutine object is not governed unless `types` was imported"
+  },
+  {
+   "id": "owner_namedtuple_class_is_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (obj.__pynamedtuple__ === true) return \"userclass\";\n",
+   "replacement": "",
+   "reason": "__lincOwnerOf: a namedtuple class object is a function (its `_fields` is ABSENT)"
+  },
+  {
+   "id": "namedtuple_dir_partial",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                return __lincRefuse(\"T\", o === \"userclass\" ? \"type:namedtuple\" : \"namedtuple\", \"__dir__\");\n",
+   "replacement": "                void 0;\n",
+   "reason": "pyDir: dir() of a namedtuple class / instance answers the generated class's partial list"
+  },
+  {
+   "id": "sub_rep_member_reachable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            || __lincRepHolds(isCls ? obj.prototype : obj, name)\n",
+   "replacement": "",
+   "reason": "__lincGate: a member of the representation of a builtin subclass (`entries` of a dict subclass) is reachable"
+  },
+  {
+   "id": "sub_class_base_name_absent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (dk === 1 && __lincImplements(obj, name)) return __LINC_GO;\n                if (dk !== undefined) return __lincRefuse(\"T\", \"type:\" + ck, name);\n",
+   "replacement": "",
+   "reason": "__lincGate: a base-type name on a builtin subclass's class object falls to the lookup arms (AttributeError for a name CPython has)"
+  },
+  {
+   "id": "userowns_py_slot",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (name.startsWith(\"__py\")) return false; // a runtime slot is never a Python attribute\n",
+   "replacement": "",
+   "reason": "__lincUserOwns: a runtime `__py*` slot of a compiled class counts as a user name"
+  },
+  {
+   "id": "bases_is_list",
+   "file": "runtime/src/classes.js",
+   "anchor": "    cls.__bases__ = __pyMarkTuple(bases.slice());\n",
+   "replacement": "    cls.__bases__ = bases;\n",
+   "reason": "__pyClassOpen: `C.__bases__` is a list (main), CPython: a tuple"
+  },
+  {
+   "id": "namedtuple_instance_no_class_attrs",
+   "file": "runtime/src/stdlib/collections.js",
+   "anchor": "        Object.defineProperty(NT.prototype, k, { get() { return NT[k]; }, enumerable: false, configurable: true });\n",
+   "replacement": "        void k;\n",
+   "reason": "namedtuple: an instance does not read the class's `_fields`"
+  },
+  {
+   "id": "exc_host_name_enumerable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        Object.defineProperty(this, \"name\", { value: new.target.__name__ ?? new.target.name, writable: true, configurable: true, enumerable: false });\n",
+   "replacement": "        this.name = new.target.__name__ ?? new.target.name;\n",
+   "reason": "BaseException: the host `name` is an enumerable own property (readable as a stored attribute of the exception)"
+  }
+ ]
+}

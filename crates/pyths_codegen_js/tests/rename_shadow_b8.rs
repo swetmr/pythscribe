@@ -185,11 +185,11 @@ fn module_camel_collision_structural() {
         "from zustand import create_store\ncreateStore = \"local\"\nprint(create_store())\n",
     );
     assert!(
-        js.contains("createStore as __pyimp_createStore_"),
+        js.contains("createStore as $pyimp_createStore_"),
         "colliding import must hoist under a unique alias:\n{js}"
     );
     assert!(
-        js.contains("__pyimp_createStore_0()"),
+        js.contains("$pyimp_createStore_0()"),
         "the import's Python-name reference sites must rewrite to the alias:\n{js}"
     );
 }

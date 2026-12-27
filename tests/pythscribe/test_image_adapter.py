@@ -26,6 +26,20 @@ from pythscribe.ffi import FfiError, run_kernel, signature_of
 IMG_DIR = REPO / "examples" / "gradio-image-preprocess"
 
 
+@pytest.fixture(autouse=True)
+def _example_modules(monkeypatch):
+    """`app.py` imports its siblings by their plain names (`from kernels import ...`). In one pytest process another
+    example's `kernels` is already in `sys.modules`: this example's own modules are imported afresh, and the others'
+    are put back afterwards."""
+    names = [f.stem for f in IMG_DIR.glob("*.py")]
+    held = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    monkeypatch.syspath_prepend(str(IMG_DIR))
+    yield
+    for n in names:
+        sys.modules.pop(n, None)
+    sys.modules.update(held)
+
+
 @pytest.fixture(scope="module")
 def image_mod():
     gate_import("gradio")
@@ -72,7 +86,6 @@ def test_t2_app_refuses_a_file_the_meter_never_saw(image_mod, kernels, monkeypat
     """A path inside the upload folder that was never uploaded through /upload (so the byte
     meter has no record of its content) must not be decoded: path='error', no image."""
     gate_import("gradio_wasmfunction")
-    sys.path.insert(0, str(IMG_DIR))
     app = import_module_from(IMG_DIR / "app.py", "app_image_adapter_tests")
     app.build_app()  # installs the meter (empty)
     from gradio import utils as gu
@@ -103,7 +116,6 @@ def test_t7_lying_client_is_marked_inconsistent(image_mod, kernels, tmp_path):
     gets `consistent: False` from the SERVER (which decoded 8x8), and `summarize` then refuses
     the record; an honest claim gets True."""
     gate_import("gradio_wasmfunction")
-    sys.path.insert(0, str(IMG_DIR))
     app = import_module_from(IMG_DIR / "app.py", "app_lying_client_tests")
     app.build_app()
     from gradio import utils as gu
@@ -220,7 +232,6 @@ def test_t6_byte_meter_attributes_in_upload_order_expires_and_refuses_multi_file
     different body sizes is handed out in upload order (never last-writer-wins); an abandoned
     record expires; a multi-file request is UNMEASURED for every file (never charged twice)."""
     gate_import("gradio")
-    sys.path.insert(0, str(IMG_DIR))
     app = import_module_from(IMG_DIR / "app.py", "app_meter_tests")
     meter = app.BytesMeter(None)
     f = tmp_path / "same.bin"

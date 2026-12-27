@@ -1,0 +1,9 @@
+# The dataframe demo's own dependencies (gradio_app, streamlit_app, pipeline.py and data.py), beside the framework extra:
+#   pip install -e .[gradio] -r examples/dataframe-engine/requirements.txt
+# pyarrow: data.py reads the TLC Parquet files with it, and polars needs it to convert between pandas and polars
+# (`pl.from_pandas`, `to_pandas`), which the Clean handler does; neither gradio nor polars requires it. These lines are demo_deps.SHARED, in its
+# order (tests/pythscribe/test_e2r7_deps.py checks them); demo_deps.py refuses at start when any of them is missing.
+pandas>=3.0.0,<3.1
+polars>=1.20.0
+numpy
+pyarrow>=13

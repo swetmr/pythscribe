@@ -1,0 +1,55 @@
+=== Thousands Separator ===
+1234567 with commas: 1,234,567
+One million: 1,000,000
+Billion: 1,234,567,890
+123 with commas: 123
+Zero with commas: 0
+Negative: -9,876,543
+
+=== Thousands + Precision ===
+Price: 1,234,567.89
+Salary: 150,000.50
+Rate: 1,234.6
+
+=== Width and Alignment ===
+Right align :>10 : '        42'
+Left align  :<10 : 'hi        '
+Center      :^10 : '    X     '
+       1
+      12
+     123
+    1234
+
+=== Custom Fill Characters ===
+Star fill   :*>8 : '******42'
+Dot fill    :.<8 : 'hi......'
+Dash center :-^10: '----OK----'
+Underscore  :_>5 : '____7'
+
+=== Zero Padding ===
+Zero pad :05 : '00042'
+Zero pad :08 : '00000007'
+Time: 09:05:03
+
+=== Combined Formats ===
+Pi :10.2f  : '      3.14'
+Value :>12.3f: '     123.456'
+
+=== Practical Examples ===
+Financial Summary:
+  Revenue:  $   1,234,567.89
+  Expenses: $     987,654.32
+  Profit:   $     246,913.57
+
+Product Table:
+Item                 Price   Qty
+--------------- ---------- -----
+Widget              $19.99   100
+Gadget             $249.00    25
+Thingamajig          $5.50   500
+
+ID Numbers:
+  ID-000001
+  ID-000042
+  ID-000999
+  ID-010000

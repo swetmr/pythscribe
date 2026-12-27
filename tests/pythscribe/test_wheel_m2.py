@@ -8,10 +8,13 @@ gate ships its PAIRED NEGATIVE CONTROL (the anti-vacuity paired-control conventi
                 AFTER `self.server.call(...)` returned), mode == server, artifact_status == resolved,
                 exactly ONE new keyed artifact dir under the cache root, float_bits equal.
                 `mode_reason` is set at BIND time and is NOT accepted as a witness.
-      Controls: forced-Python-dispatch (WasmBinding.run_server -> run_python after a successful
-                bind: mode==server, reason set -- the rev-2 witness could not see it) -> RED
-                (python_calls +1, server_calls unchanged); compiler removed -> RED; warm cache ->
-                the "newly built" clause RED.
+      Controls: forced-Python-dispatch (the ONE server-dispatch authority `WasmBinding._srv` --
+                which the wrapper AND the public `run_server` both call -- runs the Python body
+                after a successful bind: mode==server, reason set -- the rev-2 witness could not
+                see it) -> RED (python_calls +1, server_calls unchanged), with an ON-PATH check
+                that the mutant was actually entered (#586: a `run_server` mutant went inert when
+                the wrapper started calling `_srv` directly); compiler removed -> RED; warm cache
+                -> the "newly built" clause RED.
   G-fallback    PYTHSCRIBE_NO_JIT=1 -> Python value, python_calls +1 (its own test, never G's pass).
   G-node-scope  build / first call / server spawn no `node`; T3 (run_artifact), T4 (run_kernel),
                 T6 (`pyths run`) with node absent -> a structured message, never a traceback.
@@ -53,6 +56,7 @@ import pytest
 
 from _abi_helpers import module_with_unreachable_start, rewrite_abi_section, rewrite_artifact, strip_abi_section
 from conftest import REPO, gate, gate_node, import_module_from
+from _jit_cache import new_jit_cache  # noqa: E402 -- THE JIT cache root authority (PYTHSCRIBE_CACHE)
 from pythscribe import binding_of
 from pythscribe._pin import ACCEPTED_COMPILER_RANGE, COMPILER_VERSION
 from pythscribe.artifacts import ArtifactNotFoundError, resolve
@@ -118,7 +122,7 @@ def _node_free(monkeypatch, pyths: Path) -> _Spawns:
 
 def _cold(monkeypatch, tmp_path: Path) -> Path:
     """A COLD JIT cache + the JIT enabled (conftest disables it by default) -- set BEFORE import."""
-    cache = tmp_path / "jit"
+    cache = new_jit_cache()
     monkeypatch.setenv("PYTHSCRIBE_CACHE", str(cache))
     monkeypatch.delenv("PYTHSCRIBE_NO_JIT", raising=False)
     monkeypatch.delenv("PYTHSCRIBE_MODE", raising=False)
@@ -137,9 +141,12 @@ def _fixture_copy(tmp_path: Path, stem: str = "hello_fx") -> Path:
 
 
 def _keyed_dirs(cache: Path) -> set[Path]:
-    # M3 keys the JIT cache <ver>/<optimizer id>/<sha> -- descend to the <sha> leaf (the dir that
-    # holds __pythscribe__/), not the intermediate optimizer-id level (integration with M3).
-    root = cache / COMPILER_VERSION
+    # M3 keys the JIT cache <ver>/<optimizer id>/<sha>, and #534 inserted the CORE-MATH blob segment:
+    # <ver>/crm-<blob digest[:16]>/<optimizer id>/<sha> -- descend to the <sha> leaf (the dir that
+    # holds __pythscribe__/), not an intermediate level (integration with M3; C7 B10).
+    from pythscribe.build import crm_blob_digest
+
+    root = cache / COMPILER_VERSION / ("crm-" + crm_blob_digest()[:16])
     if not root.is_dir():
         return set()
     return {sha for optid in root.iterdir() if optid.is_dir()
@@ -187,14 +194,26 @@ def test_g_control_forced_python_dispatch_is_red(tmp_path, monkeypatch):
     b = binding_of(mod.hello)
     b.ensure_compiled()  # bind for real: the artifact IS compiled and verified
     assert b.mode == "server" and b.mode_reason == "auto: compiled on first call" and b.server is not None
-    monkeypatch.setattr(WasmBinding, "run_server", WasmBinding.run_python)  # the mutant
-    py0, sv0 = b.counts()
-    r = mod.hello(1.0)
-    py1, sv1 = b.counts()
-    assert float_bits(r) == float_bits(3.0)  # value parity MASKS the path ...
-    assert b.mode == "server" and b.mode_reason  # ... and so does every metadata witness ...
-    assert (py1, sv1) == (py0 + 1, sv0)  # ... only the counters say Python ran: G-first-call RED
-    assert not (sv1 == sv0 + 1 and py1 == py0)
+    # #586: the mutant sits on the ONE server-dispatch authority `_srv` (the wrapper calls it directly since
+    # 9aeeb3ad, and `run_server` delegates to it), so it is on the path by construction; `entered` PROVES that
+    # -- a future re-route around `_srv` fails here loudly instead of leaving an inert (vacuous) mutant.
+    entered = []
+
+    def forced_python(self, args, kwargs, compiled):
+        entered.append(self.name)
+        return self._py(args, kwargs, compiled)
+
+    monkeypatch.setattr(WasmBinding, "_srv", forced_python)  # the mutant
+    for call in (lambda: mod.hello(1.0), lambda: b.run_server(1.0)):  # the @wasm wrapper, the adapters' seam
+        n0 = len(entered)
+        py0, sv0 = b.counts()
+        r = call()
+        py1, sv1 = b.counts()
+        assert len(entered) == n0 + 1, "the forced-Python mutant was never entered: the control is vacuous"
+        assert float_bits(r) == float_bits(3.0)  # value parity MASKS the path ...
+        assert b.mode == "server" and b.mode_reason  # ... and so does every metadata witness ...
+        assert (py1, sv1) == (py0 + 1, sv0)  # ... only the counters say Python ran: G-first-call RED
+        assert not (sv1 == sv0 + 1 and py1 == py0)
 
 
 def test_g_control_compiler_removed_is_red(tmp_path, monkeypatch):

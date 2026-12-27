@@ -341,7 +341,7 @@ fn collect_refused_dotted_imports(
                                  the submodule), so the nested `global {head}` write would silently \
                                  land on the local package object instead of the module binding. \
                                  Alias the import (`import {dotted} as <name>`) or rename the local.",
-                                dotted = a.name
+                                dotted = a.module_path()
                             ));
                         }
                     }
@@ -354,6 +354,16 @@ fn collect_refused_dotted_imports(
                 }
             }
         }
+    }
+}
+
+/// Rename a `def` / `class` binding. The definition keeps the name it was written with
+/// (`source_name`): its `__name__` and `__qualname__` are the source identifier, whatever JS name
+/// it binds.
+fn rename_def(name: &mut String, source_name: &mut Option<String>, r: &Renames) {
+    if let Some(n) = r.get(name.as_str()) {
+        let old = std::mem::replace(name, n.clone());
+        source_name.get_or_insert(old);
     }
 }
 
@@ -439,11 +449,12 @@ fn walk_stmt(s: &mut Stmt, here: &Renames, nested: &Renames) {
             body,
             decorator_list,
             return_type,
+            source_name,
             ..
         } => {
             // The def NAME binds in the current scope; decorators, defaults,
             // annotations and the return type are evaluated in it too.
-            rename_str(name, here);
+            rename_def(name, source_name, here);
             for d in decorator_list.iter_mut() {
                 walk_expr(d, here, nested);
             }
@@ -470,8 +481,10 @@ fn walk_stmt(s: &mut Stmt, here: &Renames, nested: &Renames) {
             bases,
             body,
             decorator_list,
+            source_name,
+            ..
         } => {
-            rename_str(name, here);
+            rename_def(name, source_name, here);
             for d in decorator_list.iter_mut() {
                 walk_expr(d, here, nested);
             }
@@ -632,6 +645,7 @@ fn walk_pattern(p: &mut Pattern, here: &Renames, nested: &Renames) {
                 walk_pattern(a, here, nested);
             }
         }
+        Pattern::Keyword { pattern, .. } => walk_pattern(pattern, here, nested),
         Pattern::Sequence(ps) | Pattern::Or(ps) => {
             for q in ps.iter_mut() {
                 walk_pattern(q, here, nested);
@@ -705,6 +719,7 @@ fn walk_expr(e: &mut Expr, here: &Renames, nested: &Renames) {
     match &mut e.kind {
         ExprKind::Name(n) => rename_str(n, here),
         ExprKind::IntLiteral(_)
+        | ExprKind::BigIntLiteral(_)
         | ExprKind::FloatLiteral(_)
         | ExprKind::ImagLiteral(_)
         | ExprKind::StringLiteral(_)

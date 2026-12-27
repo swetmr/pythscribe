@@ -10,8 +10,8 @@
 //! name that is REBOUND by ANY non-import binding form at ANY depth — plain
 //! assignment, tuple-unpack, aug-assign, for-target, del, `global`-rebind
 //! from inside a def — hoists to a module `let`, which flips the import onto
-//! its assignable Rebind path (`import { X as __pyimp_X_n }` + `X =
-//! __pyimp_X_n;`). ONE predicate, not per-form patches.
+//! its assignable Rebind path (`import { X as $pyimp_X_n }` + `X =
+//! $pyimp_X_n;`). ONE predicate, not per-form patches.
 //!
 //! Function-local imports are deliberately NOT promoted: they already emit
 //! assignably at the import's position, and pre-hoisting would replace the
@@ -185,7 +185,7 @@ fn function_local_import_keeps_local_let() {
     let src = "def f():\n    from math import floor\n    floor = 9\n    return floor\nprint(f())\n";
     let js = compile_inline(src);
     assert!(
-        js.contains("let floor = __pyimp_floor_0"),
+        js.contains("let floor = $pyimp_floor_0"),
         "function-local import must keep its body-local let:\n{js}"
     );
     assert_behaves(src, "9", "fn_local_import");
@@ -201,7 +201,7 @@ fn untouched_import_stays_plain() {
         "an unrebound import must stay a plain named import:\n{js}"
     );
     assert!(
-        !js.contains("__pyimp_floor"),
+        !js.contains("$pyimp_floor"),
         "no rebind → no unique-rename path:\n{js}"
     );
 }

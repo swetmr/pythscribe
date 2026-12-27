@@ -1,0 +1,187 @@
+excluded (raised on a build): user.difference user.difference_update user.intersection user.intersection_update user.isdisjoint user.issubset user.issuperset user.keys user.lower user.symmetric_difference user.symmetric_difference_update user.union user.upper user.values
+jsonobj.copy                         71.2ns     98.3ns   1.381   0.999  RED
+interop.sort                         57.3ns     77.6ns   1.353   0.999  RED
+interop.keys                        188.3ns    254.0ns   1.349   1.001  RED
+dict.copy                            83.8ns    112.6ns   1.344   1.001  RED
+dict.update                         224.1ns    290.8ns   1.298   1.001  RED
+jsonobj.update                      236.7ns    304.2ns   1.285   1.000  RED
+dict.values                         175.5ns    223.5ns   1.274   0.999  RED
+interop.values                      222.6ns    277.3ns   1.246   1.000  RED
+dict.keys                           135.8ns    167.6ns   1.235   1.000  RED
+jsonobj.keys                        122.9ns    150.7ns   1.226   0.990  RED
+jsonobj.values                      179.9ns    217.5ns   1.209   1.000  RED
+pydict.update                       362.9ns    437.0ns   1.204   0.998  RED
+list.copy                            49.7ns     59.7ns   1.202   1.002  RED
+jsonobj.get                          67.8ns     78.7ns   1.162   1.001  RED
+dict.setdefault                      68.4ns     78.3ns   1.146   0.999  RED
+dict.popitem                        975.2ns   1114.8ns   1.143   1.003  RED
+dict.clear                          568.7ns    638.1ns   1.122   1.001  RED
+jsonobj.popitem                    1060.6ns   1161.9ns   1.096   1.000
+jsonobj.clear                       569.7ns    623.4ns   1.094   0.999
+str.upper                            78.9ns     85.4ns   1.082   1.001
+list.clear                          147.5ns    159.2ns   1.079   1.005
+create.json_loads                   617.0ns    663.8ns   1.076   0.998
+list.reverse                         36.9ns     39.1ns   1.060   1.001
+set.clear                           188.4ns    199.2ns   1.057   0.982
+list.remove                          87.1ns     91.4ns   1.050   1.002
+list.sort                           319.0ns    334.8ns   1.050   1.000
+user.add                            374.4ns    391.5ns   1.046   0.999
+str.expandtabs                      117.8ns    122.8ns   1.042   1.001
+user.reverse                        339.6ns    352.8ns   1.039   1.000
+user.get                            420.7ns    432.1ns   1.027   1.000
+user.sort                           355.1ns    364.1ns   1.025   1.001
+interop.append                       63.9ns     65.4ns   1.022   1.002
+pydict.values                        64.5ns     65.6ns   1.017   1.003
+create.deepcopy                     284.2ns    288.3ns   1.014   1.001
+pydict.keys                         279.0ns    283.0ns   1.014   1.000
+str.replace                         223.9ns    227.0ns   1.014   1.000
+str.lower                            39.0ns     39.5ns   1.013   1.001
+dict.get                             72.5ns     73.2ns   1.009   1.000
+str.isascii                          78.6ns     79.1ns   1.006   1.000
+dict.pop                            246.5ns    247.8ns   1.005   1.000
+str.encode                          938.8ns    942.4ns   1.004   1.000
+jsonobj.pop                         253.5ns    254.3ns   1.003   1.000
+str.rpartition                      397.7ns    398.8ns   1.003   0.999
+str.rstrip                          274.5ns    275.1ns   1.002   1.001
+create.dict_literal                  38.3ns     38.4ns   1.001   1.001
+str.center                          175.0ns    175.2ns   1.001   1.000
+tuple.index                          77.0ns     77.1ns   1.000   1.004
+str.zfill                           122.7ns    122.4ns   0.998   1.000
+str.isspace                         365.2ns    363.2ns   0.994   1.005
+str.startswith                      277.3ns    275.5ns   0.994   1.001
+str.isprintable                     158.9ns    157.8ns   0.993   0.994
+str.swapcase                        403.5ns    400.0ns   0.991   0.995
+jsonobj.setdefault                   77.0ns     76.3ns   0.991   1.000
+str.rjust                           112.4ns    111.2ns   0.989   1.000
+str.partition                       387.7ns    383.5ns   0.989   1.000
+str.lstrip                          221.1ns    218.7ns   0.989   0.998
+str.casefold                        203.8ns    201.5ns   0.989   1.001
+str.find                            103.1ns    101.9ns   0.988   0.998
+str.format                          109.4ns    108.0ns   0.988   1.000
+str.isdecimal                        52.5ns     51.8ns   0.988   1.000
+str.istitle                          88.8ns     87.6ns   0.986   1.002
+str.capitalize                      351.1ns    346.1ns   0.986   0.999
+str.splitlines                       91.0ns     89.7ns   0.985   0.999
+str.title                           334.0ns    328.5ns   0.983   1.000
+str.endswith                        303.0ns    297.6ns   0.983   1.000
+str.ljust                           113.0ns    111.0ns   0.982   1.001
+str.isupper                          58.7ns     57.6ns   0.982   0.998
+str.strip                           417.6ns    410.0ns   0.982   0.997
+str.isidentifier                     64.4ns     63.1ns   0.980   1.001
+str.isalpha                          69.9ns     68.3ns   0.977   1.004
+str.isdigit                          54.7ns     53.3ns   0.975   1.001
+str.islower                          74.7ns     72.9ns   0.975   0.992
+str.join                            151.2ns    147.2ns   0.973   1.000
+str.isalnum                         193.3ns    187.9ns   0.972   1.005
+pydict.items                       1018.4ns    988.0ns   0.970   1.000
+str.rfind                           101.2ns     98.1ns   0.969   1.004
+str.count                           121.5ns    117.8ns   0.969   1.002
+pydict.popitem                      836.9ns    808.4ns   0.966   1.001
+str.rindex                           98.9ns     95.2ns   0.962   1.005
+str.isnumeric                        48.9ns     46.9ns   0.960   0.997
+jsonobj.items                       848.3ns    813.9ns   0.960   0.991
+dict.items                          971.5ns    929.9ns   0.957   1.000
+create.copy                          66.4ns     63.4ns   0.956   0.996
+user.copy                           524.6ns    501.3ns   0.955   1.001
+str.removesuffix                     49.0ns     46.8ns   0.955   1.011
+tuple.count                         116.8ns    111.6ns   0.955   0.996
+str.removeprefix                     48.5ns     46.2ns   0.953   1.000
+str.index                            99.5ns     94.7ns   0.951   0.998
+list.index                           78.2ns     74.3ns   0.951   1.001
+str.split                           127.2ns    117.7ns   0.925   1.000
+pydict.clear                        184.8ns    170.7ns   0.923   1.000
+list.count                          110.1ns    101.5ns   0.922   0.997
+str.rsplit                          112.8ns    103.8ns   0.920   1.002
+user.items                          462.4ns    425.0ns   0.919   1.005
+frozenset.issuperset                336.1ns    303.4ns   0.903   1.000
+set.difference_update               354.2ns    319.0ns   0.901   1.003
+create.dict_comp                    571.7ns    512.9ns   0.897   1.019
+user.clear                          569.3ns    507.5ns   0.891   1.000
+set.issuperset                      326.4ns    290.6ns   0.890   1.000
+set.add                              64.8ns     57.5ns   0.889   0.998
+set.update                          368.5ns    325.9ns   0.884   1.001
+frozenset.difference                883.3ns    773.7ns   0.876   1.005
+list.insert                         163.1ns    140.5ns   0.861   1.000
+user.popitem                        464.9ns    398.3ns   0.857   1.008
+set.difference                      870.0ns    743.9ns   0.855   1.002
+frozenset.isdisjoint                544.9ns    463.3ns   0.850   1.011
+frozenset.union                     856.5ns    727.5ns   0.849   1.000
+list.extend                         128.5ns    108.8ns   0.846   1.002
+set.copy                            599.9ns    506.4ns   0.844   0.996
+pydict.copy                         399.4ns    336.9ns   0.844   0.998
+interop.get                          64.3ns     54.3ns   0.843   1.000
+set.pop                             340.3ns    286.4ns   0.841   1.000
+user.index                          473.9ns    396.7ns   0.837   1.000
+set.isdisjoint                      546.2ns    455.6ns   0.834   0.991
+user.remove                         469.9ns    389.8ns   0.829   1.000
+frozenset.intersection              644.8ns    533.9ns   0.828   0.996
+user.discard                        484.8ns    400.6ns   0.826   1.006
+set.discard                          65.9ns     54.4ns   0.825   1.001
+user.pop                            500.2ns    412.7ns   0.825   1.000
+user.insert                         489.5ns    397.2ns   0.812   1.000
+set.union                           853.2ns    689.6ns   0.808   1.002
+set.symmetric_difference           1153.1ns    931.8ns   0.808   0.995
+user.expandtabs                     485.1ns    391.5ns   0.807   1.001
+set.symmetric_difference_update    1721.1ns   1388.7ns   0.807   1.004
+frozenset.symmetric_difference     1144.4ns    923.1ns   0.807   1.002
+list.pop                            121.4ns     97.5ns   0.803   1.000
+user.setdefault                     509.6ns    408.7ns   0.802   1.001
+user.extend                         518.8ns    412.2ns   0.794   1.000
+user.title                          514.1ns    404.4ns   0.787   1.001
+user.isnumeric                      443.0ns    347.6ns   0.785   1.001
+set.intersection_update            1055.1ns    827.4ns   0.784   1.000
+user.isupper                        469.7ns    367.7ns   0.783   1.000
+user.isascii                        469.7ns    367.7ns   0.783   1.000
+set.intersection                    661.5ns    517.5ns   0.782   0.980
+user.isprintable                    444.6ns    347.6ns   0.782   0.999
+user.splitlines                     434.2ns    339.3ns   0.782   0.995
+frozenset.issubset                  718.0ns    561.1ns   0.781   1.001
+user.isidentifier                   485.2ns    379.0ns   0.781   1.003
+user.istitle                        471.2ns    368.0ns   0.781   1.001
+user.casefold                       535.9ns    418.4ns   0.781   0.999
+user.isdigit                        471.5ns    368.1ns   0.781   1.001
+user.isspace                        444.6ns    347.0ns   0.780   0.999
+user.isalnum                        472.9ns    368.3ns   0.779   0.999
+user.isalpha                        471.5ns    366.9ns   0.778   1.002
+user.format                         486.9ns    378.2ns   0.777   1.000
+user.capitalize                     557.8ns    432.8ns   0.776   0.999
+user.update                         572.0ns    443.7ns   0.776   1.002
+user.replace                        454.1ns    350.8ns   0.772   1.003
+set.issubset                        691.4ns    533.7ns   0.772   1.005
+user.islower                        439.1ns    337.4ns   0.768   1.000
+user.rjust                          454.6ns    348.0ns   0.766   0.997
+user.ljust                          458.2ns    348.8ns   0.761   0.999
+user.endswith                       500.0ns    380.1ns   0.760   1.000
+user.isdecimal                      483.6ns    367.5ns   0.760   1.001
+user.swapcase                       515.8ns    391.1ns   0.758   0.999
+user.zfill                          532.8ns    403.8ns   0.758   0.999
+user.rindex                         449.3ns    340.4ns   0.758   1.001
+user.count                          531.2ns    402.3ns   0.757   1.000
+user.find                           502.4ns    379.9ns   0.756   1.000
+user.rsplit                         477.6ns    358.7ns   0.751   1.019
+user.startswith                     534.8ns    401.4ns   0.751   1.000
+user.center                         581.2ns    435.4ns   0.749   1.000
+user.rfind                          453.0ns    339.2ns   0.749   1.001
+user.removesuffix                   455.4ns    340.6ns   0.748   0.998
+user.rpartition                     456.1ns    340.7ns   0.747   1.002
+user.encode                         523.3ns    389.9ns   0.745   0.999
+user.append                         580.7ns    432.2ns   0.744   1.001
+user.partition                      482.9ns    358.8ns   0.743   1.000
+user.lstrip                         461.7ns    339.5ns   0.735   0.996
+user.join                           464.9ns    340.4ns   0.732   1.001
+user.rstrip                         480.2ns    351.4ns   0.732   0.975
+user.removeprefix                   466.5ns    340.1ns   0.729   1.000
+user.format_map                     508.0ns    369.9ns   0.728   1.001
+list.append                         124.1ns     90.2ns   0.728   1.000
+user.strip                          481.2ns    348.4ns   0.724   1.000
+user.split                          512.5ns    369.1ns   0.720   1.000
+user.translate                      632.3ns    439.5ns   0.695   0.998
+str.translate                       626.3ns    434.2ns   0.693   1.001
+set.remove                          191.6ns    129.7ns   0.677   1.002
+pydict.get                           90.5ns     59.2ns   0.653   1.003
+pydict.pop                          285.0ns    166.0ns   0.582   1.000
+kw.sort_key                         740.7ns    426.4ns   0.576   1.000
+pydict.setdefault                   105.5ns     56.2ns   0.533   1.000
+kw.split_maxsplit                  1105.5ns    179.1ns   0.162   1.002
+frozenset.copy                      659.0ns     70.3ns   0.107   1.002
+cells=185 red=17 A/A band=±0.025 (q=0.1, 101 rounds x 2000 calls)

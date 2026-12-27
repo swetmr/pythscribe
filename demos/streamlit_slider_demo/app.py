@@ -1,14 +1,14 @@
 """pythscribe @wasm on Streamlit -- a slider that recomputes in your browser, with no server rerun.
 
     pip install -e .[streamlit]
-    python -m pythscribe.build examples/streamlit-callback/kernels.py     # explicit build
-    streamlit run examples/streamlit-callback/app.py
+    python -m pythscribe.build demos/streamlit_slider_demo/kernels.py   # explicit build
+    streamlit run demos/streamlit_slider_demo/app.py
 
 Left slider: the compiled @wasm kernel recomputes INSIDE the component iframe on every drag -- the
 browser never calls back, so Streamlit does not rerun (the sidebar counter stays put) and the
-recompute takes a few milliseconds. Right slider: the SAME function in plain Python, the ordinary
+recompute takes a fraction of a second. Right slider: the SAME function in plain Python, the ordinary
 Streamlit way -- every drag reruns the whole script on the server (the counter climbs, the compute
-takes ~100+ ms, and you see the "Running..." spinner). Same math, two placements.
+takes several seconds, and you see the "Running..." spinner). Same math, two placements.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ GREEN, RED = "#2b8a3e", "#c92a2a"
 
 st.title("A slider that recomputes in your browser — no Streamlit rerun")
 st.caption(
-    "Same function f(x) = x³ − 2x + 3 (evaluated ten million times so the compute is measurable), two "
+    "Same function f(x) = x³ − 2x + 3 (evaluated fifty million times so the compute is measurable), two "
     "placements. Drag each slider and compare the latency; watch the cumulative rerun counter in the sidebar."
 )
 

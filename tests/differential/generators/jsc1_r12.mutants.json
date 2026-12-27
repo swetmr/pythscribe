@@ -1,0 +1,319 @@
+{
+ "mutants": [
+  {
+   "id": "s2_slot_function_per_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        __PY_DICT_SLOT_FNS.set(name, f);",
+   "replacement": "        void f;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_receiver_not_stamped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const bound = __pyBoundStamp((...a) => f(obj, ...a), f, obj);",
+   "replacement": "    const bound = __pyBoundStamp((...a) => f(obj, ...a), f, null);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_self_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    bound.__self__ = obj;\n    return bound;",
+   "replacement": "    return bound;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_name_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    Object.defineProperty(bound, \"name\", { value: name, configurable: true });\n    // CPython: `__getitem__`",
+   "replacement": "    // CPython: `__getitem__`",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_qualname_always_dict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    bound.__qualname__ = (__PY_DICT_SLOT_METHODS.has(name) ? __pyTypeName(obj) : name === \"__str__\" ? \"object\" : \"dict\") + \".\" + name;",
+   "replacement": "    bound.__qualname__ = \"dict.\" + name;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_qualname_str_is_dict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "name === \"__str__\" ? \"object\" : \"dict\") + \".\" + name;",
+   "replacement": "\"dict\") + \".\" + name;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_methods_set_shrunk",
+   "file": "runtime/src/runtime.js",
+   "anchor": "const __PY_DICT_SLOT_METHODS = new Set([\"__getitem__\", \"__contains__\", \"__reversed__\", \"__format__\"]);",
+   "replacement": "const __PY_DICT_SLOT_METHODS = new Set([\"__getitem__\", \"__contains__\", \"__reversed__\"]);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_surplus_names_dict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const q = (a.length + 1 > npos ? __pyTypeName(obj) : \"dict\") + \".\" + name;",
+   "replacement": "            const q = \"dict.\" + name;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_unbranded_dict_no_slot",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (typeof v !== \"function\" && __PY_DICT_SLOT_DUNDERS.has(name)) return __pyDictSlotBind(name, obj);",
+   "replacement": "",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_slot_branded_arm_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (__PY_DICT_SLOT_DUNDERS.has(name)) return __pyDictSlotBind(name, obj);",
+   "replacement": "",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_key_bound_by_identity",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (t === \"function\" && k.__pyboundfunc__ !== undefined) {\n        const r = k.__pyboundself__;",
+   "replacement": "    if (false) {\n        const r = k.__pyboundself__;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_key_bound_ignores_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __TUPKEY + \"b\" + __objId(k.__pyboundfunc__) + (r !== null",
+   "replacement": "        return __TUPKEY + \"b\" + (r !== null",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_key_bound_ignores_object_receiver",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            ? \"o\" + __objId(r) : \"v\" + __pyBoundRecvId(r));",
+   "replacement": "            ? \"o\" : \"v\" + __pyBoundRecvId(r));",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_key_bound_ignores_primitive_receiver",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            ? \"o\" + __objId(r) : \"v\" + __pyBoundRecvId(r));",
+   "replacement": "            ? \"o\" + __objId(r) : \"v\");",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_overflow_dropped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            throw new OverflowError(\"cannot fit 'int' into an index-sized integer\");\n        }\n        // (an int past 2**53",
+   "replacement": "        }\n        // (an int past 2**53",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_overflow_one_early",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (v > 9223372036854775807n || v < -9223372036854775808n) {",
+   "replacement": "        if (v >= 9223372036854775807n || v < -9223372036854775808n) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_overflow_one_late",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (v > 9223372036854775807n || v < -9223372036854775808n) {",
+   "replacement": "        if (v > 9223372036854775808n || v < -9223372036854775808n) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_negative_bound_early",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (v > 9223372036854775807n || v < -9223372036854775808n) {",
+   "replacement": "        if (v > 9223372036854775807n || v <= -9223372036854775808n) {",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_overflow_names_int",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (r !== v) throw new OverflowError(`cannot fit '${__pyTypeName(r)}' into an index-sized integer`);\n",
+   "replacement": "",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_big_rounded",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (v > 9007199254740991n) return v;\n",
+   "replacement": "",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_strmod_view_is_mapping",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        && ((Array.isArray(args) && args[__PY_DICTVIEW] === undefined) || args instanceof Uint8Array",
+   "replacement": "        && (Array.isArray(args) || args instanceof Uint8Array",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_key_bound_receiver_id_not_shared",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (n === undefined) { n = __PY_BOUND_RECV.size + 1; __PY_BOUND_RECV.set(r, n); }",
+   "replacement": "    if (n === undefined) { n = Math.random(); }",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s2_lenresult_overflow_names_subclass_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (r !== v) throw new OverflowError(`cannot fit '${__pyTypeName(r)}' into an index-sized integer`);",
+   "replacement": "            if (r !== v) throw new OverflowError(`cannot fit '${__pyTypeName(r)}x' into an index-sized integer`);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_c0_is_a_lead",
+   "file": "runtime/src/operators.js",
+   "anchor": "        const len = c < 0xc2 ? 0 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;",
+   "replacement": "        const len = c < 0xc0 ? 0 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_f5_is_a_lead",
+   "file": "runtime/src/operators.js",
+   "anchor": "        const len = c < 0xc2 ? 0 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;",
+   "replacement": "        const len = c < 0xc2 ? 0 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : c < 0xf8 ? 4 : 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_e0_three_is_two",
+   "file": "runtime/src/operators.js",
+   "anchor": "        const len = c < 0xc2 ? 0 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;",
+   "replacement": "        const len = c < 0xc2 ? 0 : c < 0xe1 ? 2 : c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_overlong_accepted",
+   "file": "runtime/src/operators.js",
+   "anchor": "        let lo = c === 0xe0 ? 0xa0 : c === 0xf0 ? 0x90 : 0x80;",
+   "replacement": "        let lo = 0x80;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_overlong4_accepted",
+   "file": "runtime/src/operators.js",
+   "anchor": "        let lo = c === 0xe0 ? 0xa0 : c === 0xf0 ? 0x90 : 0x80;",
+   "replacement": "        let lo = c === 0xe0 ? 0xa0 : 0x80;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_surrogate_accepted",
+   "file": "runtime/src/operators.js",
+   "anchor": "        let hi = c === 0xed ? 0x9f : c === 0xf4 ? 0x8f : 0xbf;",
+   "replacement": "        let hi = c === 0xf4 ? 0x8f : 0xbf;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_past_10ffff_accepted",
+   "file": "runtime/src/operators.js",
+   "anchor": "        let hi = c === 0xed ? 0x9f : c === 0xf4 ? 0x8f : 0xbf;",
+   "replacement": "        let hi = c === 0xed ? 0x9f : 0xbf;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_upper_bound_unchecked",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (x < lo || x > hi) break;",
+   "replacement": "            if (x < lo) break;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_lower_bound_unchecked",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (x < lo || x > hi) break;",
+   "replacement": "            if (x > hi) break;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_range_rule_kept_for_later_bytes",
+   "file": "runtime/src/operators.js",
+   "anchor": "            lo = 0x80;",
+   "replacement": "            void lo;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_cut_is_continuation_fault",
+   "file": "runtime/src/operators.js",
+   "anchor": "            const cut = i + k >= n;",
+   "replacement": "            const cut = false;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_resume_after_lead_only",
+   "file": "runtime/src/operators.js",
+   "anchor": "            i = cut ? n : i + k;",
+   "replacement": "            i = i + 1;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_fault_range_one_byte",
+   "file": "runtime/src/operators.js",
+   "anchor": "            out += fail(i, cut ? n : i + k, cut ? \"unexpected end of data\" : \"invalid continuation byte\");",
+   "replacement": "            out += fail(i, i + 1, cut ? \"unexpected end of data\" : \"invalid continuation byte\");",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_fault_kind_swapped",
+   "file": "runtime/src/operators.js",
+   "anchor": "            out += fail(i, cut ? n : i + k, cut ? \"unexpected end of data\" : \"invalid continuation byte\");",
+   "replacement": "            out += fail(i, cut ? n : i + k, cut ? \"invalid continuation byte\" : \"unexpected end of data\");",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_lead_bits_one_too_few",
+   "file": "runtime/src/operators.js",
+   "anchor": "        let cp = c & (0xff >> (len + 1));",
+   "replacement": "        let cp = c & (0xff >> (len + 2));",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_continuation_bits_five",
+   "file": "runtime/src/operators.js",
+   "anchor": "            cp = (cp << 6) | (x & 0x3f);",
+   "replacement": "            cp = (cp << 6) | (x & 0x1f);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_astral_as_code_unit",
+   "file": "runtime/src/operators.js",
+   "anchor": "        out += String.fromCodePoint(cp);",
+   "replacement": "        out += String.fromCharCode(cp);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_dec_advance_one_short",
+   "file": "runtime/src/operators.js",
+   "anchor": "        i += len;\n    }\n    return out;",
+   "replacement": "        i += len - 1;\n    }\n    return out;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_sigcall_row_of_another_callable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const sig = f.__pysig__;",
+   "replacement": "    const sig = __PY_SIGS.len;",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_excbyname_keys_lowercased",
+   "file": "runtime/src/runtime.js",
+   "anchor": "__pyExcClasses.set(c === TypeError_ ? \"TypeError\" : c.__name__, c);",
+   "replacement": "__pyExcClasses.set(c === TypeError_ ? \"TypeError\" : c.__name__.toLowerCase(), c);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_bestbase_refusal_not_checked",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (refused !== null) throw new TypeError_(`type '${refused}' is not an acceptable base type`);\n        const cand = __pyTypeSolidBase(b);",
+   "replacement": "        const cand = __pyTypeSolidBase(b);",
+   "reason": "a mutant of a line this change wrote"
+  },
+  {
+   "id": "s3_bestbase_refusal_first_base_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const refused = __pySubRefusedBase(b);",
+   "replacement": "        const refused = winner === null ? __pySubRefusedBase(b) : null;",
+   "reason": "a mutant of a line this change wrote"
+  }
+ ]
+}

@@ -52,8 +52,11 @@ collision is by construction the role, never an extra).
 
 Scalar kernel contract (fix A; `scalar_kernel_spec`):
     params: int | float | bool | list[int] | list[float]   each produced by one `Arg` of `call_js`
-    -> float               the ONE crossed scalar return type (M0; `_require_scalar_float_return`,
-                           the same authority `dispatch` uses -- an `int`/`bool`/`None` return is refused)
+    -> float | int | bool | str | None | X | None | list[int|float|bool]
+                           the crossed return types (E1; `_require_crossable_return`, the same authority
+                           `dispatch` uses). The handler gets the shim's JS value (an int past 2**53 is a
+                           BigInt, `-> None` is undefined); `client.last.wire` is the typed wire
+                           (`list_buffer.mjs::encodeReturn`), `client.last.bits` only for a float
     NO list parameter may be written by the kernel (`out[i] = ...`): nothing is read back on this
     path, so a mutation CPython's caller would see is refused rather than silently lost. Typed-array
     parameters are the image contract's; they are refused here.
@@ -89,7 +92,7 @@ from typing import Any, Callable
 
 from ..decorators import WasmBinding, binding_of
 from ..ffi import SHIM, array_param_spec, signature_of
-from . import _check_crossable, _require_scalar_float_return
+from . import _check_crossable, _require_crossable_return
 from .image import wasm_url
 
 __all__ = ["browser_image_loader_js", "image_kernel_spec", "CLIENT_JS",
@@ -100,6 +103,20 @@ SCALAR_CLIENT_JS = Path(__file__).with_name("browser_scalar.js")
 _ROLES = ("img", "out", "h", "w", "oh", "ow")
 _ARRAY_T = "Array[uint8, 2]"
 _SCALAR_T = ("int", "float", "bool")
+
+
+def _written_params(b: WasmBinding) -> frozenset[int]:
+    """The param indices the in-tab client's module writes back (spine 2.7a §1.9): the module's `exports` ROW
+    (`mutates`, conservative on an escape) when the artifact is tabled -- the same row the shim's `call` reads;
+    a table-less (v0.2.9) artifact, or none bound yet, keeps the statically-read Python `mutated_params`."""
+    if b.tabled is None and b.row_problem:  # the module's table was refused (malformed / NC-Z9): fail closed
+        raise RuntimeError(f"`{b.name}`: {b.row_problem}")
+    if b.tabled:
+        if b.row is None:
+            raise RuntimeError(f"`{b.name}`: {b.row_problem}")
+        return frozenset(b.row["mutates"])
+    names = [n for n, _ in (b.params or ())]
+    return frozenset(i for i, n in enumerate(names) if n in b.mutated_params)
 
 
 def image_kernel_spec(fn: Callable[..., Any]) -> dict[str, Any]:
@@ -131,18 +148,21 @@ def image_kernel_spec(fn: Callable[..., Any]) -> dict[str, Any]:
         raise TypeError(f"`{b.name}`: image kernel is missing required parameter(s) {missing} (signature: {', '.join(f'{n}: {a}' for n, a in zip(names, params))})")
     if ("oh" in roles) != ("ow" in roles):
         raise TypeError(f"`{b.name}`: `oh` and `ow` must be given together")
-    # the statically-read mutation set (the same authority the server path's write-back uses):
-    # only `out` comes back from WASM memory on this path, so a kernel that mutates `img` would
-    # silently diverge from CPython / the server path, and one that never writes `out` would
-    # silently render black
-    if "img" in b.mutated_params:
+    # the signature contract above needs no module; the write-back contract below is the MODULE's (spine 2.7a
+    # §1.9): compile-on-first-call (graceful) runs first, so the `exports` row exists to be checked.
+    b.ensure_compiled()
+    # only `out` comes back from WASM memory on this path, so a kernel that mutates `img` would silently
+    # diverge from CPython / the server path, and one that never writes `out` would silently render black.
+    # The authority is the module's `exports` row (the set the shim writes back); a table-less (v0.2.9)
+    # artifact keeps the statically-read Python set.
+    written = _written_params(b)
+    if roles["img"] in written:
         raise TypeError(f"`{b.name}`: the image contract never writes `img` back (only `out` is read back from WASM memory); the kernel mutates `img`")
-    if "out" not in b.mutated_params:
+    if roles["out"] not in written:
         raise TypeError(f"`{b.name}`: the kernel never writes `out` (its pixels are the only result channel on this path)")
-    b.ensure_compiled()  # contract checked FIRST; then compile-on-first-call (graceful) -- an explicit build is the normal route
     url = wasm_url(fn)
     if url is None:
-        raise RuntimeError(f"`{b.name}`: no usable artifact ({b.artifact_status}); build it (`python -m pythscribe.build <module.py>`) -- the in-tab image client has no fallback by design")
+        raise RuntimeError(f"`{b.name}`: no usable artifact ({b.lowered_status()}); build it (`python -m pythscribe.build <module.py>`) -- the in-tab image client has no fallback by design")
     return {
         "fn": b.name,  # the .wasm export name (the display key in `kernels` may differ)
         "wasm": url,
@@ -305,21 +325,23 @@ def _const_matches(value: Any, ptype: str) -> bool:
 
 def scalar_kernel_spec(fn: Callable[..., Any]) -> dict[str, Any]:
     """The scalar client's per-kernel spec: the served .wasm URL, the positional param types and
-    names, the (float) return type. TypeError when the signature is outside the scalar contract,
+    names, the return type. TypeError when the signature is outside the scalar contract,
     RuntimeError when no artifact is usable (never a fallback)."""
     b: WasmBinding = binding_of(fn)
-    params, ret = _require_scalar_float_return(b)  # the ONE M0 authority (shared with dispatch): FFI grammar + `-> float`
+    params, ret = _require_crossable_return(b)  # the ONE authority (shared with dispatch): FFI grammar + the E1 returns
     names = [n for n, _ in (b.params or ())]
     for name, ann in zip(names, params):
         if array_param_spec(ann) is not None:
             raise TypeError(f"`{b.name}`: parameter `{name}: {ann}` is a typed array; the scalar client marshals scalars and lists only (typed-array kernels use the image loader)")
-    if b.mutated_params:
-        raise TypeError(f"`{b.name}`: the scalar client reads nothing back, but the kernel writes into {sorted(b.mutated_params)} (`x[i] = ...`); "
+    b.ensure_compiled()  # signature contract checked FIRST; the write-back contract below needs the module's row
+    written = _written_params(b)
+    if written:
+        wnames = sorted(names[i] for i in written)
+        raise TypeError(f"`{b.name}`: the scalar client reads nothing back, but the kernel writes into {wnames} (`x[i] = ...`); "
                         f"that mutation is visible to CPython's caller and would be silently lost on this path -- refused (use the image loader / the component for out-buffers)")
-    b.ensure_compiled()  # contract checked FIRST; then compile-on-first-call (graceful) -- an explicit build is the normal route
     url = wasm_url(fn)
     if url is None:
-        raise RuntimeError(f"`{b.name}`: no usable artifact ({b.artifact_status}); build it (`python -m pythscribe.build <module.py>`) -- the in-tab scalar client has no fallback by design")
+        raise RuntimeError(f"`{b.name}`: no usable artifact ({b.lowered_status()}); build it (`python -m pythscribe.build <module.py>`) -- the in-tab scalar client has no fallback by design")
     return {
         "fn": b.name,  # the .wasm export name (the display key may differ)
         "wasm": url,

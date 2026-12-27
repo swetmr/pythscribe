@@ -1,0 +1,112 @@
+import math
+
+def while_else(n: int) -> int:
+    i = 0
+    s = 0
+    while i < n:
+        s += i
+        i += 1
+    else:
+        s += 100
+    return s
+
+def while_break(n: int) -> int:
+    i = 0
+    while True:
+        i += 1
+        if i >= n:
+            break
+    return i
+
+def for_step(a: int, b: int, s: int) -> int:
+    t = 0
+    for i in range(a, b, s):
+        t += i
+    return t
+
+def for_list_sum(xs: list[int]) -> int:
+    t = 0
+    for x in xs:
+        t += x
+    return t
+
+def nested_continue(n: int, m: int) -> int:
+    t = 0
+    for i in range(n):
+        for j in range(m):
+            if (i + j) % 2 == 0:
+                continue
+            t += i * j
+    return t
+
+def local_list(n: int) -> int:
+    buf = [0] * n
+    for i in range(n):
+        buf[i] = i
+    t = 0
+    for i in range(n):
+        t += buf[i]
+    return t
+
+def raise_val(a: int) -> int:
+    if a < 0:
+        raise ValueError("neg")
+    return a
+
+def try_zero(a: int, b: int) -> int:
+    try:
+        return a // b
+    except ZeroDivisionError:
+        return -1
+
+def assert_pos(a: int) -> int:
+    assert a > 0
+    return a
+
+def ifexp(a: int, b: int) -> int:
+    return a if a > b else b
+
+def elif_chain(a: int) -> int:
+    if a < 0:
+        return -1
+    elif a == 0:
+        return 0
+    elif a < 10:
+        return 1
+    else:
+        return 2
+
+def math_sqrt(x: float) -> float:
+    return math.sqrt(x)
+
+def math_floor(x: float) -> int:
+    return math.floor(x)
+
+def math_fabs(x: float) -> float:
+    return math.fabs(x)
+
+def math_floor_int(a: int) -> int:
+    return math.floor(a)
+
+def math_ceil_int(a: int) -> int:
+    return math.ceil(a)
+
+def bool_ret(a: int, b: int) -> bool:
+    return a < b
+
+def none_ret(xs: list[int]) -> None:
+    xs[0] = 1
+
+def index_load(xs: list[float], i: int) -> float:
+    return xs[i]
+
+def const_pi() -> float:
+    return math.pi
+
+def augassign_all(a: int, b: int) -> int:
+    a += b
+    a -= 1
+    a *= 2
+    a //= 3
+    a %= 7
+    return a

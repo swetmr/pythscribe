@@ -1,0 +1,39 @@
+{
+ "mutants": [
+  {
+   "id": "tn_own_tpname_read",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (t !== null && t !== undefined) {\n        const n = __PY_TPNAME.get(t);",
+   "replacement": "    if (typeof t === \"function\" && Object.prototype.hasOwnProperty.call(t, \"__tpname__\")) return t.__tpname__; // round 1's arm\n    if (t !== null && t !== undefined) {\n        const n = __PY_TPNAME.get(t);",
+   "reason": "the round-1 mechanism (M7): an own `__tpname__` property names the type"
+  },
+  {
+   "id": "tn_table_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (n !== undefined) return n;\n    }\n    return (t && (t.__name__ || t.name)) || typeof o;",
+   "replacement": "    }\n    return (t && (t.__name__ || t.name)) || typeof o;",
+   "reason": "the identity table not consulted (Decimal named 'Decimal')"
+  },
+  {
+   "id": "tn_table_inherited",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const n = __PY_TPNAME.get(t);",
+   "replacement": "        let n; for (let c = t; c && n === undefined; c = Object.getPrototypeOf(c)) n = __PY_TPNAME.get(c);",
+   "reason": "the table read through the JS prototype chain (a Decimal subclass named 'decimal.Decimal')"
+  },
+  {
+   "id": "tn_name_attr_first",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (t !== null && t !== undefined) {\n        const n = __PY_TPNAME.get(t);",
+   "replacement": "    if (t && Object.prototype.hasOwnProperty.call(t, \"__qualname__\") && t.__qualname__ !== t.__name__) return t.__qualname__;\n    if (t !== null && t !== undefined) {\n        const n = __PY_TPNAME.get(t);",
+   "reason": "a Python-writable attribute (`__qualname__`) consulted before the table"
+  },
+  {
+   "id": "tn_registration_dropped",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "__pySetTpName(Decimal, \"decimal.Decimal\");",
+   "replacement": ";",
+   "reason": "decimal.js no longer registers its tp_name"
+  }
+ ]
+}

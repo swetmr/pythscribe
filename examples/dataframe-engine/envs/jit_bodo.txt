@@ -1,0 +1,6 @@
+# The Bodo arm of jit_comparison.ipynb (jit_bodo_worker.py), in its own venv: Python 3.11 to 3.14 (run on 3.13).
+# Bodo 2026.8 pins its own numba (>= 0.62, < 0.66) and pyarrow (25.0.x), so it cannot share envs/jit.txt.
+# pythscribe is not needed here: the worker reads the notebook's input columns from a file and imports kernels.py.
+# Point the notebook at this venv's Python with the JIT_BODO_PYTHON environment variable.
+bodo==2026.8
+pandas>=3.0.0,<3.1

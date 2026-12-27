@@ -1,0 +1,699 @@
+{
+ "_note": "G3 M0 control fixture: real rows of the M0 re-baseline run (main 3ab17374), full notes/state/exec",
+ "tags": {
+  "dom_pow::p_plain_int_int": "G2-D3:float-pow",
+  "dom_pow::p_plain_float_float": "G2-D3:float-pow",
+  "dom_constructs::rng_step": "G2-D3:range-step",
+  "dom_constructs::agg_sum": "G2-D3:construct-edge",
+  "binop_int_float::op_pow": "pre-M0",
+  "binop_int_float::v_pow": "pre-M0",
+  "binop_float_int::op_pow": "pre-M0",
+  "binop_float_int::v_pow": "pre-M0",
+  "dom_mul::p_plain_int_list_int": "G2-D3:list-repeat-count",
+  "dom_mul::p_plain_int_list_float": "G2-D3:list-repeat-count"
+ },
+ "rows": [
+  {
+   "id": "dom_pow::p_plain_int_int",
+   "red": true,
+   "notes": [
+    "pip: call#2 ['0', '-1']: kind ZeroDivisionError != OverflowError",
+    "pip: call#3 ['0', '-7']: kind ZeroDivisionError != OverflowError",
+    "pip: call#6 ['1', '-1']: ok(float:000000000000f03f) != err(OverflowError)",
+    "pip: call#7 ['1', '-7']: ok(float:000000000000f03f) != err(OverflowError)",
+    "pip: call#10 ['-1', '-1']: ok(float:000000000000f0bf) != err(OverflowError)",
+    "pip: call#11 ['-1', '-7']: ok(float:000000000000f0bf) != err(OverflowError)",
+    "pip: call#14 ['-7', '-1']: ok(float:922449922449c2bf) != err(OverflowError)",
+    "pip: call#15 ['-7', '-7']: ok(float:9a82b03b3b5fb4be) != err(OverflowError)",
+    "pip: call#18 ['9007199254740991', '-1']: ok(float:010000000000a03c) != err(OverflowError)",
+    "pip: call#19 ['9007199254740991', '-7']: ok(float:040000000000c028) != err(OverflowError)",
+    "pip: call#22 ['9007199254740993', '-1']: ok(float:000000000000a03c) != err(OverflowError)",
+    "pip: call#23 ['9007199254740993', '-7']: ok(float:000000000000c028) != err(OverflowError)",
+    "pip: call#26 ['-9223372036854775808', '-1']: ok(float:00000000000000bc) != err(OverflowError)",
+    "pip: call#27 ['-9223372036854775808', '-7']: ok(float:00000000000060a4) != err(OverflowError)",
+    "pip: call#30 ['9223372036854775807', '-1']: ok(float:000000000000003c) != err(OverflowError)",
+    "pip: call#31 ['9223372036854775807', '-7']: ok(float:0000000000006024) != err(OverflowError)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "direct": {
+     "status": "ok",
+     "ovf": 16,
+     "gaps": 0,
+     "mism": 0
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 16
+    }
+   },
+   "exec": {
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "dom_pow::p_plain_float_float",
+   "red": true,
+   "notes": [
+    "js: call#28 ['-0.0', -1.5]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "js: call#36 [5e-324, -1.5]: err(OverflowError) != ok(000000000000f07f)",
+    "js: call#42 [1e+308, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "js: call#43 [1e+308, 2.5]: err(OverflowError) != ok(000000000000f07f)",
+    "js: call#50 [2.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "js: call#51 [2.5, 2.5]: value 5997faeda4c32340 != 5897faeda4c32340",
+    "js: call#57 [-1.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#28 ['-0.0', -1.5]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "glue: call#36 [5e-324, -1.5]: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#42 [1e+308, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#43 [1e+308, 2.5]: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#50 [2.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#51 [2.5, 2.5]: value 5997faeda4c32340 != 5897faeda4c32340",
+    "glue: call#57 [-1.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#28 ['-0.0', -1.5]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#36 [5e-324, -1.5]: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#42 [1e+308, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#43 [1e+308, 2.5]: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#50 [2.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#51 [2.5, 2.5]: value 5997faeda4c32340 != 5897faeda4c32340",
+    "direct: call#57 [-1.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#28 ['-0.0', -1.5]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#36 [5e-324, -1.5]: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#42 [1e+308, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#43 [1e+308, 2.5]: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#50 [2.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#57 [-1.5, 1e+308]: err(OverflowError) != ok(000000000000f07f)"
+   ],
+   "state": {
+    "js": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 7
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 7
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 7
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 6
+    }
+   },
+   "exec": {
+    "js": [
+     "plain-js"
+    ],
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "dom_constructs::rng_step",
+   "red": true,
+   "notes": [
+    "glue: call#0 ['0', '0']: err(ValueError) != ok(0)",
+    "glue: call#5 ['5', '0']: err(ValueError) != hang(no return within 4000ms)",
+    "glue: call#10 ['-5', '0']: err(ValueError) != ok(0)",
+    "direct: call#0 ['0', '0']: err(ValueError) != ok(0)",
+    "direct: call#5 ['5', '0']: err(ValueError) != hang(no return within 4000ms)",
+    "direct: call#10 ['-5', '0']: err(ValueError) != ok(0)",
+    "pip: call#0 ['0', '0']: err(ValueError) != ok(0)",
+    "pip: call#5 ['5', '0']: kind ValueError != FuelExhausted",
+    "pip: call#10 ['-5', '0']: err(ValueError) != ok(0)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 3
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 3
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 3
+    }
+   },
+   "exec": {
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "dom_constructs::agg_sum",
+   "red": true,
+   "notes": [
+    "js: call#10 [[1e+16, 1.0, -1e+16]]: value 000000000000f03f != 0000000000000000",
+    "glue: call#10 [[1e+16, 1.0, -1e+16]]: value 000000000000f03f != 0000000000000000",
+    "direct: refused \u2014 builtin/function `sum` is not on the WASM numeric-kernel whitelist (function stays JS)",
+    "pip: fallback \u2014 mode=fallback: auto: no usable artifact (absent); jit=not WASM-eligible; ran as Python (pyths compile failed for `agg_sum`:\n\u001b[1m\u001b[31mError: `@wasm` on function `agg_sum` cannot be honored: builtin/function `sum` is not on the WASM numeric-kernel whitelist (function stays JS)\n  hint: make the functio"
+   ],
+   "state": {
+    "js": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "direct": {
+     "status": "refused(acceptable)",
+     "ovf": 0,
+     "gaps": 0
+    },
+    "pip": {
+     "status": "refused(pip)",
+     "ovf": 0,
+     "gaps": 0
+    }
+   },
+   "exec": {
+    "js": [
+     "plain-js"
+    ],
+    "glue": [
+     "plain-js"
+    ]
+   }
+  },
+  {
+   "id": "binop_int_float::op_pow",
+   "red": true,
+   "notes": [
+    "glue: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    }
+   },
+   "exec": {
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "binop_int_float::v_pow",
+   "red": true,
+   "notes": [
+    "glue: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#5 ['0', -1.0]: err(ZeroDivisionError) != ok(000000000000f07f)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 1
+    }
+   },
+   "exec": {
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "binop_float_int::op_pow",
+   "red": true,
+   "notes": [
+    "glue: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "glue: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "glue: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    }
+   },
+   "exec": {
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "binop_float_int::v_pow",
+   "red": true,
+   "notes": [
+    "glue: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "glue: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "glue: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "glue: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "direct: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "direct: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#5 [0.0, '-1']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#6 [0.0, '-2']: err(ZeroDivisionError) != ok(000000000000f07f)",
+    "pip: call#30 [1e+300, '2']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#31 [1e+300, '3']: err(OverflowError) != ok(000000000000f07f)",
+    "pip: call#32 [1e+300, '10']: err(OverflowError) != ok(000000000000f07f)"
+   ],
+   "state": {
+    "js": {
+     "status": "ok",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 0
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    },
+    "pip": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 5
+    }
+   },
+   "exec": {
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ],
+    "pip": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "dom_mul::p_plain_int_list_int",
+   "red": true,
+   "notes": [
+    "js: call#40 ['9007199254740991', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#41 ['9007199254740991', ['0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#42 ['9007199254740991', ['1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#43 ['9007199254740991', ['-1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#44 ['9007199254740991', ['-7']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#45 ['9007199254740991', ['9007199254740991']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#46 ['9007199254740991', ['9007199254740993']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#47 ['9007199254740991', ['-9223372036854775808']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#48 ['9007199254740991', ['9223372036854775807']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#49 ['9007199254740991', ['0', '1', '-1', '-7']]: kind MemoryError != RangeError",
+    "js: call#50 ['9007199254740993', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#51 ['9007199254740993', ['0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#52 ['9007199254740993', ['1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#53 ['9007199254740993', ['-1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#54 ['9007199254740993', ['-7']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#55 ['9007199254740993', ['9007199254740991']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#56 ['9007199254740993', ['9007199254740993']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#57 ['9007199254740993', ['-9223372036854775808']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#58 ['9007199254740993', ['9223372036854775807']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#59 ['9007199254740993', ['0', '1', '-1', '-7']]: kind MemoryError != RangeError",
+    "js: call#70 ['9223372036854775807', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#71 ['9223372036854775807', ['0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#72 ['9223372036854775807', ['1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#73 ['9223372036854775807', ['-1']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#74 ['9223372036854775807', ['-7']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#75 ['9223372036854775807', ['9007199254740991']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#76 ['9223372036854775807', ['9007199254740993']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#77 ['9223372036854775807', ['-9223372036854775808']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#78 ['9223372036854775807', ['9223372036854775807']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#79 ['9223372036854775807', ['0', '1', '-1', '-7']]: kind MemoryError != RangeError",
+    "glue: call#41 ['9007199254740991', ['0']]: err(MemoryError) != ok(0)",
+    "glue: call#42 ['9007199254740991', ['1']]: err(MemoryError) != ok(0)",
+    "glue: call#43 ['9007199254740991', ['-1']]: err(MemoryError) != ok(0)",
+    "glue: call#44 ['9007199254740991', ['-7']]: err(MemoryError) != ok(0)",
+    "glue: call#45 ['9007199254740991', ['9007199254740991']]: err(MemoryError) != ok(0)",
+    "glue: call#46 ['9007199254740991', ['9007199254740993']]: err(MemoryError) != ok(0)",
+    "glue: call#47 ['9007199254740991', ['-9223372036854775808']]: err(MemoryError) != ok(0)",
+    "glue: call#48 ['9007199254740991', ['9223372036854775807']]: err(MemoryError) != ok(0)",
+    "glue: call#49 ['9007199254740991', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(0)",
+    "glue: call#51 ['9007199254740993', ['0']]: err(MemoryError) != ok(1)",
+    "glue: call#52 ['9007199254740993', ['1']]: err(MemoryError) != ok(1)",
+    "glue: call#53 ['9007199254740993', ['-1']]: err(MemoryError) != ok(1)",
+    "glue: call#54 ['9007199254740993', ['-7']]: err(MemoryError) != ok(1)",
+    "glue: call#55 ['9007199254740993', ['9007199254740991']]: err(MemoryError) != ok(1)",
+    "glue: call#56 ['9007199254740993', ['9007199254740993']]: err(MemoryError) != ok(1)",
+    "glue: call#57 ['9007199254740993', ['-9223372036854775808']]: err(MemoryError) != ok(1)",
+    "glue: call#58 ['9007199254740993', ['9223372036854775807']]: err(MemoryError) != ok(1)",
+    "glue: call#59 ['9007199254740993', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(4)",
+    "glue: call#71 ['9223372036854775807', ['0']]: err(MemoryError) != ok(0)",
+    "glue: call#72 ['9223372036854775807', ['1']]: err(MemoryError) != ok(0)",
+    "glue: call#73 ['9223372036854775807', ['-1']]: err(MemoryError) != ok(0)",
+    "glue: call#74 ['9223372036854775807', ['-7']]: err(MemoryError) != ok(0)",
+    "glue: call#75 ['9223372036854775807', ['9007199254740991']]: err(MemoryError) != ok(0)",
+    "glue: call#76 ['9223372036854775807', ['9007199254740993']]: err(MemoryError) != ok(0)",
+    "glue: call#77 ['9223372036854775807', ['-9223372036854775808']]: err(MemoryError) != ok(0)",
+    "glue: call#78 ['9223372036854775807', ['9223372036854775807']]: err(MemoryError) != ok(0)",
+    "glue: call#79 ['9223372036854775807', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(0)",
+    "direct: call#41 ['9007199254740991', ['0']]: err(MemoryError) != ok(0)",
+    "direct: call#42 ['9007199254740991', ['1']]: err(MemoryError) != ok(0)",
+    "direct: call#43 ['9007199254740991', ['-1']]: err(MemoryError) != ok(0)",
+    "direct: call#44 ['9007199254740991', ['-7']]: err(MemoryError) != ok(0)",
+    "direct: call#45 ['9007199254740991', ['9007199254740991']]: err(MemoryError) != ok(0)",
+    "direct: call#46 ['9007199254740991', ['9007199254740993']]: err(MemoryError) != ok(0)",
+    "direct: call#47 ['9007199254740991', ['-9223372036854775808']]: err(MemoryError) != ok(0)",
+    "direct: call#48 ['9007199254740991', ['9223372036854775807']]: err(MemoryError) != ok(0)",
+    "direct: call#49 ['9007199254740991', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(0)",
+    "direct: call#51 ['9007199254740993', ['0']]: err(MemoryError) != ok(1)",
+    "direct: call#52 ['9007199254740993', ['1']]: err(MemoryError) != ok(1)",
+    "direct: call#53 ['9007199254740993', ['-1']]: err(MemoryError) != ok(1)",
+    "direct: call#54 ['9007199254740993', ['-7']]: err(MemoryError) != ok(1)",
+    "direct: call#55 ['9007199254740993', ['9007199254740991']]: err(MemoryError) != ok(1)",
+    "direct: call#56 ['9007199254740993', ['9007199254740993']]: err(MemoryError) != ok(1)",
+    "direct: call#57 ['9007199254740993', ['-9223372036854775808']]: err(MemoryError) != ok(1)",
+    "direct: call#58 ['9007199254740993', ['9223372036854775807']]: err(MemoryError) != ok(1)",
+    "direct: call#59 ['9007199254740993', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(4)",
+    "direct: call#71 ['9223372036854775807', ['0']]: err(MemoryError) != ok(0)",
+    "direct: call#72 ['9223372036854775807', ['1']]: err(MemoryError) != ok(0)",
+    "direct: call#73 ['9223372036854775807', ['-1']]: err(MemoryError) != ok(0)",
+    "direct: call#74 ['9223372036854775807', ['-7']]: err(MemoryError) != ok(0)",
+    "direct: call#75 ['9223372036854775807', ['9007199254740991']]: err(MemoryError) != ok(0)",
+    "direct: call#76 ['9223372036854775807', ['9007199254740993']]: err(MemoryError) != ok(0)",
+    "direct: call#77 ['9223372036854775807', ['-9223372036854775808']]: err(MemoryError) != ok(0)",
+    "direct: call#78 ['9223372036854775807', ['9223372036854775807']]: err(MemoryError) != ok(0)",
+    "direct: call#79 ['9223372036854775807', ['0', '1', '-1', '-7']]: err(MemoryError) != ok(0)",
+    "pip: fallback \u2014 mode=browser: auto: artifact bound, server path unavailable (the server path cannot honour this kernel's list use: list parameter `b` is returned (or flows into the return value)); jit=compiled, but server path did not bind: auto: artifact bound, server path unavailable (the server path cannot honou"
+   ],
+   "state": {
+    "js": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 30
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 27
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 27
+    },
+    "pip": {
+     "status": "refused(pip)",
+     "ovf": 0,
+     "gaps": 0
+    }
+   },
+   "exec": {
+    "js": [
+     "plain-js"
+    ],
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ]
+   }
+  },
+  {
+   "id": "dom_mul::p_plain_int_list_float",
+   "red": true,
+   "notes": [
+    "js: call#40 ['9007199254740991', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#41 ['9007199254740991', ['nan']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#42 ['9007199254740991', ['inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#43 ['9007199254740991', ['-inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#44 ['9007199254740991', ['-0.0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#45 ['9007199254740991', [5e-324]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#46 ['9007199254740991', [1e+308]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#47 ['9007199254740991', [2.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#48 ['9007199254740991', [-1.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#49 ['9007199254740991', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#50 ['9007199254740993', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#51 ['9007199254740993', ['nan']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#52 ['9007199254740993', ['inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#53 ['9007199254740993', ['-inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#54 ['9007199254740993', ['-0.0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#55 ['9007199254740993', [5e-324]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#56 ['9007199254740993', [1e+308]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#57 ['9007199254740993', [2.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#58 ['9007199254740993', [-1.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#59 ['9007199254740993', ['nan', 'inf', '-inf', '-0.0']]: kind MemoryError != RangeError",
+    "js: call#70 ['9223372036854775807', []]: ok(0) != hang(no return within 4000ms)",
+    "js: call#71 ['9223372036854775807', ['nan']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#72 ['9223372036854775807', ['inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#73 ['9223372036854775807', ['-inf']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#74 ['9223372036854775807', ['-0.0']]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#75 ['9223372036854775807', [5e-324]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#76 ['9223372036854775807', [1e+308]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#77 ['9223372036854775807', [2.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#78 ['9223372036854775807', [-1.5]]: err(MemoryError) != hang(no return within 4000ms)",
+    "js: call#79 ['9223372036854775807', ['nan', 'inf', '-inf', '-0.0']]: kind MemoryError != RangeError",
+    "glue: call#41 ['9007199254740991', ['nan']]: err(MemoryError) != ok(0)",
+    "glue: call#42 ['9007199254740991', ['inf']]: err(MemoryError) != ok(0)",
+    "glue: call#43 ['9007199254740991', ['-inf']]: err(MemoryError) != ok(0)",
+    "glue: call#44 ['9007199254740991', ['-0.0']]: err(MemoryError) != ok(0)",
+    "glue: call#45 ['9007199254740991', [5e-324]]: err(MemoryError) != ok(0)",
+    "glue: call#46 ['9007199254740991', [1e+308]]: err(MemoryError) != ok(0)",
+    "glue: call#47 ['9007199254740991', [2.5]]: err(MemoryError) != ok(0)",
+    "glue: call#48 ['9007199254740991', [-1.5]]: err(MemoryError) != ok(0)",
+    "glue: call#49 ['9007199254740991', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(0)",
+    "glue: call#51 ['9007199254740993', ['nan']]: err(MemoryError) != ok(1)",
+    "glue: call#52 ['9007199254740993', ['inf']]: err(MemoryError) != ok(1)",
+    "glue: call#53 ['9007199254740993', ['-inf']]: err(MemoryError) != ok(1)",
+    "glue: call#54 ['9007199254740993', ['-0.0']]: err(MemoryError) != ok(1)",
+    "glue: call#55 ['9007199254740993', [5e-324]]: err(MemoryError) != ok(1)",
+    "glue: call#56 ['9007199254740993', [1e+308]]: err(MemoryError) != ok(1)",
+    "glue: call#57 ['9007199254740993', [2.5]]: err(MemoryError) != ok(1)",
+    "glue: call#58 ['9007199254740993', [-1.5]]: err(MemoryError) != ok(1)",
+    "glue: call#59 ['9007199254740993', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(4)",
+    "glue: call#71 ['9223372036854775807', ['nan']]: err(MemoryError) != ok(0)",
+    "glue: call#72 ['9223372036854775807', ['inf']]: err(MemoryError) != ok(0)",
+    "glue: call#73 ['9223372036854775807', ['-inf']]: err(MemoryError) != ok(0)",
+    "glue: call#74 ['9223372036854775807', ['-0.0']]: err(MemoryError) != ok(0)",
+    "glue: call#75 ['9223372036854775807', [5e-324]]: err(MemoryError) != ok(0)",
+    "glue: call#76 ['9223372036854775807', [1e+308]]: err(MemoryError) != ok(0)",
+    "glue: call#77 ['9223372036854775807', [2.5]]: err(MemoryError) != ok(0)",
+    "glue: call#78 ['9223372036854775807', [-1.5]]: err(MemoryError) != ok(0)",
+    "glue: call#79 ['9223372036854775807', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(0)",
+    "direct: call#41 ['9007199254740991', ['nan']]: err(MemoryError) != ok(0)",
+    "direct: call#42 ['9007199254740991', ['inf']]: err(MemoryError) != ok(0)",
+    "direct: call#43 ['9007199254740991', ['-inf']]: err(MemoryError) != ok(0)",
+    "direct: call#44 ['9007199254740991', ['-0.0']]: err(MemoryError) != ok(0)",
+    "direct: call#45 ['9007199254740991', [5e-324]]: err(MemoryError) != ok(0)",
+    "direct: call#46 ['9007199254740991', [1e+308]]: err(MemoryError) != ok(0)",
+    "direct: call#47 ['9007199254740991', [2.5]]: err(MemoryError) != ok(0)",
+    "direct: call#48 ['9007199254740991', [-1.5]]: err(MemoryError) != ok(0)",
+    "direct: call#49 ['9007199254740991', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(0)",
+    "direct: call#51 ['9007199254740993', ['nan']]: err(MemoryError) != ok(1)",
+    "direct: call#52 ['9007199254740993', ['inf']]: err(MemoryError) != ok(1)",
+    "direct: call#53 ['9007199254740993', ['-inf']]: err(MemoryError) != ok(1)",
+    "direct: call#54 ['9007199254740993', ['-0.0']]: err(MemoryError) != ok(1)",
+    "direct: call#55 ['9007199254740993', [5e-324]]: err(MemoryError) != ok(1)",
+    "direct: call#56 ['9007199254740993', [1e+308]]: err(MemoryError) != ok(1)",
+    "direct: call#57 ['9007199254740993', [2.5]]: err(MemoryError) != ok(1)",
+    "direct: call#58 ['9007199254740993', [-1.5]]: err(MemoryError) != ok(1)",
+    "direct: call#59 ['9007199254740993', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(4)",
+    "direct: call#71 ['9223372036854775807', ['nan']]: err(MemoryError) != ok(0)",
+    "direct: call#72 ['9223372036854775807', ['inf']]: err(MemoryError) != ok(0)",
+    "direct: call#73 ['9223372036854775807', ['-inf']]: err(MemoryError) != ok(0)",
+    "direct: call#74 ['9223372036854775807', ['-0.0']]: err(MemoryError) != ok(0)",
+    "direct: call#75 ['9223372036854775807', [5e-324]]: err(MemoryError) != ok(0)",
+    "direct: call#76 ['9223372036854775807', [1e+308]]: err(MemoryError) != ok(0)",
+    "direct: call#77 ['9223372036854775807', [2.5]]: err(MemoryError) != ok(0)",
+    "direct: call#78 ['9223372036854775807', [-1.5]]: err(MemoryError) != ok(0)",
+    "direct: call#79 ['9223372036854775807', ['nan', 'inf', '-inf', '-0.0']]: err(MemoryError) != ok(0)",
+    "pip: fallback \u2014 mode=browser: auto: artifact bound, server path unavailable (the server path cannot honour this kernel's list use: list parameter `b` is returned (or flows into the return value)); jit=compiled, but server path did not bind: auto: artifact bound, server path unavailable (the server path cannot honou"
+   ],
+   "state": {
+    "js": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 30
+    },
+    "glue": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 27
+    },
+    "direct": {
+     "status": "RED",
+     "ovf": 0,
+     "gaps": 0,
+     "mism": 27
+    },
+    "pip": {
+     "status": "refused(pip)",
+     "ovf": 0,
+     "gaps": 0
+    }
+   },
+   "exec": {
+    "js": [
+     "plain-js"
+    ],
+    "glue": [
+     "wasm"
+    ],
+    "direct": [
+     "wasm"
+    ]
+   }
+  }
+ ]
+}

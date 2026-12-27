@@ -158,7 +158,7 @@ fn sec9_match_mapping_key_breakout() {
 
 #[test]
 fn sec13_except_alias_reserved_word() {
-    // `except E as let:` emitted `let let = __exc` — a SyntaxError. The alias
+    // `except E as let:` emitted `let let = $exc` — a SyntaxError. The alias
     // must be sanitized (`let$`) at the declaration and every reference.
     let js = compile(
         "def f(x):\n    try:\n        pass\n    except Exception as let:\n        return let\n",

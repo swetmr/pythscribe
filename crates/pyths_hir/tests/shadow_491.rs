@@ -182,7 +182,7 @@ fn b3_early_module_call_demotes_but_late_call_stays_wasm() {
     );
     let r = reason(&a, "use_abs");
     assert!(
-        r.contains("BEFORE") && r.contains("call-time"),
+        r.contains("BEFORE") && r.contains("call time"),
         "reason: {r}"
     );
 

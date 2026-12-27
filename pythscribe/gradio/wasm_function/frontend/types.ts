@@ -2,10 +2,14 @@ import type { ILoadingStatus as LoadingStatus } from "@gradio/statustracker";
 
 /** The result block the component writes back (browser path) or Python writes (fallback). */
 export interface WasmResult {
-	/** convenience only; null for non-finite results. The AUTHORITATIVE field is `bits`. */
-	value: number | null;
-	/** little-endian IEEE-754 hex of the result -- what the Python side reconstructs the float from */
+	/** display only; null when JSON cannot carry it exactly. The AUTHORITATIVE field is `wire`. */
+	value: unknown;
+	/** little-endian IEEE-754 hex of a FLOAT result (null for any other return type) */
 	bits: string | null;
+	/** E1: the typed wire for the declared return type (list_buffer.mjs::encodeReturn); the server
+	 * rebuilds the value from it with its OWN copy of the return type */
+	wire?: unknown;
+	return_type?: string;
 	path: "browser-wasm" | "python-fallback";
 	/** server-side counter delta; the client-written 0 is a placeholder the server overwrites */
 	python_calls: number | null;

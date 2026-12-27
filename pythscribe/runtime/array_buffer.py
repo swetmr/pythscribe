@@ -50,6 +50,8 @@ import struct
 import sys
 from typing import Any
 
+from .._exc_text import exc_str as _exc_str
+
 __all__ = [
     "ARRAY_LAYOUT_VERSION",
     "ARRAY_HEADER_BYTES",
@@ -157,6 +159,10 @@ class ArrayMarshalError(RuntimeError):
     strided / wrong-width buffer is ever silently misread."""
 
 
+class ArrayReadBackError(ArrayMarshalError):
+    """After the call: what the module left in the header of an array is not what the call put there."""
+
+
 def _require_dtype(dtype: str) -> None:
     if dtype not in DTYPE_TAG:
         raise ArrayMarshalError(
@@ -214,7 +220,7 @@ def check_array_buffer(buf: Any, dtype: str, ndim: int) -> memoryview:
         # TypeError: not a buffer at all. ValueError/BufferError: a buffer memoryview cannot
         # represent (e.g. a datetime64 ndarray: "cannot include dtype 'M' in a buffer") -- still
         # refused through THIS gate as an ArrayMarshalError, never escaping as a raw ValueError.
-        raise ArrayMarshalError(f"object does not support the buffer protocol: {e}") from e
+        raise ArrayMarshalError(f"object does not support the buffer protocol: {_exc_str(e)}") from e
     if mv.ndim != ndim:
         raise ArrayMarshalError(
             f"buffer ndim {mv.ndim} != compiled-for ndim {ndim} for Array[{dtype}] (refused, never reshaped)"
@@ -300,28 +306,28 @@ def read_back_element_bytes(payload: bytes, dtype: str, ndim: int, n: int) -> by
     _require_dtype(dtype)
     _require_ndim(ndim)
     if len(payload) < ARRAY_HEADER_BYTES:
-        raise ArrayMarshalError(f"payload too short for a header: {len(payload)} B < {ARRAY_HEADER_BYTES} B")
+        raise ArrayReadBackError(f"payload too short for a header: {len(payload)} B < {ARRAY_HEADER_BYTES} B")
     tag, hdr_ndim, shape0, shape1 = struct.unpack("<iiii", payload[:ARRAY_HEADER_BYTES])
     if tag != DTYPE_TAG[dtype]:
         got = next((name for name, t in DTYPE_TAG.items() if t == tag), f"tag {tag}")
-        raise ArrayMarshalError(
+        raise ArrayReadBackError(
             f"payload header dtype {got} != expected {dtype}: refused (a wrong-width read would corrupt values)"
         )
     if hdr_ndim != ndim:
-        raise ArrayMarshalError(f"payload header ndim {hdr_ndim} != expected {ndim}: refused")
+        raise ArrayReadBackError(f"payload header ndim {hdr_ndim} != expected {ndim}: refused")
     # The header's element count (shape0 for 1-D, shape0*shape1 for 2-D) must
     # match the caller's expected `n` — no silent truncation / wrong-shape read.
     hdr_n = shape0 if ndim == 1 else shape0 * shape1
     if ndim == 1 and shape1 != 0:
-        raise ArrayMarshalError(f"payload header 1-D shape1 {shape1} != 0: refused")
+        raise ArrayReadBackError(f"payload header 1-D shape1 {shape1} != 0: refused")
     if hdr_n != n:
-        raise ArrayMarshalError(
+        raise ArrayReadBackError(
             f"payload header shape ({shape0}, {shape1}) = {hdr_n} elements != expected {n}: "
             f"refused (no silent truncation)"
         )
     end = ELEMENT_REGION_OFFSET + n * DTYPE_ITEMSIZE[dtype]
     if len(payload) < end:
-        raise ArrayMarshalError(
+        raise ArrayReadBackError(
             f"payload too short: {len(payload)} B < header+{n}×{DTYPE_ITEMSIZE[dtype]} = {end} B"
         )
     return payload[ELEMENT_REGION_OFFSET:end]

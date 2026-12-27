@@ -11,7 +11,7 @@ The conformance testlets in `testlets/` originate from **Transcrypt**
   only; no testlet logic altered). The port was produced by the reference-app
   `experiments/autotester-ps` harness (2026-08-16 full-surface pass) and
   vendored here as the canonical copy for the recurring CI gate
-  (`run_autotester.py`); the reference-app copy remains the experiment record.
+  (now `tests/conformance/harness.py autotester`); the reference-app copy remains the experiment record.
 - **AutoTester shim** (`autotester_shim.py`): our own work — a plain-Python
   reimplementation of the `org.transcrypt.autotester.AutoTester` check/done
   convention, inlined ahead of each testlet so the identical source runs

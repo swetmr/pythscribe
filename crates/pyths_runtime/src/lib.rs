@@ -71,6 +71,14 @@ pub fn runtime_package_files() -> &'static [(&'static str, &'static str)] {
             "src/operators.js",
             include_str!("../../../runtime/src/operators.js"),
         ),
+        // A.4-U (R-U-L1/L5): the GENERATED Unicode tables (scripts/gen_ucd_tables.py):
+        // ucd.js is imported by runtime.js/operators.js and the parsing stdlib
+        // modules; ucd_norm.js only by stdlib/unicodedata.js.
+        ("src/ucd.js", include_str!("../../../runtime/src/ucd.js")),
+        (
+            "src/ucd_norm.js",
+            include_str!("../../../runtime/src/ucd_norm.js"),
+        ),
         ("src/web.js", include_str!("../../../runtime/src/web.js")),
         (
             "src/web/index.js",
@@ -91,6 +99,69 @@ pub fn runtime_package_files() -> &'static [(&'static str, &'static str)] {
         (
             "src/utils/tenacity.js",
             include_str!("../../../runtime/src/utils/tenacity.js"),
+        ),
+        // #534 C6 (requirements §4.10 mechanisms 1-2b): THE refusal class (a leaf), the link table, the ONE
+        // embedded-WASM loader and the GENERATED correctly rounded routine modules (`pyths crm-runtime`).
+        // No core file imports anything under crm/: only an emitted program that links a routine loads it.
+        (
+            "src/refused.js",
+            include_str!("../../../runtime/src/refused.js"),
+        ),
+        (
+            "src/crm_link.js",
+            include_str!("../../../runtime/src/crm_link.js"),
+        ),
+        (
+            "src/crm/_load.js",
+            include_str!("../../../runtime/src/crm/_load.js"),
+        ),
+        (
+            "src/crm/exp.js",
+            include_str!("../../../runtime/src/crm/exp.js"),
+        ),
+        (
+            "src/crm/log.js",
+            include_str!("../../../runtime/src/crm/log.js"),
+        ),
+        (
+            "src/crm/log2.js",
+            include_str!("../../../runtime/src/crm/log2.js"),
+        ),
+        (
+            "src/crm/log10.js",
+            include_str!("../../../runtime/src/crm/log10.js"),
+        ),
+        (
+            "src/crm/sin.js",
+            include_str!("../../../runtime/src/crm/sin.js"),
+        ),
+        (
+            "src/crm/cos.js",
+            include_str!("../../../runtime/src/crm/cos.js"),
+        ),
+        (
+            "src/crm/tan.js",
+            include_str!("../../../runtime/src/crm/tan.js"),
+        ),
+        (
+            "src/crm/asin.js",
+            include_str!("../../../runtime/src/crm/asin.js"),
+        ),
+        (
+            "src/crm/acos.js",
+            include_str!("../../../runtime/src/crm/acos.js"),
+        ),
+        (
+            "src/crm/atan.js",
+            include_str!("../../../runtime/src/crm/atan.js"),
+        ),
+        (
+            "src/crm/atan2.js",
+            include_str!("../../../runtime/src/crm/atan2.js"),
+        ),
+        (
+            "src/crm/pow.js",
+            include_str!("../../../runtime/src/crm/pow.js"),
         ),
         // Standard library — one exports entry per module, plus the
         // barrel `stdlib/index.js` (not individually exported, but kept
@@ -171,6 +242,91 @@ pub fn runtime_package_files() -> &'static [(&'static str, &'static str)] {
             "src/stdlib/unicodedata.js",
             include_str!("../../../runtime/src/stdlib/unicodedata.js"),
         ),
+        (
+            "src/stdlib/types.js",
+            include_str!("../../../runtime/src/stdlib/types.js"),
+        ),
+        // THE runtime tier of the inclusion table and the module facades (GENERATED: scripts/gen_linc.py).
+        (
+            "src/linc_table.js",
+            include_str!("../../../runtime/src/linc_table.js"),
+        ),
+        (
+            "src/stdlib/bisect.facade.js",
+            include_str!("../../../runtime/src/stdlib/bisect.facade.js"),
+        ),
+        (
+            "src/stdlib/cmath.facade.js",
+            include_str!("../../../runtime/src/stdlib/cmath.facade.js"),
+        ),
+        (
+            "src/stdlib/collections.facade.js",
+            include_str!("../../../runtime/src/stdlib/collections.facade.js"),
+        ),
+        (
+            "src/stdlib/copy.facade.js",
+            include_str!("../../../runtime/src/stdlib/copy.facade.js"),
+        ),
+        (
+            "src/stdlib/datetime.facade.js",
+            include_str!("../../../runtime/src/stdlib/datetime.facade.js"),
+        ),
+        (
+            "src/stdlib/decimal.facade.js",
+            include_str!("../../../runtime/src/stdlib/decimal.facade.js"),
+        ),
+        (
+            "src/stdlib/fractions.facade.js",
+            include_str!("../../../runtime/src/stdlib/fractions.facade.js"),
+        ),
+        (
+            "src/stdlib/functools.facade.js",
+            include_str!("../../../runtime/src/stdlib/functools.facade.js"),
+        ),
+        (
+            "src/stdlib/heapq.facade.js",
+            include_str!("../../../runtime/src/stdlib/heapq.facade.js"),
+        ),
+        (
+            "src/stdlib/itertools.facade.js",
+            include_str!("../../../runtime/src/stdlib/itertools.facade.js"),
+        ),
+        (
+            "src/stdlib/json.facade.js",
+            include_str!("../../../runtime/src/stdlib/json.facade.js"),
+        ),
+        (
+            "src/stdlib/math.facade.js",
+            include_str!("../../../runtime/src/stdlib/math.facade.js"),
+        ),
+        (
+            "src/stdlib/operator.facade.js",
+            include_str!("../../../runtime/src/stdlib/operator.facade.js"),
+        ),
+        (
+            "src/stdlib/random.facade.js",
+            include_str!("../../../runtime/src/stdlib/random.facade.js"),
+        ),
+        (
+            "src/stdlib/re.facade.js",
+            include_str!("../../../runtime/src/stdlib/re.facade.js"),
+        ),
+        (
+            "src/stdlib/string.facade.js",
+            include_str!("../../../runtime/src/stdlib/string.facade.js"),
+        ),
+        (
+            "src/stdlib/sys.facade.js",
+            include_str!("../../../runtime/src/stdlib/sys.facade.js"),
+        ),
+        (
+            "src/stdlib/types.facade.js",
+            include_str!("../../../runtime/src/stdlib/types.facade.js"),
+        ),
+        (
+            "src/stdlib/unicodedata.facade.js",
+            include_str!("../../../runtime/src/stdlib/unicodedata.facade.js"),
+        ),
         // DX-4 (step-into): the sibling identity ignore-list maps — one per
         // shipped `.js` above, so the materialized package mirrors the npm
         // package exactly and DevTools can ignore-list the runtime wherever
@@ -235,6 +391,66 @@ pub fn runtime_package_files() -> &'static [(&'static str, &'static str)] {
         (
             "src/utils/tenacity.js.map",
             include_str!("../../../runtime/src/utils/tenacity.js.map"),
+        ),
+        (
+            "src/refused.js.map",
+            include_str!("../../../runtime/src/refused.js.map"),
+        ),
+        (
+            "src/crm_link.js.map",
+            include_str!("../../../runtime/src/crm_link.js.map"),
+        ),
+        (
+            "src/crm/_load.js.map",
+            include_str!("../../../runtime/src/crm/_load.js.map"),
+        ),
+        (
+            "src/crm/exp.js.map",
+            include_str!("../../../runtime/src/crm/exp.js.map"),
+        ),
+        (
+            "src/crm/log.js.map",
+            include_str!("../../../runtime/src/crm/log.js.map"),
+        ),
+        (
+            "src/crm/log2.js.map",
+            include_str!("../../../runtime/src/crm/log2.js.map"),
+        ),
+        (
+            "src/crm/log10.js.map",
+            include_str!("../../../runtime/src/crm/log10.js.map"),
+        ),
+        (
+            "src/crm/sin.js.map",
+            include_str!("../../../runtime/src/crm/sin.js.map"),
+        ),
+        (
+            "src/crm/cos.js.map",
+            include_str!("../../../runtime/src/crm/cos.js.map"),
+        ),
+        (
+            "src/crm/tan.js.map",
+            include_str!("../../../runtime/src/crm/tan.js.map"),
+        ),
+        (
+            "src/crm/asin.js.map",
+            include_str!("../../../runtime/src/crm/asin.js.map"),
+        ),
+        (
+            "src/crm/acos.js.map",
+            include_str!("../../../runtime/src/crm/acos.js.map"),
+        ),
+        (
+            "src/crm/atan.js.map",
+            include_str!("../../../runtime/src/crm/atan.js.map"),
+        ),
+        (
+            "src/crm/atan2.js.map",
+            include_str!("../../../runtime/src/crm/atan2.js.map"),
+        ),
+        (
+            "src/crm/pow.js.map",
+            include_str!("../../../runtime/src/crm/pow.js.map"),
         ),
         (
             "src/stdlib/index.js.map",
@@ -312,6 +528,99 @@ pub fn runtime_package_files() -> &'static [(&'static str, &'static str)] {
             "src/stdlib/unicodedata.js.map",
             include_str!("../../../runtime/src/stdlib/unicodedata.js.map"),
         ),
+        (
+            "src/ucd.js.map",
+            include_str!("../../../runtime/src/ucd.js.map"),
+        ),
+        (
+            "src/ucd_norm.js.map",
+            include_str!("../../../runtime/src/ucd_norm.js.map"),
+        ),
+        (
+            "src/stdlib/types.js.map",
+            include_str!("../../../runtime/src/stdlib/types.js.map"),
+        ),
+        // the generated files' identity maps.
+        (
+            "src/linc_table.js.map",
+            include_str!("../../../runtime/src/linc_table.js.map"),
+        ),
+        (
+            "src/stdlib/bisect.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/bisect.facade.js.map"),
+        ),
+        (
+            "src/stdlib/cmath.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/cmath.facade.js.map"),
+        ),
+        (
+            "src/stdlib/collections.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/collections.facade.js.map"),
+        ),
+        (
+            "src/stdlib/copy.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/copy.facade.js.map"),
+        ),
+        (
+            "src/stdlib/datetime.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/datetime.facade.js.map"),
+        ),
+        (
+            "src/stdlib/decimal.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/decimal.facade.js.map"),
+        ),
+        (
+            "src/stdlib/fractions.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/fractions.facade.js.map"),
+        ),
+        (
+            "src/stdlib/functools.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/functools.facade.js.map"),
+        ),
+        (
+            "src/stdlib/heapq.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/heapq.facade.js.map"),
+        ),
+        (
+            "src/stdlib/itertools.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/itertools.facade.js.map"),
+        ),
+        (
+            "src/stdlib/json.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/json.facade.js.map"),
+        ),
+        (
+            "src/stdlib/math.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/math.facade.js.map"),
+        ),
+        (
+            "src/stdlib/operator.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/operator.facade.js.map"),
+        ),
+        (
+            "src/stdlib/random.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/random.facade.js.map"),
+        ),
+        (
+            "src/stdlib/re.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/re.facade.js.map"),
+        ),
+        (
+            "src/stdlib/string.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/string.facade.js.map"),
+        ),
+        (
+            "src/stdlib/sys.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/sys.facade.js.map"),
+        ),
+        (
+            "src/stdlib/types.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/types.facade.js.map"),
+        ),
+        (
+            "src/stdlib/unicodedata.facade.js.map",
+            include_str!("../../../runtime/src/stdlib/unicodedata.facade.js.map"),
+        ),
     ]
 }
 
@@ -369,6 +678,20 @@ mod tests {
         let mut checked = 0;
         for cap in body[..end].split('"') {
             if let Some(rel) = cap.strip_prefix("./") {
+                // #534 C6: a subpath PATTERN target (`./src/crm/*.js`) must match >= 1 materialized file.
+                if let Some((pre, suf)) = rel.split_once('*') {
+                    if !suf.ends_with(".js") {
+                        continue; // the pattern KEY (`./crm/*`), not its target
+                    }
+                    assert!(
+                        listed
+                            .iter()
+                            .any(|p| p.starts_with(pre) && p.ends_with(suf) && p.len() > pre.len() + suf.len()),
+                        "exports-map pattern target {rel} matches no file of runtime_package_files()"
+                    );
+                    checked += 1;
+                    continue;
+                }
                 if rel.ends_with(".js") {
                     assert!(
                         listed.contains(rel),

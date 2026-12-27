@@ -1,0 +1,13 @@
+def sorted(xs: list[int]) -> int:
+    return len(xs)
+
+def filter(a: int, xs: list[int]) -> int:
+    return len(xs) + a
+
+def use_sorted(xs: list[int]) -> int:
+    v = sorted(xs)
+    return v + 1
+
+def use_filter(xs: list[int]) -> int:
+    v = filter(2, xs)
+    return v + 1

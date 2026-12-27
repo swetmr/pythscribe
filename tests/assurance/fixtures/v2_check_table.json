@@ -1,0 +1,170 @@
+{
+  "ancestry": {
+    "dev": true,
+    "operands": "git history (git)",
+    "public": false,
+    "writer": "n/a"
+  },
+  "assumptions": {
+    "dev": true,
+    "operands": "record, closure entry incl. absence entries (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "check-table": {
+    "dev": true,
+    "operands": "the pinned fixture (ship)",
+    "public": true,
+    "writer": "n/a"
+  },
+  "closure": {
+    "dev": true,
+    "operands": "closure (ship)",
+    "public": true,
+    "writer": "builds"
+  },
+  "closure-git": {
+    "dev": true,
+    "operands": "git objects (git)",
+    "public": false,
+    "writer": "derives from git"
+  },
+  "external": {
+    "dev": true,
+    "operands": "envelopes, records, lookups (ship)",
+    "public": true,
+    "writer": "stamps the header"
+  },
+  "guarantee": {
+    "dev": true,
+    "operands": "earlier records, registries, domains, models (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "identity": {
+    "dev": true,
+    "operands": "records, closure, registries (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "input-bytes": {
+    "dev": true,
+    "operands": "program / source bytes at the commit (git)",
+    "public": false,
+    "writer": "at HEAD"
+  },
+  "links": {
+    "dev": true,
+    "operands": "ledger, closure projections (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "migration": {
+    "dev": true,
+    "operands": "v1 records, closure projections (ship)",
+    "public": true,
+    "writer": "migration mode"
+  },
+  "origin": {
+    "dev": true,
+    "operands": "records, assurance/CONTROL, controls (ship)",
+    "public": true,
+    "writer": "derives origin"
+  },
+  "pending-delta": {
+    "dev": true,
+    "operands": "HEAD's O_w vs the working tree's (git)",
+    "public": false,
+    "writer": "yes: the clean-tree precondition inside O_w"
+  },
+  "policy": {
+    "dev": true,
+    "operands": "stored inputs, child records, policies.json (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "provenance": {
+    "dev": true,
+    "operands": "records, closure index, outputs (ship)",
+    "public": true,
+    "writer": "committed blob at HEAD = the producer-reported digest"
+  },
+  "published": {
+    "dev": true,
+    "operands": "HEAD vs the working tree; HEAD's tree (git)",
+    "public": false,
+    "writer": "publish stages exactly the delta"
+  },
+  "registry-immutability": {
+    "dev": true,
+    "operands": "registry history (git)",
+    "public": false,
+    "writer": "n/a"
+  },
+  "renderings": {
+    "dev": true,
+    "operands": "REPORT.md, TRUST.md, ledger (ship)",
+    "public": true,
+    "writer": "n/a"
+  },
+  "repro": {
+    "dev": true,
+    "operands": "records (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "request": {
+    "dev": true,
+    "operands": "envelopes, records, lookups at HEAD, the closure's lookups projection (ship)",
+    "public": true,
+    "writer": "the recording client records it; the writer refuses a mismatched observation"
+  },
+  "sample": {
+    "dev": true,
+    "operands": "record, domains (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "setup": {
+    "dev": false,
+    "operands": "the control runner and the T9 audit",
+    "public": false,
+    "writer": "refuses on a mutated-copy"
+  },
+  "shape": {
+    "dev": true,
+    "operands": "record, schemas, registries at HEAD (ship)",
+    "public": true,
+    "writer": "yes"
+  },
+  "statistical-reservation": {
+    "dev": true,
+    "operands": "every registry version (git) / HEAD registry (ship)",
+    "public": true,
+    "writer": "refuses"
+  },
+  "successor": {
+    "dev": true,
+    "operands": "the published mirror's and the dev assurance/ (ship)",
+    "public": false,
+    "writer": "n/a"
+  },
+  "v1-frozen": {
+    "dev": true,
+    "operands": "files (ship); the cutover marker",
+    "public": true,
+    "writer": "refuses"
+  },
+  "v1-history-walk": {
+    "dev": true,
+    "operands": "git history (git)",
+    "public": false,
+    "writer": "n/a"
+  },
+  "writer-head": {
+    "dev": false,
+    "operands": "HEAD",
+    "public": false,
+    "writer": "yes"
+  }
+}

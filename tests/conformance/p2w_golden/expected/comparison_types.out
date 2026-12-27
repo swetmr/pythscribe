@@ -1,0 +1,39 @@
+=== Integer comparisons ===
+yes
+no
+yes
+=== String comparisons ===
+yes
+no
+yes
+=== Boolean comparisons ===
+yes
+yes
+yes
+=== Length comparisons ===
+yes
+no
+yes
+yes
+yes
+yes
+yes
+=== List comparisons ===
+yes
+no
+yes
+=== Dict comparisons ===
+yes
+no
+yes
+=== Edge cases ===
+yes
+yes
+yes
+yes
+yes
+yes
+=== Chained length comparisons ===
+yes
+yes
+no

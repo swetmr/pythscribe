@@ -52,11 +52,11 @@ pub enum InlineSpec {
     // drifted from the full CPython spec (ASCII-only classes, JS \s
     // whitespace, no titlecase/casefold tables). Those methods now lower
     // to the canonical runtime helpers (ONE copy; see method_table.rs).
-    Isalpha,
+    // A.4-U R-U-L4: Isalpha/Isspace DELETED too (the inline `\p{L}` and the
+    // whitespace-class mirror read the host's Unicode data, D-S8).
     /// `s.isascii()` → `[...s].every(c => c.charCodeAt(0) < 128)` —
     /// receiver once, but uses iterator. Simple receiver only.
     Isascii,
-    Isspace,
     // ---- dict ----
     // DictKeys/DictValues/DictItems removed in #83: dict keys()/values()/
     // items() lower to shape-dispatching runtime helpers (Map-backed dicts

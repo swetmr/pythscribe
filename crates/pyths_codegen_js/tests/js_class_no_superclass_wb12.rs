@@ -47,16 +47,16 @@ fn js_class_emits_plain_class_no_pyobject() {
          \x20       self.n = 0\n",
     );
     assert!(
-        js.contains("class Store {"),
-        "@js_class must emit a plain `class Store {{`:\n{js}"
+        js.contains("\"Store\": class {"),
+        "@js_class must emit a plain `class {{` (n623: under its construction identifier):\n{js}"
     );
     assert!(
-        !js.contains("class Store extends"),
+        !js.contains("\"Store\": class extends"),
         "@js_class must NOT extend anything:\n{js}"
     );
     // The whole PyObject cooperative-MRO install is skipped for a @js_class.
     assert!(
-        !js.contains("__pyClass(Store"),
+        !js.contains("__pyClassOpen($cls_0") && !js.contains("__pyClassClose($cls_0"),
         "@js_class must skip the cooperative-MRO __pyClass install:\n{js}"
     );
 }
@@ -74,7 +74,7 @@ fn js_class_init_becomes_constructor() {
     );
     // Scope the checks to the emitted Store class (the inlined runtime prelude
     // contains other classes with their own `super()` calls).
-    let store = &js[js.find("class Store {").expect("Store class emitted")..];
+    let store = &js[js.find("\"Store\": class {").expect("Store class emitted")..];
     assert!(
         store.contains("constructor(") && store.contains("this.n = 0"),
         "@js_class __init__ must lower to a plain JS constructor:\n{js}"
@@ -94,7 +94,7 @@ fn normal_class_still_extends_pyobject() {
          \x20       self.n = 0\n",
     );
     assert!(
-        js.contains("class Store extends PyObject"),
+        js.contains("\"Store\": class extends PyObject"),
         "a normal class must still extend PyObject:\n{js}"
     );
 }

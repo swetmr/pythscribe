@@ -136,8 +136,24 @@ fn run_test_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     // Expand relative star imports (commands::relstar) before codegen.
     super::relstar::normalize_relative_imports(&mut module, path)?;
 
-    // Codegen
-    let js = pyths_codegen_js::codegen_inline(&module);
+    // Codegen — gated on its own diagnostics (public #3 GATE, extended to `test` in A.11
+    // batch 1): a compile-time refusal fails the test file in the compile phase.
+    // #858: this command starts exactly the module it writes, so it decides `__name__`.
+    let stem = path.file_stem().unwrap().to_string_lossy();
+    let checked = pyths_codegen_js::codegen_inline_checked_as(
+        &module,
+        &super::procutil::started_module_name(&stem),
+    );
+    if !checked.errors.is_empty() {
+        return Err(format!(
+            "{} compile error(s) in {} — not run",
+            checked.errors.len(),
+            filename
+        )
+        .into());
+    }
+    pyths_codegen_js::starter_decides_name("pyths test", checked.asks_host)?;
+    let js = checked.js;
 
     // A9: write into a fresh, private, per-invocation temp DIRECTORY instead
     // of a predictable `pyths_test_<stem>.mjs` in the shared OS temp dir (a
@@ -145,9 +161,14 @@ fn run_test_file(path: &Path) -> Result<String, Box<dyn std::error::Error>> {
     // Round-5: hold the TempDir HANDLE — cleanup is RAII-bound, so every exit
     // path below (including a failed `node` spawn `?`-return) removes the dir.
     let temp_dir = super::procutil::make_private_temp_dir("test")?;
-    let stem = path.file_stem().unwrap().to_string_lossy();
     let temp_file = temp_dir.path().join(format!("pyths_test_{}.mjs", stem));
     std::fs::write(&temp_file, &js)?;
+    // #534 C6 review r1 (B1's sibling arm): the inline program imports package modules -- the CR link
+    // prologue `import "pyths-runtime/crm/<f>";` and the link table for any float `**` / `math.<f>`, and
+    // `pyths-runtime/stdlib/<m>` for a stdlib import -- so materialize the package beside it, exactly as
+    // `pyths run` does (one authority: `runtime_package_files()`). Without it node fails at ESM link time
+    // (ERR_MODULE_NOT_FOUND) before any test code runs.
+    pyths_runtime::materialize_runtime_package(temp_dir.path())?;
 
     // A13: resolve `node` to an absolute path off PATH (never cwd); a hostile
     // `node.exe` in the project root must not be preferred. `PYTHS_NODE`

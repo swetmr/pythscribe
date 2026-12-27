@@ -1,0 +1,23 @@
+{"targets": [
+ {"script": "runtime/src/stdlib/random.js", "function": "choices"},
+ {"script": "runtime/src/stdlib/random.js", "function": "uniform"},
+ {"script": "runtime/src/stdlib/random.js", "function": "triangular"},
+ {"script": "runtime/src/stdlib/random.js", "function": "normalvariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "gauss"},
+ {"script": "runtime/src/stdlib/random.js", "function": "expovariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "vonmisesvariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "gammavariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "betavariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "paretovariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "weibullvariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "binomialvariate"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__a"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__s"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__m"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__d"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__fl"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__pw"},
+ {"script": "runtime/src/stdlib/random.js", "function": "__modTwoPi"},
+ {"script": "runtime/src/stdlib/operator.js", "function": "pos"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "timedelta"}
+]}

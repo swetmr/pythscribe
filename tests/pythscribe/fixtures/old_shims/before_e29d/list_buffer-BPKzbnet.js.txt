@@ -1,0 +1,1150 @@
+import { ft as __toESM } from "./index-client-CN-422Qf.js";
+//#region frontend/list_buffer.mjs
+var LAYOUT_VERSION = "pyths-0.2.4-list-v1";
+var ELEM_BYTES = {
+	"list[int]": 8,
+	"list[float]": 8,
+	"list[bool]": 4
+};
+var SCALAR_PARAMS = /* @__PURE__ */ new Set([
+	"int",
+	"float",
+	"bool",
+	"str"
+]);
+var LIST_RETURNS = /* @__PURE__ */ new Set([
+	"list[int]",
+	"list[float]",
+	"list[bool]"
+]);
+var SCALAR_RETURNS = /* @__PURE__ */ new Set([
+	"int",
+	"float",
+	"bool",
+	"None",
+	"str",
+	"str | None",
+	...LIST_RETURNS
+]);
+var STR_LAYOUT_VERSION = "pyths-0.2.10-str-v1";
+var STR_RETURNS = /* @__PURE__ */ new Set(["str", "str | None"]);
+var ERROR_NAMES = {
+	1: "ValueError",
+	2: "TypeError",
+	3: "IndexError",
+	4: "KeyError",
+	5: "ZeroDivisionError",
+	6: "AssertionError",
+	7: "RuntimeError",
+	8: "Exception",
+	9: "OverflowError",
+	10: "AttributeError"
+};
+function isRenderableScalar(r) {
+	return typeof r === "bigint" || Number.isFinite(r);
+}
+function resolveUrl(u) {
+	const cfg = typeof window !== "undefined" ? window.gradio_config : null;
+	const root = cfg && typeof cfg.root === "string" && cfg.root ? cfg.root : null;
+	if (!root || !u.startsWith("/")) return u;
+	try {
+		return new URL(u.replace(/^\/+/, ""), root.endsWith("/") ? root : root + "/").href;
+	} catch (e) {
+		return u;
+	}
+}
+var ARRAY_LAYOUT_VERSION = "pyths-0.2.5-array-v2";
+var ARR_DTYPES = {
+	int32: {
+		ctor: Int32Array,
+		esize: 4,
+		tag: 0
+	},
+	int64: {
+		ctor: BigInt64Array,
+		esize: 8,
+		tag: 1
+	},
+	float32: {
+		ctor: Float32Array,
+		esize: 4,
+		tag: 2
+	},
+	float64: {
+		ctor: Float64Array,
+		esize: 8,
+		tag: 3
+	},
+	uint8: {
+		ctor: Uint8Array,
+		esize: 1,
+		tag: 4
+	}
+};
+var _ARRAY_ANN = /^\s*Array\[\s*([A-Za-z0-9_]+)\s*(?:,\s*([0-9]+)\s*)?\]\s*$/;
+function arrayParamSpec(t) {
+	const m = _ARRAY_ANN.exec(t || "");
+	if (!m) return null;
+	const dtype = m[1];
+	if (!Object.prototype.hasOwnProperty.call(ARR_DTYPES, dtype)) return null;
+	const ndim = m[2] === void 0 ? 1 : parseInt(m[2], 10);
+	if (ndim !== 1 && ndim !== 2) return null;
+	return {
+		dtype,
+		ndim
+	};
+}
+function __pyF64ListIn(v, a) {
+	const n = a.length;
+	let k = 0, x;
+	for (; k + 32 <= n; k += 32) {
+		x = a[k];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k, x);
+		v[k] = x;
+		x = a[k + 1];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 1, x);
+		v[k + 1] = x;
+		x = a[k + 2];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 2, x);
+		v[k + 2] = x;
+		x = a[k + 3];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 3, x);
+		v[k + 3] = x;
+		x = a[k + 4];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 4, x);
+		v[k + 4] = x;
+		x = a[k + 5];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 5, x);
+		v[k + 5] = x;
+		x = a[k + 6];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 6, x);
+		v[k + 6] = x;
+		x = a[k + 7];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 7, x);
+		v[k + 7] = x;
+		x = a[k + 8];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 8, x);
+		v[k + 8] = x;
+		x = a[k + 9];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 9, x);
+		v[k + 9] = x;
+		x = a[k + 10];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 10, x);
+		v[k + 10] = x;
+		x = a[k + 11];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 11, x);
+		v[k + 11] = x;
+		x = a[k + 12];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 12, x);
+		v[k + 12] = x;
+		x = a[k + 13];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 13, x);
+		v[k + 13] = x;
+		x = a[k + 14];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 14, x);
+		v[k + 14] = x;
+		x = a[k + 15];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 15, x);
+		v[k + 15] = x;
+		x = a[k + 16];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 16, x);
+		v[k + 16] = x;
+		x = a[k + 17];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 17, x);
+		v[k + 17] = x;
+		x = a[k + 18];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 18, x);
+		v[k + 18] = x;
+		x = a[k + 19];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 19, x);
+		v[k + 19] = x;
+		x = a[k + 20];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 20, x);
+		v[k + 20] = x;
+		x = a[k + 21];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 21, x);
+		v[k + 21] = x;
+		x = a[k + 22];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 22, x);
+		v[k + 22] = x;
+		x = a[k + 23];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 23, x);
+		v[k + 23] = x;
+		x = a[k + 24];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 24, x);
+		v[k + 24] = x;
+		x = a[k + 25];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 25, x);
+		v[k + 25] = x;
+		x = a[k + 26];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 26, x);
+		v[k + 26] = x;
+		x = a[k + 27];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 27, x);
+		v[k + 27] = x;
+		x = a[k + 28];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 28, x);
+		v[k + 28] = x;
+		x = a[k + 29];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 29, x);
+		v[k + 29] = x;
+		x = a[k + 30];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 30, x);
+		v[k + 30] = x;
+		x = a[k + 31];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 31, x);
+		v[k + 31] = x;
+	}
+	for (; k < n; k++) {
+		x = a[k];
+		if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k, x);
+		v[k] = x;
+	}
+	return n;
+}
+function __pyF64ListSlow(v, a, n, k, x) {
+	for (;;) {
+		if (typeof x === "number") v[k] = x;
+		else {
+			const f = __pyF64Box(x);
+			if (f === void 0) {
+				__pyF64Refused = x;
+				return ~k;
+			}
+			v[k] = f;
+		}
+		if (++k >= n) return n;
+		x = a[k];
+	}
+}
+var __pyF64Refused;
+var __pyFloatBoxRegistry = (() => {
+	const key = Symbol.for("pythscribe.float-box-checkers/2");
+	const call = Function.prototype.call, own = call.bind(Object.prototype.hasOwnProperty);
+	const src = call.bind(Function.prototype.toString), exec = call.bind(RegExp.prototype.exec);
+	const shape = /^(?:static\s+)?[\w$]+\s*\(\s*([\w$]+)\s*\)\s*\{\s*return\s*#[\w$]+\s+in\s+([\w$]+)\s*;?\s*\}$/;
+	const native = /\{\s*\[native code\]\s*\}$/;
+	const make = () => {
+		const checks = [];
+		return function reg(x) {
+			if (typeof x !== "function") {
+				for (let i = 0; i < checks.length; i++) if (checks[i](x) === true) return true;
+				return false;
+			}
+			const m = exec(shape, src(x));
+			if (m === null || m[1] !== m[2]) return false;
+			for (let i = 0; i < checks.length; i++) if (checks[i] === x) return true;
+			checks[checks.length] = x;
+			return true;
+		};
+	};
+	const d = Object.getOwnPropertyDescriptor(globalThis, key);
+	if (d !== void 0) {
+		const r = own(d, "value") ? d.value : void 0;
+		return typeof r === "function" && exec(native, src(r)) === null ? r : make();
+	}
+	const reg = make();
+	try {
+		Object.defineProperty(globalThis, key, { value: reg });
+	} catch (e) {}
+	return reg;
+})();
+var __pyFloatBoxHas = (o) => typeof o === "object" && o !== null && __pyFloatBoxRegistry(o) === true;
+var __pyNumData = Function.prototype.call.bind(Number.prototype.valueOf);
+function __pyF64Box(x) {
+	if (!__pyFloatBoxHas(x)) return void 0;
+	try {
+		return __pyNumData(x);
+	} catch (e) {
+		return;
+	}
+}
+function __pyKind(x) {
+	if (x === null) return "null";
+	const t = typeof x;
+	if (t !== "object") return t === "undefined" ? "undefined" : "a " + t;
+	if (__pyF64Box(x) !== void 0) return "the runtime's float box";
+	try {
+		__pyNumData(x);
+		return "a Number object (not the runtime's float box)";
+	} catch (e) {
+		return "an object";
+	}
+}
+function arrRowOk(row, d) {
+	return ArrayBuffer.isView(row) && row.constructor === d.ctor && row.BYTES_PER_ELEMENT === d.esize;
+}
+/** The TOTAL runtime check + bulk copy IN. Returns the 8-aligned `ptr`. Mirrors
+* bridge.rs::__array_to_wasm byte-for-byte. */
+function arrayToWasm(ex, arr, dtype, ndim, where) {
+	const d = ARR_DTYPES[dtype];
+	let nrows, ncols, n;
+	if (ndim === 1) {
+		if (!ArrayBuffer.isView(arr)) throw new TypeError(`pythscribe ffi: ${where}: Array[${dtype}] expects a ${d.ctor.name} buffer; got ${__pyKind(arr)}, which is not a buffer — refused, never read`);
+		if (!arrRowOk(arr, d)) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}] expects a ${d.ctor.name} buffer (dtype/width match); got ${arr.constructor && arr.constructor.name} — refused (never read at the wrong width)`);
+		nrows = arr.length;
+		ncols = 0;
+		n = arr.length;
+	} else {
+		if (!Array.isArray(arr)) throw new TypeError(`pythscribe ffi: ${where}: Array[${dtype}, 2] expects an array of ${d.ctor.name} rows; got ${__pyKind(arr)}, which is not an array — refused, never read`);
+		nrows = arr.length;
+		ncols = 0;
+		for (let r = 0; r < nrows; r++) {
+			if (!arrRowOk(arr[r], d)) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}, 2] row ${r} must be a ${d.ctor.name} buffer (dtype/width match) — refused`);
+			if (r === 0) ncols = arr[0].length;
+			if (arr[r].length !== ncols) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}, 2] is ragged (row ${r} length ${arr[r].length} != ${ncols}); only C-contiguous rectangular 2-D arrays cross — refused`);
+		}
+		n = nrows * ncols;
+	}
+	const ptr = __pyAlloc8(ex, 16 + n * d.esize);
+	const view = new DataView(ex.memory.buffer);
+	view.setInt32(ptr, d.tag, true);
+	view.setInt32(ptr + 4, ndim, true);
+	view.setInt32(ptr + 8, nrows, true);
+	view.setInt32(ptr + 12, ncols, true);
+	if (ndim === 1) new d.ctor(ex.memory.buffer, ptr + 16, n).set(arr);
+	else for (let r = 0; r < nrows; r++) new d.ctor(ex.memory.buffer, ptr + 16 + r * ncols * d.esize, ncols).set(arr[r]);
+	return ptr;
+}
+/** Self-checking bulk copy OUT: re-parse + validate the header against the compiled-for
+* (tag, ndim, shape) before trusting the element region, then bulk-copy into the caller's
+* TypedArray(s) in place. Mirrors bridge.rs::__array_write_back / array_buffer.read_back +
+* unpack_array_into (a drifted/corrupted header is a genuine corruption -> loud throw). */
+function arrayWriteBack(ex, arr, ptr, dtype, ndim, where) {
+	const d = ARR_DTYPES[dtype];
+	const view = new DataView(ex.memory.buffer);
+	const tag = view.getInt32(ptr, true);
+	const hdrNdim = view.getInt32(ptr + 4, true);
+	const nrows = view.getInt32(ptr + 8, true);
+	const ncols = view.getInt32(ptr + 12, true);
+	if (tag !== d.tag) throw new Error(`pythscribe ffi: ${where}: array write-back dtype tag ${tag} != expected ${d.tag} (${dtype}); a wrong-width read would corrupt values — refused`);
+	if (hdrNdim !== ndim) throw new Error(`pythscribe ffi: ${where}: array write-back ndim ${hdrNdim} != expected ${ndim} — refused`);
+	if (ndim === 1) {
+		if (nrows !== arr.length) throw new Error(`pythscribe ffi: ${where}: array out-parameter length changed (${arr.length} -> ${nrows}); a fixed-capacity buffer cannot reflect a length-changing mutation — refused`);
+		arr.set(new d.ctor(ex.memory.buffer, ptr + 16, nrows));
+	} else {
+		if (nrows !== arr.length) throw new Error(`pythscribe ffi: ${where}: 2-D array out-parameter row count changed (${arr.length} -> ${nrows}) — refused`);
+		for (let r = 0; r < nrows; r++) {
+			if (arr[r].length !== ncols) throw new Error(`pythscribe ffi: ${where}: 2-D array out-parameter row ${r} length changed (${arr[r].length} -> ${ncols}) — refused`);
+			arr[r].set(new d.ctor(ex.memory.buffer, ptr + 16 + r * ncols * d.esize, ncols));
+		}
+	}
+}
+var SAFE_MAX = 9007199254740991n;
+var SAFE_MIN = -9007199254740991n;
+function isNode() {
+	return typeof globalThis.process !== "undefined" && globalThis.process.versions != null && typeof globalThis.process.versions.node === "string";
+}
+/** The host functions a kernel may import: EXACTLY the codegen's `math.*` list
+* (crates/pyths_codegen_wasm/src/bridge.rs::math_import_js), name -> implementation. Never
+* `Math[name]`: `math.fabs` is `Math.abs`, and a name lookup would refuse a legal kernel
+* (opus m1.5 r2/NEW-3). The server twin is pythscribe/runtime/_jsmath.py::HOST_MATH;
+* tests/pythscribe/test_runtime.py::test_r5_host_imports_match_codegen pins all three. */
+var HOST_MATH = {
+	pow: Math.pow,
+	sqrt: Math.sqrt,
+	sin: Math.sin,
+	cos: Math.cos,
+	tan: Math.tan,
+	asin: Math.asin,
+	acos: Math.acos,
+	atan: Math.atan,
+	atan2: Math.atan2,
+	log: Math.log,
+	log2: Math.log2,
+	log10: Math.log10,
+	exp: Math.exp,
+	ceil: Math.ceil,
+	floor: Math.floor,
+	fabs: Math.abs
+};
+var ABI_SECTION_NAME = "pyths.abi";
+function readAbiSection(module) {
+	const secs = WebAssembly.Module.customSections(module, ABI_SECTION_NAME);
+	if (secs.length !== 1) throw new Error(`pythscribe ffi: WASM ABI check failed: expected exactly one \`${ABI_SECTION_NAME}\` custom section, found ${secs.length} (this .wasm was not emitted by a pyths compiler this runtime can load; rebuild the artifact with \`pyths build --force\`)`);
+	let got;
+	try {
+		got = JSON.parse(new TextDecoder().decode(new Uint8Array(secs[0])));
+	} catch (e) {
+		throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section is not valid JSON (${e.message})`);
+	}
+	if (!got || typeof got !== "object") throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section is not a JSON object`);
+	for (const f of [
+		"abi",
+		"list_layout",
+		"array_layout"
+	]) if (!(f in got)) throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section lacks the \`${f}\` field`);
+	return got;
+}
+function abiMismatch(field, got, want) {
+	const e = /* @__PURE__ */ new Error(`pythscribe ffi: WASM ABI mismatch on \`${field}\`: module=${JSON.stringify(got)} runtime=${JSON.stringify(want)} -- rebuild the artifact with the matching pyths compiler (a mismatched layout would be read at the wrong width; refused, never silently)`);
+	e.name = "AbiMismatchError";
+	e.field = field;
+	return e;
+}
+/** Layer 1, tab side: throws unless the module's section agrees on major + both layouts.
+* THREE explicit comparisons (not a deep-equal) so each field has its own absent-comparison
+* mutant and its own patched-module control (validation §G-ABI-1 / §G-ABI-3 (v)(vi)). */
+function checkAbi(module) {
+	const got = readAbiSection(module);
+	if (got.abi !== 1) throw abiMismatch("abi", got.abi, 1);
+	if (got.list_layout !== "pyths-0.2.4-list-v1") throw abiMismatch("list_layout", got.list_layout, LAYOUT_VERSION);
+	if (got.array_layout !== "pyths-0.2.5-array-v2") throw abiMismatch("array_layout", got.array_layout, ARRAY_LAYOUT_VERSION);
+	return got;
+}
+function buildImports(module) {
+	const imports = {};
+	for (const imp of WebAssembly.Module.imports(module)) {
+		if (imp.module === "math" && imp.kind === "function" && Object.prototype.hasOwnProperty.call(HOST_MATH, imp.name)) {
+			(imports.math ??= {})[imp.name] = HOST_MATH[imp.name];
+			continue;
+		}
+		throw new Error(`pythscribe ffi: unsupported WASM import ${imp.module}.${imp.name} (${imp.kind})`);
+	}
+	return imports;
+}
+/** Instantiate a kernel's `.wasm`. `source`: a URL string (browser: streaming fetch; Node: file
+* path / file URL), an ArrayBuffer/Uint8Array of bytes, or a compiled WebAssembly.Module. */
+async function instantiate(source) {
+	let module;
+	let how;
+	if (source instanceof WebAssembly.Module) {
+		module = source;
+		how = "module";
+	} else if (source instanceof ArrayBuffer || ArrayBuffer.isView(source)) {
+		module = await WebAssembly.compile(source);
+		how = "bytes";
+	} else if (typeof source === "string") {
+		if (isNode()) {
+			const { readFile } = await import("./__vite-browser-external-B1NCbCb4.js").then((m) => /* @__PURE__ */ __toESM(m.default, 1));
+			const { fileURLToPath } = await import("./__vite-browser-external-B1NCbCb4.js").then((m) => /* @__PURE__ */ __toESM(m.default, 1));
+			const p = source.startsWith("file:") ? fileURLToPath(source) : source;
+			module = await WebAssembly.compile(await readFile(p));
+			how = "node-file";
+		} else if (typeof WebAssembly.compileStreaming === "function") {
+			module = await WebAssembly.compileStreaming(fetch(source));
+			how = "streaming";
+		} else {
+			module = await WebAssembly.compile(await fetch(source).then((r) => r.arrayBuffer()));
+			how = "fetch-bytes";
+		}
+	} else throw new TypeError("pythscribe ffi: instantiate() wants a URL/path, bytes, or a WebAssembly.Module");
+	const abi = checkAbi(module);
+	const rows = exportsRows(abi);
+	checkStrLayout(abi, rows);
+	const instance = await WebAssembly.instantiate(module, buildImports(module));
+	const exportNames = WebAssembly.Module.exports(module).map((e) => e.name);
+	return {
+		module,
+		instance,
+		exports: instance.exports,
+		exportNames,
+		how,
+		abi,
+		rows
+	};
+}
+/** A.4 R-A4-13: `str_layout` is REQUIRED iff a row takes or returns a `str`, and must be this shim's
+* label; a module carrying it with no str row is refused too (the pip twin is `abi.check_str_layout`). */
+function checkStrLayout(abi, rows) {
+	if ((rows ? Object.keys(rows).filter((n) => (rows[n].params || []).includes("str") || STR_RETURNS.has(rows[n].returns)) : []).length) {
+		if (abi.str_layout !== "pyths-0.2.10-str-v1") throw abiMismatch("str_layout", abi.str_layout, STR_LAYOUT_VERSION);
+	} else if (Object.prototype.hasOwnProperty.call(abi, "str_layout")) throw abiMismatch("str_layout", abi.str_layout, null);
+}
+/** Spine 2.7a: the `exports` table of a parsed `pyths.abi` section, keyed by export name (a
+* null-prototype object), or null for a table-less (v0.2.9) module. A non-array table throws. */
+function exportsRows(abi) {
+	if (!Object.prototype.hasOwnProperty.call(abi, "exports")) return null;
+	if (!Array.isArray(abi.exports)) throw new Error("pythscribe ffi: `pyths.abi` `exports` is not an array; refused");
+	const rows = Object.create(null);
+	for (const r of abi.exports) {
+		if (!r || typeof r !== "object" || typeof r.name !== "string") throw new Error("pythscribe ffi: `pyths.abi` `exports` carries a row without a name; refused");
+		if (r.name in rows) throw new Error(`pythscribe ffi: \`pyths.abi\` \`exports\` carries two rows for ${r.name}; refused`);
+		rows[r.name] = r;
+	}
+	return rows;
+}
+/** Spine 2.7a §1.9: THE write-back set of one shim call, and the row's `frozen` column (#493b Mb1a, TO-B6:
+* a constant `false`; a row or caller claiming otherwise is refused). Tabled module: W = rows[fn].mutates
+* UNION opts.readBack on every row; a missing row / malformed `mutates` / a `frozen` that is not `false` /
+* an `opts.frozen` that disagrees with the row throws. Table-less: opts.readBack. */
+function effectiveReadBack(kernel, fn, paramTypes, opts) {
+	const caller = opts.readBack ?? [];
+	if (kernel.rows === void 0) throw new Error(`pythscribe ffi: ${fn}: kernel has no \`rows\` (instantiate it through this shim)`);
+	if (kernel.rows === null) return {
+		readBack: new Set(caller),
+		frozen: opts.frozen
+	};
+	const row = kernel.rows[fn];
+	if (!row) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` table has no row for this export; refused (a tabled module never falls back to the caller's readBack)`);
+	const m = row.mutates;
+	if (!Array.isArray(m) || m.some((x, k) => !Number.isInteger(x) || x < 0 || x >= paramTypes.length || k > 0 && x <= m[k - 1])) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` row has a malformed \`mutates\` (${JSON.stringify(m)}); refused`);
+	if (row.frozen !== false) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` row has \`frozen\` = ${JSON.stringify(row.frozen)}; only \`false\` exists after #493b (TO-B6); refused`);
+	if (opts.frozen !== void 0 && opts.frozen !== row.frozen) throw new Error(`pythscribe ffi: ${fn}: frozen-bit-mismatch: opts.frozen=${opts.frozen} but the module's exports row says ${row.frozen}; refused`);
+	return {
+		readBack: /* @__PURE__ */ new Set([...m, ...caller]),
+		frozen: row.frozen
+	};
+}
+var I64_MAX = 9223372036854775807n;
+var I64_MIN = -9223372036854775808n;
+var PythsBoundaryFault = class extends RangeError {
+	constructor(message) {
+		super(message);
+		this.name = "RangeError";
+	}
+};
+var PythsHeapExhausted = class extends PythsBoundaryFault {
+	constructor() {
+		super("");
+		this.name = "MemoryError";
+		this.wasmOvf = 4;
+		this.detail = __OVF_CAUSES[4].detail;
+	}
+};
+function __pyAlloc8(ex, size) {
+	ex.__heap_ptr.value = ex.__heap_ptr.value + 7 & -8;
+	return __pyAllocRaw(ex, size, true);
+}
+function __pyAllocRaw(ex, size, round8) {
+	if (!(size >= 0 && size <= 4294967288)) throw new PythsHeapExhausted();
+	if (round8) size += (8 - size % 8) % 8;
+	return ex.__alloc(size) >>> 0;
+}
+var __REFUSAL_REASONS = {
+	1: "complex-result",
+	2: "output-int64-overflow",
+	3: "output-unrepresentable",
+	4: "uint64-out-of-range",
+	5: "na-operation",
+	6: "int-truediv-inexact",
+	7: "np-int-zero-div",
+	8: "np64-wrap",
+	9: "np-f64-zero-div",
+	10: "f32-zero-div",
+	11: "np64-pow-overflow",
+	12: "np64-shift-wrap",
+	13: "np-unsafe-store",
+	14: "agree-refuse"
+};
+var __OVF_CAUSES = {
+	1: {
+		name: "OverflowError",
+		text: "integer result exceeds the i64 range of the WASM fast path; refused, nothing written back (compile with --target js for arbitrary precision)"
+	},
+	2: {
+		name: "MemoryError",
+		text: "",
+		detail: "list repeat count out of range for the WASM fast path: the repeated list cannot be held in the kernel's 32-bit heap; refused, nothing written back (compile with --target js to run it on the JS runtime)"
+	},
+	3: {
+		name: "OverflowError",
+		text: "int true division `a / b` with an operand that is not an exact double (|x| > 2**53) needs the arbitrary-precision quotient; refused, nothing written back (compile with --target js for the correctly rounded quotient)"
+	},
+	4: {
+		name: "MemoryError",
+		text: "",
+		detail: "a heap allocation of the WASM fast path cannot be held in the kernel's 32-bit linear memory (or memory.grow was refused); refused before anything was written, nothing written back (compile with --target js to run it on the JS runtime)"
+	}
+};
+function __pyOvfError(code) {
+	if (code === 4) return new PythsHeapExhausted();
+	const c = __OVF_CAUSES[code];
+	const o = new Error(c ? c.text : "the @wasm kernel set the overflow flag with an unknown cause code " + code + "; refused, nothing written back");
+	o.name = c ? c.name : "OverflowError";
+	o.wasmOvf = code;
+	if (c && c.detail) o.detail = c.detail;
+	return o;
+}
+function settleCall(ex, marshal, callFn, writeBack, fallback) {
+	if (ex.__ovf) ex.__ovf.value = 0;
+	if (ex.__err_code) ex.__err_code.value = 0;
+	if (ex.__err_msg) ex.__err_msg.value = 0;
+	if (ex.__refuse) ex.__refuse.value = 0;
+	let args;
+	try {
+		args = marshal();
+	} catch (e0) {
+		let e = e0;
+		if (!(e0 instanceof PythsBoundaryFault) && ex.__ovf && ex.__ovf.value === 4) {
+			ex.__ovf.value = 0;
+			e = new PythsHeapExhausted();
+		}
+		if (e instanceof PythsBoundaryFault && fallback) return fallback();
+		throw e;
+	}
+	let raw;
+	try {
+		raw = callFn(args);
+	} catch (e) {
+		if (e instanceof WebAssembly.RuntimeError) {
+			if (ex.__refuse && ex.__refuse.value) {
+				const code = ex.__refuse.value;
+				ex.__refuse.value = 0;
+				if (ex.__err_code) ex.__err_code.value = 0;
+				if (ex.__ovf) ex.__ovf.value = 0;
+				const reason = __REFUSAL_REASONS[code] || "unknown-reason-" + code;
+				const rf = /* @__PURE__ */ new Error("the @wasm kernel refused to compute this value (" + reason + ", refusal code " + code + "): CPython returns a value the WASM lowering cannot represent exactly; refused, never rerouted to the JS twin (#493a channel R)");
+				rf.name = "PythscribeRefused";
+				rf.refuseCode = code;
+				rf.refuseReason = reason;
+				throw rf;
+			}
+			const heapExhausted = ex.__ovf && ex.__ovf.value === 4;
+			if (heapExhausted) ex.__ovf.value = 0;
+			if (fallback) return fallback();
+			if (heapExhausted) throw new PythsHeapExhausted();
+			const r = /* @__PURE__ */ new Error("the @wasm kernel trapped (" + e.message + "); refused, nothing written back (no JS re-run on this path)");
+			r.name = "WasmTrap";
+			r.cause = e;
+			throw r;
+		}
+		throw e;
+	}
+	if (ex.__ovf && ex.__ovf.value) {
+		const ovf = ex.__ovf.value;
+		ex.__ovf.value = 0;
+		if (fallback) return fallback();
+		throw __pyOvfError(ovf);
+	}
+	const status = ex.__err_code ? ex.__err_code.value : 0;
+	writeBack();
+	if (status !== 0) __check_err(ex);
+	return raw;
+}
+var __pyStrEncoder = new TextEncoder();
+var __pyStrDecoder = new TextDecoder("utf-8", {
+	fatal: true,
+	ignoreBOM: true
+});
+function __pyStrWellFormed(s) {
+	if (typeof s.isWellFormed === "function") return s.isWellFormed();
+	for (let i = 0; i < s.length; i++) {
+		const c = s.charCodeAt(i);
+		if (c >= 55296 && c <= 56319) {
+			const d = s.charCodeAt(i + 1);
+			if (!(d >= 56320 && d <= 57343)) return false;
+			i++;
+		} else if (c >= 56320 && c <= 57343) return false;
+	}
+	return true;
+}
+function __pyStrInternal(msg) {
+	const e = /* @__PURE__ */ new Error("pythscribe: " + msg);
+	e.name = "WasmInternalError";
+	return e;
+}
+function __pyStrToRecord(ex, s, where) {
+	if (typeof s !== "string") throw new PythsBoundaryFault("TypeError: " + where + " is not a str");
+	if (!__pyStrWellFormed(s)) throw new PythsBoundaryFault("ValueError: " + where + " holds a lone surrogate, which is not encodable as UTF-8; refused at the WASM boundary (R-A4-10)");
+	const bytes = __pyStrEncoder.encode(s);
+	const p = ex.__alloc(bytes.length + 4);
+	new DataView(ex.memory.buffer).setUint32(p, bytes.length, true);
+	new Uint8Array(ex.memory.buffer).set(bytes, p + 4);
+	return p;
+}
+function __pyStrFromRecord(ex, p, optional) {
+	if (p === 0) {
+		if (optional) return null;
+		throw __pyStrInternal("the `str` return record is null (a `str` kernel never returns None)");
+	}
+	const buf = ex.memory.buffer;
+	if (p < 0 || p + 4 > buf.byteLength) throw __pyStrInternal("the str return record " + p + " is outside linear memory");
+	const n = new DataView(buf).getUint32(p, true);
+	if (p + 4 + n > buf.byteLength) throw __pyStrInternal("the str return record " + p + " (+" + n + " B) is outside linear memory");
+	try {
+		return __pyStrDecoder.decode(new Uint8Array(buf, p + 4, n));
+	} catch (e) {
+		throw __pyStrInternal("the kernel returned bytes that are not valid UTF-8; a strict decode never substitutes U+FFFD (R-A4-11)");
+	}
+}
+/** The shim's #508 status decoder, called by settleCall step (4) (AFTER the write-back) when the
+* kernel set `__err_code`: a plain Error named from the pinned code table (codes >= 100 are
+* per-module custom names the shim cannot map -> "Exception" + `.code`), carrying the kernel's
+* pooled `raise X("msg")` literal exactly as the npm glue's `__check_err` does (`Name: msg`), read
+* bounded from linear memory (`__err_msg` -> `[len:i32][utf-8]`; any inconsistency -> no message). */
+function __check_err(ex) {
+	const code = ex.__err_code.value;
+	ex.__err_code.value = 0;
+	let msg = null;
+	if (ex.__err_msg) {
+		const mp = ex.__err_msg.value;
+		ex.__err_msg.value = 0;
+		const buf = ex.memory ? ex.memory.buffer : null;
+		if (buf && mp > 0 && mp + 4 <= buf.byteLength) {
+			const n = new DataView(buf).getInt32(mp, true);
+			if (n >= 0 && mp + 4 + n <= buf.byteLength) msg = new TextDecoder().decode(new Uint8Array(buf, mp + 4, n));
+		}
+	}
+	const name = ERROR_NAMES[code] || "Exception";
+	const head = name === "Exception" ? `${name} (custom exception, code ${code})` : name;
+	const e = new Error(msg !== null ? `${head}: ${msg}` : head);
+	e.name = name;
+	e.code = code;
+	throw e;
+}
+/** Exact i64 ingress or a loud refusal -- never a silent round/wrap (review r1/B2):
+* a Number must be a SAFE integer (|v| <= 2**53-1; anything larger has already lost
+* precision before it reached us), a BigInt must lie within signed i64. A range refusal is a
+* `PythsBoundaryFault` (a RangeError): settleCall step (0) re-throws it (no twin on this path). */
+function toI64(v, where) {
+	if (typeof v === "bigint") {
+		if (v > I64_MAX || v < I64_MIN) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: ${v}n is outside the i64 range`);
+		return v;
+	}
+	if (typeof v === "number") {
+		if (!Number.isSafeInteger(v)) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: ${v} is not a safe integer (|v| <= 2**53-1); pass a BigInt for larger ints`);
+		return BigInt(v);
+	}
+	if (typeof v === "boolean") return v ? 1n : 0n;
+	throw new TypeError(`pythscribe ffi: ${where}: expected an int, got ${typeof v}`);
+}
+function fromI64(v) {
+	return v >= SAFE_MIN && v <= SAFE_MAX ? Number(v) : v;
+}
+/** Read an i64 list back EXACTLY (review r1/B1): Int32Array when every element fits int32
+* (the image fast path), otherwise a plain Array of Numbers (safe range) / BigInts. */
+function readI64List(buffer, byteOffset, n) {
+	const words = new Int32Array(buffer, byteOffset, n * 2);
+	let fits = true;
+	for (let k = 0, j = 0; k < n; k++, j += 2) if (words[j + 1] !== words[j] >> 31) {
+		fits = false;
+		break;
+	}
+	if (fits) {
+		const out = new Int32Array(n);
+		for (let k = 0, j = 0; k < n; k++, j += 2) out[k] = words[j];
+		return out;
+	}
+	const big = new BigInt64Array(buffer, byteOffset, n);
+	const out = new Array(n);
+	for (let k = 0; k < n; k++) out[k] = fromI64(big[k]);
+	return out;
+}
+/** #521 (R-A3-7): mirror a read-back list INTO the caller's own list, in place, so the caller sees
+* the kernel's mutation exactly as CPython's aliasing shows it -- also when the kernel then raised
+* (settleCall writes back THEN raises). Exact only: a plain Array takes every value (Number/BigInt,
+* a real boolean for list[bool]); a TypedArray is written only when its element type holds the
+* values exactly (the read-back in `outs` stays the authoritative exact result otherwise). */
+function writeListInPlace(a, vals, t) {
+	const n = vals.length;
+	if (Array.isArray(a)) {
+		if (t === "list[bool]") for (let k = 0; k < n; k++) a[k] = vals[k] !== 0;
+		else for (let k = 0; k < n; k++) a[k] = vals[k];
+		return;
+	}
+	if (a instanceof BigInt64Array) {
+		for (let k = 0; k < n; k++) a[k] = BigInt(vals[k]);
+		return;
+	}
+	if (a instanceof Float64Array || a instanceof Int32Array && vals instanceof Int32Array) a.set(vals);
+}
+var __gOverlap = (a, b) => a === b || ArrayBuffer.isView(a) && ArrayBuffer.isView(b) && a.buffer === b.buffer && a.byteOffset < b.byteOffset + b.byteLength && b.byteOffset < a.byteOffset + a.byteLength;
+var __gAliased = (xs) => {
+	for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (__gOverlap(xs[i], xs[j])) return true;
+	return false;
+};
+function isArgRecord(x) {
+	return x !== null && typeof x === "object" && !Array.isArray(x) && !ArrayBuffer.isView(x) && Number.isInteger(x.n) && x.n >= 0;
+}
+/** `f(r.a0, ..., r.a{n-1})`, every argument read from its record field at the call. Up to 16 arguments the call is
+* spelled out; past 16, `f` is bound one argument at a time (a bound function's arguments are tagged values, so the
+* bits survive) and called with none. */
+function callRecord(f, r) {
+	if (!isArgRecord(r)) throw new TypeError("pythscribe ffi: callRecord: expected an argument record { n, a0, a1, ... }");
+	switch (r.n) {
+		case 0: return f();
+		case 1: return f(r.a0);
+		case 2: return f(r.a0, r.a1);
+		case 3: return f(r.a0, r.a1, r.a2);
+		case 4: return f(r.a0, r.a1, r.a2, r.a3);
+		case 5: return f(r.a0, r.a1, r.a2, r.a3, r.a4);
+		case 6: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5);
+		case 7: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6);
+		case 8: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7);
+		case 9: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8);
+		case 10: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9);
+		case 11: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10);
+		case 12: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11);
+		case 13: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12);
+		case 14: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13);
+		case 15: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13, r.a14);
+		case 16: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13, r.a14, r.a15);
+		default: {
+			let g = f;
+			for (let i = 0; i < r.n; i++) g = g.bind(void 0, r["a" + i]);
+			return g();
+		}
+	}
+}
+/** nanprop r7: THE argument record of `call`, read ONCE from the caller's arguments (an Array, or an argument record
+* `{ n, a0, ... }` such as `decodeArgs` returns): `n` and each slot are read exactly once, into a fresh OBJECT record
+* (never a JS number Array, which loses NaN bits; never re-read from the caller). The count is checked against the
+* kernel's arity BEFORE any slot is read (a record claiming n = 1e9 is refused, never walked). */
+function snapshotArgs(argsIn, fn, want) {
+	const isArr = Array.isArray(argsIn);
+	const n = isArr ? argsIn.length : argsIn !== null && typeof argsIn === "object" && !ArrayBuffer.isView(argsIn) ? argsIn.n : void 0;
+	if (!isArr && (!Number.isInteger(n) || n < 0)) throw new TypeError(`pythscribe ffi: ${fn}: the arguments must be an Array or an argument record { n, a0, a1, ... }`);
+	if (n !== want) throw new Error(`pythscribe ffi: ${fn} takes ${want} params, got ${n} args`);
+	const rec = { n };
+	if (isArr) for (let i = 0; i < n; i++) rec["a" + i] = argsIn[i];
+	else for (let i = 0; i < n; i++) rec["a" + i] = argsIn["a" + i];
+	return rec;
+}
+/** Call `fn` on an instantiated kernel.
+*   paramTypes: the kernel's annotations in order, e.g. ["list[int]","int","int","int","list[int]"]
+*               or, for M2c typed arrays, ["Array[uint8, 2]","int","int","int","Array[uint8, 2]"]
+*   args:       matching JS values -- int: number|bigint, float: number, bool: boolean,
+*               list[int]: Int32Array | BigInt64Array | number[]; list[float]: Float64Array | number[];
+*               Array[dtype]: the dtype's TypedArray (uint8->Uint8Array, int32->Int32Array,
+*               int64->BigInt64Array, float32->Float32Array, float64->Float64Array);
+*               Array[dtype, 2]: an Array of `nrows` such TypedArray rows (rectangular)
+*   opts.readBack: indices of list/array params to read back from memory after the call (the `out`
+*               buffers), UNIONED with the module's `exports` row (spine 2.7a; omitted = the row);
+*               a read-back list is also mirrored into the caller's list in place, and an
+*               array out-param is written back into the SAME TypedArray(s) in place
+*   opts.returnType: "int" | "float" | "bool" | "None" | "str" | "str | None" (default "int"; A.4: a str
+*               return is read STRICTLY from its `[u32 len][bytes]` record, `0` = None)
+*   opts.frozen: the `frozen` column of the module's `exports` row -- a constant `false` since #493b
+*               Mb1a deleted the frozen arm (TO-B6); anything else is refused. Every export's scalars
+*               and list elements must be EXACTLY their repr (A4/E.8): a `bool` param takes a JS
+*               boolean, an `int` param a number|bigint (never a boolean), a `float` param and a
+*               plain-Array `list[float]` element any number or the runtime's own float box (W1 r9:
+*               `__pyF64Box`, no user hook called; #580), a list[bool] element a boolean, a list[int] element
+*               never a boolean -- else a loud TypeError (no twin on this path). The E.16 range
+*               refusal (`toI64`) applies to every export.
+* Returns { value, outs: {index: TypedArray}, heapBytes }. The status is settled by the ONE
+* `settleCall` (R-A3-7): a trap or an i64 overflow is refused with nothing written back; a
+* Python-level raise writes the read-back lists back THEN throws -- never a JS re-run. */
+function call(kernel, fn, paramTypes, argsIn, opts = {}) {
+	const ex = kernel.exports;
+	const f = ex[fn];
+	if (typeof f !== "function") throw new Error(`pythscribe ffi: wasm exports no function named ${fn}`);
+	const args = snapshotArgs(argsIn, fn, paramTypes.length);
+	const nArgs = args.n;
+	const arg = (i) => args["a" + i];
+	const lanes = effectiveReadBack(kernel, fn, paramTypes, opts);
+	const readBack = lanes.readBack;
+	const listIdx = [];
+	const arraySpecs = /* @__PURE__ */ new Map();
+	for (let i = 0; i < paramTypes.length; i++) {
+		const t = paramTypes[i];
+		if (t in ELEM_BYTES) {
+			listIdx.push(i);
+			continue;
+		}
+		const spec = arrayParamSpec(t);
+		if (spec) {
+			arraySpecs.set(i, spec);
+			continue;
+		}
+		if (!SCALAR_PARAMS.has(t)) throw new Error(`pythscribe ffi: unsupported param type ${t} (param ${i} of ${fn})`);
+	}
+	for (const i of readBack) if (!(paramTypes[i] in ELEM_BYTES) && !arraySpecs.has(i)) throw new Error(`pythscribe ffi: readBack index ${i} is not a list or array param`);
+	const rt = opts.returnType ?? "int";
+	if (!SCALAR_RETURNS.has(rt)) throw new Error(`pythscribe ffi: ${fn}: unsupported return type ${rt} (the shim returns ${[...SCALAR_RETURNS].join(", ")}); refused, never decoded as undefined`);
+	const frozen = lanes.frozen ?? false;
+	if (frozen !== false) throw new Error(`pythscribe ffi: ${fn}: the descriptor's frozen bit is ${JSON.stringify(frozen)}; only \`false\` exists after #493b (TO-B6); refused`);
+	if (listIdx.length > 1 && __gAliased(listIdx.map((i) => arg(i)))) throw new TypeError(`pythscribe ffi: ${fn}: list arguments alias one object (one object in CPython, two independent buffers on the WASM fast path; refused, never marshalled apart; G3 C9)`);
+	const exactOr = (ok, i, what, k) => {
+		if (!ok) throw new TypeError(`pythscribe ffi: ${fn} param ${i}${k === void 0 ? "" : `[${k}]`}: expected exactly ${what} (a repr mismatch is refused, never coerced; #493a A4)`);
+	};
+	const hasStr = paramTypes.includes("str");
+	if ((listIdx.length || arraySpecs.size || hasStr) && (typeof ex.__alloc !== "function" || !ex.__heap_ptr)) throw new Error(`pythscribe ffi: ${fn} has list/array/str params but the wasm exports no __alloc/__heap_ptr`);
+	const sp = ex.__heap_ptr ? ex.__heap_ptr.value : 0;
+	const ptrs = /* @__PURE__ */ new Map();
+	const lens = /* @__PURE__ */ new Map();
+	const outs = {};
+	const marshal = () => {
+		for (const i of listIdx) {
+			const n = arg(i).length;
+			lens.set(i, n);
+			const p = __pyAlloc8(ex, 8 + n * ELEM_BYTES[paramTypes[i]]);
+			if ((p + 8) % 8 !== 0) throw new Error(`pythscribe ffi: list ${i} of ${fn} landed at unaligned offset ${p}; the allocator layout changed`);
+			ptrs.set(i, p);
+		}
+		for (const i of listIdx) {
+			const p = ptrs.get(i);
+			const a = arg(i);
+			const n = a.length;
+			if (n !== lens.get(i)) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${lens.get(i)} -> ${n}); refused, never written past its buffer`);
+			const dv = new DataView(ex.memory.buffer);
+			dv.setInt32(p, n, true);
+			dv.setInt32(p + 4, n, true);
+			const t = paramTypes[i];
+			if (t === "list[int]") {
+				if (a instanceof Int32Array) {
+					const v = new Int32Array(ex.memory.buffer, p + 8, n * 2);
+					for (let k = 0, j = 0; k < n; k++, j += 2) {
+						const x = a[k];
+						v[j] = x;
+						v[j + 1] = x >> 31;
+					}
+				} else if (a instanceof BigInt64Array) new BigInt64Array(ex.memory.buffer, p + 8, n).set(a);
+				else {
+					const v = new BigInt64Array(ex.memory.buffer, p + 8, n);
+					for (let k = 0; k < n; k++) {
+						const x = a[k];
+						exactOr(typeof x !== "boolean", i, "an int (number|bigint)", k);
+						v[k] = toI64(x, `${fn} param ${i}[${k}]`);
+					}
+				}
+			} else if (t === "list[float]") {
+				if (a instanceof Float64Array || a instanceof Float32Array) new Float64Array(ex.memory.buffer, p + 8, n).set(a);
+				else {
+					const r = __pyF64ListIn(new Float64Array(ex.memory.buffer, p + 8, n), a);
+					const bad = __pyF64Refused;
+					__pyF64Refused = void 0;
+					if (a.length !== n) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${n} -> ${a.length}); refused, never written past its buffer`);
+					if (r < 0) throw new TypeError(`pythscribe ffi: ${fn} param ${i}[${~r}]: expected exactly a float (a number or a float box), got ${__pyKind(bad)} (a repr mismatch is refused, never coerced, and none of its hooks is called; #493a A4, #580)`);
+				}
+			} else {
+				const v = new Int32Array(ex.memory.buffer, p + 8, n);
+				for (let k = 0; k < n; k++) {
+					const x = a[k];
+					exactOr(typeof x === "boolean", i, "a bool", k);
+					v[k] = x ? 1 : 0;
+				}
+			}
+			if (a.length !== n) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${n} -> ${a.length}); refused, never written past its buffer`);
+		}
+		for (const [i, spec] of arraySpecs) ptrs.set(i, arrayToWasm(ex, arg(i), spec.dtype, spec.ndim, `${fn} param ${i}`));
+		const callArgs = { n: nArgs };
+		for (let i = 0; i < nArgs; i++) {
+			const t = paramTypes[i];
+			if (t in ELEM_BYTES || arraySpecs.has(i)) {
+				callArgs["a" + i] = ptrs.get(i);
+				continue;
+			}
+			const x = arg(i);
+			if (t === "int") {
+				exactOr(typeof x !== "boolean", i, "an int (number|bigint)");
+				callArgs["a" + i] = toI64(x, `${fn} param ${i}`);
+			} else if (t === "float") {
+				exactOr(typeof x === "number", i, "a float (a number)");
+				callArgs["a" + i] = x;
+			} else if (t === "str") callArgs["a" + i] = __pyStrToRecord(ex, x, `${fn} param ${i}`);
+			else {
+				exactOr(typeof x === "boolean", i, "a bool");
+				callArgs["a" + i] = x ? 1 : 0;
+			}
+		}
+		return callArgs;
+	};
+	const writeBack = () => {
+		for (const i of readBack) {
+			if (arraySpecs.get(i)) continue;
+			const n = arg(i).length;
+			const hdrN = new DataView(ex.memory.buffer).getInt32(ptrs.get(i), true);
+			if (hdrN !== n) {
+				const e = /* @__PURE__ */ new Error(`pythscribe ffi: ${fn}: writeback-length-drift: list param ${i} was passed with ${n} element(s) but the module's list header now says ${hdrN} (a length-changing escape, e.g. an in-place append); refused, nothing written back`);
+				e.finding = "writeback-length-drift";
+				throw e;
+			}
+		}
+		for (const i of readBack) {
+			const p = ptrs.get(i);
+			const spec = arraySpecs.get(i);
+			if (spec) {
+				arrayWriteBack(ex, arg(i), p, spec.dtype, spec.ndim, `${fn} param ${i}`);
+				outs[i] = arg(i);
+				continue;
+			}
+			const n = arg(i).length;
+			const t = paramTypes[i];
+			if (t === "list[int]") outs[i] = readI64List(ex.memory.buffer, p + 8, n);
+			else if (t === "list[float]") outs[i] = new Float64Array(ex.memory.buffer, p + 8, n).slice();
+			else outs[i] = new Int32Array(ex.memory.buffer, p + 8, n).slice();
+			writeListInPlace(arg(i), outs[i], t);
+		}
+	};
+	try {
+		const raw = settleCall(ex, marshal, (a) => callRecord(f, a), writeBack);
+		let value;
+		if (rt === "int") value = typeof raw === "bigint" ? fromI64(raw) : raw;
+		else if (rt === "float") value = Number(raw);
+		else if (rt === "bool") value = Boolean(raw);
+		else if (STR_RETURNS.has(rt)) value = __pyStrFromRecord(ex, raw, rt === "str | None");
+		else if (LIST_RETURNS.has(rt)) value = readListReturn(ex, raw, rt, fn);
+		else if (rt === "None") value = void 0;
+		else throw new Error(`pythscribe ffi: ${fn}: the return decode has no arm for ${rt}; refused`);
+		return {
+			value,
+			outs,
+			heapBytes: ex.memory.buffer.byteLength
+		};
+	} finally {
+		if (ex.__heap_ptr) ex.__heap_ptr.value = sp;
+	}
+}
+/** E1: read a `list[int|float|bool]` RETURN record EXACTLY into a fresh plain Array: `list[int]`
+* elements as Numbers (safe range) or BigInts (`fromI64`, never rounded), `list[float]` as Numbers,
+* `list[bool]` as real booleans (an i32 slot other than 0/1 is refused, never coerced). A pointer that
+* is not a record inside linear memory is refused. */
+function readListReturn(ex, ptr, rt, fn) {
+	const buf = ex.memory.buffer;
+	if (typeof ptr !== "number" || !Number.isInteger(ptr) || ptr <= 0 || ptr + 8 > buf.byteLength) throw new Error(`pythscribe ffi: ${fn}: the ${rt} return ${String(ptr)} is not a list record in linear memory; refused`);
+	const dv = new DataView(buf);
+	const n = dv.getInt32(ptr, true);
+	const w = ELEM_BYTES[rt];
+	const base = ptr + 8;
+	if (n < 0 || base + n * w > buf.byteLength) throw new Error(`pythscribe ffi: ${fn}: the ${rt} return record claims ${n} element(s) past the end of linear memory; refused`);
+	const out = new Array(n);
+	if (rt === "list[int]") for (let k = 0; k < n; k++) out[k] = fromI64(dv.getBigInt64(base + k * 8, true));
+	else if (rt === "list[float]") for (let k = 0; k < n; k++) out[k] = dv.getFloat64(base + k * 8, true);
+	else for (let k = 0; k < n; k++) {
+		const x = dv.getInt32(base + k * 4, true);
+		if (x !== 0 && x !== 1) throw new Error(`pythscribe ffi: ${fn}: list[bool] return element [${k}] is ${x}, not 0/1; refused`);
+		out[k] = x === 1;
+	}
+	return out;
+}
+var RETURN_WIRE_TYPES = /* @__PURE__ */ new Set([
+	"float",
+	"int",
+	"bool",
+	"str",
+	"None",
+	"str | None",
+	"int | None",
+	"float | None",
+	"bool | None",
+	"list[int]",
+	"list[float]",
+	"list[bool]"
+]);
+/** The `int` wire (twin of `pythscribe.gradio._encode_scalar`'s `hex(v)`): `0x<lower-case hex>`, `-0x...` below 0. */
+function intWire(b) {
+	return b < 0n ? "-0x" + (-b).toString(16) : "0x" + b.toString(16);
+}
+function f64Hex(x) {
+	const dv = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
+	dv.setFloat64(0, x, true);
+	let s = "";
+	for (let i = 0; i < 8; i++) s += dv.getUint8(i).toString(16).padStart(2, "0");
+	return s;
+}
+/** The `str` wire (twin of `pythscribe.gradio._str_wire`; CANONICAL, so a str has exactly one wire): the
+* string itself when it is well-formed UTF-16, else the Array of its code points (`Array.from` walks a
+* string by code point: a surrogate PAIR is one non-BMP code point, a LONE surrogate is its own entry). */
+function strWire(s) {
+	return __pyStrWellFormed(s) ? s : Array.from(s, (c) => c.codePointAt(0));
+}
+/** The DISPLAY-only `value` a frontend publishes beside the wire (never read back: the server decodes the
+* wire): JSON-exact or null -- a bigint, undefined and a non-finite number become null, and a lone
+* surrogate becomes U+FFFD, so the display value is valid UTF-8 for every framework's serializer. */
+function displayReturn(raw) {
+	if (Array.isArray(raw) || ArrayBuffer.isView(raw) && !(raw instanceof DataView)) return Array.from(raw, displayReturn);
+	const x = raw instanceof Number ? raw.valueOf() : raw;
+	if (typeof x === "bigint" || x === void 0 || typeof x === "number" && !Number.isFinite(x)) return null;
+	if (typeof x === "string" && !__pyStrWellFormed(x)) return typeof x.toWellFormed === "function" ? x.toWellFormed() : x.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "�");
+	return x;
+}
+function encodeScalar(t, raw, where) {
+	const x = raw instanceof Number ? raw.valueOf() : raw;
+	const bad = (what) => /* @__PURE__ */ new TypeError(`pythscribe ffi: ${where}: expected ${what}, got ${typeof x === "bigint" ? x + "n" : JSON.stringify(x) ?? String(x)} (${typeof x}); refused, never converted`);
+	if (t === "float") {
+		if (typeof x !== "number") throw bad("a float (a number)");
+		return f64Hex(x);
+	}
+	if (t === "int") {
+		if (typeof x !== "bigint" && (typeof x !== "number" || !Number.isSafeInteger(x))) throw bad("an int (a safe-integer number or a bigint)");
+		return intWire(BigInt(x));
+	}
+	if (t === "bool") {
+		if (typeof x !== "boolean") throw bad("a bool (a boolean)");
+		return x;
+	}
+	if (t === "str") {
+		if (typeof x !== "string") throw bad("a str (a string)");
+		return strWire(x);
+	}
+	throw new TypeError(`pythscribe ffi: ${where}: no wire encoding for ${t}`);
+}
+function encodeReturn(rt, raw) {
+	if (!RETURN_WIRE_TYPES.has(rt)) throw new TypeError(`pythscribe ffi: encodeReturn: ${rt} is not a crossed return type (${[...RETURN_WIRE_TYPES].join(", ")})`);
+	if (rt === "None") {
+		if (raw !== void 0 && raw !== null) throw new TypeError(`pythscribe ffi: return: expected None (undefined/null), got ${typeof raw}; refused`);
+		return null;
+	}
+	if (rt.endsWith(" | None")) return raw === void 0 || raw === null ? null : encodeScalar(rt.slice(0, -7), raw, "return");
+	if (rt.startsWith("list[")) {
+		if (!Array.isArray(raw) && !(ArrayBuffer.isView(raw) && !(raw instanceof DataView))) throw new TypeError(`pythscribe ffi: return: expected ${rt} (an array), got ${typeof raw}; refused`);
+		const t = rt.slice(5, -1);
+		return Array.from(raw, (x, k) => encodeScalar(t, x, `return[${k}]`));
+	}
+	return encodeScalar(rt, raw, "return");
+}
+var INT_WIRE = /^(?:0x(?:0|[1-9a-f][0-9a-f]*)|-0x[1-9a-f][0-9a-f]*)$/;
+var F64_WIRE = /^[0-9a-f]{16}$/;
+function argError(where, what, w) {
+	return /* @__PURE__ */ new TypeError(`pythscribe ffi: ${where}: ${what}, got ${JSON.stringify(w) ?? String(w)}; refused`);
+}
+function decodeScalarArg(t, w, where) {
+	if (t === "int") {
+		if (typeof w !== "string" || !INT_WIRE.test(w)) throw argError(where, "an int wire is a canonical signed hex string (0x...)", w);
+		const b = w[0] === "-" ? -BigInt(w.slice(1)) : BigInt(w);
+		return b >= SAFE_MIN && b <= SAFE_MAX ? Number(b) : b;
+	}
+	if (t === "float") {
+		if (typeof w !== "string" || !F64_WIRE.test(w)) throw argError(where, "a float wire is 16 lower-case hex chars", w);
+		const dv = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
+		for (let i = 0; i < 8; i++) dv.setUint8(i, parseInt(w.slice(2 * i, 2 * i + 2), 16));
+		return dv.getFloat64(0, true);
+	}
+	if (t === "bool") {
+		if (w !== true && w !== false) throw argError(where, "a bool wire is true/false", w);
+		return w;
+	}
+	if (t === "str") return strFromWire(w, where);
+	throw argError(where, `no argument wire for the parameter type ${t}`, w);
+}
+/** Inverse of `strWire` (twin of `pythscribe.gradio._str_from_wire`): a well-formed string, or the code-point array
+* of a string holding a lone surrogate. A non-canonical wire (a string with a lone surrogate, or a code-point array
+* of a well-formed string) throws. */
+function strFromWire(w, where = "str wire") {
+	if (typeof w === "string") {
+		if (!__pyStrWellFormed(w)) throw argError(where, "a str wire string holds a lone surrogate (not canonical)", "<ill-formed>");
+		return w;
+	}
+	if (!Array.isArray(w) || w.some((c) => !Number.isInteger(c) || c < 0 || c > 1114111)) throw argError(where, "a str wire is a string or a code-point array", w);
+	let s = "";
+	for (const c of w) s += String.fromCodePoint(c);
+	if (__pyStrWellFormed(s)) throw argError(where, "a str code-point wire holds no lone surrogate (not canonical)", w);
+	return s;
+}
+/** nanprop r7 (Codex r6 B2): THE argument-wire ABI table: every parameter type `decodeArgs` accepts, with the element
+* type of a list (null for a scalar). `decodeArgs` dispatches on THIS table and refuses any other type; the generated
+* shim sweep (`tests/pythscribe/data_engine/nanprop_sweep.py`) reads the same table from the shipped host to build its
+* parameter-type axis, so an accepted type without a generated arm fails the sweep. */
+var ARG_WIRE_TYPES = Object.freeze({
+	"int": null,
+	"float": null,
+	"bool": null,
+	"str": null,
+	"list[int]": "int",
+	"list[float]": "float"
+});
+function decodeArgs(paramTypes, wires) {
+	if (!Array.isArray(paramTypes) || !Array.isArray(wires) || paramTypes.length !== wires.length) throw new TypeError(`pythscribe ffi: decodeArgs: ${JSON.stringify(paramTypes)} does not match ${Array.isArray(wires) ? wires.length : typeof wires} argument wire(s); refused`);
+	const rec = { n: wires.length };
+	for (let i = 0; i < wires.length; i++) {
+		const t = paramTypes[i];
+		const w = wires[i];
+		const where = `argument ${i} (${t})`;
+		if (!Object.prototype.hasOwnProperty.call(ARG_WIRE_TYPES, t)) throw argError(where, `no argument wire for the parameter type ${t}`, w);
+		const el = ARG_WIRE_TYPES[t];
+		if (el === null) rec["a" + i] = decodeScalarArg(t, w, where);
+		else {
+			if (!Array.isArray(w)) throw argError(where, "a list wire is an array", w);
+			if (el === "float") {
+				const xs = new Float64Array(w.length);
+				for (let k = 0; k < w.length; k++) xs[k] = decodeScalarArg("float", w[k], `${where}[${k}]`);
+				rec["a" + i] = xs;
+			} else rec["a" + i] = w.map((x, k) => decodeScalarArg(el, x, `${where}[${k}]`));
+		}
+	}
+	return rec;
+}
+//#endregion
+export { displayReturn as a, isRenderableScalar as c, decodeArgs as i, resolveUrl as l, call as n, encodeReturn as o, callRecord as r, instantiate as s, LAYOUT_VERSION as t };

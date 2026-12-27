@@ -1,0 +1,436 @@
+{
+ "subclass-caught": {
+  "source": "class E(IndexError):\n    pass\n\ndef f(xs: list[int], out: list[int]) -> int:\n    try:\n        raise E\n    except IndexError:\n        return -1\n    return 0\n",
+  "wasm": "AGFzbQEAAAABDAJgAX8Bf2ACf38BfgMDAgABBQMBAAEGHwZ/AUEQC38BQQALfwFBAAt/AUEAC38AQQELfwBBAAsHYgkBZgABBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFCpUBAlACAn4BfyMAIgOtIACtfCIBQvj///8PVgRAQQQkAwALIAE/AK1CEIYiAlYEQCABIAJ9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAackACADC0IAQQwtAABFBEBBDEEBOgAAQQQoAgBBAnRBADYCCEEEQQQoAgBBAWo2AgBBAEEBOgAAC0HkACQBQQAkAUEAJAJCfwsA6QMJcHl0aHMuYWJpeyJhYmkiOjEsImxpc3RfbGF5b3V0IjoicHl0aHMtMC4yLjQtbGlzdC12MSIsImFycmF5X2xheW91dCI6InB5dGhzLTAuMi41LWFycmF5LXYyIiwiY29tcGlsZXIiOiIwLjIuMTAiLCJoaXN0b3J5IjpbWzEsInB5dGhzLTAuMi40LWxpc3QtdjEiLCJweXRocy0wLjIuNS1hcnJheS12MiJdXSwiZXhjZXB0aW9ucyI6W3siY29kZSI6MTAwLCJuYW1lIjoiRSIsIm1ybyI6WyJFIiwiSW5kZXhFcnJvciIsIkxvb2t1cEVycm9yIiwiRXhjZXB0aW9uIiwiQmFzZUV4Y2VwdGlvbiIsIm9iamVjdCJdfV0sImV4Y2VwdGlvbl91c2VzIjp7ImYiOlsxMDBdfSwiZXhwb3J0cyI6W3sibmFtZSI6ImYiLCJraW5kIjoic2NhbGFyIiwia2VybmVsIjoiSzEiLCJwYXJhbXMiOlsibGlzdFtpbnRdIiwibGlzdFtpbnRdIl0sInJldHVybnMiOiJpbnQiLCJtdXRhdGVzIjpbXSwibXV0YXRlc19yZWFzb24iOm51bGwsImZyb3plbiI6ZmFsc2UsIm51bXJlcHIiOm51bGx9XX0AtQIOcHl0aHMuYmluZGluZ3NweXRocy5iaW5kaW5ncyB2MgpkaWdlc3QgZTk1ZTA2Y2RjYzYyMDJiMjc4NWZiZTAxMGU2OTFjM2IxNWI4MmY5NTViZDczMzBkZTUzZTMwZjgyNTIxNTNhOApub25hc2NpaSAwCmdsb2JhbCBFCmdsb2JhbCBJbmRleEVycm9yCnNvdXJjZSAxNTUKY2xhc3MgRShJbmRleEVycm9yKToKICAgIHBhc3MKCmRlZiBmKHhzOiBsaXN0W2ludF0sIG91dDogbGlzdFtpbnRdKSAtPiBpbnQ6CiAgICB0cnk6CiAgICAgICAgcmFpc2UgRQogICAgZXhjZXB0IEluZGV4RXJyb3I6CiAgICAgICAgcmV0dXJuIC0xCiAgICByZXR1cm4gMAoALRRweXRoc2NyaWJlLmdlbmVyYXRlZEBnZW5lcmF0ZWQgYnkgUHl0aFNjcmliZQ==",
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)"
+ },
+ "base-not-caught": {
+  "source": "class E(IndexError):\n    pass\n\ndef f(xs: list[int], out: list[int]) -> int:\n    try:\n        x = xs[10]\n    except E:\n        return -1\n    return 0\n",
+  "wasm": "AGFzbQEAAAABDAJgAX8Bf2ACf38BfgMDAgABBQMBAAEGHwZ/AUEQC38BQQALfwFBAAt/AUEAC38AQQELfwBBAAsHYgkBZgABBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFCusBAlACAn4BfyMAIgOtIACtfCIBQvj///8PVgRAQQQkAwALIAE/AK1CEIYiAlYEQCABIAJ9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAackACADC5cBAQJ+IAA1AgAhA0IKIgJCAFQEQCACIAN8IQILIAKnIQECQAJAIAJCAFMgAiADWXIEQEEjJAEMAQUgAEEIaiABQQN0aikDABoLDAELQQwtAABFBEBBDEEBOgAAQQQoAgBBAnRBADYCCEEEQQQoAgBBAWo2AgBBAEEBOgAACyMBQeQARwRAQgAPC0EAJAFBACQCQn8PC0IACwDpAwlweXRocy5hYml7ImFiaSI6MSwibGlzdF9sYXlvdXQiOiJweXRocy0wLjIuNC1saXN0LXYxIiwiYXJyYXlfbGF5b3V0IjoicHl0aHMtMC4yLjUtYXJyYXktdjIiLCJjb21waWxlciI6IjAuMi4xMCIsImhpc3RvcnkiOltbMSwicHl0aHMtMC4yLjQtbGlzdC12MSIsInB5dGhzLTAuMi41LWFycmF5LXYyIl1dLCJleGNlcHRpb25zIjpbeyJjb2RlIjoxMDAsIm5hbWUiOiJFIiwibXJvIjpbIkUiLCJJbmRleEVycm9yIiwiTG9va3VwRXJyb3IiLCJFeGNlcHRpb24iLCJCYXNlRXhjZXB0aW9uIiwib2JqZWN0Il19XSwiZXhjZXB0aW9uX3VzZXMiOnsiZiI6WzEwMF19LCJleHBvcnRzIjpbeyJuYW1lIjoiZiIsImtpbmQiOiJzY2FsYXIiLCJrZXJuZWwiOiJLMSIsInBhcmFtcyI6WyJsaXN0W2ludF0iLCJsaXN0W2ludF0iXSwicmV0dXJucyI6ImludCIsIm11dGF0ZXMiOltdLCJtdXRhdGVzX3JlYXNvbiI6bnVsbCwiZnJvemVuIjpmYWxzZSwibnVtcmVwciI6bnVsbH1dfQCdAg5weXRocy5iaW5kaW5nc3B5dGhzLmJpbmRpbmdzIHYyCmRpZ2VzdCAxOTkwZTQ0MzE5OTk3OGE0MThlMDNiMzMzMTliMDMyNjJkY2MxYjA3MTFjYTlkZjlhZjVhM2U2MDU5NTEyZDliCm5vbmFzY2lpIDAKZ2xvYmFsIEUKc291cmNlIDE0OQpjbGFzcyBFKEluZGV4RXJyb3IpOgogICAgcGFzcwoKZGVmIGYoeHM6IGxpc3RbaW50XSwgb3V0OiBsaXN0W2ludF0pIC0+IGludDoKICAgIHRyeToKICAgICAgICB4ID0geHNbMTBdCiAgICBleGNlcHQgRToKICAgICAgICByZXR1cm4gLTEKICAgIHJldHVybiAwCgAtFHB5dGhzY3JpYmUuZ2VuZXJhdGVkQGdlbmVyYXRlZCBieSBQeXRoU2NyaWJl",
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)"
+ },
+ "esc-user": {
+  "source": "class E(IndexError):\n    pass\n\ndef f(xs: list[int], out: list[int]) -> int:\n    out[1] = 5\n    raise E\n",
+  "wasm": "AGFzbQEAAAABDAJgAX8Bf2ACf38BfgMDAgABBQMBAAEGHwZ/AUEQC38BQQALfwFBAAt/AUEAC38AQQELfwBBAAsHYgkBZgABBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFCs4BAlACAn4BfyMAIgOtIACtfCIBQvj///8PVgRAQQQkAwALIAE/AK1CEIYiAlYEQCABIAJ9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAackACADC3sBAn4gATUCACEDQgEiAkIAVARAIAIgA3whAgsgAkIAUyACIANZcgRAQSQkAUIADwUgAUEIaiACp0EDdGpCBTcDAAtBDC0AAEUEQEEMQQE6AABBBCgCAEECdEEANgIIQQRBBCgCAEEBajYCAEEAQQE6AAALQeQAJAFCAAsA6gMJcHl0aHMuYWJpeyJhYmkiOjEsImxpc3RfbGF5b3V0IjoicHl0aHMtMC4yLjQtbGlzdC12MSIsImFycmF5X2xheW91dCI6InB5dGhzLTAuMi41LWFycmF5LXYyIiwiY29tcGlsZXIiOiIwLjIuMTAiLCJoaXN0b3J5IjpbWzEsInB5dGhzLTAuMi40LWxpc3QtdjEiLCJweXRocy0wLjIuNS1hcnJheS12MiJdXSwiZXhjZXB0aW9ucyI6W3siY29kZSI6MTAwLCJuYW1lIjoiRSIsIm1ybyI6WyJFIiwiSW5kZXhFcnJvciIsIkxvb2t1cEVycm9yIiwiRXhjZXB0aW9uIiwiQmFzZUV4Y2VwdGlvbiIsIm9iamVjdCJdfV0sImV4Y2VwdGlvbl91c2VzIjp7ImYiOlsxMDBdfSwiZXhwb3J0cyI6W3sibmFtZSI6ImYiLCJraW5kIjoic2NhbGFyIiwia2VybmVsIjoiSzEiLCJwYXJhbXMiOlsibGlzdFtpbnRdIiwibGlzdFtpbnRdIl0sInJldHVybnMiOiJpbnQiLCJtdXRhdGVzIjpbMV0sIm11dGF0ZXNfcmVhc29uIjpudWxsLCJmcm96ZW4iOmZhbHNlLCJudW1yZXByIjpudWxsfV19AO8BDnB5dGhzLmJpbmRpbmdzcHl0aHMuYmluZGluZ3MgdjIKZGlnZXN0IDAzOGExMjUzNzdlYWIzZjJiNmZlNTliZTcxZDI1NDBiY2QzYTQ4NmFiMWQyNDhlOWI0MTkxNjIyMjE1M2EyYzkKbm9uYXNjaWkgMApnbG9iYWwgRQpzb3VyY2UgMTAzCmNsYXNzIEUoSW5kZXhFcnJvcik6CiAgICBwYXNzCgpkZWYgZih4czogbGlzdFtpbnRdLCBvdXQ6IGxpc3RbaW50XSkgLT4gaW50OgogICAgb3V0WzFdID0gNQogICAgcmFpc2UgRQoALRRweXRoc2NyaWJlLmdlbmVyYXRlZEBnZW5lcmF0ZWQgYnkgUHl0aFNjcmliZQ==",
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)"
+ },
+ "esc-two": {
+  "source": "class E(IndexError):\n    pass\n\nclass G(E):\n    pass\n\ndef f(xs: list[int], out: list[int]) -> int:\n    raise G\n    return 0\n",
+  "wasm": "AGFzbQEAAAABDAJgAX8Bf2ACf38BfgMDAgABBQMBAAEGHwZ/AUEYC38BQQALfwFBAAt/AUEAC38AQQELfwBBAAsHYgkBZgABBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFCo0BAlACAn4BfyMAIgOtIACtfCIBQvj///8PVgRAQQQkAwALIAE/AK1CEIYiAlYEQCABIAJ9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAackACADCzoAQREtAABFBEBBEUEBOgAAQQQoAgBBAnRBATYCCEEEQQQoAgBBAWo2AgBBAEEBOgAAC0HlACQBQgALANEECXB5dGhzLmFiaXsiYWJpIjoxLCJsaXN0X2xheW91dCI6InB5dGhzLTAuMi40LWxpc3QtdjEiLCJhcnJheV9sYXlvdXQiOiJweXRocy0wLjIuNS1hcnJheS12MiIsImNvbXBpbGVyIjoiMC4yLjEwIiwiaGlzdG9yeSI6W1sxLCJweXRocy0wLjIuNC1saXN0LXYxIiwicHl0aHMtMC4yLjUtYXJyYXktdjIiXV0sImV4Y2VwdGlvbnMiOlt7ImNvZGUiOjEwMCwibmFtZSI6IkUiLCJtcm8iOlsiRSIsIkluZGV4RXJyb3IiLCJMb29rdXBFcnJvciIsIkV4Y2VwdGlvbiIsIkJhc2VFeGNlcHRpb24iLCJvYmplY3QiXX0seyJjb2RlIjoxMDEsIm5hbWUiOiJHIiwibXJvIjpbIkciLCJFIiwiSW5kZXhFcnJvciIsIkxvb2t1cEVycm9yIiwiRXhjZXB0aW9uIiwiQmFzZUV4Y2VwdGlvbiIsIm9iamVjdCJdfV0sImV4Y2VwdGlvbl91c2VzIjp7ImYiOlsxMDFdfSwiZXhwb3J0cyI6W3sibmFtZSI6ImYiLCJraW5kIjoic2NhbGFyIiwia2VybmVsIjoiSzEiLCJwYXJhbXMiOlsibGlzdFtpbnRdIiwibGlzdFtpbnRdIl0sInJldHVybnMiOiJpbnQiLCJtdXRhdGVzIjpbXSwibXV0YXRlc19yZWFzb24iOm51bGwsImZyb3plbiI6ZmFsc2UsIm51bXJlcHIiOm51bGx9XX0AgwIOcHl0aHMuYmluZGluZ3NweXRocy5iaW5kaW5ncyB2MgpkaWdlc3QgZTQ4Mzg5YmQ0ODYyYjQyM2FjMGUxMTNlNGU0MmQ4NjYxMjBkMjNjMmFlNGYyNDgwNjY2MDEyMjRjMzc1MjE1Ygpub25hc2NpaSAwCmdsb2JhbCBHCnNvdXJjZSAxMjMKY2xhc3MgRShJbmRleEVycm9yKToKICAgIHBhc3MKCmNsYXNzIEcoRSk6CiAgICBwYXNzCgpkZWYgZih4czogbGlzdFtpbnRdLCBvdXQ6IGxpc3RbaW50XSkgLT4gaW50OgogICAgcmFpc2UgRwogICAgcmV0dXJuIDAKAC0UcHl0aHNjcmliZS5nZW5lcmF0ZWRAZ2VuZXJhdGVkIGJ5IFB5dGhTY3JpYmU=",
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)"
+ },
+ "gen-user-miss": {
+  "source": "class E(IndexError):\n    pass\n\ndef f(xs: list[int], i: int) -> int:\n    try:\n        x = xs[i]\n    except E:\n        return -1\n    return x\n",
+  "wasm": "AGFzbQEAAAABDAJgAX8Bf2ACf34BfgMDAgABBQMBAAEGHwZ/AUEQC38BQQALfwFBAAt/AUEAC38AQQELfwBBAAsHYgkBZgABBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFCuoBAlACAn4BfyMAIgOtIACtfCIBQvj///8PVgRAQQQkAwALIAE/AK1CEIYiAlYEQCABIAJ9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAackACADC5YBAgF+AX8gADUCACECIAEgAnwgASABQgBTGyIBpyEDAkACQCABQgBTIAEgAllyBH5BIyQBDAEFIABBCGogA0EDdGopAwALIQEMAQtBDC0AAEUEQEEMQQE6AABBBCgCAEECdEEANgIIQQRBBCgCAEEBajYCAEEAQQE6AAALIwFB5ABHBEBCAA8LQQAkAUEAJAJCfw8LIAELAOMDCXB5dGhzLmFiaXsiYWJpIjoxLCJsaXN0X2xheW91dCI6InB5dGhzLTAuMi40LWxpc3QtdjEiLCJhcnJheV9sYXlvdXQiOiJweXRocy0wLjIuNS1hcnJheS12MiIsImNvbXBpbGVyIjoiMC4yLjEwIiwiaGlzdG9yeSI6W1sxLCJweXRocy0wLjIuNC1saXN0LXYxIiwicHl0aHMtMC4yLjUtYXJyYXktdjIiXV0sImV4Y2VwdGlvbnMiOlt7ImNvZGUiOjEwMCwibmFtZSI6IkUiLCJtcm8iOlsiRSIsIkluZGV4RXJyb3IiLCJMb29rdXBFcnJvciIsIkV4Y2VwdGlvbiIsIkJhc2VFeGNlcHRpb24iLCJvYmplY3QiXX1dLCJleGNlcHRpb25fdXNlcyI6eyJmIjpbMTAwXX0sImV4cG9ydHMiOlt7Im5hbWUiOiJmIiwia2luZCI6InNjYWxhciIsImtlcm5lbCI6IksxIiwicGFyYW1zIjpbImxpc3RbaW50XSIsImludCJdLCJyZXR1cm5zIjoiaW50IiwibXV0YXRlcyI6W10sIm11dGF0ZXNfcmVhc29uIjpudWxsLCJmcm96ZW4iOmZhbHNlLCJudW1yZXByIjpudWxsfV19AJQCDnB5dGhzLmJpbmRpbmdzcHl0aHMuYmluZGluZ3MgdjIKZGlnZXN0IGFjZjQ0Mzc1NjIzYWRiYTc2NjNhOTc5ZTIwMjMxYWI2ZGE3NjNkNmQ3NmJkYzc4ZjFkNDY5MjE1ZTBhZWQ2NTMKbm9uYXNjaWkgMApnbG9iYWwgRQpzb3VyY2UgMTQwCmNsYXNzIEUoSW5kZXhFcnJvcik6CiAgICBwYXNzCgpkZWYgZih4czogbGlzdFtpbnRdLCBpOiBpbnQpIC0+IGludDoKICAgIHRyeToKICAgICAgICB4ID0geHNbaV0KICAgIGV4Y2VwdCBFOgogICAgICAgIHJldHVybiAtMQogICAgcmV0dXJuIHgKAC0UcHl0aHNjcmliZS5nZW5lcmF0ZWRAZ2VuZXJhdGVkIGJ5IFB5dGhTY3JpYmU=",
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)"
+ },
+ "msg-user": {
+  "source": "class E(ValueError):\n    pass\n\n\ndef f(x: int) -> int:\n    if x < 0:\n        raise E(\"bad value\")\n    return x * 2\n",
+  "wasm": "AGFzbQEAAAABCwJgAX8Bf2ABfgF+AwMCAAEFAwEAAQYfBn8BQSgLfwFBAAt/AUEAC38BQQALfwBBAQt/AEEYCwdiCQFmAAEGbWVtb3J5AgAHX19hbGxvYwAACl9faGVhcF9wdHIDAApfX2Vycl9jb2RlAwEJX19lcnJfbXNnAwIFX19vdmYDAwtfX3B5dGhzX2FiaQMEC19fZXhjX25vdGVzAwUK5AECUAICfgF/IwAiA60gAK18IgFC+P///w9WBEBBBCQDAAsgAT8ArUIQhiICVgRAIAEgAn1C//8DfEIQiKdAAEF/RgRAQQQkAwALCyABpyQAIAMLkAEBAn4gAEIAUwRAQQQkAkEkLQAARQRAQSRBAToAAEEcKAIAQQJ0QQA2AiBBHEEcKAIAQQFqNgIAQRhBAToAAAtB5AAkAUIADwsgAEKAgICACHxCAiIBQoCAgIAIfIRCIIhQBH4gACABfgUgACABfiECIABQRSAAQn9ScQRAIAIgAH8gAVIEQEEBJAMLCyACCwsLEwEAQQQLDQkAAABiYWQgdmFsdWUAyQMJcHl0aHMuYWJpeyJhYmkiOjEsImxpc3RfbGF5b3V0IjoicHl0aHMtMC4yLjQtbGlzdC12MSIsImFycmF5X2xheW91dCI6InB5dGhzLTAuMi41LWFycmF5LXYyIiwiY29tcGlsZXIiOiIwLjIuMTAiLCJoaXN0b3J5IjpbWzEsInB5dGhzLTAuMi40LWxpc3QtdjEiLCJweXRocy0wLjIuNS1hcnJheS12MiJdXSwiZXhjZXB0aW9ucyI6W3siY29kZSI6MTAwLCJuYW1lIjoiRSIsIm1ybyI6WyJFIiwiVmFsdWVFcnJvciIsIkV4Y2VwdGlvbiIsIkJhc2VFeGNlcHRpb24iLCJvYmplY3QiXX1dLCJleGNlcHRpb25fdXNlcyI6eyJmIjpbMTAwXX0sImV4cG9ydHMiOlt7Im5hbWUiOiJmIiwia2luZCI6InNjYWxhciIsImtlcm5lbCI6IksxIiwicGFyYW1zIjpbImludCJdLCJyZXR1cm5zIjoiaW50IiwibXV0YXRlcyI6W10sIm11dGF0ZXNfcmVhc29uIjpudWxsLCJmcm96ZW4iOmZhbHNlLCJudW1yZXByIjpudWxsfV19APoBDnB5dGhzLmJpbmRpbmdzcHl0aHMuYmluZGluZ3MgdjIKZGlnZXN0IDM4MjFhZjNiMzcxNzdiN2IyNmQxNzRmMjlmNzNmZmFhMzY3MGNjZjk2MTI0ZWUxM2JkZDYyYzUyYWY2ZWQzOWMKbm9uYXNjaWkgMApnbG9iYWwgRQpzb3VyY2UgMTE0CmNsYXNzIEUoVmFsdWVFcnJvcik6CiAgICBwYXNzCgoKZGVmIGYoeDogaW50KSAtPiBpbnQ6CiAgICBpZiB4IDwgMDoKICAgICAgICByYWlzZSBFKCJiYWQgdmFsdWUiKQogICAgcmV0dXJuIHggKiAyCgAtFHB5dGhzY3JpYmUuZ2VuZXJhdGVkQGdlbmVyYXRlZCBieSBQeXRoU2NyaWJl",
+  "calls": [
+   [
+    "f",
+    [
+     "int"
+    ],
+    "int",
+    [
+     -1
+    ]
+   ],
+   [
+    "f",
+    [
+     "int"
+    ],
+    "int",
+    [
+     4
+    ]
+   ]
+  ],
+  "js+wasm": {
+   "m.js": "// @generated by PythScribe — do not edit; regenerate with `pyths compile`.\nimport { ValueError, __pyOwnMade, __pyRaise } from \"pyths-runtime\";\n\n__pyx$$exc(($n, $m) => {\n    if ($n === \"E\") return __pyRaise($m === null ? E : new E($m));\n});\nconst $cls_0 = { \"E\": class extends ValueError {\n} }[\"E\"];\n__pyOwnMade($cls_0).__name__ = \"E\";\n$cls_0.__qualname__ = \"E\";\nexport let E = $cls_0;\n\nimport { __pyx$f as f, __pyx$$exc } from \"./m.glue.js\";\nexport { f };\n",
+   "m.glue.js": "// @generated by PythScribe — do not edit; regenerate with `pyths compile`.\n// Auto-generated by PythScribe compiler — do not edit.\nimport { __pyArityErr, __pyOwnMade, __pyRaise, __pySubAssume, pyMul } from \"pyths-runtime\";\nconst __PYTHS_ABI = { abi: 1, list_layout: \"pyths-0.2.4-list-v1\", array_layout: \"pyths-0.2.5-array-v2\" };\nfunction __pyJsonDupKey(text) {\n  const stack = [];\n  const n = text.length;\n  let i = 0;\n  while (i < n) {\n    const c = text[i];\n    if (c === '\"') {\n      let j = i + 1;\n      while (j < n && text[j] !== '\"') j += text[j] === '\\\\' ? 2 : 1;\n      const tok = text.slice(i, j + 1);\n      i = j + 1;\n      const keys = stack.length ? stack[stack.length - 1] : null;\n      if (keys !== null) {\n        let k = i;\n        while (k < n && (text[k] === ' ' || text[k] === '\\t' || text[k] === '\\n' || text[k] === '\\r')) k++;\n        if (text[k] === ':') {\n          const key = JSON.parse(tok);\n          if (keys.has(key)) return key;\n          keys.add(key);\n        }\n      }\n      continue;\n    }\n    if (c === '{') stack.push(new Set());\n    else if (c === '[') stack.push(null);\n    else if (c === '}' || c === ']') stack.pop();\n    i++;\n  }\n  return null;\n}\nfunction __checkPythsAbi(module) {\n  const secs = WebAssembly.Module.customSections(module, \"pyths.abi\");\n  if (secs.length !== 1) throw new Error('pythscribe: WASM ABI check failed: expected exactly one `pyths.abi` custom section, found ' + secs.length + ' (this .wasm was not emitted by the pyths compiler that emitted this glue; rebuild the artifact)');\n  let got;\n  const text = new TextDecoder().decode(new Uint8Array(secs[0]));\n  try { got = JSON.parse(text); } catch (e) { throw new Error('pythscribe: WASM ABI check failed: `pyths.abi` section is not valid JSON (' + e.message + ')'); }\n  const dup = __pyJsonDupKey(text);\n  if (dup !== null) throw new Error('pythscribe: WASM ABI check failed: `pyths.abi` section repeats the key ' + JSON.stringify(dup) + ' in one object (ambiguous; refused)');\n  for (const f of ['abi', 'list_layout', 'array_layout']) {\n    if (got[f] !== __PYTHS_ABI[f]) throw new Error('pythscribe: WASM ABI mismatch on `' + f + '`: module=' + JSON.stringify(got[f]) + ' glue=' + JSON.stringify(__PYTHS_ABI[f]) + ' -- rebuild the artifact with the matching pyths compiler (a mismatched layout would be read at the wrong width; refused, never silently)');\n  }\n  __pyExcRows(got);\n}\nconst __PY_EXC_NAMES = { __proto__: null, 100: \"E\" };\nconst __PY_EXC_LIVE = { __proto__: null };\nconst __PY_BUILTIN_MRO = { __proto__: null, ValueError: [\"ValueError\", \"Exception\", \"BaseException\", \"object\"], TypeError: [\"TypeError\", \"Exception\", \"BaseException\", \"object\"], IndexError: [\"IndexError\", \"LookupError\", \"Exception\", \"BaseException\", \"object\"], KeyError: [\"KeyError\", \"LookupError\", \"Exception\", \"BaseException\", \"object\"], ZeroDivisionError: [\"ZeroDivisionError\", \"ArithmeticError\", \"Exception\", \"BaseException\", \"object\"], AssertionError: [\"AssertionError\", \"Exception\", \"BaseException\", \"object\"], RuntimeError: [\"RuntimeError\", \"Exception\", \"BaseException\", \"object\"], Exception: [\"Exception\", \"BaseException\", \"object\"], OverflowError: [\"OverflowError\", \"ArithmeticError\", \"Exception\", \"BaseException\", \"object\"], AttributeError: [\"AttributeError\", \"Exception\", \"BaseException\", \"object\"] };\nconst __PY_EXC_ROWS = Object.create(null);\nfunction __pyExcRows(got) {\n  const bad = (why) => new Error('pythscribe: WASM ABI check failed: `pyths.abi` `exceptions`: ' + why + ' (this .wasm was not emitted by the pyths compiler that emitted this glue; refused)');\n  const raw = got.exceptions;\n  const want = Object.keys(__PY_EXC_NAMES).length;\n  if (!Array.isArray(raw) || raw.length !== want) throw bad('not an array of this glue\\'s ' + want + ' rows');\n  const rowMros = new Set();\n  for (let i = 0; i < raw.length; i++) {\n    const r = raw[i];\n    const keys = r !== null && typeof r === 'object' ? Object.keys(r).sort().join(',') : '';\n    if (keys !== 'code,mro,name' && keys !== 'code,live,mro,name') throw bad('row ' + i + ' is not exactly {code, name, mro[, live]}');\n    if (!Number.isInteger(r.code) || __PY_EXC_NAMES[r.code] !== r.name || r.code in __PY_EXC_ROWS) throw bad('row ' + i + ' is not one of this glue\\'s (code, name) pairs');\n    if (!Array.isArray(r.mro) || r.mro.length < 2 || r.mro[0] !== r.name || !r.mro.every((s) => typeof s === 'string')) throw bad('row ' + i + ': mro does not start with its own name');\n    if ((keys !== 'code,mro,name' && r.live !== true) || (r.live === true) !== (r.code in __PY_EXC_LIVE)) throw bad('row ' + i + ': its `live` flag is not this glue\\'s');\n    __PY_EXC_ROWS[r.code] = Object.freeze({ name: r.name, mro: Object.freeze(r.mro.slice()), live: r.live === true });\n    rowMros.add(r.mro.join(','));\n  }\n  const same = (a, b) => a.length === b.length && a.every((x, j) => x === b[j]);\n  for (const c in __PY_EXC_ROWS) {\n    const mro = __PY_EXC_ROWS[c].mro;\n    const own = __PY_BUILTIN_MRO[mro[0]];\n    if (own && same(own, mro)) throw bad(JSON.stringify(mro[0]) + '\\'s mro is a builtin\\'s own (ambiguous identity)');\n    const tail = mro.slice(1);\n    if (rowMros.has(tail.join(','))) continue;\n    const base = __PY_BUILTIN_MRO[tail[0]];\n    if (!base || !same(base, tail)) throw bad(JSON.stringify(mro[0]) + '\\'s mro is neither another row\\'s nor a builtin\\'s');\n  }\n}\nconst __wasm = await (async () => {\n  const imports = {};\n  const url = new URL('./m.wasm', import.meta.url);\n  const isNode = typeof globalThis.process !== 'undefined'\n    && globalThis.process.versions != null\n    && typeof globalThis.process.versions.node === 'string';\n  let __module;\n  if (isNode) {\n    const { readFile } = await import('node:fs/promises');\n    const { fileURLToPath } = await import('node:url');\n    const bytes = await readFile(fileURLToPath(url));\n    __module = await WebAssembly.compile(bytes);\n  } else if (typeof WebAssembly.compileStreaming === 'function') {\n    __module = await WebAssembly.compileStreaming(fetch(url));\n  } else {\n    const bytes = await fetch(url).then(r => r.arrayBuffer());\n    __module = await WebAssembly.compile(bytes);\n  }\n  __checkPythsAbi(__module);\n  const __instance = await WebAssembly.instantiate(__module, imports);\n  return __instance.exports;\n})();\nlet __pyx$$excOf = null;\nexport function __pyx$$exc(f) { __pyx$$excOf = f; }\n\nconst __ERROR_NAMES = {\n  1: 'ValueError', 2: 'TypeError', 3: 'IndexError', 4: 'KeyError',\n  5: 'ZeroDivisionError', 6: 'AssertionError', 7: 'RuntimeError',\n  8: 'Exception', 9: 'OverflowError',\n  100: \"E\",\n};\n// <pyths-generated-raises:begin>\n// GENERATED -- do not edit by hand. Source: verification/message-table.json `generated_raises`; generator:\n// scripts/gen_generated_raises.py. #565: code -> [CPython class, CPython `str(e)` (null: value-dependent)] of\n// every raise the WASM compiler GENERATES; a user `raise X` keeps X's class code and its own message.\n// An errno entry (`PyErr_SetFromErrno`: `(errno, strerror(errno))`) carries the HOST C library's text,\n// decided from `process.platform` when this table is built: glibc's on linux, the Windows / macOS / BSD text\n// elsewhere and where the platform is unknown (a browser).\nconst __PY_STRERROR = {\n  34: [\"Numerical result out of range\", \"Result too large\"],\n};\nfunction __pyErrnoStr(n) {\n  const p = typeof process === \"object\" && process !== null ? process.platform : undefined;\n  const t = __PY_STRERROR[n];\n  return `(${n}, '${p === \"linux\" ? t[0] : t[1]}')`;\n}\nconst __PY_GENERATED_RAISES = {\n  32: [\"ZeroDivisionError\", \"division by zero\"],\n  33: [\"ZeroDivisionError\", \"division by zero\"],\n  34: [\"ZeroDivisionError\", \"division by zero\"],\n  35: [\"IndexError\", \"list index out of range\"],\n  36: [\"IndexError\", \"list assignment index out of range\"],\n  37: [\"ValueError\", \"cannot convert float NaN to integer\"],\n  38: [\"OverflowError\", \"cannot convert float infinity to integer\"],\n  39: [\"ValueError\", \"negative shift count\"],\n  40: [\"ZeroDivisionError\", \"zero to a negative power\"],\n  41: [\"ValueError\", \"math domain error\"],\n  42: [\"OverflowError\", \"math range error\"],\n  43: [\"OverflowError\", __pyErrnoStr(34)],\n  44: [\"OverflowError\", \"complex exponentiation\"],\n  45: [\"ValueError\", \"range() arg 3 must not be zero\"],\n  46: [\"TypeError\", \"'float' object cannot be interpreted as an integer\"],\n  47: [\"ValueError\", \"Integers to negative integer powers are not allowed.\"],\n  48: [\"IndexError\", \"string index out of range\"],\n  49: [\"ValueError\", \"substring not found\"],\n  50: [\"ValueError\", \"empty separator\"],\n  51: [\"ValueError\", \"slice step cannot be zero\"],\n  52: [\"TypeError\", \"The fill character must be exactly one character long\"],\n  53: [\"TypeError\", \"object of type 'NoneType' has no len()\"],\n  60: [\"ValueError\", null],\n  61: [\"OverflowError\", null],\n  62: [\"OverflowError\", null],\n  63: [\"IndexError\", null],\n  64: [\"TypeError\", null],\n  65: [\"ValueError\", null],\n  66: [\"TypeError\", null],\n  67: [\"AttributeError\", null],\n};\n// <pyths-generated-raises:end>\nfunction __check_err() {\n  const code = __wasm.__err_code.value;\n  if (code !== 0) {\n    __wasm.__err_code.value = 0;\n    const gen = __PY_GENERATED_RAISES[code];\n    const name = gen ? gen[0] : (__ERROR_NAMES[code] || 'Exception');\n    let msg = name;\n    let own = null;\n    if (__wasm.__err_msg) {\n      const mp = __wasm.__err_msg.value;\n      if (mp !== 0) {\n        try { own = __str_from_wasm(mp); msg = `${name}: ${own}`; } catch (_) {}\n        __wasm.__err_msg.value = 0;\n      }\n    }\n    if (gen && gen[1] !== null) msg = `${name}: ${gen[1]}`;\n    const err = new Error(msg);\n    err.name = name;\n    const row = __PY_EXC_ROWS[code];\n    if (row !== undefined && __pyx$$excOf !== null) { const v = __pyx$$excOf(name, own); if (v !== undefined) throw v; }\n    if (row !== undefined) { err.code = code; err.pyMro = row.mro; if (row.live) err.pyLive = true; }\n    throw err;\n  }\n}\n\nconst __encoder = new TextEncoder();\nconst __decoder = new TextDecoder();\n\nfunction __str_to_wasm(s) {\n  const bytes = __encoder.encode(s);\n  const ptr = __wasm.__alloc(bytes.length + 4);\n  const view = new DataView(__wasm.memory.buffer);\n  view.setInt32(ptr, bytes.length, true);\n  new Uint8Array(__wasm.memory.buffer).set(bytes, ptr + 4);\n  return ptr;\n}\n\nfunction __str_from_wasm(ptr) {\n  const view = new DataView(__wasm.memory.buffer);\n  const len = view.getInt32(ptr, true);\n  return __decoder.decode(new Uint8Array(__wasm.memory.buffer, ptr + 4, len));\n}\nconst __i64ToJs = (v) => (v >= -9007199254740991n && v <= 9007199254740991n ? Number(v) : v);\nconst __gIsFloat = (x) => __pyHostIsFloat(x);\nconst __gIsFloatX = (x) => (typeof x === \"number\" && !Number.isInteger(x)) || (x != null && x.__pyfloat__ === true);\nconst __gIsInt = (x) => typeof x === \"bigint\" || (typeof x === \"number\" && Number.isInteger(x));\nconst __gReprFault = (m) => new PythsBoundaryFault(m);\nconst __i64Oob = (v) => typeof v === \"bigint\" ? (v > 9223372036854775807n || v < -9223372036854775808n) : (typeof v === \"number\" && (v >= 9223372036854775808 || v < -9223372036854775808));\n\n// #358: exact JS twins of the WASM-compiled functions. When a call\n// would exceed i64 (the `__ovf` flag, or an out-of-range argument),\n// the wrapper transparently re-runs it on these arbitrary-precision\n// implementations — the WASM fast path never returns a wrapped value.\nconst __jsfb = (() => {\n\n__pySubAssume(import.meta.url, [\"float\", \"int\", \"str\"]);\nfunction f(x) {\n    if (arguments.length !== 1) __pyArityErr(\"f\", [\"x\"], 1, 1, arguments.length, 0, false);\n    if ((x < 0)) {\n        throw __pyRaise(new E(\"bad value\"));\n    }\n    return pyMul(x, 2);\n}\n__pyOwnMade(f).__pyparams__ = [\"x\"];\nreturn { f };\n})();\n\n// <settleCall:begin>\n// THE one settle order for every JS host of a @wasm call (spec 23-09-26 R-A3-7, #521): the npm\n// js+wasm glue (bridge.rs include_str!s this file), the three list_buffer.mjs shims (synced verbatim\n// by scripts/sync_settle_call.py) and the built Gradio chunk (a minify-free Vite rebuild). Do not\n// edit a copy: edit crates/pyths_codegen_wasm/src/settle_call.js and re-run the sync script.\n//\n// A marshaller signals a boundary fault ONLY by throwing this class (the i64 guards, the non-finite\n// pre-check, the array dtype/ragged/ndim checks, the shims' toI64). It IS a RangeError, so the\n// declared `throw-range` refusal keeps its class and name.\nclass PythsBoundaryFault extends RangeError {\n  constructor(message) {\n    super(message);\n    this.name = \"RangeError\";\n  }\n}\n\n// #625: the `__ovf` cause-4 outcome (OVF_HEAP_EXHAUSTED: a heap allocation the kernel's 32-bit linear memory\n// cannot hold, or a refused memory.grow). CPython's outcome is `MemoryError()` with an empty message, so that is\n// its name and message; `.wasmOvf` / `.detail` carry the cause like `__pyOvfError`'s objects. It is a boundary\n// fault so that a host-side refusal (nothing has run yet) takes step 0's twin re-run like any other.\nclass PythsHeapExhausted extends PythsBoundaryFault {\n  constructor() {\n    super(\"\");\n    this.name = \"MemoryError\";\n    this.wasmOvf = 4;\n    this.detail = __OVF_CAUSES[4].detail;\n  }\n}\n\n// W1 (#509/#504, plans/PLAN_W1.md Root A): THE aligned-allocation rule of every JS host that lays a typed\n// buffer into linear memory (the glue's list/array marshallers, the shims' list arm and arrayToWasm). Align\n// the bump pointer up to 8, then request the size rounded up to 8: `__alloc` returns the old (now aligned)\n// bump pointer, so a Float64Array/BigInt64Array view over the element block never lands on a misaligned\n// offset (it THROWS there), whatever the module's heap base or the previous allocation left. The caller's\n// arena reset (`__heap_ptr = sp`) reclaims the padding with the call. The pip twin is `_Instance._alloc8`.\nfunction __pyAlloc8(ex, size) {\n  ex.__heap_ptr.value = (ex.__heap_ptr.value + 7) & ~7;\n  return __pyAllocRaw(ex, size, true);\n}\n\n// #625: THE checked host-side `__alloc` call of every JS host. A size outside [0, 2**32 - 8] (the module's\n// HEAP_LIMIT) never crosses: `ToInt32` would wrap it into a short request; it is `PythsHeapExhausted`, a boundary\n// fault (nothing has run, so settleCall's step 0 re-runs the exact twin where there is one) whose name and message\n// are CPython's `MemoryError()`. `round8` rounds an admitted size up to a multiple of 8 (HEAP_LIMIT is one, so the\n// rounded size stays admitted). A request the module cannot hold traps with `__ovf = 4` (OVF_HEAP_EXHAUSTED); the\n// trap is classified by settleCall's step 0, the one reader of the status record. The pointer is returned\n// UNSIGNED (`>>> 0`): a view over an allocation above 2 GiB needs the real offset.\nfunction __pyAllocRaw(ex, size, round8) {\n  if (!(size >= 0 && size <= 4294967288)) throw new PythsHeapExhausted();\n  if (round8) size += (8 - (size % 8)) % 8;\n  return ex.__alloc(size) >>> 0;\n}\n\n// W1 (#580): THE JS-host float rule of every JS host (the glue's public-entry classifier `__gIsFloat` is this\n// function; the shims check every `float` argument and every plain-Array `list[float]` element with it). USER\n// DECISION (locked 2026-10-09, the #569 \"host values are floats\" rule): JS has no int/float distinction, so\n// the DECLARED parameter type is all a JS caller can say -- a JS Number of ANY value (integer-valued,\n// non-integer, NaN, +-Infinity, -0) IS a Python float there, and so is a float box (`__pyfloat__ === true`).\n// A boolean, a BigInt, a string, null/undefined, a Number wrapper or any other object is NOT: it reroutes to\n// the exact JS twin, or is refused loudly where there is none. A function declaration (hoisted), so the\n// glue's classifier constants defined above this block may reference it.\nfunction __pyHostIsFloat(x) {\n  return typeof x === \"number\" || (x != null && x.__pyfloat__ === true);\n}\n\n// #493a channel R (C.19/C.21/E.14): a kernel that will not compute a value CPython returns sets the\n// exported `__refuse` i32 global to a reason code, then traps (`unreachable`). THE reason table:\n// append-only (an id is never renumbered, reused or renamed), pinned BY VALUE against\n// crates/pyths_codegen_wasm/src/abi.rs REFUSAL_REASONS and pythscribe/runtime/status.py\n// REFUSAL_REASONS (tests/pythscribe/test_server_err_code_508.py, NC20).\nconst __REFUSAL_REASONS = { 1: \"complex-result\", 2: \"output-int64-overflow\", 3: \"output-unrepresentable\", 4: \"uint64-out-of-range\", 5: \"na-operation\", 6: \"int-truediv-inexact\", 7: \"np-int-zero-div\", 8: \"np64-wrap\", 9: \"np-f64-zero-div\", 10: \"f32-zero-div\", 11: \"np64-pow-overflow\", 12: \"np64-shift-wrap\", 13: \"np-unsafe-store\", 14: \"agree-refuse\" };\n\n// W1 (#596): THE `__ovf` (channel O) cause table of the twinless JS hosts, keyed by the value the kernel set.\n// Pinned BY VALUE against crates/pyths_codegen_wasm/src/abi.rs (OVF_LIST_REPEAT, OVF_INT_TRUEDIV) and\n// pythscribe/runtime/status.py (tests/pythscribe/test_w1_ovf_596.py). Every host tests `__ovf` by truthiness,\n// so a twin-bearing host re-runs the twin on ANY value (unchanged); a twinless host names the cause:\n//   1  an i64 overflow: CPython returns the exact int (the JS target has the arbitrary-precision arm)\n//   2  a list-repeat count past the kernel's 32-bit heap: CPython's exception type and message text for\n//      `[x] * n` it cannot allocate, `MemoryError` with an empty message; `.detail` names the cause\n//   3  an Int/Int `/` whose operands are not both exact doubles: CPython returns the rounded quotient\n//   4  a heap allocation the kernel cannot hold (its 32-bit bump pointer would pass 2**32 - 8, or memory.grow\n//      was refused): CPython's `MemoryError` with an empty message. Set just BEFORE a trap, so step 0 (a host-side\n//      allocation while marshalling) and step 2 (the call) read it, never step 3.\n// Any other value is an OverflowError naming the code, never another cause's text.\nconst __OVF_CAUSES = {\n  1: { name: \"OverflowError\", text: \"integer result exceeds the i64 range of the WASM fast path; refused, nothing written back (compile with --target js for arbitrary precision)\" },\n  2: { name: \"MemoryError\", text: \"\", detail: \"list repeat count out of range for the WASM fast path: the repeated list cannot be held in the kernel's 32-bit heap; refused, nothing written back (compile with --target js to run it on the JS runtime)\" },\n  3: { name: \"OverflowError\", text: \"int true division `a / b` with an operand that is not an exact double (|x| > 2**53) needs the arbitrary-precision quotient; refused, nothing written back (compile with --target js for the correctly rounded quotient)\" },\n  4: { name: \"MemoryError\", text: \"\", detail: \"a heap allocation of the WASM fast path cannot be held in the kernel's 32-bit linear memory (or memory.grow was refused); refused before anything was written, nothing written back (compile with --target js to run it on the JS runtime)\" },\n};\nfunction __pyOvfError(code) {\n  if (code === 4) return new PythsHeapExhausted();\n  const c = __OVF_CAUSES[code];\n  const o = new Error(c ? c.text : \"the @wasm kernel set the overflow flag with an unknown cause code \" + code + \"; refused, nothing written back\");\n  o.name = c ? c.name : \"OverflowError\";\n  o.wasmOvf = code;\n  if (c && c.detail) o.detail = c.detail;\n  return o;\n}\n\n// settleCall(ex, marshal, callFn, writeBack, fallback)\n//   ex        the instance exports (the status record: __ovf, __err_code, __err_msg, __refuse)\n//   marshal   () -> args   (may throw PythsBoundaryFault; nothing has run yet)\n//   callFn    (args) -> raw (the wasm export itself)\n//   writeBack () -> void    (copies list/array params back into the caller's objects)\n//   fallback  () -> value   (the exact JS twin; given ONLY on a host that has one)\n// Order: (entry) presence-guarded stale clear -> (0) marshal -> (1) call -> (2) trap (a channel-R\n// refusal FIRST: `__refuse` set -> PythscribeRefused, never the twin) ->\n// (3) __ovf -> (4) write back, THEN raise a Python-level status. Steps (3)-(4) sit outside every\n// try/catch: a Python raise is recognised ONLY from the status record, never by classifying a JS\n// exception, so it can never be re-run on the twin over lists already written back.\nfunction settleCall(ex, marshal, callFn, writeBack, fallback) {\n  if (ex.__ovf) ex.__ovf.value = 0;\n  if (ex.__err_code) ex.__err_code.value = 0;\n  if (ex.__err_msg) ex.__err_msg.value = 0;\n  if (ex.__refuse) ex.__refuse.value = 0;\n  let args;\n  // <step0:begin>\n  try {\n    args = marshal();\n  } catch (e0) {\n    // #625: the module refused an allocation the marshaller asked for (its trap carries cause 4; the entry clear\n    // zeroed `__ovf`, so nothing else sets it here): the same boundary fault as a size refused before the crossing\n    let e = e0;\n    if (!(e0 instanceof PythsBoundaryFault) && ex.__ovf && ex.__ovf.value === 4) { ex.__ovf.value = 0; e = new PythsHeapExhausted(); }\n    if (e instanceof PythsBoundaryFault && fallback) return fallback(); throw e;\n  }\n  // <step0:end>\n  let raw;\n  try {\n    raw = callFn(args);\n  } catch (e) {\n    if (e instanceof WebAssembly.RuntimeError) {\n      if (ex.__refuse && ex.__refuse.value) {\n        // channel R: read the reason, clear __refuse / __err_code / __ovf (S9: a stale flag must never\n        // misclassify the next call), throw the loud refusal. NEVER the twin.\n        const code = ex.__refuse.value;\n        ex.__refuse.value = 0;\n        if (ex.__err_code) ex.__err_code.value = 0;\n        if (ex.__ovf) ex.__ovf.value = 0;\n        const reason = __REFUSAL_REASONS[code] || \"unknown-reason-\" + code;\n        const rf = new Error(\"the @wasm kernel refused to compute this value (\" + reason + \", refusal code \" + code + \"): CPython returns a value the WASM lowering cannot represent exactly; refused, never rerouted to the JS twin\");\n        rf.name = \"PythscribeRefused\";\n        rf.refuseCode = code;\n        rf.refuseReason = reason;\n        throw rf;\n      }\n      // #625: an allocation the kernel cannot hold (cause 4, set just before its trap): cleared like every other\n      // status (a stale flag never misclassifies the next call), then CPython's MemoryError where there is no twin\n      const heapExhausted = ex.__ovf && ex.__ovf.value === 4;\n      if (heapExhausted) ex.__ovf.value = 0;\n      if (fallback) return fallback();\n      if (heapExhausted) throw new PythsHeapExhausted();\n      const r = new Error(\"the @wasm kernel trapped (\" + e.message + \"); refused, nothing written back (no JS re-run on this path)\");\n      r.name = \"WasmTrap\";\n      r.cause = e;\n      throw r;\n    }\n    throw e;\n  }\n  if (ex.__ovf && ex.__ovf.value) {\n    const ovf = ex.__ovf.value;\n    ex.__ovf.value = 0;\n    if (fallback) return fallback();\n    throw __pyOvfError(ovf);\n  }\n  const status = ex.__err_code ? ex.__err_code.value : 0;\n  writeBack();\n  if (status !== 0) __check_err(ex);\n  return raw;\n}\n// <settleCall:end>\n\nconst __PY_STAMP_glue = (globalThis[Symbol.for(\"pyths.made.stamp\")] ??= (() => { // <pyths-made-stamp>\n    // one stamp class per allocation family: list and tuple displays (L), the runtime's other arrays (A), dict displays\n    // (D), compiled-class instances (I), every other runtime value (S). A class's field initializer has one inline cache, so a family's cache sees only the\n    // object shapes of its own sites; `has` reads all four names (brand checks: no code of the value runs). A writer\n    // never tests before it writes a value it allocated (a brand check that misses is the slow path of its cache).\n    class B { constructor(o) { return o; } }\n    class L extends B { #l; static has(o) { return #l in o; } }\n    class A extends B { #a; static has(o) { return #a in o; } }\n    class D extends B { #d; static has(o) { return #d in o; } }\n    class I extends B { #i; static has(o) { return #i in o; } }\n    class S extends B { #made; static has(o) { return #made in o; } }\n    const spare = new WeakSet(), floats = [];\n    // (a runtime float box carries its class's own brand, installed by its construction: each loaded copy registers its\n    // brand test here. No answer is remembered: the memo below answers a repeated question about an unstamped object)\n    const isFloat = (o) => { for (let i = 0; i < floats.length; i++) if (floats[i](o) === true) return true; return false; };\n    // what the authority (runtime.js `__pyMade`) found unstamped, so that its next question about the same object skips\n    // the brand checks: the last such object (`memo.last`, an identity compare; let go when the current job ends) and a\n    // sample of them (`unseen`, a `WeakSet`, for an object asked about again after others). An object found unstamped\n    // goes into the set at one sighting in eight, at random (`note`): an object read once or twice pays on average an\n    // eighth of one insertion, and an object read pass after pass is in the set after a few passes. Every writer that\n    // can stamp a value code has seen forgets it (`forget`). Neither runs code of the object.\n    const unseen = new WeakSet();\n    const later = typeof queueMicrotask === \"function\" ? queueMicrotask : undefined;\n    const memo = { last: undefined, queued: false, r: 0x2545f491 };\n    const clear = () => { memo.last = undefined; memo.queued = false; };\n    const forget = (o) => { unseen.delete(o); if (memo.last === o) memo.last = undefined; };\n    const note = (o, inSet) => {\n        if (later !== undefined) { memo.last = o; if (!memo.queued) { memo.queued = true; later(clear); } }\n        if (inSet) return;\n        let x = memo.r; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; memo.r = x;\n        if ((x & 7) === 0) unseen.add(o);\n    };\n    // the family is chosen without running code of the value (`typeof`; `Array.isArray` sees through a Proxy without a\n    // trap, and a revoked one, which throws, was never stamped); each brand-check site is first taken past its\n    // monomorphic state, where a check that misses is a slow lookup\n    for (const C of [L, A, D, I, S]) for (let k = 0; k < 8; k++) C.has({ [\"w\" + k]: k });\n    const has = (o) => {\n        if (typeof o === \"function\") return S.has(o);\n        if (o === null || typeof o !== \"object\") return false;\n        let a;\n        try { a = Array.isArray(o); } catch { return false; }\n        return a ? L.has(o) || A.has(o) : I.has(o) || D.has(o) || S.has(o) || isFloat(o);\n    };\n    return Object.freeze({\n        has, spare, unseen, memo, note, forget, float(c) { floats[floats.length] = c; }, // a runtime float box's brand test (its class's construction is its stamp)\n        fresh(o) { if (Array.isArray(o)) new A(o); else new S(o); return o; },\n        own(o) { try { if (Array.isArray(o)) { new A(o); forget(o); } else if (o === null || (typeof o !== \"object\" && typeof o !== \"function\") || !S.has(o)) { new S(o); forget(o); } } catch { /* a revoked Proxy; an array stamped already (none is passed here: tuple and list builders own fresh arrays) */ } return o; },\n        list(o) { new L(o); return o; },\n        dict(o) { new D(o); return o; },\n        inst(o) { if (!I.has(o)) { new I(o); forget(o); } return o; },\n        newInst(o) { new I(o); return o; },\n        mark(o) { if (o !== null && (typeof o === \"object\" || typeof o === \"function\") && !has(o)) { forget(o); try { new S(o); } catch { spare.add(o); } } return o; },\n    });\n})()); // </pyths-made-stamp>\n\nexport function f(x) {\n  if (arguments.length !== 1) return __jsfb.f(...arguments);\n  const __sp = __wasm.__heap_ptr.value;\n  try {\n    let __a;\n    let __twin = false;\n    const __r = settleCall(__wasm, () => {\n      if (__i64Oob(x)) throw new PythsBoundaryFault(\"OverflowError: argument exceeds the i64 range of the WASM fast path in f() — compile with --target js for arbitrary precision\");\n      if (!__gIsInt(x)) throw __gReprFault(\"TypeError: argument `x` of f() is not exactly `int` (a repr mismatch: rerouted to the exact JS twin, or refused where there is none)\");\n      return (__a = { a0: (typeof x === \"bigint\" ? x : BigInt(x)) });\n    }, (__a) => __wasm.f(__a.a0), () => {\n    }, () => { __twin = true; return __jsfb.f(x); });\n    return __twin ? __r : __i64ToJs(__r);\n  } finally {\n    __wasm.__heap_ptr.value = __sp;\n  }\n}\nexport { f as __pyx$f };\n__PY_STAMP_glue.own(f).__pyparams__ = [\"x\"];\nif (__jsfb.f.__pyndef__) f.__pyndef__ = __jsfb.f.__pyndef__;\n"
+  },
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)",
+  "hosts": {
+   "pip server, module not bound": [
+    [
+     "err",
+     {
+      "type": "E",
+      "is_module_class": false,
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "args": [
+       "bad value"
+      ],
+      "str": "bad value"
+     }
+    ],
+    [
+     "ok",
+     8
+    ]
+   ],
+   "pip server, module bound": [
+    [
+     "err",
+     {
+      "type": "E",
+      "is_module_class": true,
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "args": [
+       "bad value"
+      ],
+      "str": "bad value"
+     }
+    ],
+    [
+     "ok",
+     8
+    ]
+   ],
+   "pythscribe/ffi/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: bad value",
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": 8,
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "pythscribe/gradio/wasm_function/frontend/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: bad value",
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": 8,
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "pythscribe/streamlit/wasm_component/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: bad value",
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": 8,
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "built Gradio chunk": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: bad value",
+      "mro": [
+       "E",
+       "ValueError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": 8,
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "js+wasm glue": [
+    [
+     "err",
+     {
+      "name": "E",
+      "is_module_class": true,
+      "args": [
+       "bad value"
+      ],
+      "str": "bad value"
+     }
+    ],
+    [
+     "ok",
+     8
+    ]
+   ]
+  }
+ },
+ "str-user": {
+  "source": "class E(KeyError):\n    pass\n\n\n@wasm\ndef f(s: str) -> str:\n    if len(s) == 0:\n        raise E(\"empty\")\n    return s + \"!\"\n",
+  "wasm": "AGFzbQEAAAABHgVgAX8Bf2ACf38Bf2ABfwF/YAN+f38BfmADf39/AAMHBgABAgIDBAUDAQABBiEGfwFByAILfwFBAAt/AUEAC38BQQALfwBBAQt/AEG4AgsHYgkBZgADBm1lbW9yeQIAB19fYWxsb2MAAApfX2hlYXBfcHRyAwAKX19lcnJfY29kZQMBCV9fZXJyX21zZwMCBV9fb3ZmAwMLX19weXRoc19hYmkDBAtfX2V4Y19ub3RlcwMFAPgDCXB5dGhzLmFiaXsiYWJpIjoxLCJsaXN0X2xheW91dCI6InB5dGhzLTAuMi40LWxpc3QtdjEiLCJhcnJheV9sYXlvdXQiOiJweXRocy0wLjIuNS1hcnJheS12MiIsImNvbXBpbGVyIjoiMC4yLjEwIiwiaGlzdG9yeSI6W1sxLCJweXRocy0wLjIuNC1saXN0LXYxIiwicHl0aHMtMC4yLjUtYXJyYXktdjIiXV0sInN0cl9sYXlvdXQiOiJweXRocy0wLjIuMTAtc3RyLXYxIiwiZXhjZXB0aW9ucyI6W3siY29kZSI6MTAwLCJuYW1lIjoiRSIsIm1ybyI6WyJFIiwiS2V5RXJyb3IiLCJMb29rdXBFcnJvciIsIkV4Y2VwdGlvbiIsIkJhc2VFeGNlcHRpb24iLCJvYmplY3QiXX1dLCJleGNlcHRpb25fdXNlcyI6eyJmIjpbMTAwXX0sImV4cG9ydHMiOlt7Im5hbWUiOiJmIiwia2luZCI6InNjYWxhciIsImtlcm5lbCI6IksxIiwicGFyYW1zIjpbInN0ciJdLCJyZXR1cm5zIjoic3RyIiwibXV0YXRlcyI6W10sIm11dGF0ZXNfcmVhc29uIjpudWxsLCJmcm96ZW4iOmZhbHNlLCJudW1yZXByIjpudWxsfV19DAEBCvkGBlACAX8CfiMAIgGtIACtfCICQvj///8PVgRAQQQkAwALIAI/AK1CEIYiA1YEQCACIAN9Qv//A3xCEIinQABBf0YEQEEEJAMACwsgAqckACABC5oBAQZ/IwBBB2pBeHEkAEEQEAAhAkEBIQUCQANAIAMgAU8NASAAIANqLQAAIgZBgAFPBEBBACEFIAYgByAGIAdLGyEHCyAGQcABcUGAAUcgBGohBCADQQFqIQMMAAsLIAVFBEBBAEGABEGACCAHQfABSRsgB0HEAUkbIQULIAIgADYCACACIAE2AgQgAiAFNgIIIAIgBDYCDCACC/MBJgN/An4CfwJ+An8CfgJ/An4CfwJ+An8CfgJ/An4Cfwl+AnwFfwV+BXwdfwR+DH8Efgx/BH4MfwR+DH8Efgx/BH4MfwR+DH8EfgF/An5BEUEBEAEhASAAKAIMrUIAUQRAQQQkAkEALQDEAkUEQEEAQQE6AMQCQQAoArwCQQJ0QQA2AsACQQBBACgCvAJBAWo2ArwCQQBBAToAuAILQeQAJAFBAA8LIAAhSyABIUwgSygCBCFNIEwoAgQhTiBLKAIAIVEgTCgCACFSIE0gTmohTyBPEAAhUCBQIFEgTRAFIFAgTWogUiBOEAUgUCBPEAEPQQALVQEFfyAAKAIAIQEgAEEEaiECIAIgARABEAIjAQRAQQAPCyEDIANFBEBBAA8LIAMaIAMoAgQiBEEEahAAIgUgBDYCACAFQQRqIAMoAgAgBPwKAAAgBQs6ACAAQgBXIAFFcgRAQgAPCyAAQv///////////wAgAa2AVSAAIAGtfiACrVVyBEBBAiQDQgAPCyAAC4MCAQF/IAJBwABNIAAgAmogAU0gASACaiAATXJxBEAgAkEITwRAIAJBEE0EQCAAIAEpAAA3AAAgACACakEIayABIAJqQQhrKQAANwAADwtBACEDAkADQCADQQhqIAJLDQEgACADaiABIANqKQAANwAAIANBCGohAwwACwsgACACakEIayABIAJqQQhrKQAANwAADwsgAkEETwRAIAAgASgAADYAACAAIAJqQQRrIAEgAmpBBGsoAAA2AAAPCyACBEAgACABLQAAOgAAIAAgAkEBdmogASACQQF2ai0AADoAACAAIAJqQQFrIAEgAmpBAWstAAA6AAALDwsgACABIAL8CgAACwu6AgEAQQALswIAAAAABQAAAGVtcHR5AQAAACEZAAAAc3RyaW5nIGluZGV4IG91dCBvZiByYW5nZSYAAABvYmplY3Qgb2YgdHlwZSAnTm9uZVR5cGUnIGhhcyBubyBsZW4oKRMAAABzdWJzdHJpbmcgbm90IGZvdW5kDwAAAGVtcHR5IHNlcGFyYXRvchkAAABzbGljZSBzdGVwIGNhbm5vdCBiZSB6ZXJvNQAAAFRoZSBmaWxsIGNoYXJhY3RlciBtdXN0IGJlIGV4YWN0bHkgb25lIGNoYXJhY3RlciBsb25nFwAAAGxpc3QgaW5kZXggb3V0IG9mIHJhbmdlMQAAAG9yZCgpIGV4cGVjdGVkIGEgY2hhcmFjdGVyLCBidXQgc3RyaW5nIG9mIGxlbmd0aCAGAAAAIGZvdW5kAI0CDnB5dGhzLmJpbmRpbmdzcHl0aHMuYmluZGluZ3MgdjIKZGlnZXN0IDQ0MDc2NmNjZmQ5MTJhNmJhMzhmMjNkNmViYjU4MzAzZjBhZTg1Yjg2MTQ4OTZjNmFjZWVjYzdiMjVhYTIxMDAKbm9uYXNjaWkgMApnbG9iYWwgRQpnbG9iYWwgbGVuCnNvdXJjZSAxMjIKY2xhc3MgRShLZXlFcnJvcik6CiAgICBwYXNzCgoKQHdhc20KZGVmIGYoczogc3RyKSAtPiBzdHI6CiAgICBpZiBsZW4ocykgPT0gMDoKICAgICAgICByYWlzZSBFKCJlbXB0eSIpCiAgICByZXR1cm4gcyArICIhIgoALRRweXRoc2NyaWJlLmdlbmVyYXRlZEBnZW5lcmF0ZWQgYnkgUHl0aFNjcmliZQ==",
+  "calls": [
+   [
+    "f",
+    [
+     "str"
+    ],
+    "str",
+    [
+     ""
+    ]
+   ],
+   [
+    "f",
+    [
+     "str"
+    ],
+    "str",
+    [
+     "ab"
+    ]
+   ]
+  ],
+  "js+wasm": {
+   "m.js": "// @generated by PythScribe — do not edit; regenerate with `pyths compile`.\nimport { KeyError, __pyOwnMade, __pyRaise } from \"pyths-runtime\";\n\n__pyx$$exc(($n, $m) => {\n    if ($n === \"E\") return __pyRaise($m === null ? E : new E($m));\n});\nconst $cls_0 = { \"E\": class extends KeyError {\n} }[\"E\"];\n__pyOwnMade($cls_0).__name__ = \"E\";\n$cls_0.__qualname__ = \"E\";\nexport let E = $cls_0;\n\nimport { __pyx$f as f, __pyx$$exc } from \"./m.glue.js\";\nexport { f };\n",
+   "m.glue.js": "// @generated by PythScribe — do not edit; regenerate with `pyths compile`.\n// Auto-generated by PythScribe compiler — do not edit.\nimport { __pyArityErr, __pyOwnMade, __pyRaise, __pySubAssume, pyAdd, pyLen } from \"pyths-runtime\";\nconst __PYTHS_ABI = { abi: 1, list_layout: \"pyths-0.2.4-list-v1\", array_layout: \"pyths-0.2.5-array-v2\", str_layout: \"pyths-0.2.10-str-v1\" };\nfunction __pyJsonDupKey(text) {\n  const stack = [];\n  const n = text.length;\n  let i = 0;\n  while (i < n) {\n    const c = text[i];\n    if (c === '\"') {\n      let j = i + 1;\n      while (j < n && text[j] !== '\"') j += text[j] === '\\\\' ? 2 : 1;\n      const tok = text.slice(i, j + 1);\n      i = j + 1;\n      const keys = stack.length ? stack[stack.length - 1] : null;\n      if (keys !== null) {\n        let k = i;\n        while (k < n && (text[k] === ' ' || text[k] === '\\t' || text[k] === '\\n' || text[k] === '\\r')) k++;\n        if (text[k] === ':') {\n          const key = JSON.parse(tok);\n          if (keys.has(key)) return key;\n          keys.add(key);\n        }\n      }\n      continue;\n    }\n    if (c === '{') stack.push(new Set());\n    else if (c === '[') stack.push(null);\n    else if (c === '}' || c === ']') stack.pop();\n    i++;\n  }\n  return null;\n}\nfunction __checkPythsAbi(module) {\n  const secs = WebAssembly.Module.customSections(module, \"pyths.abi\");\n  if (secs.length !== 1) throw new Error('pythscribe: WASM ABI check failed: expected exactly one `pyths.abi` custom section, found ' + secs.length + ' (this .wasm was not emitted by the pyths compiler that emitted this glue; rebuild the artifact)');\n  let got;\n  const text = new TextDecoder().decode(new Uint8Array(secs[0]));\n  try { got = JSON.parse(text); } catch (e) { throw new Error('pythscribe: WASM ABI check failed: `pyths.abi` section is not valid JSON (' + e.message + ')'); }\n  const dup = __pyJsonDupKey(text);\n  if (dup !== null) throw new Error('pythscribe: WASM ABI check failed: `pyths.abi` section repeats the key ' + JSON.stringify(dup) + ' in one object (ambiguous; refused)');\n  for (const f of ['abi', 'list_layout', 'array_layout', 'str_layout']) {\n    if (got[f] !== __PYTHS_ABI[f]) throw new Error('pythscribe: WASM ABI mismatch on `' + f + '`: module=' + JSON.stringify(got[f]) + ' glue=' + JSON.stringify(__PYTHS_ABI[f]) + ' -- rebuild the artifact with the matching pyths compiler (a mismatched layout would be read at the wrong width; refused, never silently)');\n  }\n  __pyExcRows(got);\n}\nconst __PY_EXC_NAMES = { __proto__: null, 100: \"E\" };\nconst __PY_EXC_LIVE = { __proto__: null };\nconst __PY_BUILTIN_MRO = { __proto__: null, ValueError: [\"ValueError\", \"Exception\", \"BaseException\", \"object\"], TypeError: [\"TypeError\", \"Exception\", \"BaseException\", \"object\"], IndexError: [\"IndexError\", \"LookupError\", \"Exception\", \"BaseException\", \"object\"], KeyError: [\"KeyError\", \"LookupError\", \"Exception\", \"BaseException\", \"object\"], ZeroDivisionError: [\"ZeroDivisionError\", \"ArithmeticError\", \"Exception\", \"BaseException\", \"object\"], AssertionError: [\"AssertionError\", \"Exception\", \"BaseException\", \"object\"], RuntimeError: [\"RuntimeError\", \"Exception\", \"BaseException\", \"object\"], Exception: [\"Exception\", \"BaseException\", \"object\"], OverflowError: [\"OverflowError\", \"ArithmeticError\", \"Exception\", \"BaseException\", \"object\"], AttributeError: [\"AttributeError\", \"Exception\", \"BaseException\", \"object\"] };\nconst __PY_EXC_ROWS = Object.create(null);\nfunction __pyExcRows(got) {\n  const bad = (why) => new Error('pythscribe: WASM ABI check failed: `pyths.abi` `exceptions`: ' + why + ' (this .wasm was not emitted by the pyths compiler that emitted this glue; refused)');\n  const raw = got.exceptions;\n  const want = Object.keys(__PY_EXC_NAMES).length;\n  if (!Array.isArray(raw) || raw.length !== want) throw bad('not an array of this glue\\'s ' + want + ' rows');\n  const rowMros = new Set();\n  for (let i = 0; i < raw.length; i++) {\n    const r = raw[i];\n    const keys = r !== null && typeof r === 'object' ? Object.keys(r).sort().join(',') : '';\n    if (keys !== 'code,mro,name' && keys !== 'code,live,mro,name') throw bad('row ' + i + ' is not exactly {code, name, mro[, live]}');\n    if (!Number.isInteger(r.code) || __PY_EXC_NAMES[r.code] !== r.name || r.code in __PY_EXC_ROWS) throw bad('row ' + i + ' is not one of this glue\\'s (code, name) pairs');\n    if (!Array.isArray(r.mro) || r.mro.length < 2 || r.mro[0] !== r.name || !r.mro.every((s) => typeof s === 'string')) throw bad('row ' + i + ': mro does not start with its own name');\n    if ((keys !== 'code,mro,name' && r.live !== true) || (r.live === true) !== (r.code in __PY_EXC_LIVE)) throw bad('row ' + i + ': its `live` flag is not this glue\\'s');\n    __PY_EXC_ROWS[r.code] = Object.freeze({ name: r.name, mro: Object.freeze(r.mro.slice()), live: r.live === true });\n    rowMros.add(r.mro.join(','));\n  }\n  const same = (a, b) => a.length === b.length && a.every((x, j) => x === b[j]);\n  for (const c in __PY_EXC_ROWS) {\n    const mro = __PY_EXC_ROWS[c].mro;\n    const own = __PY_BUILTIN_MRO[mro[0]];\n    if (own && same(own, mro)) throw bad(JSON.stringify(mro[0]) + '\\'s mro is a builtin\\'s own (ambiguous identity)');\n    const tail = mro.slice(1);\n    if (rowMros.has(tail.join(','))) continue;\n    const base = __PY_BUILTIN_MRO[tail[0]];\n    if (!base || !same(base, tail)) throw bad(JSON.stringify(mro[0]) + '\\'s mro is neither another row\\'s nor a builtin\\'s');\n  }\n}\nconst __wasm = await (async () => {\n  const imports = {};\n  const url = new URL('./m.wasm', import.meta.url);\n  const isNode = typeof globalThis.process !== 'undefined'\n    && globalThis.process.versions != null\n    && typeof globalThis.process.versions.node === 'string';\n  let __module;\n  if (isNode) {\n    const { readFile } = await import('node:fs/promises');\n    const { fileURLToPath } = await import('node:url');\n    const bytes = await readFile(fileURLToPath(url));\n    __module = await WebAssembly.compile(bytes);\n  } else if (typeof WebAssembly.compileStreaming === 'function') {\n    __module = await WebAssembly.compileStreaming(fetch(url));\n  } else {\n    const bytes = await fetch(url).then(r => r.arrayBuffer());\n    __module = await WebAssembly.compile(bytes);\n  }\n  __checkPythsAbi(__module);\n  const __instance = await WebAssembly.instantiate(__module, imports);\n  return __instance.exports;\n})();\nlet __pyx$$excOf = null;\nexport function __pyx$$exc(f) { __pyx$$excOf = f; }\n\nconst __ERROR_NAMES = {\n  1: 'ValueError', 2: 'TypeError', 3: 'IndexError', 4: 'KeyError',\n  5: 'ZeroDivisionError', 6: 'AssertionError', 7: 'RuntimeError',\n  8: 'Exception', 9: 'OverflowError',\n  10: 'AttributeError',\n  100: \"E\",\n};\n// <pyths-generated-raises:begin>\n// GENERATED -- do not edit by hand. Source: verification/message-table.json `generated_raises`; generator:\n// scripts/gen_generated_raises.py. #565: code -> [CPython class, CPython `str(e)` (null: value-dependent)] of\n// every raise the WASM compiler GENERATES; a user `raise X` keeps X's class code and its own message.\n// An errno entry (`PyErr_SetFromErrno`: `(errno, strerror(errno))`) carries the HOST C library's text,\n// decided from `process.platform` when this table is built: glibc's on linux, the Windows / macOS / BSD text\n// elsewhere and where the platform is unknown (a browser).\nconst __PY_STRERROR = {\n  34: [\"Numerical result out of range\", \"Result too large\"],\n};\nfunction __pyErrnoStr(n) {\n  const p = typeof process === \"object\" && process !== null ? process.platform : undefined;\n  const t = __PY_STRERROR[n];\n  return `(${n}, '${p === \"linux\" ? t[0] : t[1]}')`;\n}\nconst __PY_GENERATED_RAISES = {\n  32: [\"ZeroDivisionError\", \"division by zero\"],\n  33: [\"ZeroDivisionError\", \"division by zero\"],\n  34: [\"ZeroDivisionError\", \"division by zero\"],\n  35: [\"IndexError\", \"list index out of range\"],\n  36: [\"IndexError\", \"list assignment index out of range\"],\n  37: [\"ValueError\", \"cannot convert float NaN to integer\"],\n  38: [\"OverflowError\", \"cannot convert float infinity to integer\"],\n  39: [\"ValueError\", \"negative shift count\"],\n  40: [\"ZeroDivisionError\", \"zero to a negative power\"],\n  41: [\"ValueError\", \"math domain error\"],\n  42: [\"OverflowError\", \"math range error\"],\n  43: [\"OverflowError\", __pyErrnoStr(34)],\n  44: [\"OverflowError\", \"complex exponentiation\"],\n  45: [\"ValueError\", \"range() arg 3 must not be zero\"],\n  46: [\"TypeError\", \"'float' object cannot be interpreted as an integer\"],\n  47: [\"ValueError\", \"Integers to negative integer powers are not allowed.\"],\n  48: [\"IndexError\", \"string index out of range\"],\n  49: [\"ValueError\", \"substring not found\"],\n  50: [\"ValueError\", \"empty separator\"],\n  51: [\"ValueError\", \"slice step cannot be zero\"],\n  52: [\"TypeError\", \"The fill character must be exactly one character long\"],\n  53: [\"TypeError\", \"object of type 'NoneType' has no len()\"],\n  60: [\"ValueError\", null],\n  61: [\"OverflowError\", null],\n  62: [\"OverflowError\", null],\n  63: [\"IndexError\", null],\n  64: [\"TypeError\", null],\n  65: [\"ValueError\", null],\n  66: [\"TypeError\", null],\n  67: [\"AttributeError\", null],\n};\n// <pyths-generated-raises:end>\nfunction __check_err() {\n  const code = __wasm.__err_code.value;\n  if (code !== 0) {\n    __wasm.__err_code.value = 0;\n    const gen = __PY_GENERATED_RAISES[code];\n    const name = gen ? gen[0] : (__ERROR_NAMES[code] || 'Exception');\n    let msg = name;\n    let own = null;\n    if (__wasm.__err_msg) {\n      const mp = __wasm.__err_msg.value;\n      if (mp !== 0) {\n        try { own = __str_from_wasm(mp); msg = `${name}: ${own}`; } catch (_) {}\n        __wasm.__err_msg.value = 0;\n      }\n    }\n    if (gen && gen[1] !== null) msg = `${name}: ${gen[1]}`;\n    const err = new Error(msg);\n    err.name = name;\n    const row = __PY_EXC_ROWS[code];\n    if (row !== undefined && __pyx$$excOf !== null) { const v = __pyx$$excOf(name, own); if (v !== undefined) throw v; }\n    if (row !== undefined) { err.code = code; err.pyMro = row.mro; if (row.live) err.pyLive = true; }\n    throw err;\n  }\n}\n\n// <pyths-str-codec:begin>\n// A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-10..R-A4-12): THE one JS str codec of every WASM host:\n// the npm js+wasm glue and its edge loaders (bridge.rs include_str!s this file into a module with a str\n// in an export signature), the three list_buffer.mjs shims (synced verbatim by\n// scripts/sync_settle_call.py) and the built Gradio chunk (the same block). Do not edit a copy: edit\n// crates/pyths_codegen_wasm/src/str_codec.js and re-run the sync script.\n// STRICT both ways (D-A3: a str crosses as `[u32 len][UTF-8 bytes]`, `0` = None): a lone surrogate is a\n// boundary fault naming the argument (a bare TextEncoder would substitute U+FFFD); a return record that\n// is not valid UTF-8 is a WasmInternalError (a fatal decoder, never U+FFFD); a leading U+FEFF is KEPT\n// (ignoreBOM: true -- a default TextDecoder strips one).\nconst __pyStrEncoder = new TextEncoder();\nconst __pyStrDecoder = new TextDecoder(\"utf-8\", { fatal: true, ignoreBOM: true });\nfunction __pyStrWellFormed(s) {\n  if (typeof s.isWellFormed === \"function\") return s.isWellFormed();\n  for (let i = 0; i < s.length; i++) {\n    const c = s.charCodeAt(i);\n    if (c >= 0xd800 && c <= 0xdbff) {\n      const d = s.charCodeAt(i + 1);\n      if (!(d >= 0xdc00 && d <= 0xdfff)) return false;\n      i++;\n    } else if (c >= 0xdc00 && c <= 0xdfff) {\n      return false;\n    }\n  }\n  return true;\n}\nfunction __pyStrInternal(msg) {\n  const e = new Error(\"pythscribe: \" + msg);\n  e.name = \"WasmInternalError\";\n  return e;\n}\nfunction __pyStrToRecord(ex, s, where) {\n  if (typeof s !== \"string\") throw new PythsBoundaryFault(\"TypeError: \" + where + \" is not a str\");\n  if (!__pyStrWellFormed(s)) throw new PythsBoundaryFault(\"ValueError: \" + where + \" holds a lone surrogate, which is not encodable as UTF-8; refused at the WASM boundary\");\n  const bytes = __pyStrEncoder.encode(s);\n  const p = ex.__alloc(bytes.length + 4);\n  new DataView(ex.memory.buffer).setUint32(p, bytes.length, true);\n  new Uint8Array(ex.memory.buffer).set(bytes, p + 4);\n  return p;\n}\nfunction __pyStrFromRecord(ex, p, optional) {\n  if (p === 0) {\n    if (optional) return null;\n    throw __pyStrInternal(\"the `str` return record is null (a `str` kernel never returns None)\");\n  }\n  const buf = ex.memory.buffer;\n  if (p < 0 || p + 4 > buf.byteLength) throw __pyStrInternal(\"the str return record \" + p + \" is outside linear memory\");\n  const n = new DataView(buf).getUint32(p, true);\n  if (p + 4 + n > buf.byteLength) throw __pyStrInternal(\"the str return record \" + p + \" (+\" + n + \" B) is outside linear memory\");\n  try {\n    return __pyStrDecoder.decode(new Uint8Array(buf, p + 4, n));\n  } catch (e) {\n    throw __pyStrInternal(\"the kernel returned bytes that are not valid UTF-8; a strict decode never substitutes U+FFFD\");\n  }\n}\n// <pyths-str-codec:end>\nfunction __str_to_wasm(s) {\n  return __pyStrToRecord(__wasm, s, \"a str argument\");\n}\nfunction __str_from_wasm(ptr) {\n  return __pyStrFromRecord(__wasm, ptr, false);\n}\nfunction __optstr_from_wasm(ptr) {\n  return __pyStrFromRecord(__wasm, ptr, true);\n}\nconst __i64ToJs = (v) => (v >= -9007199254740991n && v <= 9007199254740991n ? Number(v) : v);\nconst __gIsFloat = (x) => __pyHostIsFloat(x);\nconst __gIsFloatX = (x) => (typeof x === \"number\" && !Number.isInteger(x)) || (x != null && x.__pyfloat__ === true);\nconst __gIsInt = (x) => typeof x === \"bigint\" || (typeof x === \"number\" && Number.isInteger(x));\nconst __gReprFault = (m) => new PythsBoundaryFault(m);\nconst __i64Oob = (v) => typeof v === \"bigint\" ? (v > 9223372036854775807n || v < -9223372036854775808n) : (typeof v === \"number\" && (v >= 9223372036854775808 || v < -9223372036854775808));\n\n// #358: exact JS twins of the WASM-compiled functions. When a call\n// would exceed i64 (the `__ovf` flag, or an out-of-range argument),\n// the wrapper transparently re-runs it on these arbitrary-precision\n// implementations — the WASM fast path never returns a wrapped value.\nconst __jsfb = (() => {\n\n__pySubAssume(import.meta.url, [\"int\", \"str\"]);\nfunction f(s) {\n    if (arguments.length !== 1) __pyArityErr(\"f\", [\"s\"], 1, 1, arguments.length, 0, false);\n    if ((pyLen(s) === 0)) {\n        throw __pyRaise(new E(\"empty\"));\n    }\n    return pyAdd(s, \"!\");\n}\n__pyOwnMade(f).__pyparams__ = [\"s\"];\nreturn { f };\n})();\n\n// <settleCall:begin>\n// THE one settle order for every JS host of a @wasm call (spec 23-09-26 R-A3-7, #521): the npm\n// js+wasm glue (bridge.rs include_str!s this file), the three list_buffer.mjs shims (synced verbatim\n// by scripts/sync_settle_call.py) and the built Gradio chunk (a minify-free Vite rebuild). Do not\n// edit a copy: edit crates/pyths_codegen_wasm/src/settle_call.js and re-run the sync script.\n//\n// A marshaller signals a boundary fault ONLY by throwing this class (the i64 guards, the non-finite\n// pre-check, the array dtype/ragged/ndim checks, the shims' toI64). It IS a RangeError, so the\n// declared `throw-range` refusal keeps its class and name.\nclass PythsBoundaryFault extends RangeError {\n  constructor(message) {\n    super(message);\n    this.name = \"RangeError\";\n  }\n}\n\n// #625: the `__ovf` cause-4 outcome (OVF_HEAP_EXHAUSTED: a heap allocation the kernel's 32-bit linear memory\n// cannot hold, or a refused memory.grow). CPython's outcome is `MemoryError()` with an empty message, so that is\n// its name and message; `.wasmOvf` / `.detail` carry the cause like `__pyOvfError`'s objects. It is a boundary\n// fault so that a host-side refusal (nothing has run yet) takes step 0's twin re-run like any other.\nclass PythsHeapExhausted extends PythsBoundaryFault {\n  constructor() {\n    super(\"\");\n    this.name = \"MemoryError\";\n    this.wasmOvf = 4;\n    this.detail = __OVF_CAUSES[4].detail;\n  }\n}\n\n// W1 (#509/#504, plans/PLAN_W1.md Root A): THE aligned-allocation rule of every JS host that lays a typed\n// buffer into linear memory (the glue's list/array marshallers, the shims' list arm and arrayToWasm). Align\n// the bump pointer up to 8, then request the size rounded up to 8: `__alloc` returns the old (now aligned)\n// bump pointer, so a Float64Array/BigInt64Array view over the element block never lands on a misaligned\n// offset (it THROWS there), whatever the module's heap base or the previous allocation left. The caller's\n// arena reset (`__heap_ptr = sp`) reclaims the padding with the call. The pip twin is `_Instance._alloc8`.\nfunction __pyAlloc8(ex, size) {\n  ex.__heap_ptr.value = (ex.__heap_ptr.value + 7) & ~7;\n  return __pyAllocRaw(ex, size, true);\n}\n\n// #625: THE checked host-side `__alloc` call of every JS host. A size outside [0, 2**32 - 8] (the module's\n// HEAP_LIMIT) never crosses: `ToInt32` would wrap it into a short request; it is `PythsHeapExhausted`, a boundary\n// fault (nothing has run, so settleCall's step 0 re-runs the exact twin where there is one) whose name and message\n// are CPython's `MemoryError()`. `round8` rounds an admitted size up to a multiple of 8 (HEAP_LIMIT is one, so the\n// rounded size stays admitted). A request the module cannot hold traps with `__ovf = 4` (OVF_HEAP_EXHAUSTED); the\n// trap is classified by settleCall's step 0, the one reader of the status record. The pointer is returned\n// UNSIGNED (`>>> 0`): a view over an allocation above 2 GiB needs the real offset.\nfunction __pyAllocRaw(ex, size, round8) {\n  if (!(size >= 0 && size <= 4294967288)) throw new PythsHeapExhausted();\n  if (round8) size += (8 - (size % 8)) % 8;\n  return ex.__alloc(size) >>> 0;\n}\n\n// W1 (#580): THE JS-host float rule of every JS host (the glue's public-entry classifier `__gIsFloat` is this\n// function; the shims check every `float` argument and every plain-Array `list[float]` element with it). USER\n// DECISION (locked 2026-10-09, the #569 \"host values are floats\" rule): JS has no int/float distinction, so\n// the DECLARED parameter type is all a JS caller can say -- a JS Number of ANY value (integer-valued,\n// non-integer, NaN, +-Infinity, -0) IS a Python float there, and so is a float box (`__pyfloat__ === true`).\n// A boolean, a BigInt, a string, null/undefined, a Number wrapper or any other object is NOT: it reroutes to\n// the exact JS twin, or is refused loudly where there is none. A function declaration (hoisted), so the\n// glue's classifier constants defined above this block may reference it.\nfunction __pyHostIsFloat(x) {\n  return typeof x === \"number\" || (x != null && x.__pyfloat__ === true);\n}\n\n// #493a channel R (C.19/C.21/E.14): a kernel that will not compute a value CPython returns sets the\n// exported `__refuse` i32 global to a reason code, then traps (`unreachable`). THE reason table:\n// append-only (an id is never renumbered, reused or renamed), pinned BY VALUE against\n// crates/pyths_codegen_wasm/src/abi.rs REFUSAL_REASONS and pythscribe/runtime/status.py\n// REFUSAL_REASONS (tests/pythscribe/test_server_err_code_508.py, NC20).\nconst __REFUSAL_REASONS = { 1: \"complex-result\", 2: \"output-int64-overflow\", 3: \"output-unrepresentable\", 4: \"uint64-out-of-range\", 5: \"na-operation\", 6: \"int-truediv-inexact\", 7: \"np-int-zero-div\", 8: \"np64-wrap\", 9: \"np-f64-zero-div\", 10: \"f32-zero-div\", 11: \"np64-pow-overflow\", 12: \"np64-shift-wrap\", 13: \"np-unsafe-store\", 14: \"agree-refuse\" };\n\n// W1 (#596): THE `__ovf` (channel O) cause table of the twinless JS hosts, keyed by the value the kernel set.\n// Pinned BY VALUE against crates/pyths_codegen_wasm/src/abi.rs (OVF_LIST_REPEAT, OVF_INT_TRUEDIV) and\n// pythscribe/runtime/status.py (tests/pythscribe/test_w1_ovf_596.py). Every host tests `__ovf` by truthiness,\n// so a twin-bearing host re-runs the twin on ANY value (unchanged); a twinless host names the cause:\n//   1  an i64 overflow: CPython returns the exact int (the JS target has the arbitrary-precision arm)\n//   2  a list-repeat count past the kernel's 32-bit heap: CPython's exception type and message text for\n//      `[x] * n` it cannot allocate, `MemoryError` with an empty message; `.detail` names the cause\n//   3  an Int/Int `/` whose operands are not both exact doubles: CPython returns the rounded quotient\n//   4  a heap allocation the kernel cannot hold (its 32-bit bump pointer would pass 2**32 - 8, or memory.grow\n//      was refused): CPython's `MemoryError` with an empty message. Set just BEFORE a trap, so step 0 (a host-side\n//      allocation while marshalling) and step 2 (the call) read it, never step 3.\n// Any other value is an OverflowError naming the code, never another cause's text.\nconst __OVF_CAUSES = {\n  1: { name: \"OverflowError\", text: \"integer result exceeds the i64 range of the WASM fast path; refused, nothing written back (compile with --target js for arbitrary precision)\" },\n  2: { name: \"MemoryError\", text: \"\", detail: \"list repeat count out of range for the WASM fast path: the repeated list cannot be held in the kernel's 32-bit heap; refused, nothing written back (compile with --target js to run it on the JS runtime)\" },\n  3: { name: \"OverflowError\", text: \"int true division `a / b` with an operand that is not an exact double (|x| > 2**53) needs the arbitrary-precision quotient; refused, nothing written back (compile with --target js for the correctly rounded quotient)\" },\n  4: { name: \"MemoryError\", text: \"\", detail: \"a heap allocation of the WASM fast path cannot be held in the kernel's 32-bit linear memory (or memory.grow was refused); refused before anything was written, nothing written back (compile with --target js to run it on the JS runtime)\" },\n};\nfunction __pyOvfError(code) {\n  if (code === 4) return new PythsHeapExhausted();\n  const c = __OVF_CAUSES[code];\n  const o = new Error(c ? c.text : \"the @wasm kernel set the overflow flag with an unknown cause code \" + code + \"; refused, nothing written back\");\n  o.name = c ? c.name : \"OverflowError\";\n  o.wasmOvf = code;\n  if (c && c.detail) o.detail = c.detail;\n  return o;\n}\n\n// settleCall(ex, marshal, callFn, writeBack, fallback)\n//   ex        the instance exports (the status record: __ovf, __err_code, __err_msg, __refuse)\n//   marshal   () -> args   (may throw PythsBoundaryFault; nothing has run yet)\n//   callFn    (args) -> raw (the wasm export itself)\n//   writeBack () -> void    (copies list/array params back into the caller's objects)\n//   fallback  () -> value   (the exact JS twin; given ONLY on a host that has one)\n// Order: (entry) presence-guarded stale clear -> (0) marshal -> (1) call -> (2) trap (a channel-R\n// refusal FIRST: `__refuse` set -> PythscribeRefused, never the twin) ->\n// (3) __ovf -> (4) write back, THEN raise a Python-level status. Steps (3)-(4) sit outside every\n// try/catch: a Python raise is recognised ONLY from the status record, never by classifying a JS\n// exception, so it can never be re-run on the twin over lists already written back.\nfunction settleCall(ex, marshal, callFn, writeBack, fallback) {\n  if (ex.__ovf) ex.__ovf.value = 0;\n  if (ex.__err_code) ex.__err_code.value = 0;\n  if (ex.__err_msg) ex.__err_msg.value = 0;\n  if (ex.__refuse) ex.__refuse.value = 0;\n  let args;\n  // <step0:begin>\n  try {\n    args = marshal();\n  } catch (e0) {\n    // #625: the module refused an allocation the marshaller asked for (its trap carries cause 4; the entry clear\n    // zeroed `__ovf`, so nothing else sets it here): the same boundary fault as a size refused before the crossing\n    let e = e0;\n    if (!(e0 instanceof PythsBoundaryFault) && ex.__ovf && ex.__ovf.value === 4) { ex.__ovf.value = 0; e = new PythsHeapExhausted(); }\n    if (e instanceof PythsBoundaryFault && fallback) return fallback(); throw e;\n  }\n  // <step0:end>\n  let raw;\n  try {\n    raw = callFn(args);\n  } catch (e) {\n    if (e instanceof WebAssembly.RuntimeError) {\n      if (ex.__refuse && ex.__refuse.value) {\n        // channel R: read the reason, clear __refuse / __err_code / __ovf (S9: a stale flag must never\n        // misclassify the next call), throw the loud refusal. NEVER the twin.\n        const code = ex.__refuse.value;\n        ex.__refuse.value = 0;\n        if (ex.__err_code) ex.__err_code.value = 0;\n        if (ex.__ovf) ex.__ovf.value = 0;\n        const reason = __REFUSAL_REASONS[code] || \"unknown-reason-\" + code;\n        const rf = new Error(\"the @wasm kernel refused to compute this value (\" + reason + \", refusal code \" + code + \"): CPython returns a value the WASM lowering cannot represent exactly; refused, never rerouted to the JS twin\");\n        rf.name = \"PythscribeRefused\";\n        rf.refuseCode = code;\n        rf.refuseReason = reason;\n        throw rf;\n      }\n      // #625: an allocation the kernel cannot hold (cause 4, set just before its trap): cleared like every other\n      // status (a stale flag never misclassifies the next call), then CPython's MemoryError where there is no twin\n      const heapExhausted = ex.__ovf && ex.__ovf.value === 4;\n      if (heapExhausted) ex.__ovf.value = 0;\n      if (fallback) return fallback();\n      if (heapExhausted) throw new PythsHeapExhausted();\n      const r = new Error(\"the @wasm kernel trapped (\" + e.message + \"); refused, nothing written back (no JS re-run on this path)\");\n      r.name = \"WasmTrap\";\n      r.cause = e;\n      throw r;\n    }\n    throw e;\n  }\n  if (ex.__ovf && ex.__ovf.value) {\n    const ovf = ex.__ovf.value;\n    ex.__ovf.value = 0;\n    if (fallback) return fallback();\n    throw __pyOvfError(ovf);\n  }\n  const status = ex.__err_code ? ex.__err_code.value : 0;\n  writeBack();\n  if (status !== 0) __check_err(ex);\n  return raw;\n}\n// <settleCall:end>\n\nconst __PY_STAMP_glue = (globalThis[Symbol.for(\"pyths.made.stamp\")] ??= (() => { // <pyths-made-stamp>\n    // one stamp class per allocation family: list and tuple displays (L), the runtime's other arrays (A), dict displays\n    // (D), compiled-class instances (I), every other runtime value (S). A class's field initializer has one inline cache, so a family's cache sees only the\n    // object shapes of its own sites; `has` reads all four names (brand checks: no code of the value runs). A writer\n    // never tests before it writes a value it allocated (a brand check that misses is the slow path of its cache).\n    class B { constructor(o) { return o; } }\n    class L extends B { #l; static has(o) { return #l in o; } }\n    class A extends B { #a; static has(o) { return #a in o; } }\n    class D extends B { #d; static has(o) { return #d in o; } }\n    class I extends B { #i; static has(o) { return #i in o; } }\n    class S extends B { #made; static has(o) { return #made in o; } }\n    const spare = new WeakSet(), floats = [];\n    // (a runtime float box carries its class's own brand, installed by its construction: each loaded copy registers its\n    // brand test here. No answer is remembered: the memo below answers a repeated question about an unstamped object)\n    const isFloat = (o) => { for (let i = 0; i < floats.length; i++) if (floats[i](o) === true) return true; return false; };\n    // what the authority (runtime.js `__pyMade`) found unstamped, so that its next question about the same object skips\n    // the brand checks: the last such object (`memo.last`, an identity compare; let go when the current job ends) and a\n    // sample of them (`unseen`, a `WeakSet`, for an object asked about again after others). An object found unstamped\n    // goes into the set at one sighting in eight, at random (`note`): an object read once or twice pays on average an\n    // eighth of one insertion, and an object read pass after pass is in the set after a few passes. Every writer that\n    // can stamp a value code has seen forgets it (`forget`). Neither runs code of the object.\n    const unseen = new WeakSet();\n    const later = typeof queueMicrotask === \"function\" ? queueMicrotask : undefined;\n    const memo = { last: undefined, queued: false, r: 0x2545f491 };\n    const clear = () => { memo.last = undefined; memo.queued = false; };\n    const forget = (o) => { unseen.delete(o); if (memo.last === o) memo.last = undefined; };\n    const note = (o, inSet) => {\n        if (later !== undefined) { memo.last = o; if (!memo.queued) { memo.queued = true; later(clear); } }\n        if (inSet) return;\n        let x = memo.r; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; memo.r = x;\n        if ((x & 7) === 0) unseen.add(o);\n    };\n    // the family is chosen without running code of the value (`typeof`; `Array.isArray` sees through a Proxy without a\n    // trap, and a revoked one, which throws, was never stamped); each brand-check site is first taken past its\n    // monomorphic state, where a check that misses is a slow lookup\n    for (const C of [L, A, D, I, S]) for (let k = 0; k < 8; k++) C.has({ [\"w\" + k]: k });\n    const has = (o) => {\n        if (typeof o === \"function\") return S.has(o);\n        if (o === null || typeof o !== \"object\") return false;\n        let a;\n        try { a = Array.isArray(o); } catch { return false; }\n        return a ? L.has(o) || A.has(o) : I.has(o) || D.has(o) || S.has(o) || isFloat(o);\n    };\n    return Object.freeze({\n        has, spare, unseen, memo, note, forget, float(c) { floats[floats.length] = c; }, // a runtime float box's brand test (its class's construction is its stamp)\n        fresh(o) { if (Array.isArray(o)) new A(o); else new S(o); return o; },\n        own(o) { try { if (Array.isArray(o)) { new A(o); forget(o); } else if (o === null || (typeof o !== \"object\" && typeof o !== \"function\") || !S.has(o)) { new S(o); forget(o); } } catch { /* a revoked Proxy; an array stamped already (none is passed here: tuple and list builders own fresh arrays) */ } return o; },\n        list(o) { new L(o); return o; },\n        dict(o) { new D(o); return o; },\n        inst(o) { if (!I.has(o)) { new I(o); forget(o); } return o; },\n        newInst(o) { new I(o); return o; },\n        mark(o) { if (o !== null && (typeof o === \"object\" || typeof o === \"function\") && !has(o)) { forget(o); try { new S(o); } catch { spare.add(o); } } return o; },\n    });\n})()); // </pyths-made-stamp>\n\nexport function f(s) {\n  if (arguments.length !== 1) return __jsfb.f(...arguments);\n  const __sp = __wasm.__heap_ptr.value;\n  try {\n    let __a;\n    let __twin = false;\n    const __r = settleCall(__wasm, () => {\n      if (typeof s !== \"string\") throw __gReprFault(\"TypeError: argument `s` of f() is not exactly `str` (a repr mismatch: rerouted to the exact JS twin, or refused where there is none)\");\n      if (!__pyStrWellFormed(s)) throw new PythsBoundaryFault(\"ValueError: argument `s` of f() holds a lone surrogate, which is not encodable as UTF-8; refused at the WASM boundary\");\n      return (__a = { a0: __str_to_wasm(s) });\n    }, (__a) => __wasm.f(__a.a0), () => {\n    }, () => { __twin = true; return __jsfb.f(s); });\n    return __twin ? __r : __str_from_wasm(__r);\n  } finally {\n    __wasm.__heap_ptr.value = __sp;\n  }\n}\nexport { f as __pyx$f };\n__PY_STAMP_glue.own(f).__pyparams__ = [\"s\"];\nif (__jsfb.f.__pyndef__) f.__pyndef__ = __jsfb.f.__pyndef__;\n"
+  },
+  "compiler": "712dd92454c9242647b6a9aa3a3f42936636a159",
+  "command": "pyths compile k.ps --target wasm -o k.wasm (binaryen 123 wasm-opt on PATH)",
+  "hosts": {
+   "pip server, module not bound": [
+    [
+     "err",
+     {
+      "type": "E",
+      "is_module_class": false,
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "args": [
+       "empty"
+      ],
+      "str": "'empty'"
+     }
+    ],
+    [
+     "ok",
+     "ab!"
+    ]
+   ],
+   "pip server, module bound": [
+    [
+     "err",
+     {
+      "type": "E",
+      "is_module_class": true,
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "args": [
+       "empty"
+      ],
+      "str": "'empty'"
+     }
+    ],
+    [
+     "ok",
+     "ab!"
+    ]
+   ],
+   "pythscribe/ffi/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: empty",
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": "ab!",
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "pythscribe/gradio/wasm_function/frontend/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: empty",
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": "ab!",
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "pythscribe/streamlit/wasm_component/list_buffer.mjs": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: empty",
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": "ab!",
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "built Gradio chunk": [
+    [
+     "err",
+     {
+      "name": "E",
+      "message": "E: empty",
+      "mro": [
+       "E",
+       "KeyError",
+       "LookupError",
+       "Exception",
+       "BaseException",
+       "object"
+      ],
+      "code": 100
+     }
+    ],
+    [
+     "ok",
+     {
+      "value": "ab!",
+      "outs": {},
+      "heapBytes": 65536
+     }
+    ]
+   ],
+   "js+wasm glue": [
+    [
+     "err",
+     {
+      "name": "E",
+      "is_module_class": true,
+      "args": [
+       "empty"
+      ],
+      "str": "empty"
+     }
+    ],
+    [
+     "ok",
+     "ab!"
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "description": "p2w's 104 golden programs (MIT) \u2014 the WASM path's feature coverage (A.10)",
+  "upstream": {
+    "repo": "https://github.com/abilian/p2w"
+  },
+  "programs_dir": "programs",
+  "globs": [
+    "*.py"
+  ],
+  "expected_count": 104,
+  "scorer": "stdout",
+  "paths": {
+    "js": "js",
+    "wasm": "js+wasm"
+  },
+  "oracle_exceptions": "error",
+  "expected_dir": "expected",
+  "timeout": 90
+}

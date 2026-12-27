@@ -88,12 +88,31 @@ def test_u2b_malformed_bits_falls_back_to_python_never_a_silent_null(art_kernel)
                              "python_calls": 0, "wasm_how": "bytes"}}
     r = S.result_of(art_kernel, value, expect_nonce=p["nonce"])
     assert r["path"] == "python-fallback" and r["value"] == truth, r
-    assert r["browser_error"] == "malformed browser result (no valid bits)"
+    assert r["browser_error"] == "malformed browser result (no valid wire for the declared return type)"
 
 
-def test_u3_non_crossable_args_are_refused(art_kernel):
-    for bad in ([float("inf")], 0.5), ([float("nan")], 0.5), ([1.0], 2**53 + 1):
-        with pytest.raises((ValueError, TypeError)):
+def test_u3_args_the_tab_cannot_take_exactly_run_the_python_fallback(art_kernel):
+    """E1 r3 (B2 + the argument wire): a non-finite float or an int past 2**53-1 is no longer REFUSED at dispatch
+    (the typed argument wire carries it exactly); it never enters the tab, and the Python fallback answers with
+    CPython's value (`browser_refused` names why). Was: `test_u3_non_crossable_args_are_refused` (ValueError)."""
+    import math
+
+    for args in (([float("inf")], 0.5), ([float("nan")], 0.5), ([1.0], 2**53 + 1), ([1.0, -0.0], 0.5)):
+        want = binding_of(art_kernel).run_python(*args)
+        p = S.dispatch(art_kernel, *args)
+        if args == ([1.0, -0.0], 0.5):  # in the tab's domain: sent as typed wires
+            assert p["wasm_b64"] and p["args"][0] == ["000000000000f03f", "0000000000000080"], p["args"]
+            continue
+        assert p["wasm_b64"] is None and "Python fallback" in p["browser_refused"], p["browser_refused"]
+        r = S.result_of(art_kernel, p, expect_nonce=p["nonce"])
+        assert r["path"] == "python-fallback" and r.get("error") is None, r
+        assert repr(r["value"]) == repr(want) and math.copysign(1, r["value"]) == math.copysign(1, want), (args, r)
+
+
+def test_u3_control_non_grammar_args_are_still_refused(art_kernel):
+    """PAIRED CONTROL: an object outside the argument grammar is still refused loudly at dispatch."""
+    for bad in ((object(), 0.5), ([1.0], {"x": 1}), ([1.0], b"x")):
+        with pytest.raises(TypeError):
             S.dispatch(art_kernel, *bad)
 
 
@@ -145,17 +164,22 @@ def test_u9_stale_nonce_from_a_previous_dispatch_is_not_answered_as_current(art_
     assert r is not None and r["value"] == truth2 and r["path"] == "browser-wasm"
 
 
-def test_u10_dispatch_refuses_non_float_return(import_source):
-    """B3: dispatch must refuse a kernel whose return type is not float (the one M0 crossed type),
-    at the boundary BOTH paths share -- so the contract is not path-dependent."""
+def test_u10_dispatch_refuses_a_return_outside_the_grammar(import_source, monkeypatch):
+    """B3 (#495, widened by E1): dispatch must refuse a kernel whose return type is outside the
+    crossed grammar (float/int/bool/str/None/X | None/list[int|float|bool]), at the boundary BOTH
+    paths share -- so the contract is not path-dependent."""
     for ann, src in (
-        ("int", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> int:\n    return x\n"),
-        ("None", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> None:\n    return None\n"),
-        ("bool", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> bool:\n    return x > 0\n"),
+        ("dict", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> dict[str, int]:\n    return {'a': x}\n"),
+        ("tuple", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> tuple[int, int]:\n    return (x, x)\n"),
+        ("list_str", "from pythscribe import wasm\n@wasm\ndef k(x: int) -> list[str]:\n    return [str(x)]\n"),
     ):
-        mod = import_source(src, stem=f"nonfloat_{ann}")
-        with pytest.raises(TypeError, match="must return float"):
+        mod = import_source(src, stem=f"outside_{ann}")
+        with pytest.raises(TypeError, match="must return one of"):
             S.dispatch(mod.k, 3)
+    # the BROWSER arm (discriminating: the fallback's `_python_result` refuses too): bytes are "bound"
+    monkeypatch.setattr(S, "_wasm_b64", lambda fn: ("AGFzbQEAAAA=", 8, None))
+    with pytest.raises(TypeError, match="must return one of"):
+        S.dispatch(mod.k, 3)
 
 
 def test_u11_deadline_runs_fallback_only_after_the_deadline_and_persists(art_kernel):

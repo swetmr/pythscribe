@@ -1,0 +1,43 @@
+CPython 3.14.7 math.log(x, base)
+  math.log(1.0, 1.0)                               -> ZeroDivisionError: division by zero
+  math.log(2.0, 1.0)                               -> ZeroDivisionError: division by zero
+  math.log(float('nan'), 1.0)                      -> ZeroDivisionError: division by zero
+  math.log(-1.0, 1.0)                              -> ValueError: expected a positive input, got -1.0
+  math.log(0.0, 1.0)                               -> ValueError: expected a positive input, got 0.0
+  math.log(float('inf'), 1.0)                      -> ZeroDivisionError: division by zero
+  math.log(0.5, 1.0)                               -> ZeroDivisionError: division by zero
+  math.log(1, 1)                                   -> ZeroDivisionError: division by zero
+  math.log(2, 1)                                   -> ZeroDivisionError: division by zero
+  math.log(True, True)                             -> ZeroDivisionError: division by zero
+  math.log(2.0, True)                              -> ZeroDivisionError: division by zero
+  math.log(-1, 1)                                  -> ValueError: expected a positive input
+  math.log(1.0, -1.0)                              -> ValueError: expected a positive input, got -1.0
+  math.log(2.0, 0.0)                               -> ValueError: expected a positive input, got 0.0
+  math.log(2.0, -0.0)                              -> ValueError: expected a positive input, got -0.0
+  math.log(0.0, 0.0)                               -> ValueError: expected a positive input, got 0.0
+  math.log(-1.0, -1.0)                             -> ValueError: expected a positive input, got -1.0
+  math.log(float('nan'), -1.0)                     -> ValueError: expected a positive input, got -1.0
+  math.log(-1.0, float('nan'))                     -> ValueError: expected a positive input, got -1.0
+  math.log(float('nan'), 0.0)                      -> ValueError: expected a positive input, got 0.0
+  math.log(float('nan'), 2.0)                      -> nan
+  math.log(2.0, float('nan'))                      -> nan
+  math.log(float('nan'), float('nan'))             -> nan
+  math.log(float('inf'), float('inf'))             -> nan
+  math.log(float('inf'), 2.0)                      -> inf
+  math.log(2.0, float('inf'))                      -> 0.0
+  math.log(0.5, float('inf'))                      -> -0.0
+  math.log(float('inf'), 0.5)                      -> -inf
+  math.log(1.0, 2.0)                               -> 0.0
+  math.log(1.0, 0.5)                               -> -0.0
+  math.log(float('-inf'), 2.0)                     -> ValueError: expected a positive input, got -inf
+  math.log(2.0, float('-inf'))                     -> ValueError: expected a positive input, got -inf
+  math.log(8.0, 2.0)                               -> 3.0
+  math.log(8, 2)                                   -> 3.0
+  math.log(1000.0, 10.0)                           -> 2.9999999999999996
+  math.log(1000, 10)                               -> 2.9999999999999996
+  math.log(2.0, 0.5)                               -> -1.0
+  math.log(5e-324, 2.0)                            -> -1074.0
+  math.log(2.0, 1.0000000000000002)                -> 3121657384082680.0
+  math.log(10**400, 10)                            -> 399.99999999999994
+  math.log(2**1024, 2)                             -> 1024.0
+  math.log(10**400, 10**400)                       -> 1.0

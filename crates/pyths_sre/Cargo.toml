@@ -1,0 +1,58 @@
+[package]
+name = "pyths_sre"
+version.workspace = true
+edition.workspace = true
+# Our code is MIT (as the runtime); the ported material (CPython's Lib/re/_parser.py, _compiler.py, _constants.py,
+# _casefix.py and Modules/_sre/*) is under the stacked CPython licence, SPDX `Python-2.0.1` (the id whose text carries
+# the "CNRI LICENSE AGREEMENT FOR PYTHON 1.6.1", handle 1895.22/1013, like the pinned LICENSE; `Python-2.0` carries the
+# 1.6b1 agreement, handle 1895.22/1011). The full stack is in NOTICE; the pins are in UPSTREAM.toml (spec
+# 25-09-26-lib-regex, requirements 4.5a).
+license = "MIT AND Python-2.0.1"
+description = "The regex engine (a port of CPython 3.14.7's sre): parser, compiler, matcher and ops, no_std, no alloc crate"
+repository.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "sre_diff"
+path = "src/bin/sre_diff.rs"
+required-features = ["native"]
+
+# RELPREP2: the port test links the native allocator (`alloc::native`), which exists only under `native`, so
+# `cargo test --workspace` (no features) skips it instead of failing to compile; run it with `--features native`.
+[[test]]
+name = "port"
+path = "tests/port.rs"
+required-features = ["native"]
+
+[dependencies]
+# requirements 4.4 "The SRE -> UCD link": NEVER a normal (unconditional) dependency -- the wasm32 blob reaches
+# pyths_ucd through `extern "C"` imports resolved at splice time (imports.txt). The native build (cargo test,
+# sre_diff) links the same-named functions of the crate.
+pyths_ucd = { path = "../pyths_ucd", optional = true }
+
+[features]
+default = []
+# The native linkage: pyths_ucd's R-DEP-3 functions + a std allocator for the harness/tests. Never in the blob.
+native = ["dep:pyths_ucd"]
+# M-1 faults (validation 3.0): each compiles ONE planted wrong method; `sre_diff faults` lists the compiled ones.
+fault-c4-range-uni-ignore = []
+fault-c27-z-literal = []
+fault-c28-range-pos = []
+fault-c39-overflow-as-error = []
+fault-c45-alloc = []
+fault-c1-digit-ascii = []
+fault-c2-at-end = []
+fault-c3-literal-rule = []
+fault-c5-es-empty-iteration = []
+fault-c6-advance-one = []
+fault-c7-split-drops-groups = []
+fault-c10-match-as-search = []
+fault-c17-groupref-empty = []
+fault-c18-reset-marks = []
+fault-c19-assert-no-back = []
+fault-c34-no-must-advance = []
+fault-c43-simple-upper = []
+fault-casefix-cap1 = []
+fault-casefix-ignore-neg = []

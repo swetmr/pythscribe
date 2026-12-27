@@ -1,0 +1,39 @@
+{
+  "subject": "pyths 0.2.10",
+  "oracle": "Python 3.14.7",
+  "upstream": {
+    "repo": "(this repo)",
+    "commit": "-",
+    "path": "tests/conformance/_selftest/programs",
+    "license": "(our own work)"
+  },
+  "counts": {
+    "js": {
+      "match": 5,
+      "deviation": 0,
+      "offwasm": 0,
+      "refuse": 0,
+      "crash": 0,
+      "exc_msg": 0,
+      "diverge": 0,
+      "oracle_error": 0
+    }
+  },
+  "programs": {
+    "main_block": {
+      "js": "match"
+    },
+    "raise_cause": {
+      "js": "match"
+    },
+    "raise_context": {
+      "js": "match"
+    },
+    "raise_plain": {
+      "js": "match"
+    },
+    "self_check": {
+      "js": "match"
+    }
+  }
+}

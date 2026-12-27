@@ -23,7 +23,7 @@ import { spawnSync } from "node:child_process";
 import { promises as fs, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ORACLE_BIN, ORACLE_DISPLAY, oracleArgs } from "../oracle_python.mjs";
+import { ORACLE_DISPLAY, spawnOracle } from "../oracle_python.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -43,7 +43,7 @@ const EXPECTED_WASM = [
 
 let pythonOk = true;
 try {
-    const r = spawnSync(ORACLE_BIN, oracleArgs(["--version"]), { encoding: "utf8" });
+    const r = spawnOracle(["--version"], { encoding: "utf8" });
     if (r.status !== 0) pythonOk = false;
 } catch { pythonOk = false; }
 if (!pythonOk) {
@@ -53,11 +53,16 @@ if (!pythonOk) {
 
 function rewireImports(js) {
     const runtimeUrl = pathToFileURL(RUNTIME_INDEX).href;
-    return js.replace(/from\s+["']pyths-runtime["']/g, `from "${runtimeUrl}"`);
+    return js
+        // #534 C6: `a ** b` links the CR `pow` (`import "pyths-runtime/crm/pow";` + the crm_link /
+        // refused imports); these resolve beside the runtime index
+        .replace(/(import\s+|from\s+)["']pyths-runtime\/(crm\/[a-z0-9_]+|crm_link|refused)["']/g, (_m, kw, sub) =>
+            `${kw}"${pathToFileURL(path.join(path.dirname(RUNTIME_INDEX), `${sub}.js`)).href}"`)
+        .replace(/from\s+["']pyths-runtime["']/g, `from "${runtimeUrl}"`);
 }
 
 function runPython(file) {
-    const r = spawnSync(ORACLE_BIN, oracleArgs([file]), { encoding: "utf8" });
+    const r = spawnOracle([file], { encoding: "utf8" });
     if (r.status !== 0) throw new Error(`python failed: ${r.stderr}`);
     return r.stdout.replace(/\r?\n$/, "");
 }

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/swetmr/pythscribe/assurance/producers.v1",
+  "title": "PythScribe evidence producer registry",
+  "description": "The binding-strength ceilings live here, not in producer code (req 6). The writer and the validator both enforce it; mechanism, ceiling and each path's implementations/subject_binding are immutable once registered (req 6.1 c) and every byte change bumps registry_version (req 6.1 d). derivations/classes (A5) are the record derivation/class values a producer may emit; they are required in the CURRENT registry (tools.evidence.core.load_registry) and optional in this schema only so that a registry version from before A5 still parses in the history walk. independence_ceiling (spec D15, user 2026-10-08) is the maximum independence a producer's records may carry (closed vocabulary; optional, absent = none; immutable once registered, absent comparing as none).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registry_version", "producers"],
+  "properties": {
+    "registry_version": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "producers": {
+      "type": "object",
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+      "additionalProperties": {"$ref": "#/$defs/producer"}
+    }
+  },
+  "$defs": {
+    "strength": {"enum": ["machine-checked", "bounded-model-checked", "credible-compilation", "tested", "trusted"]},
+    "strset": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "mechanism", "ceiling", "source_paths", "authorship_allowed", "subject_kinds",
+                   "record_kinds", "finding_verdicts", "oracles", "paths", "subjects"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "mechanism": {"enum": ["kernel-replay", "bounded-model-check", "translation-validation", "differential", "audit", "exhaustive-check", "static-analysis", "statistical"]},
+        "ceiling": {"$ref": "#/$defs/strength"},
+        "source_paths": {"$ref": "#/$defs/strset"},
+        "authorship_allowed": {"type": "array", "items": {"enum": ["internal", "external"]}, "uniqueItems": true},
+        "subject_kinds": {"type": "array", "items": {"enum": ["program", "udf", "corpus", "pipeline", "site", "file", "commit", "theorem"]}, "uniqueItems": true},
+        "record_kinds": {"type": "array", "items": {"enum": ["finding", "summary", "waiver", "revision"]}, "uniqueItems": true},
+        "finding_verdicts": {"type": "array", "items": {"enum": ["match", "refused", "diverges", "inconclusive"]}, "uniqueItems": true},
+        "derivations": {"type": "array", "items": {"enum": ["oracle", "spec", "code"]}, "uniqueItems": true},
+        "classes": {"type": "array", "items": {"enum": ["deterministic", "advisory"]}, "uniqueItems": true},
+        "independence_ceiling": {"enum": ["enforced", "temporal", "none"]},
+        "oracles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},
+              "version": {"type": "string", "pattern": "^[0-9][0-9A-Za-z.+-]{0,63}$"}
+            }
+          }
+        },
+        "paths": {
+          "type": "object",
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9:=._-]{0,63}$"},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["implementations", "claims", "subject_binding"],
+            "properties": {
+              "implementations": {"$ref": "#/$defs/strset"},
+              "claims": {"$ref": "#/$defs/strset"},
+              "subject_binding": {"enum": ["binary", "tree", "third-party"]}
+            }
+          }
+        },
+        "subjects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "paths"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},
+              "paths": {"$ref": "#/$defs/strset"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

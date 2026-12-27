@@ -1,0 +1,272 @@
+{
+  "classifications": {},
+  "constructs": {
+    "lean-whole-tree": {
+      "1": {
+        "definition": {
+          "axiom_pin": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "covers": "every theorem and lemma of the Lean source tree (whole_tree_axiom_gate.source_theorems), kernel-replayed, with its axiom footprint within the pinned axiom set, over the built module set equal to the source module set"
+        }
+      }
+    }
+  },
+  "controls": {},
+  "domains": {},
+  "endpoints": {},
+  "lookups": {},
+  "models": {
+    "lean-verified-core": {
+      "1": {
+        "files": [
+          {
+            "path": "verification/lake-manifest.json",
+            "sha256": "0c121a13d84ee50fe0ab0720c3d9807e9fa75e05a4f2f6ef31758c511b8184b5"
+          },
+          {
+            "path": "verification/lakefile.toml",
+            "sha256": "3afa028769ede7705fbdb4f87bd567c8c3b706136fdb606c03bd1f35ffaf5725"
+          },
+          {
+            "path": "verification/lean-toolchain",
+            "sha256": "efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee"
+          },
+          {
+            "path": "verification/model-manifest.txt",
+            "sha256": "fa2eb3c03fd753042cec4c1b98684610a6f7274adf792d6ca2ff6ebb06d14fea"
+          }
+        ],
+        "toolchain": "leanprover/lean4:v4.31.0"
+      },
+      "2": {
+        "files": [
+          {
+            "path": "verification/lake-manifest.json",
+            "sha256": "0c121a13d84ee50fe0ab0720c3d9807e9fa75e05a4f2f6ef31758c511b8184b5"
+          },
+          {
+            "path": "verification/lakefile.toml",
+            "sha256": "f18075b1c95f39d909c9822235a7d10478df1c0f3ac6947017c5644a0a247693"
+          },
+          {
+            "path": "verification/lean-toolchain",
+            "sha256": "efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee"
+          },
+          {
+            "path": "verification/model-manifest.txt",
+            "sha256": "fa2eb3c03fd753042cec4c1b98684610a6f7274adf792d6ca2ff6ebb06d14fea"
+          }
+        ],
+        "toolchain": "leanprover/lean4:v4.31.0"
+      }
+    }
+  },
+  "outputs": {
+    "conformance-harness/js": [
+      {
+        "listing": "tests/conformance/{corpus}/MANIFEST.json",
+        "pattern": "tests/conformance/{corpus}/baseline.json",
+        "projection": {
+          "id": "baseline",
+          "version": 1
+        }
+      }
+    ],
+    "conformance-harness/run": [
+      {
+        "listing": "tests/conformance/{corpus}/MANIFEST.json",
+        "pattern": "tests/conformance/{corpus}/baseline.json",
+        "projection": {
+          "id": "baseline",
+          "version": 1
+        }
+      }
+    ],
+    "conformance-harness/wasm": [
+      {
+        "listing": "tests/conformance/{corpus}/MANIFEST.json",
+        "pattern": "tests/conformance/{corpus}/baseline.json",
+        "projection": {
+          "id": "baseline",
+          "version": 1
+        }
+      }
+    ]
+  },
+  "policies": {
+    "policy": {
+      "1": [
+        {
+          "level": "advisory",
+          "when": {
+            "class": [
+              "advisory"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {
+            "evidence_kind": [
+              "UNKNOWN"
+            ]
+          }
+        },
+        {
+          "level": "RED",
+          "when": {
+            "accepted_direct": true,
+            "record_kind": [
+              "finding",
+              "summary"
+            ],
+            "verdict": [
+              "diverges"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {
+            "accepted_direct": false,
+            "record_kind": [
+              "finding"
+            ],
+            "verdict": [
+              "diverges"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {
+            "record_kind": [
+              "finding"
+            ],
+            "verdict": [
+              "inconclusive"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {
+            "accepted_direct": false,
+            "record_kind": [
+              "summary"
+            ],
+            "verdict": [
+              "diverges"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {
+            "counts_inconclusive_positive": true,
+            "record_kind": [
+              "summary"
+            ]
+          }
+        },
+        {
+          "level": "info",
+          "when": {
+            "record_kind": [
+              "summary",
+              "finding"
+            ],
+            "verdict": [
+              "match",
+              "refused"
+            ]
+          }
+        },
+        {
+          "level": "advisory",
+          "when": {}
+        }
+      ]
+    }
+  },
+  "policies_version": 3,
+  "projections": {
+    "artifact": {
+      "1": {
+        "file": "a registered control output",
+        "members": [
+          "results"
+        ]
+      }
+    },
+    "assumptions": {
+      "1": {
+        "file": "assurance/assumptions.json",
+        "members": [
+          "assumptions_version"
+        ]
+      }
+    },
+    "baseline": {
+      "1": {
+        "file": "tests/conformance/*/baseline.json",
+        "members": [
+          "programs.*.<path status>"
+        ]
+      }
+    },
+    "corpus": {
+      "1": {
+        "file": "tests/conformance/*/corpus.json",
+        "members": [
+          "timeout",
+          "programs_dir"
+        ]
+      }
+    },
+    "digest": {
+      "1": {
+        "file": "any file read only for its blob_sha256",
+        "members": []
+      }
+    },
+    "listing": {
+      "1": {
+        "file": "any subject or module listing",
+        "members": [
+          "members"
+        ]
+      }
+    },
+    "lookups": {
+      "1": {
+        "file": "assurance/policies.json",
+        "members": [
+          "lookups"
+        ]
+      }
+    },
+    "manifest": {
+      "1": {
+        "file": "tests/conformance/*/MANIFEST.json",
+        "members": [
+          "programs"
+        ]
+      }
+    },
+    "registry": {
+      "1": {
+        "file": "assurance/producers.json",
+        "members": [
+          "registry_version",
+          "producers.*.mechanism",
+          "producers.*.oracles",
+          "producers.*.derivations"
+        ]
+      }
+    }
+  }
+}

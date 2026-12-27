@@ -7,7 +7,7 @@
 //! whole module (web-bench pull-loading's `var self = this` gesture bag; the
 //! touch handlers never attached, transform stayed `none`). Instance-method
 //! `self.x` → `this.x` must be preserved; a nested fn inside a method keeps the
-//! `__self` alias.
+//! `$self` alias.
 //!
 //! The fix replaced FOUR interacting flags with ONE order-independent predicate
 //! (`SelfLowering`, computed from the enclosing method's real receiver). This
@@ -15,7 +15,7 @@
 //! BEHAVIORAL assertions: each case is compiled with the runtime inlined and
 //! RUN under node, and its stdout is compared to CPython's (skipped when node
 //! is unavailable, same policy as behavioral_differential.rs). Structural tests
-//! additionally pin the exact lowering (`this` / `__self` / `self`) so a future
+//! additionally pin the exact lowering (`this` / `$self` / `self`) so a future
 //! refactor cannot silently drift the identity back.
 
 use std::process::Command;
@@ -167,14 +167,14 @@ const BEHAVIORAL: &[(&str, &str, &str)] = &[
         "inner\n",
     ),
     // S3: an inner @staticmethod closing over the OUTER method's receiver `self`
-    // must read it via the outer `__self` alias.
+    // must read it via the outer `$self` alias.
     (
         "class_in_method_inner_static_outer_self",
         "class Outer:\n    def __init__(self):\n        self.tag = \"OUTER\"\n    def m(self):\n        class Inner:\n            @staticmethod\n            def s():\n                return self.tag\n        return Inner.s()\nprint(Outer().m())\n",
         "OUTER\n",
     ),
     // S2: a nested fn inside an EXCEPTION-subclass __init__ (native constructor)
-    // reads the receiver via `__self` captured after super().
+    // reads the receiver via `$self` captured after super().
     (
         "exc_ctor_nested_fn_self",
         "class MyErr(Exception):\n    def __init__(self, code):\n        super().__init__(\"err\")\n        self.code = code\n        def show():\n            return self.code\n        self.show = show\nprint(MyErr(7).show())\n",
@@ -326,7 +326,7 @@ fn wb15_self_lowering_behavioral_corpus() {
     );
 }
 
-// ── structural: pin the exact lowering identity (this / __self / self) ───────
+// ── structural: pin the exact lowering identity (this / $self / self) ───────
 
 #[test]
 fn module_level_self_is_an_ordinary_variable() {
@@ -383,13 +383,13 @@ fn nested_fn_in_method_keeps_self_alias() {
     );
     let js = user_code(&full);
     assert!(
-        js.contains("const __self = this") && js.contains("(__self, \"value\")"),
-        "a nested fn inside a method must alias the receiver via `__self`:\n{js}"
+        js.contains("const $self = this") && js.contains("($self, \"value\")"),
+        "a nested fn inside a method must alias the receiver via `$self`:\n{js}"
     );
 }
 
 // BLOCKER 1: the alias must NOT appear for a nested fn inside a @staticmethod —
-// its free `self` is the ordinary module identifier, never `__self`.
+// its free `self` is the ordinary module identifier, never `$self`.
 #[test]
 fn nested_fn_in_static_method_has_no_self_alias() {
     let full = compile_inline(
@@ -397,8 +397,8 @@ fn nested_fn_in_static_method_has_no_self_alias() {
     );
     let js = user_code(&full);
     assert!(
-        !js.contains("__self") && js.contains("(self, \"tag\")"),
-        "a @staticmethod with a nested fn must NOT emit `__self`; free `self` stays the module var:\n{js}"
+        !js.contains("$self") && js.contains("(self, \"tag\")"),
+        "a @staticmethod with a nested fn must NOT emit `$self`; free `self` stays the module var:\n{js}"
     );
 }
 
@@ -410,13 +410,14 @@ fn nested_fn_in_classmethod_free_self_is_not_alias() {
     );
     let js = user_code(&full);
     assert!(
-        !js.contains("__self") && js.contains("(self, \"tag\")"),
-        "a @classmethod's nested-fn free `self` must be the module var, not `__self`:\n{js}"
+        !js.contains("$self") && js.contains("(self, \"tag\")"),
+        "a @classmethod's nested-fn free `self` must be the module var, not `$self`:\n{js}"
     );
 }
 
 // BLOCKER 2 (regression): a @classmethod whose first param is `self` binds the
-// class via `const self = this` and KEEPS `self` referenceable.
+// class via `let self = this` (J1 #503: an ordinary, rebindable local) and KEEPS
+// `self` referenceable.
 #[test]
 fn classmethod_self_param_aliases_class() {
     let full = compile_inline(
@@ -424,11 +425,11 @@ fn classmethod_self_param_aliases_class() {
     );
     let js = user_code(&full);
     assert!(
-        js.contains("const self = this"),
-        "a @classmethod `def m(self)` must bind its first param to the class (`const self = this`):\n{js}"
+        js.contains("let self = this"),
+        "a @classmethod `def m(self)` must bind its first param to the class (`let self = this`):\n{js}"
     );
     assert!(
-        !js.contains("const cls = this"),
+        !js.contains("let cls = this") && !js.contains("const cls = this"),
         "the class alias must use the ACTUAL first-param name, not a hardcoded `cls`:\n{js}"
     );
 }
@@ -445,7 +446,7 @@ fn static_method_self_param_is_kept() {
     );
 }
 
-// S2: an exception-subclass __init__ with a nested fn captures `__self` AFTER
+// S2: an exception-subclass __init__ with a nested fn captures `$self` AFTER
 // super() (a derived constructor may not touch `this` before super()).
 #[test]
 fn exc_ctor_nested_fn_captures_self_after_super() {
@@ -454,21 +455,19 @@ fn exc_ctor_nested_fn_captures_self_after_super() {
     );
     let js = user_code(&full);
     let super_pos = js.find("super(").expect("super() emitted");
-    let alias_pos = js
-        .find("const __self = this")
-        .expect("__self alias emitted");
+    let alias_pos = js.find("const $self = this").expect("$self alias emitted");
     assert!(
         alias_pos > super_pos,
-        "the `__self` alias must be captured AFTER super() in a derived constructor:\n{js}"
+        "the `$self` alias must be captured AFTER super() in a derived constructor:\n{js}"
     );
     assert!(
-        js.contains("(__self, \"code\")"),
-        "the nested fn in the constructor must read the receiver via `__self`:\n{js}"
+        js.contains("($self, \"code\")"),
+        "the nested fn in the constructor must read the receiver via `$self`:\n{js}"
     );
 }
 
 // S3: an inner @staticmethod reads the OUTER method receiver via the outer
-// `__self` alias (the enclosing instance method captures it for the nested class).
+// `$self` alias (the enclosing instance method captures it for the nested class).
 #[test]
 fn class_in_method_inner_static_uses_outer_alias() {
     let full = compile_inline(
@@ -476,8 +475,8 @@ fn class_in_method_inner_static_uses_outer_alias() {
     );
     let js = user_code(&full);
     assert!(
-        js.contains("const __self = this") && js.contains("(__self, \"tag\")"),
-        "an inner static closing over the outer receiver must read it via the outer `__self`:\n{js}"
+        js.contains("const $self = this") && js.contains("($self, \"tag\")"),
+        "an inner static closing over the outer receiver must read it via the outer `$self`:\n{js}"
     );
 }
 
@@ -528,7 +527,8 @@ fn comprehension_target_self_keeps_iterable_receiver() {
     );
     let js = user_code(&full);
     assert!(
-        js.contains("(this, \"items\")") && js.contains("(self) => self"),
+        // an unknown iterable takes the loop path (see the loop-path test below)
+        js.contains("(this, \"items\")") && js.contains("for (const self of $comp_it)"),
         "the outermost iterable `self.items` stays the receiver (`this`) while the target is `self`:\n{js}"
     );
 }
@@ -536,7 +536,7 @@ fn comprehension_target_self_keeps_iterable_receiver() {
 // B3: on the LOOP path (2+ ifs force it here), the outermost iterable
 // `self.items` must lower to the receiver (`this`) — emitted as the enclosing
 // IIFE argument — while the loop target `self` reads the comprehension variable
-// (`for (const self of __comp_it)`), never the receiver.
+// (`for (const self of $comp_it)`), never the receiver.
 #[test]
 fn comprehension_loop_path_outer_iterable_is_receiver() {
     let full = compile_inline(
@@ -548,8 +548,8 @@ fn comprehension_loop_path_outer_iterable_is_receiver() {
         "the loop-path outermost iterable `self.items` must lower to the receiver `this`:\n{js}"
     );
     assert!(
-        js.contains("for (const self of __comp_it)"),
-        "the loop-path outer iterable must be consumed from the enclosing-scope IIFE arg `__comp_it`, with the target as ordinary `self`:\n{js}"
+        js.contains("for (const self of $comp_it)"),
+        "the loop-path outer iterable must be consumed from the enclosing-scope IIFE arg `$comp_it`, with the target as ordinary `self`:\n{js}"
     );
     assert!(
         !js.contains("of pyForIter(pyBoundMethod(self,"),

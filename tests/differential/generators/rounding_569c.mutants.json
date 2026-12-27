@@ -1,0 +1,137 @@
+{
+ "mutants": [
+  {
+   "id": "offset-drop-seconds",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    if (s !== 0n || f !== 0n) out += `:${p2(s)}`;",
+   "replacement": "    if (s !== 0n) out += `:${p2(s)}`;",
+   "reason": "the :SS field only when seconds are non-zero (CPython prints it when microseconds are, too)"
+  },
+  {
+   "id": "offset-no-micro",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    if (f !== 0n) out += `.${String(f).padStart(6, \"0\")}`;",
+   "replacement": "",
+   "reason": "the .ffffff field dropped"
+  },
+  {
+   "id": "offset-sign-flip",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    const sign = us < 0n ? \"-\" : \"+\";",
+   "replacement": "    const sign = us <= 0n ? \"+\" : \"-\";",
+   "reason": "the offset sign inverted"
+  },
+  {
+   "id": "offset-no-abs",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    if (us < 0n) us = -us;",
+   "replacement": "",
+   "reason": "a negative offset formatted without taking its magnitude"
+  },
+  {
+   "id": "offset-minutes-unmodded",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "m = (us / 60000000n) % 60n",
+   "replacement": "m = (us / 60000000n)",
+   "reason": "the minutes field not reduced mod 60"
+  },
+  {
+   "id": "tzname-zero-not-utc",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "        if (this._offset._us === 0n) return \"UTC\";",
+   "replacement": "",
+   "reason": "a zero offset formatted as UTC+00:00 (CPython: UTC)"
+  },
+  {
+   "id": "tz-range-inclusive",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (offset._us <= -86400000000n || offset._us >= 86400000000n) {",
+   "replacement": "if (offset._us < -86400000000n || offset._us > 86400000000n) {",
+   "reason": "the one-day bound made inclusive"
+  },
+  {
+   "id": "tz-range-dropped",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (offset._us <= -86400000000n || offset._us >= 86400000000n) {",
+   "replacement": "if (false) {",
+   "reason": "the one-day range check skipped"
+  },
+  {
+   "id": "cint-dropped",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "        if (d > 2147483647n || d < -2147483648n) throw new OverflowError(\"Python int too large to convert to C int\");",
+   "replacement": "",
+   "reason": "the C-int conversion of the days skipped (the 999999999 message instead)"
+  },
+  {
+   "id": "cint-off-by-one",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (d > 2147483647n || d < -2147483648n)",
+   "replacement": "if (d > 2147483648n || d < -2147483648n)",
+   "reason": "the C-int upper bound off by one"
+  },
+  {
+   "id": "cint-low-off-by-one",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "if (d > 2147483647n || d < -2147483648n)",
+   "replacement": "if (d > 2147483647n || d < -2147483647n)",
+   "reason": "the C-int lower bound off by one"
+  },
+  {
+   "id": "cround-plus-half",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return x < 0 ? -Math.floor(-x + 0.5) : Math.floor(x + 0.5);",
+   "reason": "C round back to the +0.5 pre-rounding (the round-2 head)"
+  },
+  {
+   "id": "cround-trunc",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return t;",
+   "reason": "C round as truncation (no rounding up of a fraction >= 0.5)"
+  },
+  {
+   "id": "cround-unsigned-step",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t;",
+   "replacement": "    return Math.abs(x - t) >= 0.5 ? t + 1 : t;",
+   "reason": "C round stepping up for a negative value too (the sign of the step dropped)"
+  },
+  {
+   "id": "tie-fixup-skipped",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "            if (Math.abs(whole - leftover) === 0.5) {",
+   "replacement": "            if (false) {",
+   "reason": "delta_new's half-even fix-up skipped"
+  },
+  {
+   "id": "tz-name-check-dropped",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "        if (name !== undefined && typeof name !== \"string\") {",
+   "replacement": "        if (false) {",
+   "reason": "timezone_new's str check of argument 2 skipped (the merge base: any name accepted)"
+  },
+  {
+   "id": "tz-name-none-allowed",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "        if (name !== undefined && typeof name !== \"string\") {",
+   "replacement": "        if (name != null && typeof name !== \"string\") {",
+   "reason": "a None name accepted (CPython: TypeError, argument 2 must be str, not None)"
+  },
+  {
+   "id": "tz-arg1-old-msg",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "            throw new TypeError_(`timezone() argument 1 must be datetime.timedelta, not ${tn(offset)}`);",
+   "replacement": "            throw new TypeError_(\"offset must be a timedelta\");",
+   "reason": "argument 1's message back to the merge base's"
+  },
+  {
+   "id": "tz-typename-none",
+   "file": "runtime/src/stdlib/datetime.js",
+   "anchor": "    const tn = (v) => (v == null ? \"None\" : __pyTypeName(v));",
+   "replacement": "    const tn = (v) => __pyTypeName(v);",
+   "reason": "the None type name taken from the generic namer"
+  }
+ ]
+}

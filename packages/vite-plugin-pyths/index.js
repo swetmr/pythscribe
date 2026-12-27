@@ -1,12 +1,19 @@
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
-    makePrivateTempDir,
-    removePrivateTempDir,
+    GLUE_QUERY,
+    compileModule,
+    isRefusedOutput,
+    prescanBuildFacts,
     resolvePythsCommand,
-    runPyths,
+    rewriteGlue,
+    rewriteGlueImport,
     writeGeneratedSibling,
 } from "./pyths-safe.js";
+
+const GLUE_SUFFIX = `?${GLUE_QUERY}`;
+const DEV_WASM_PREFIX = "@pyths-wasm/";
 
 /**
  * Vite plugin for PythScribe (.ps and .psc files).
@@ -33,6 +40,11 @@ import {
  *       TS 5.0 arbitrary-extension form; requires `allowArbitraryExtensions`
  *       + `bundler`/`node16`+ moduleResolution in the consumer's tsconfig).
  *       Default `true`. Files are (re)written only when content changes.
+ *   - target: `"auto"` (default): the compiler routes numeric kernels to
+ *       WebAssembly and the plugin carries each kernel module's `.wasm` and
+ *       glue through the bundler (an emitted asset in `vite build`, served as
+ *       `application/wasm` by the dev server). `"js"`: JavaScript only (no
+ *       `.wasm`; a module with an explicit `@wasm` kernel then fails to compile).
  *
  * @param {object} options
  * @returns {import("vite").Plugin}
@@ -41,7 +53,18 @@ export default function pyths(options = {}) {
     let pythsCmd = null;
     const reactRefreshOpt = options.reactRefresh ?? "auto";
     const emitDts = options.emitDts ?? true;
+    const target = options.target ?? "auto";
+    if (target !== "auto" && target !== "js") {
+        throw new Error(`vite-plugin-pyths: option \`target\` must be "auto" or "js", got ${JSON.stringify(target)}`);
+    }
     let isDev = false;
+    let base = "/";
+    let cacheDir = null;
+    const devWasm = new Map(); // "<sha16>/<stem>.wasm" -> bytes served by the dev server
+    // 609c D5: THE build facts of this build (every `.ps` module of the project), pre-scanned at
+    // build start / dev-server start before the first transform and passed to every compile.
+    let projectRoot = process.cwd();
+    let buildFacts = null;
 
     return {
         name: "vite-plugin-pyths",
@@ -56,6 +79,13 @@ export default function pyths(options = {}) {
                 pythsCmd = resolvePythsCommand({ pythsBin: options.pythsBin });
             }
             isDev = config.command === "serve";
+            projectRoot = config.root || process.cwd();
+            base = config.base || "/";
+            cacheDir = config.cacheDir || join(projectRoot, "node_modules", ".vite");
+            buildFacts = prescanBuildFacts(pythsCmd, projectRoot);
+            if (buildFacts && buildFacts !== "none" && config.logger) {
+                config.logger.info(`[vite-plugin-pyths] build facts (609c): subclass-possible = ${buildFacts}`);
+            }
         },
 
         /**
@@ -72,8 +102,26 @@ export default function pyths(options = {}) {
          * everything else (npm packages, `.tsx` importers, specifiers with no
          * `.ps` sibling such as shared `.ts` data modules) defers to Vite.
          */
+        configureServer(server) {
+            // #444: the dev server serves each kernel module's bytes as `application/wasm`
+            // (`WebAssembly.compileStreaming` requires that type).
+            server.middlewares.use((req, res, next) => {
+                const url = (req.url || "").split("?")[0];
+                const at = url.indexOf("/" + DEV_WASM_PREFIX);
+                const bytes = at >= 0 ? devWasm.get(url.slice(at + 1 + DEV_WASM_PREFIX.length)) : undefined;
+                if (!bytes) return next();
+                res.setHeader("Content-Type", "application/wasm");
+                res.setHeader("Cache-Control", "no-cache");
+                res.end(bytes);
+            });
+        },
+
         resolveId(source, importer) {
             if (!importer) return null;
+            // #444: a kernel module's glue is a module of the `.ps` resource itself.
+            if (source.endsWith(GLUE_SUFFIX) && source.startsWith("./")) {
+                return resolve(dirname(importer.split("?")[0]), source.slice(0, -GLUE_SUFFIX.length)) + GLUE_SUFFIX;
+            }
             const fromPs = importer.endsWith(".ps") || importer.endsWith(".psc");
             if (!fromPs) return null;
             if (!source.startsWith(".")) return null;
@@ -91,6 +139,42 @@ export default function pyths(options = {}) {
         },
 
         /**
+         * #444: the glue of a kernel module (`<file>.ps?pyths-glue`), its module URL
+         * replaced by the bundler's reference to the exact bytes the compiler wrote:
+         * an emitted asset (`vite build`), the dev server's `application/wasm` route,
+         * or (dev SSR) a file in Vite's cache directory, never beside the source.
+         */
+        load(id, opts) {
+            if (!id.endsWith(GLUE_SUFFIX)) return null;
+            const file = id.slice(0, -GLUE_SUFFIX.length);
+            const refreshEnabled = reactRefreshOpt === true || (reactRefreshOpt === "auto" && isDev);
+            const { sidecars } = compilePsFile(
+                pythsCmd || (pythsCmd = resolvePythsCommand({ pythsBin: options.pythsBin })),
+                file,
+                { reactRefresh: refreshEnabled, emitDts, buildFacts, target },
+            );
+            if (!sidecars) this.error(`PythScribe: ${file} has no WASM glue (it routes no kernel to WebAssembly)`);
+            const { stem, glue, glueDeps, wasm, sha256 } = sidecars;
+            let expr;
+            if (!isDev) {
+                const ref = this.emitFile({ type: "asset", name: `${stem}.wasm`, source: wasm });
+                expr = `new URL(import.meta.ROLLUP_FILE_URL_${ref})`;
+            } else if (opts && opts.ssr) {
+                const out = join(cacheDir, "pyths-wasm", sha256.slice(0, 16), `${stem}.wasm`);
+                if (!existsSync(out)) {
+                    mkdirSync(dirname(out), { recursive: true });
+                    writeFileSync(out, wasm);
+                }
+                expr = `new URL(${JSON.stringify(pathToFileURL(out).href)})`;
+            } else {
+                const key = `${sha256.slice(0, 16)}/${stem}.wasm`;
+                devWasm.set(key, wasm);
+                expr = `new URL(${JSON.stringify(base + DEV_WASM_PREFIX + key)}, import.meta.url)`;
+            }
+            return { code: rewriteGlue(glue, glueDeps, stem, expr), map: null };
+        },
+
+        /**
          * Transform .ps files to JavaScript.
          * Vite calls this for every module that matches our filter.
          */
@@ -101,11 +185,15 @@ export default function pyths(options = {}) {
                 || (reactRefreshOpt === "auto" && isDev);
 
             try {
-                const { code: jsCode, map } = compilePsFile(
+                const { code: compiledCode, map, deps, sidecars } = compilePsFile(
                     pythsCmd || (pythsCmd = resolvePythsCommand({ pythsBin: options.pythsBin })),
                     id,
-                    { reactRefresh: refreshEnabled, emitDts },
+                    { reactRefresh: refreshEnabled, emitDts, buildFacts, target },
                 );
+                // #444: the kernels' glue is the `?pyths-glue` module of this same file.
+                const jsCode = sidecars
+                    ? rewriteGlueImport(compiledCode, deps, sidecars.stem, `./${basename(id)}${GLUE_SUFFIX}`)
+                    : compiledCode;
                 const finalCode = refreshEnabled
                     ? wrapWithRefreshShim(jsCode, id)
                     : jsCode;
@@ -125,6 +213,19 @@ export default function pyths(options = {}) {
          */
         handleHotUpdate({ file, server }) {
             if (file.endsWith(".ps") || file.endsWith(".psc")) {
+                // 609c D5: an edit that flips a build fact re-emits EVERY module whose emission
+                // read the old value (all `.ps` modules: the facts are one value per build).
+                const next = prescanBuildFacts(pythsCmd, projectRoot);
+                if (next !== buildFacts) {
+                    buildFacts = next;
+                    for (const mod of server.moduleGraph.idToModuleMap.values()) {
+                        if (mod.id && (mod.id.endsWith(".ps") || mod.id.endsWith(".psc"))) {
+                            server.moduleGraph.invalidateModule(mod);
+                        }
+                    }
+                    server.ws.send({ type: "full-reload" });
+                    return [];
+                }
                 const refreshActive = reactRefreshOpt === true
                     || (reactRefreshOpt === "auto" && isDev);
                 if (!refreshActive) {
@@ -225,93 +326,65 @@ if (import.meta.hot && !inWebWorker) {
 }
 
 /**
- * Compile a .ps file by invoking the pyths CLI.
- * Compiles with --sourcemap to generate both JS and a source map,
- * reads both files, cleans up, and returns { code, map }.
- * Falls back to --stdout (no source map) if --sourcemap fails.
+ * Compile a .ps file by invoking the pyths CLI (`compileModule`, shared with
+ * next-plugin-pyths): `{ code, map, deps, sidecars }`, `deps` the compiler's
+ * checked dependency record, `sidecars` the kernel module's glue and `.wasm`
+ * (#444) or `null`. Falls back to the same private compile without the source
+ * map if the first compile fails; output the plugin refuses (a record or
+ * sidecars that do not match) is never masked by that fallback.
  *
  * When `emitDts` is set, also passes --dts and persists the emitted
  * declaration as the TS arbitrary-extension sibling (`Foo.d.ps.ts`),
  * so `.ts` consumers of `import './Foo.ps'` get precise types.
  *
  * SECURITY (#6, CWE-73): all transient output (`<stem>.js`, `.js.map`,
- * `<stem>.d.ts`) is directed into a PRIVATE per-invocation directory via
- * `-o`, and that whole directory is removed afterwards. Previously the CLI
- * wrote those three files beside the SOURCE and a `finally` block unlinked
- * them "if they exist" — which deleted a developer's hand-written
- * `Counter.js` (a file the CLI itself refuses to overwrite) on every build.
- * Nothing is created or deleted next to the user's source any more.
+ * `<stem>.d.ts`, `<stem>.glue.js`, `<stem>.wasm`) is directed into a PRIVATE
+ * per-invocation directory via `-o`, and that whole directory is removed
+ * afterwards. Previously the CLI wrote those files beside the SOURCE and a
+ * `finally` block unlinked them "if they exist" — which deleted a developer's
+ * hand-written `Counter.js` (a file the CLI itself refuses to overwrite) on
+ * every build. Nothing is created or deleted next to the user's source any more.
  *
  * SECURITY (#2, CWE-59): the one file that must land beside the source — the
  * `.d.ps.ts` declaration sibling — goes through `writeGeneratedSibling`,
  * which refuses to follow a symlink and refuses to clobber a file that lacks
  * the generated marker.
  */
-function compilePsFile(cmd, filePath, { reactRefresh = false, emitDts = false } = {}) {
-    const workDir = makePrivateTempDir("vite");
-    // The CLI derives `.js.map` and `.d.ts` from `-o`, so one `-o` inside the
-    // private directory relocates every transient artifact at once.
-    const jsPath = join(workDir, "mod.js");
-    const mapPath = jsPath + ".map";
-    const dtsTmpPath = join(workDir, "mod.d.ts");
+function compilePsFile(cmd, filePath, { reactRefresh = false, emitDts = false, buildFacts = null, target = "auto" } = {}) {
     // We relocate the declaration to the arbitrary-extension form TS resolves
     // for `import './Foo.ps'` — `Foo.d.ps.ts` (or `.d.psc.ts`).
     const declPath = filePath.endsWith(".psc")
         ? filePath.replace(/\.psc$/, ".d.psc.ts")
         : filePath.replace(/\.ps$/, ".d.ps.ts");
-    // Pin `--target js`: the compiler's no-flag default is auto-routing
-    // (js+wasm) as of 0.2.2, which emits .wasm/.glue.js sidecars for
-    // numeric-kernel modules. The bundler plugin does not yet manage those
-    // sidecars, so it stays explicitly JS-only. Teaching the plugin to carry
-    // the WASM sidecars (keep auto-routing live in the browser build) is the
-    // 0.2.3 follow-up (spec 17-07-26 §4.7.5).
-    const compileArgs = ["compile", filePath, "-o", jsPath, "--sourcemap", "--target", "js"];
-    const stdoutArgs = ["compile", "--stdout", filePath];
-    if (reactRefresh) {
-        compileArgs.push("--react-refresh");
-        stdoutArgs.push("--react-refresh");
-    }
+    // #444: no `--target` is automatic routing (js+wasm): kernel modules emit
+    // `.wasm` + `.glue.js` sidecars, which the plugin carries through the
+    // bundler. `target: "js"` pins JavaScript only.
+    const fallbackArgs = [];
+    if (target === "js") fallbackArgs.push("--target", "js");
+    if (reactRefresh) fallbackArgs.push("--react-refresh");
+    // 609c D5: the build's facts (null: a compiler without the pre-scan — never passed).
+    if (buildFacts) fallbackArgs.push("--build-facts", buildFacts);
+    const compileArgs = ["--sourcemap", ...fallbackArgs];
     // `.d.ts` is default-ON in the compiler as of 0.2.2, so honoring
     // `emitDts: false` now requires an explicit `--no-dts` (a bare omission
     // would still emit the declaration). `--dts` when true is redundant but
     // kept for clarity / older compiler pins.
-    if (emitDts) {
-        compileArgs.push("--dts");
-    } else {
-        compileArgs.push("--no-dts");
-    }
+    compileArgs.push(emitDts ? "--dts" : "--no-dts");
 
     let compiled;
     try {
-        // Compile into the private dir with a source map
-        runPyths(cmd, compileArgs);
-
-        const code = readFileSync(jsPath, "utf-8");
-        let map = null;
-        if (existsSync(mapPath)) {
-            map = JSON.parse(readFileSync(mapPath, "utf-8"));
-        }
-        compiled = { code, map, dts: null };
-        if (emitDts && existsSync(dtsTmpPath)) {
-            compiled.dts = readFileSync(dtsTmpPath, "utf-8");
-        }
-    } catch {
-        // Fall back: --stdout without source map (no dts on this path).
-        try {
-            compiled = { code: runPyths(cmd, stdoutArgs), map: null, dts: null };
-        } finally {
-            removePrivateTempDir(workDir);
-        }
-        return { code: compiled.code, map: null };
+        compiled = compileModule(cmd, filePath, compileArgs);
+    } catch (err) {
+        if (isRefusedOutput(err)) throw err;
+        // Fall back: the same private compile without the source map (no dts on this path).
+        const plain = compileModule(cmd, filePath, [...fallbackArgs, "--no-dts"]);
+        return { code: plain.code, map: null, deps: plain.deps, sidecars: plain.sidecars };
     }
-    // Only this invocation's private directory is removed — never a file
-    // beside the user's source (#6).
-    removePrivateTempDir(workDir);
 
     // Persist the declaration sibling through the no-follow, ownership-aware
     // writer (#2). A refusal must not fail the build: types are a nicety, and
     // the diagnostic tells the user which file is in the way.
-    if (compiled.dts !== null) {
+    if (emitDts && compiled.dts !== null) {
         try {
             writeGeneratedSibling(declPath, compiled.dts, { markerAware: true });
         } catch (err) {
@@ -319,7 +392,7 @@ function compilePsFile(cmd, filePath, { reactRefresh = false, emitDts = false } 
         }
     }
 
-    return { code: compiled.code, map: compiled.map };
+    return { code: compiled.code, map: compiled.map, deps: compiled.deps, sidecars: compiled.sidecars };
 }
 
 // Compiler resolution now lives in `pyths-safe.js::resolvePythsCommand`, which

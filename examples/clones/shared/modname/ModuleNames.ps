@@ -1,0 +1,14 @@
+# A bundled page starts no module: each of the two modules has its own name and neither main block runs.
+"use client"
+from pyths.react import component
+from .names_helper import helper_name, helper_ran
+
+ran = ["no"]
+if __name__ == "__main__":
+    ran[0] = "yes"
+
+
+@component
+def ModuleNames():
+    text = __name__ + " " + ran[0] + ", " + helper_name() + " " + helper_ran()
+    return p(data_testid="module-names", text)

@@ -1,0 +1,217 @@
+{
+ "about": "#534 C2 frozen corpus (tests/pythscribe/crm/gen_corpus.py). Expected values: cr_ref (mpmath Ziv, IEEE rounding, canonical NaN). W rows are CORE-MATH data (see NOTICE).",
+ "core_math_pin": "708e86ef634414431070336099bb5745f061dc21",
+ "functions": {
+  "acos": {
+   "file": "acos.crmc.gz",
+   "sha256": "bb00f5f4612f078346146781201fa3cc2a31cac1d70f9e0626e9e580f3ce3e4f",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 264099
+   },
+   "wc": {
+    "committed": 264099,
+    "full_digest_cr_ref": "8c6ba4314af24a50a0e8e700d9b284bc333805d2057b7ad31bbd2f05786b3e11",
+    "path": "src/binary64/acos/acos.wc",
+    "rows": 264099,
+    "sha256": "a551d0a8826847fc7877e6c99fb6040befdeeb9b0e70bbf076c4f58c0ef90dfa"
+   }
+  },
+  "asin": {
+   "file": "asin.crmc.gz",
+   "sha256": "a8aa3395ab221ed59651ede53c97bf948334bfbe1d1ab3eba20e2c7b303e15f9",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 249134
+   },
+   "wc": {
+    "committed": 249134,
+    "full_digest_cr_ref": "8b70078149834bc6f72aa0b1948691cb86d7d7a2179e3794cb1f851eb0365a38",
+    "path": "src/binary64/asin/asin.wc",
+    "rows": 249134,
+    "sha256": "e97d39f3ff9610d2d1c3af37129a439d998576edffdd54673225ae5b31a99096"
+   }
+  },
+  "atan": {
+   "file": "atan.crmc.gz",
+   "sha256": "1def81d03bc2cb88e281f42800c264c6b4ec5b1f6fb2bdae5254ed2a62d4c867",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 55770
+   },
+   "wc": {
+    "committed": 55770,
+    "full_digest_cr_ref": "94dffd9ae9985e24e5a4af259cf9bb7b43d124b318db79e1d6047e87b0880b0b",
+    "path": "src/binary64/atan/atan.wc",
+    "rows": 55770,
+    "sha256": "8ddf2cd76f82bd7478fe620ee4ac639b7b31e007382ee102f56046ac3786c167"
+   }
+  },
+  "atan2": {
+   "file": "atan2.crmc.gz",
+   "sha256": "e176c86767b5d8f0cdff3b5444c96ba24c5388cd65849230b77a888d22347434",
+   "tiers": {
+    "R": 3200,
+    "S": 225,
+    "W": 28122
+   },
+   "wc": {
+    "committed": 28122,
+    "full_digest_cr_ref": "7e44b824bc820413fa14b46466035c3d04eb648c84b09fca0b7ca47919482d46",
+    "path": "src/binary64/atan2/atan2.wc",
+    "rows": 28122,
+    "sha256": "d76cc48e315924a0d2b1eb59e27a1dff592afebd8f6b87ac33d6aa89bb03736b"
+   }
+  },
+  "cos": {
+   "file": "cos.crmc.gz",
+   "sha256": "cd4a8c5cd0f85eecefc9e2a52c2dd96034ede33d9a0da47fb3eec01491314cc2",
+   "tiers": {
+    "R": 3339,
+    "S": 62,
+    "W": 53371
+   },
+   "wc": {
+    "committed": 53371,
+    "full_digest_cr_ref": "57eca48dc34e4eb92d6226ac685d46034fa64aaaaeea43ad31fb0d17aae2f7f3",
+    "path": "src/binary64/cos/cos.wc",
+    "rows": 1090161,
+    "sha256": "a17ad2d8dfd9ea248a03a5a0b393f0534b7438f8d40b7ab14d132495a8368f5d"
+   }
+  },
+  "exp": {
+   "file": "exp.crmc.gz",
+   "sha256": "9f9920dcb4d45ba27d29d360bfe6d78a47bf4966dc6a65510d0ac8cdccb8c3b0",
+   "tiers": {
+    "R": 3500,
+    "S": 62,
+    "W": 52932
+   },
+   "wc": {
+    "committed": 52932,
+    "full_digest_cr_ref": "662a627e836da7438590c7fb6fb5716dc0e4d1cdb254eb784fff9f81693b272a",
+    "path": "src/binary64/exp/exp.wc",
+    "rows": 1129426,
+    "sha256": "33f30651df1e344888531020dc2669317ce55199d234be140433ae12b8963260"
+   }
+  },
+  "log": {
+   "file": "log.crmc.gz",
+   "sha256": "461bb1aad1f179477d8f1d2d0631042699835ec0a8d2038497f6024bfb36fd94",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 134957
+   },
+   "wc": {
+    "committed": 134957,
+    "full_digest_cr_ref": "61dcfad59ab3b5e9ccc33f8f250ee9d9b50473e1c9eb5313819544a2860cafec",
+    "path": "src/binary64/log/log.wc",
+    "rows": 134957,
+    "sha256": "618d1fe4ec00af88230839bcca7b9cc912351cac4bb23cdd440dce7069f4d2d8"
+   }
+  },
+  "log10": {
+   "file": "log10.crmc.gz",
+   "sha256": "ca5ff1c3541828e437c232dc2299ade485c246211e5f9065e4a8ece20a2dfc84",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 65528
+   },
+   "wc": {
+    "committed": 65528,
+    "full_digest_cr_ref": "b323c54f3809a76d68a13ebc70dbb112af162cee8027d78ef2c7860a856b76f7",
+    "path": "src/binary64/log10/log10.wc",
+    "rows": 65528,
+    "sha256": "4c209dd08aab938d9cace8f6750493ddb0a66a2fdb0b4d29f8f6256aaa5304c9"
+   }
+  },
+  "log2": {
+   "file": "log2.crmc.gz",
+   "sha256": "aab8a13c91c46d6cbc482f0b8ef24a8933d60dd15be8da7b2ec9c68c766c3f52",
+   "tiers": {
+    "R": 3100,
+    "S": 62,
+    "W": 33248
+   },
+   "wc": {
+    "committed": 33248,
+    "full_digest_cr_ref": "5d70a6cc46d9b886a27f0a4af53a21ec542bd2fea274eec02e81c13569bdc84f",
+    "path": "src/binary64/log2/log2.wc",
+    "rows": 33248,
+    "sha256": "a91a756404be64bd60cd3c1fbf50fac801bb5b90afd51f8ea14d10408e04f927"
+   }
+  },
+  "pow": {
+   "file": "pow.crmc.gz",
+   "sha256": "6d139e27f1c7a2128ad8c332f21e9a8e256725eaf240496f17472ef2fa0ece2f",
+   "tiers": {
+    "R": 3602,
+    "S": 225,
+    "T": 1744,
+    "W": 51580
+   },
+   "wc": {
+    "committed": 51580,
+    "full_digest_cr_ref": "464a5f987466b09cb9c5022d903d5a9a216d5944b1a2b424e7ee13f744c3c300",
+    "path": "src/binary64/pow/pow.wc",
+    "rows": 1003179,
+    "sha256": "8c080fa6683f5a983bec44e2225531d3fa684e868f3153a10880933592b49fee"
+   }
+  },
+  "powf": {
+   "file": "powf.crmc.gz",
+   "sha256": "e134485c20f3b9b17b99e45ec769de47496890cb952f0486469f9a8305096906",
+   "tiers": {
+    "F": 5009,
+    "S": 81,
+    "W": 48462
+   },
+   "wc": {
+    "committed": 48462,
+    "full_digest_cr_ref": "9c66f8f15c46e2a65de5b209374006b19da92d2809e5c0ca684e92d6b97d6461",
+    "path": "src/binary32/pow/powf.wc",
+    "rows": 404160,
+    "sha256": "02b4be7f5d1dec2a781fcb1879a201880b573775c549c86358fb53637fe41173"
+   }
+  },
+  "sin": {
+   "file": "sin.crmc.gz",
+   "sha256": "0ccde4517dbcccd12d3fe31c5dcff1deb39109e42b298dfc80f52cb62fb2d025",
+   "tiers": {
+    "R": 3339,
+    "S": 62,
+    "W": 53411
+   },
+   "wc": {
+    "committed": 53411,
+    "full_digest_cr_ref": "dcab42144caecee17f26a811ecb231c5d6b0f2749652b547b44e7564b5438691",
+    "path": "src/binary64/sin/sin.wc",
+    "rows": 1091044,
+    "sha256": "287c1adbd258ff4fe6d9f0505980595474656bf3e290086968bf0127839f3cfe"
+   }
+  },
+  "tan": {
+   "file": "tan.crmc.gz",
+   "sha256": "d75cdac9feddb40ec6b41cebf7535f8b6a781a6a7b26afb95c4792dc236efb35",
+   "tiers": {
+    "R": 3339,
+    "S": 62,
+    "W": 52790
+   },
+   "wc": {
+    "committed": 52790,
+    "full_digest_cr_ref": "d158ccb39a478a6306bd15becc045e9a34857c9fcf7ade767a3329c264c4940a",
+    "path": "src/binary64/tan/tan.wc",
+    "rows": 1077363,
+    "sha256": "c2b4b483d42fc6b5251b8acfccf8dc044136e1f9a63078fb69493cdbedb5412a"
+   }
+  }
+ },
+ "schema": 1,
+ "seed": 534
+}

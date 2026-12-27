@@ -114,14 +114,30 @@ def _split(argv: list[str]) -> tuple[list[str], str | None, list[str]]:
     return globs, argv[i], argv[i + 1:]
 
 
+def _emit(stream, data: bytes) -> None:
+    """Write a child's output bytes to `stream` unchanged: no decode, no newline translation, no code page.
+
+    The text layer is flushed first so nothing written through it earlier lands after these bytes. A Windows
+    console's byte layer takes UTF-8 (CPython `_WindowsConsoleIO.write`, PEP 528), the native binary's encoding, so
+    the console shows the right characters too. A stream with no byte layer (an `io.StringIO` an embedding program
+    put in place of `sys.stdout`) cannot take bytes; it gets the UTF-8 text the binary wrote."""
+    buf = getattr(stream, "buffer", None)
+    if buf is None:
+        stream.write(data.decode("utf-8", "replace"))
+        return
+    stream.flush()
+    buf.write(data)
+    buf.flush()
+
+
 def _help(binary: Path, argv: list[str]) -> int:
-    """Native help/usage first (captured, re-emitted on the same streams), then the launcher section."""
-    p = subprocess.run([str(binary), *argv], capture_output=True, text=True, check=False)
-    sys.stdout.write(p.stdout)
-    sys.stderr.write(p.stderr)
-    (sys.stdout if p.returncode == 0 else sys.stderr).write(LAUNCHER_HELP)
-    sys.stdout.flush()
-    sys.stderr.flush()
+    """Native help/usage first (captured as bytes, re-emitted unchanged on the same streams), then the launcher
+    section, written in the binary's own form (UTF-8, `\\n` line ends) so the stream has one encoding and one line
+    end."""
+    p = subprocess.run([str(binary), *argv], capture_output=True, check=False)
+    _emit(sys.stdout, p.stdout)
+    _emit(sys.stderr, p.stderr)
+    _emit(sys.stdout if p.returncode == 0 else sys.stderr, LAUNCHER_HELP.encode("utf-8"))
     return p.returncode
 
 
@@ -222,9 +238,9 @@ def _probe_adapter(mod: str, label: str, extra: str) -> dict:
 
 
 def _probe_mcp() -> dict:
-    # Informational (present is None): the MCP server ships in v0.3, never claimed here.
+    # Informational (present is None): the MCP server is not in this release, never claimed here.
     return {"key": "mcp", "label": "MCP", "present": None,
-            "detail": "not in this release (v0.3)", "unlocks": "agent tooling"}
+            "detail": "not in this release", "unlocks": "agent tooling"}
 
 
 def doctor_report() -> list[dict]:
@@ -291,16 +307,16 @@ def _web_command(sub: str, rest: list[str]) -> int:
             return _spawn([str(info.node), str(scaffolder / "index.js"), *rest])
         npm = _web.find_npm(info)
         if sub == "npm":
-            return _spawn([*npm, *rest])
+            return _spawn([*npm, *rest], env=_node_child_env(info))
         if sub == "install":
             # M7-6: `pyths install` hits the npm registry exactly like `npm install` -- state it, so
             # "fully offline" is understood as a BASE-wheel property, not the frontend dev loop's.
             print("pyths install: running `npm install`, which fetches JS dependencies from the npm "
                   "registry (the frontend dev loop needs network on both channels; `pip install "
                   "pythscribe` itself stays offline).", file=sys.stderr)
-            return _spawn([*npm, "install", *rest])
+            return _spawn([*npm, "install", *rest], env=_node_child_env(info))
         if sub == "dev":
-            return _spawn([*npm, "run", "dev", *rest], env=_dev_child_env())
+            return _spawn([*npm, "run", "dev", *rest], env=_node_child_env(info, _dev_child_env()))
     except _web.ToolchainMissing as e:
         print(e.report, file=sys.stderr)
         return 1
@@ -317,6 +333,18 @@ def _frontend_binary() -> Path | None:
         return find_pyths()
     except BuildError:
         return None
+
+
+def _node_child_env(info, base: dict | None = None) -> dict:
+    """The child env for the commands that run npm (`install / dev / npm`): PATH starts with the
+    directory of the Node the launcher resolved. npm runs package scripts and bins through the shell
+    (`#!/usr/bin/env node`), so without this a vendored Node (no system Node on PATH) runs npm itself
+    but every script exits 127, and with one it could run a different Node than the one chosen."""
+    env = dict(base if base is not None else os.environ)
+    node_dir = str(Path(info.node).parent)
+    rest = [d for d in env.get("PATH", "").split(os.pathsep) if d and d != node_dir]
+    env["PATH"] = os.pathsep.join([node_dir, *rest])
+    return env
 
 
 def _dev_child_env(base: dict | None = None) -> dict:

@@ -35,6 +35,9 @@ function rewireImports(jsSource) {
         .replace(/from\s+["']pyths-runtime\/react["']/g,   `from "${runtimeUrl}"`)
         .replace(/from\s+["']pyths-runtime\/stdlib\/([a-zA-Z0-9_]+)["']/g, (_m, mod) =>
             `from "${pathToFileURL(path.join(RUNTIME_STDLIB_DIR, `${mod}.js`)).href}"`)
+        // #534 C6: the link prologue and the never-inline runtime modules (crm/<f>, crm_link, refused)
+        .replace(/(import\s+|from\s+)["']pyths-runtime\/(crm\/[a-z0-9_]+|crm_link|refused)["']/g, (_m, kw, sub) =>
+            `${kw}"${pathToFileURL(path.join(path.dirname(RUNTIME_INDEX), `${sub}.js`)).href}"`)
         .replace(/from\s+["']pyths-runtime["']/g,          `from "${runtimeUrl}"`);
 }
 

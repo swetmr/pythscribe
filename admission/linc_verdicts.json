@@ -1,0 +1,2015 @@
+{
+ "arity_refuse": {
+  "A:cmath.cosh": [
+   "hi"
+  ],
+  "A:cmath.isclose": [
+   "hi"
+  ],
+  "A:cmath.isfinite": [
+   "hi"
+  ],
+  "A:cmath.isinf": [
+   "hi"
+  ],
+  "A:cmath.isnan": [
+   "hi"
+  ],
+  "A:cmath.log": [
+   "hi"
+  ],
+  "A:cmath.log10": [
+   "hi"
+  ],
+  "A:cmath.phase": [
+   "hi"
+  ],
+  "A:cmath.polar": [
+   "hi"
+  ],
+  "A:cmath.sinh": [
+   "hi"
+  ],
+  "A:cmath.sqrt": [
+   "hi"
+  ],
+  "A:cmath.tan": [
+   "hi"
+  ],
+  "A:cmath.tanh": [
+   "hi"
+  ],
+  "A:collections.Counter": [
+   "hi"
+  ],
+  "A:collections.deque": [
+   "hi"
+  ],
+  "A:collections.namedtuple": [
+   "hi"
+  ],
+  "A:copy.copy": [
+   "hi",
+   "lo"
+  ],
+  "A:copy.deepcopy": [
+   "hi",
+   "lo"
+  ],
+  "A:fractions.Fraction": [
+   "hi"
+  ],
+  "A:functools.lru_cache": [
+   "hi"
+  ],
+  "A:functools.total_ordering": [
+   "hi"
+  ],
+  "A:heapq.heapify": [
+   "hi"
+  ],
+  "A:heapq.heappop": [
+   "hi"
+  ],
+  "A:heapq.heappush": [
+   "hi"
+  ],
+  "A:heapq.heappushpop": [
+   "hi"
+  ],
+  "A:heapq.heapreplace": [
+   "hi",
+   "lo"
+  ],
+  "A:itertools.accumulate": [
+   "hi"
+  ],
+  "A:itertools.combinations": [
+   "hi"
+  ],
+  "A:itertools.combinations_with_replacement": [
+   "hi"
+  ],
+  "A:itertools.compress": [
+   "hi"
+  ],
+  "A:itertools.cycle": [
+   "hi"
+  ],
+  "A:itertools.dropwhile": [
+   "hi"
+  ],
+  "A:itertools.filterfalse": [
+   "hi"
+  ],
+  "A:itertools.pairwise": [
+   "hi"
+  ],
+  "A:itertools.permutations": [
+   "hi"
+  ],
+  "A:itertools.repeat": [
+   "hi"
+  ],
+  "A:itertools.starmap": [
+   "hi"
+  ],
+  "A:itertools.takewhile": [
+   "hi"
+  ],
+  "A:itertools.tee": [
+   "hi"
+  ],
+  "A:json.JSONEncoder": [
+   "hi"
+  ],
+  "A:json.dumps": [
+   "hi",
+   "lo"
+  ],
+  "A:math.acos": [
+   "hi"
+  ],
+  "A:math.acosh": [
+   "hi"
+  ],
+  "A:math.asin": [
+   "hi"
+  ],
+  "A:math.asinh": [
+   "hi"
+  ],
+  "A:math.atan": [
+   "hi"
+  ],
+  "A:math.atan2": [
+   "hi"
+  ],
+  "A:math.atanh": [
+   "hi"
+  ],
+  "A:math.ceil": [
+   "hi"
+  ],
+  "A:math.comb": [
+   "hi"
+  ],
+  "A:math.copysign": [
+   "hi"
+  ],
+  "A:math.cos": [
+   "hi"
+  ],
+  "A:math.cosh": [
+   "hi"
+  ],
+  "A:math.degrees": [
+   "hi"
+  ],
+  "A:math.exp": [
+   "hi"
+  ],
+  "A:math.expm1": [
+   "hi"
+  ],
+  "A:math.fabs": [
+   "hi"
+  ],
+  "A:math.floor": [
+   "hi"
+  ],
+  "A:math.fmod": [
+   "hi"
+  ],
+  "A:math.fsum": [
+   "hi"
+  ],
+  "A:math.isclose": [
+   "hi"
+  ],
+  "A:math.isfinite": [
+   "hi"
+  ],
+  "A:math.isinf": [
+   "hi"
+  ],
+  "A:math.isnan": [
+   "hi"
+  ],
+  "A:math.log": [
+   "hi"
+  ],
+  "A:math.log10": [
+   "hi"
+  ],
+  "A:math.log1p": [
+   "hi"
+  ],
+  "A:math.log2": [
+   "hi"
+  ],
+  "A:math.prod": [
+   "hi"
+  ],
+  "A:math.radians": [
+   "hi"
+  ],
+  "A:math.sin": [
+   "hi"
+  ],
+  "A:math.sinh": [
+   "hi"
+  ],
+  "A:math.tan": [
+   "hi"
+  ],
+  "A:math.tanh": [
+   "hi"
+  ],
+  "A:math.trunc": [
+   "hi"
+  ],
+  "A:operator.abs": [
+   "hi"
+  ],
+  "A:operator.add": [
+   "hi"
+  ],
+  "A:operator.concat": [
+   "hi"
+  ],
+  "A:operator.contains": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.eq": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.floordiv": [
+   "hi"
+  ],
+  "A:operator.ge": [
+   "hi"
+  ],
+  "A:operator.getitem": [
+   "hi"
+  ],
+  "A:operator.gt": [
+   "hi"
+  ],
+  "A:operator.le": [
+   "hi"
+  ],
+  "A:operator.lt": [
+   "hi"
+  ],
+  "A:operator.mod": [
+   "hi"
+  ],
+  "A:operator.mul": [
+   "hi"
+  ],
+  "A:operator.ne": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.neg": [
+   "hi"
+  ],
+  "A:operator.not_": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.pos": [
+   "hi"
+  ],
+  "A:operator.pow": [
+   "hi"
+  ],
+  "A:operator.sub": [
+   "hi"
+  ],
+  "A:operator.truediv": [
+   "hi"
+  ],
+  "A:operator.truth": [
+   "hi",
+   "lo"
+  ],
+  "A:random.getstate": [
+   "hi"
+  ],
+  "A:re.Match": [
+   "hi"
+  ],
+  "A:re.compile": [
+   "hi"
+  ],
+  "A:re.escape": [
+   "hi"
+  ],
+  "A:re.findall": [
+   "lo"
+  ],
+  "A:re.finditer": [
+   "lo"
+  ],
+  "A:re.fullmatch": [
+   "lo"
+  ],
+  "A:re.match": [
+   "lo"
+  ],
+  "A:re.search": [
+   "lo"
+  ],
+  "A:sys.exc_info": [
+   "hi"
+  ],
+  "A:sys.exception": [
+   "hi"
+  ],
+  "A:sys.intern": [
+   "hi"
+  ],
+  "A:types.CoroutineType": [
+   "hi"
+  ],
+  "A:types.coroutine": [
+   "hi"
+  ],
+  "B:builtins.all": [
+   "hi"
+  ],
+  "B:builtins.any": [
+   "hi"
+  ],
+  "B:builtins.ascii": [
+   "hi",
+   "lo"
+  ],
+  "B:builtins.bin": [
+   "hi"
+  ],
+  "B:builtins.bool": [
+   "hi"
+  ],
+  "B:builtins.callable": [
+   "hi",
+   "lo"
+  ],
+  "B:builtins.chr": [
+   "hi"
+  ],
+  "B:builtins.divmod": [
+   "hi"
+  ],
+  "B:builtins.format": [
+   "lo"
+  ],
+  "B:builtins.frozenset": [
+   "hi"
+  ],
+  "B:builtins.hasattr": [
+   "hi"
+  ],
+  "B:builtins.hex": [
+   "hi"
+  ],
+  "B:builtins.list": [
+   "hi"
+  ],
+  "B:builtins.oct": [
+   "hi"
+  ],
+  "B:builtins.ord": [
+   "hi"
+  ],
+  "B:builtins.pow": [
+   "hi"
+  ],
+  "B:builtins.repr": [
+   "hi",
+   "lo"
+  ],
+  "B:builtins.set": [
+   "hi"
+  ],
+  "B:builtins.setattr": [
+   "lo"
+  ],
+  "B:builtins.sorted": [
+   "hi"
+  ],
+  "B:builtins.tuple": [
+   "hi"
+  ]
+ },
+ "arity_refuse_dyn": {
+  "A:cmath.cosh": [
+   "hi"
+  ],
+  "A:cmath.isclose": [
+   "hi"
+  ],
+  "A:cmath.isfinite": [
+   "hi"
+  ],
+  "A:cmath.isinf": [
+   "hi"
+  ],
+  "A:cmath.isnan": [
+   "hi"
+  ],
+  "A:cmath.phase": [
+   "hi"
+  ],
+  "A:cmath.polar": [
+   "hi"
+  ],
+  "A:cmath.sinh": [
+   "hi"
+  ],
+  "A:cmath.sqrt": [
+   "hi"
+  ],
+  "A:cmath.tan": [
+   "hi"
+  ],
+  "A:cmath.tanh": [
+   "hi"
+  ],
+  "A:copy.copy": [
+   "hi",
+   "lo"
+  ],
+  "A:copy.deepcopy": [
+   "hi",
+   "lo"
+  ],
+  "A:fractions.Fraction": [
+   "hi"
+  ],
+  "A:functools.lru_cache": [
+   "hi"
+  ],
+  "A:itertools.repeat": [
+   "hi"
+  ],
+  "A:json.JSONEncoder": [
+   "hi"
+  ],
+  "A:json.dumps": [
+   "hi",
+   "lo"
+  ],
+  "A:math.acos": [
+   "hi"
+  ],
+  "A:math.asin": [
+   "hi"
+  ],
+  "A:math.asinh": [
+   "hi"
+  ],
+  "A:math.atan": [
+   "hi"
+  ],
+  "A:math.atan2": [
+   "hi"
+  ],
+  "A:math.atanh": [
+   "hi"
+  ],
+  "A:math.ceil": [
+   "hi"
+  ],
+  "A:math.comb": [
+   "hi"
+  ],
+  "A:math.copysign": [
+   "hi"
+  ],
+  "A:math.cos": [
+   "hi"
+  ],
+  "A:math.cosh": [
+   "hi"
+  ],
+  "A:math.degrees": [
+   "hi"
+  ],
+  "A:math.exp": [
+   "hi"
+  ],
+  "A:math.expm1": [
+   "hi"
+  ],
+  "A:math.fabs": [
+   "hi"
+  ],
+  "A:math.floor": [
+   "hi"
+  ],
+  "A:math.fmod": [
+   "hi"
+  ],
+  "A:math.isclose": [
+   "hi"
+  ],
+  "A:math.isfinite": [
+   "hi"
+  ],
+  "A:math.isinf": [
+   "hi"
+  ],
+  "A:math.isnan": [
+   "hi"
+  ],
+  "A:math.log1p": [
+   "hi"
+  ],
+  "A:math.radians": [
+   "hi"
+  ],
+  "A:math.sin": [
+   "hi"
+  ],
+  "A:math.sinh": [
+   "hi"
+  ],
+  "A:math.tan": [
+   "hi"
+  ],
+  "A:math.tanh": [
+   "hi"
+  ],
+  "A:math.trunc": [
+   "hi"
+  ],
+  "A:operator.abs": [
+   "hi"
+  ],
+  "A:operator.add": [
+   "hi"
+  ],
+  "A:operator.eq": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.floordiv": [
+   "hi"
+  ],
+  "A:operator.ge": [
+   "hi"
+  ],
+  "A:operator.gt": [
+   "hi"
+  ],
+  "A:operator.le": [
+   "hi"
+  ],
+  "A:operator.lt": [
+   "hi"
+  ],
+  "A:operator.mod": [
+   "hi"
+  ],
+  "A:operator.mul": [
+   "hi"
+  ],
+  "A:operator.ne": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.neg": [
+   "hi"
+  ],
+  "A:operator.not_": [
+   "hi",
+   "lo"
+  ],
+  "A:operator.pos": [
+   "hi"
+  ],
+  "A:operator.pow": [
+   "hi"
+  ],
+  "A:operator.sub": [
+   "hi"
+  ],
+  "A:operator.truediv": [
+   "hi"
+  ],
+  "A:operator.truth": [
+   "hi",
+   "lo"
+  ],
+  "A:random.getstate": [
+   "hi"
+  ],
+  "A:sys.exc_info": [
+   "hi"
+  ],
+  "A:sys.exception": [
+   "hi"
+  ],
+  "B:builtins.ascii": [
+   "hi",
+   "lo"
+  ],
+  "B:builtins.bin": [
+   "hi"
+  ],
+  "B:builtins.bool": [
+   "hi"
+  ],
+  "B:builtins.callable": [
+   "hi",
+   "lo"
+  ],
+  "B:builtins.chr": [
+   "hi"
+  ],
+  "B:builtins.divmod": [
+   "hi"
+  ],
+  "B:builtins.format": [
+   "lo"
+  ],
+  "B:builtins.hex": [
+   "hi"
+  ],
+  "B:builtins.oct": [
+   "hi"
+  ],
+  "B:builtins.pow": [
+   "hi"
+  ],
+  "B:builtins.repr": [
+   "hi",
+   "lo"
+  ]
+ },
+ "evict": {
+  "A:cmath.acos": "VAL-SILENT A:cmath:acos:C1.4 [compile]",
+  "A:cmath.acosh": "VAL-SILENT A:cmath:acosh:C1.4 [compile]",
+  "A:cmath.asin": "VAL-SILENT A:cmath:asin:C1.4 [compile]",
+  "A:cmath.asinh": "VAL-SILENT A:cmath:asinh:C1.z22 [compile]",
+  "A:cmath.atan": "VAL-SILENT A:cmath:atan:C1.z0 [compile]",
+  "A:cmath.atanh": "VAL-SILENT A:cmath:atanh:C1.z0 [compile]",
+  "A:cmath.cos": "VAL-SILENT A:cmath:cos:C1.z22 [compile]",
+  "A:cmath.exp": "VAL-SILENT A:cmath:exp:C1.z21 [compile]",
+  "A:cmath.rect": "VAL-SILENT A:cmath:rect:C2.1.3 [compile]",
+  "A:cmath.sin": "VAL-SILENT A:cmath:sin:C1.4 [compile]",
+  "A:datetime.time": "VAL-SILENT A:datetime:time:C1.8 [compile]",
+  "A:itertools.groupby": "VAL-SILENT A:itertools:groupby:C1.10 [compile]",
+  "A:math.factorial": "VAL-HANG A:math:factorial:CT.8 [compile]",
+  "A:math.perm": "VAL-HANG A:math:perm:CT.8 [compile]",
+  "A:random.binomialvariate": "VAL-HANG A:random:binomialvariate:CT.7 [compile]",
+  "A:sys.version": "A:sys:version:P2 [compile]",
+  "B:builtins.bin": "B:builtins:bin:P1 [compile]",
+  "B:builtins.classmethod": "B:builtins:classmethod:P1 [compile]",
+  "B:builtins.hex": "B:builtins:hex:P1 [compile]",
+  "B:builtins.isinstance": "B:builtins:isinstance:P1 [compile]",
+  "B:builtins.issubclass": "B:builtins:issubclass:P1 [compile]",
+  "B:builtins.oct": "B:builtins:oct:P1 [compile]",
+  "B:builtins.staticmethod": "B:builtins:staticmethod:P1 [compile]",
+  "B:builtins.super": "B:builtins:super:P1 [compile]",
+  "K:-.collections.ChainMap": "K:-:collections.ChainMap:KS2 [compile]",
+  "K:-.collections.defaultdict": "K:-:collections.defaultdict:KS2 [compile]",
+  "K:-.collections.deque": "K:-:collections.deque:KI1 [compile]",
+  "K:-.datetime.date": "K:-:datetime.date:KI4 [compile]",
+  "K:-.datetime.datetime": "K:-:datetime.datetime:KS2 [compile]",
+  "K:-.datetime.time": "K:-:datetime.time:KI7 [compile]",
+  "K:-.datetime.timedelta": "K:-:datetime.timedelta:KI4 [compile]",
+  "K:-.datetime.timezone": "K:-:datetime.timezone:P0 [compile]",
+  "K:-.fractions.Fraction": "K:-:fractions.Fraction:KS2 [compile]",
+  "K:-.random.Random": "K:-:random.Random:KS2 [compile]",
+  "K:-.re.Match": "K:-:re.Match:P0 [compile]",
+  "K:-.re.Pattern": "K:-:re.Pattern:P0 [compile]",
+  "K:-.types.CoroutineType": "K:-:types.CoroutineType:P0 [compile]",
+  "T:AttributeError.name": "T:AttributeError:name:P2 [compile]",
+  "T:BlockingIOError.__dir__": "T:BlockingIOError:__dir__:P5 [compile]",
+  "T:BrokenPipeError.__dir__": "T:BrokenPipeError:__dir__:P5 [compile]",
+  "T:ChildProcessError.__dir__": "T:ChildProcessError:__dir__:P5 [compile]",
+  "T:ConnectionAbortedError.__dir__": "T:ConnectionAbortedError:__dir__:P5 [compile]",
+  "T:ConnectionError.__dir__": "T:ConnectionError:__dir__:P5 [compile]",
+  "T:ConnectionRefusedError.__dir__": "T:ConnectionRefusedError:__dir__:P5 [compile]",
+  "T:ConnectionResetError.__dir__": "T:ConnectionResetError:__dir__:P5 [compile]",
+  "T:FileExistsError.__dir__": "T:FileExistsError:__dir__:P5 [compile]",
+  "T:FileNotFoundError.__dir__": "T:FileNotFoundError:__dir__:P5 [compile]",
+  "T:ImportError.name": "T:ImportError:name:P2 [compile]",
+  "T:InterruptedError.__dir__": "T:InterruptedError:__dir__:P5 [compile]",
+  "T:IsADirectoryError.__dir__": "T:IsADirectoryError:__dir__:P5 [compile]",
+  "T:ModuleNotFoundError.name": "T:ModuleNotFoundError:name:P2 [compile]",
+  "T:NameError.name": "T:NameError:name:P2 [compile]",
+  "T:NotADirectoryError.__dir__": "T:NotADirectoryError:__dir__:P5 [compile]",
+  "T:OSError.__dir__": "T:OSError:__dir__:P5 [compile]",
+  "T:PermissionError.__dir__": "T:PermissionError:__dir__:P5 [compile]",
+  "T:ProcessLookupError.__dir__": "T:ProcessLookupError:__dir__:P5 [compile]",
+  "T:TimeoutError.__dir__": "T:TimeoutError:__dir__:P5 [compile]",
+  "T:TypeError.__class__": "T:TypeError:__class__:XC [compile]",
+  "T:UnboundLocalError.name": "T:UnboundLocalError:name:P2 [compile]",
+  "T:collections.ChainMap.__dir__": "T:collections.ChainMap:__dir__:P5 [compile]",
+  "T:collections.Counter.__dir__": "T:collections.Counter:__dir__:P5 [compile]",
+  "T:decimal.ConversionSyntax.__dir__": "T:decimal.ConversionSyntax:__dir__:P5 [compile]",
+  "T:decimal.DecimalException.__dir__": "T:decimal.DecimalException:__dir__:P5 [compile]",
+  "T:decimal.InvalidOperation.__dir__": "T:decimal.InvalidOperation:__dir__:P5 [compile]",
+  "T:fractions.Fraction.__dir__": "T:fractions.Fraction:__dir__:P5 [compile]",
+  "T:instance_itertools.groupby.__next__": "T:instance_itertools.groupby:__next__:N [compile]",
+  "T:json.JSONDecodeError.__dir__": "T:json.JSONDecodeError:__dir__:P5 [compile]",
+  "T:json.JSONEncoder.__dir__": "T:json.JSONEncoder:__dir__:P5 [compile]",
+  "T:namedtuple.__dir__": "T:namedtuple:__dir__:P5 [compile]",
+  "T:type:AttributeError.name": "T:type_AttributeError:name:P2 [compile]",
+  "T:type:BlockingIOError.__dir__": "T:type_BlockingIOError:__dir__:P5 [compile]",
+  "T:type:BrokenPipeError.__dir__": "T:type_BrokenPipeError:__dir__:P5 [compile]",
+  "T:type:ChildProcessError.__dir__": "T:type_ChildProcessError:__dir__:P5 [compile]",
+  "T:type:ConnectionAbortedError.__dir__": "T:type_ConnectionAbortedError:__dir__:P5 [compile]",
+  "T:type:ConnectionError.__dir__": "T:type_ConnectionError:__dir__:P5 [compile]",
+  "T:type:ConnectionRefusedError.__dir__": "T:type_ConnectionRefusedError:__dir__:P5 [compile]",
+  "T:type:ConnectionResetError.__dir__": "T:type_ConnectionResetError:__dir__:P5 [compile]",
+  "T:type:EnvironmentError.__dir__": "T:type_EnvironmentError:__dir__:P5 [compile]",
+  "T:type:FileExistsError.__dir__": "T:type_FileExistsError:__dir__:P5 [compile]",
+  "T:type:FileNotFoundError.__dir__": "T:type_FileNotFoundError:__dir__:P5 [compile]",
+  "T:type:IOError.__dir__": "T:type_IOError:__dir__:P5 [compile]",
+  "T:type:ImportError.name": "T:type_ImportError:name:P2 [compile]",
+  "T:type:InterruptedError.__dir__": "T:type_InterruptedError:__dir__:P5 [compile]",
+  "T:type:IsADirectoryError.__dir__": "T:type_IsADirectoryError:__dir__:P5 [compile]",
+  "T:type:ModuleNotFoundError.name": "T:type_ModuleNotFoundError:name:P2 [compile]",
+  "T:type:NameError.name": "T:type_NameError:name:P2 [compile]",
+  "T:type:NotADirectoryError.__dir__": "T:type_NotADirectoryError:__dir__:P5 [compile]",
+  "T:type:OSError.__dir__": "T:type_OSError:__dir__:P5 [compile]",
+  "T:type:PermissionError.__dir__": "T:type_PermissionError:__dir__:P5 [compile]",
+  "T:type:ProcessLookupError.__dir__": "T:type_ProcessLookupError:__dir__:P5 [compile]",
+  "T:type:TimeoutError.__dir__": "T:type_TimeoutError:__dir__:P5 [compile]",
+  "T:type:UnboundLocalError.name": "T:type_UnboundLocalError:name:P2 [compile]",
+  "T:type:bytearray.__hash__": "T:type_bytearray:__hash__:P2 [compile]",
+  "T:type:collections.ChainMap.__class__": "T:type_collections.ChainMap:__class__:XC [compile]",
+  "T:type:collections.ChainMap.__dir__": "T:type_collections.ChainMap:__dir__:P5 [compile]",
+  "T:type:collections.Counter.__dir__": "T:type_collections.Counter:__dir__:P5 [compile]",
+  "T:type:collections.OrderedDict.fromkeys": "T:type_collections.OrderedDict:fromkeys:P11 [compile]",
+  "T:type:collections.defaultdict.__dir__": "T:type_collections.defaultdict:__dir__:P5 [compile]",
+  "T:type:collections.deque.__dir__": "T:type_collections.deque:__dir__:P5 [compile]",
+  "T:type:datetime.date.fromisoformat": "T:type_datetime.date:fromisoformat:P11 [compile]",
+  "T:type:datetime.date.today": "T:type_datetime.date:today:P11 [compile]",
+  "T:type:datetime.datetime.fromisoformat": "T:type_datetime.datetime:fromisoformat:P11 [compile]",
+  "T:type:datetime.datetime.fromtimestamp": "T:type_datetime.datetime:fromtimestamp:P11 [compile]",
+  "T:type:datetime.datetime.now": "T:type_datetime.datetime:now:P11 [compile]",
+  "T:type:datetime.datetime.strptime": "T:type_datetime.datetime:strptime:P11 [compile]",
+  "T:type:datetime.datetime.today": "T:type_datetime.datetime:today:P11 [compile]",
+  "T:type:datetime.datetime.utcnow": "T:type_datetime.datetime:utcnow:P11 [compile]",
+  "T:type:datetime.timedelta.days": "T:type_datetime.timedelta:days:P2 [compile]",
+  "T:type:datetime.timedelta.microseconds": "T:type_datetime.timedelta:microseconds:P2 [compile]",
+  "T:type:datetime.timedelta.seconds": "T:type_datetime.timedelta:seconds:P2 [compile]",
+  "T:type:datetime.timezone.__dir__": "T:type_datetime.timezone:__dir__:P5 [compile]",
+  "T:type:decimal.Decimal.__dir__": "T:type_decimal.Decimal:__dir__:P5 [compile]",
+  "T:type:decimal.Decimal.__pow__": "T:type_decimal.Decimal:__pow__:P2 [compile]",
+  "T:type:decimal.Decimal.__rpow__": "T:type_decimal.Decimal:__rpow__:P2 [compile]",
+  "T:type:decimal.Decimal.as_tuple": "T:type_decimal.Decimal:as_tuple:P2 [compile]",
+  "T:type:decimal.Decimal.compare_signal": "T:type_decimal.Decimal:compare_signal:P2 [compile]",
+  "T:type:decimal.Decimal.compare_total": "T:type_decimal.Decimal:compare_total:P2 [compile]",
+  "T:type:decimal.Decimal.compare_total_mag": "T:type_decimal.Decimal:compare_total_mag:P2 [compile]",
+  "T:type:decimal.Decimal.exp": "T:type_decimal.Decimal:exp:P2 [compile]",
+  "T:type:decimal.Decimal.fma": "T:type_decimal.Decimal:fma:P2 [compile]",
+  "T:type:decimal.Decimal.imag": "T:type_decimal.Decimal:imag:P2 [compile]",
+  "T:type:decimal.Decimal.is_normal": "T:type_decimal.Decimal:is_normal:P2 [compile]",
+  "T:type:decimal.Decimal.is_subnormal": "T:type_decimal.Decimal:is_subnormal:P2 [compile]",
+  "T:type:decimal.Decimal.ln": "T:type_decimal.Decimal:ln:P2 [compile]",
+  "T:type:decimal.Decimal.log10": "T:type_decimal.Decimal:log10:P2 [compile]",
+  "T:type:decimal.Decimal.logb": "T:type_decimal.Decimal:logb:P2 [compile]",
+  "T:type:decimal.Decimal.logical_and": "T:type_decimal.Decimal:logical_and:P2 [compile]",
+  "T:type:decimal.Decimal.logical_invert": "T:type_decimal.Decimal:logical_invert:P2 [compile]",
+  "T:type:decimal.Decimal.logical_or": "T:type_decimal.Decimal:logical_or:P2 [compile]",
+  "T:type:decimal.Decimal.logical_xor": "T:type_decimal.Decimal:logical_xor:P2 [compile]",
+  "T:type:decimal.Decimal.max": "T:type_decimal.Decimal:max:P2 [compile]",
+  "T:type:decimal.Decimal.max_mag": "T:type_decimal.Decimal:max_mag:P2 [compile]",
+  "T:type:decimal.Decimal.min": "T:type_decimal.Decimal:min:P2 [compile]",
+  "T:type:decimal.Decimal.min_mag": "T:type_decimal.Decimal:min_mag:P2 [compile]",
+  "T:type:decimal.Decimal.next_minus": "T:type_decimal.Decimal:next_minus:P2 [compile]",
+  "T:type:decimal.Decimal.next_plus": "T:type_decimal.Decimal:next_plus:P2 [compile]",
+  "T:type:decimal.Decimal.next_toward": "T:type_decimal.Decimal:next_toward:P2 [compile]",
+  "T:type:decimal.Decimal.normalize": "T:type_decimal.Decimal:normalize:P2 [compile]",
+  "T:type:decimal.Decimal.number_class": "T:type_decimal.Decimal:number_class:P2 [compile]",
+  "T:type:decimal.Decimal.real": "T:type_decimal.Decimal:real:P2 [compile]",
+  "T:type:decimal.Decimal.remainder_near": "T:type_decimal.Decimal:remainder_near:P2 [compile]",
+  "T:type:decimal.Decimal.rotate": "T:type_decimal.Decimal:rotate:P2 [compile]",
+  "T:type:decimal.Decimal.same_quantum": "T:type_decimal.Decimal:same_quantum:P2 [compile]",
+  "T:type:decimal.Decimal.scaleb": "T:type_decimal.Decimal:scaleb:P2 [compile]",
+  "T:type:decimal.Decimal.shift": "T:type_decimal.Decimal:shift:P2 [compile]",
+  "T:type:decimal.Decimal.sqrt": "T:type_decimal.Decimal:sqrt:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral": "T:type_decimal.Decimal:to_integral:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral_exact": "T:type_decimal.Decimal:to_integral_exact:P2 [compile]",
+  "T:type:decimal.Decimal.to_integral_value": "T:type_decimal.Decimal:to_integral_value:P2 [compile]",
+  "T:type:dict.__hash__": "T:type_dict:__hash__:P2 [compile]",
+  "T:type:enumerate.__dir__": "T:type_enumerate:__dir__:P5 [compile]",
+  "T:type:filter.__dir__": "T:type_filter:__dir__:P5 [compile]",
+  "T:type:fractions.Fraction.__class__": "T:type_fractions.Fraction:__class__:XC [compile]",
+  "T:type:fractions.Fraction.__dir__": "T:type_fractions.Fraction:__dir__:P5 [compile]",
+  "T:type:fractions.Fraction._denominator": "T:type_fractions.Fraction:_denominator:P2 [compile]",
+  "T:type:fractions.Fraction._numerator": "T:type_fractions.Fraction:_numerator:P2 [compile]",
+  "T:type:functools.partial.__dir__": "T:type_functools.partial:__dir__:P5 [compile]",
+  "T:type:itertools.accumulate.__dir__": "T:type_itertools.accumulate:__dir__:P5 [compile]",
+  "T:type:itertools.chain.__dir__": "T:type_itertools.chain:__dir__:P5 [compile]",
+  "T:type:itertools.chain.from_iterable": "T:type_itertools.chain:from_iterable:P11 [compile]",
+  "T:type:itertools.combinations.__dir__": "T:type_itertools.combinations:__dir__:P5 [compile]",
+  "T:type:itertools.combinations_with_replacement.__dir__": "T:type_itertools.combinations_with_replacement:__dir__:P5 [compile]",
+  "T:type:itertools.compress.__dir__": "T:type_itertools.compress:__dir__:P5 [compile]",
+  "T:type:itertools.count.__dir__": "T:type_itertools.count:__dir__:P5 [compile]",
+  "T:type:itertools.cycle.__dir__": "T:type_itertools.cycle:__dir__:P5 [compile]",
+  "T:type:itertools.dropwhile.__dir__": "T:type_itertools.dropwhile:__dir__:P5 [compile]",
+  "T:type:itertools.filterfalse.__dir__": "T:type_itertools.filterfalse:__dir__:P5 [compile]",
+  "T:type:itertools.groupby.__dir__": "T:type_itertools.groupby:__dir__:P5 [compile]",
+  "T:type:itertools.islice.__dir__": "T:type_itertools.islice:__dir__:P5 [compile]",
+  "T:type:itertools.pairwise.__dir__": "T:type_itertools.pairwise:__dir__:P5 [compile]",
+  "T:type:itertools.permutations.__dir__": "T:type_itertools.permutations:__dir__:P5 [compile]",
+  "T:type:itertools.product.__dir__": "T:type_itertools.product:__dir__:P5 [compile]",
+  "T:type:itertools.repeat.__dir__": "T:type_itertools.repeat:__dir__:P5 [compile]",
+  "T:type:itertools.starmap.__dir__": "T:type_itertools.starmap:__dir__:P5 [compile]",
+  "T:type:itertools.takewhile.__dir__": "T:type_itertools.takewhile:__dir__:P5 [compile]",
+  "T:type:itertools.zip_longest.__dir__": "T:type_itertools.zip_longest:__dir__:P5 [compile]",
+  "T:type:json.JSONEncoder.__dir__": "T:type_json.JSONEncoder:__dir__:P5 [compile]",
+  "T:type:list.__hash__": "T:type_list:__hash__:P2 [compile]",
+  "T:type:map.__dir__": "T:type_map:__dir__:P5 [compile]",
+  "T:type:namedtuple.__dir__": "T:type_namedtuple:__dir__:P5 [compile]",
+  "T:type:operator.attrgetter.__dir__": "T:type_operator.attrgetter:__dir__:P5 [compile]",
+  "T:type:operator.itemgetter.__dir__": "T:type_operator.itemgetter:__dir__:P5 [compile]",
+  "T:type:property.__dir__": "T:type_property:__dir__:P5 [compile]",
+  "T:type:random.Random.__dir__": "T:type_random.Random:__dir__:P5 [compile]",
+  "T:type:re.Match.__dir__": "T:type_re.Match:__dir__:P5 [compile]",
+  "T:type:re.Match.endpos": "T:type_re.Match:endpos:P2 [compile]",
+  "T:type:re.Pattern.__dir__": "T:type_re.Pattern:__dir__:P5 [compile]",
+  "T:type:reversed.__dir__": "T:type_reversed:__dir__:P5 [compile]",
+  "T:type:set.__hash__": "T:type_set:__hash__:P2 [compile]",
+  "T:type:slice.__dir__": "T:type_slice:__dir__:P5 [compile]",
+  "T:type:type.__dir__": "T:type_type:__dir__:P5 [compile]",
+  "T:type:types.CoroutineType.__dir__": "T:type_types.CoroutineType:__dir__:P5 [compile]",
+  "T:type:types.CoroutineType.cr_await": "T:type_types.CoroutineType:cr_await:P2 [compile]",
+  "T:type:types.CoroutineType.cr_code": "T:type_types.CoroutineType:cr_code:P2 [compile]",
+  "T:type:types.CoroutineType.cr_frame": "T:type_types.CoroutineType:cr_frame:P2 [compile]",
+  "T:type:types.CoroutineType.cr_origin": "T:type_types.CoroutineType:cr_origin:P2 [compile]",
+  "T:type:types.CoroutineType.cr_running": "T:type_types.CoroutineType:cr_running:P2 [compile]",
+  "T:type:types.CoroutineType.cr_suspended": "T:type_types.CoroutineType:cr_suspended:P2 [compile]",
+  "T:type:zip.__dir__": "T:type_zip:__dir__:P5 [compile]"
+ },
+ "gate": "silent",
+ "levels": {
+  "silent": [],
+  "strict": [
+   "A:bisect.bisect",
+   "A:bisect.bisect_left",
+   "A:bisect.bisect_right",
+   "A:bisect.insort",
+   "A:bisect.insort_left",
+   "A:bisect.insort_right",
+   "A:cmath.cosh",
+   "A:cmath.isclose",
+   "A:cmath.isfinite",
+   "A:cmath.isinf",
+   "A:cmath.isnan",
+   "A:cmath.log",
+   "A:cmath.log10",
+   "A:cmath.phase",
+   "A:cmath.polar",
+   "A:cmath.sinh",
+   "A:cmath.sqrt",
+   "A:cmath.tan",
+   "A:cmath.tanh",
+   "A:collections.Counter",
+   "A:collections.OrderedDict",
+   "A:collections.defaultdict",
+   "A:collections.deque",
+   "A:collections.namedtuple",
+   "A:copy.copy",
+   "A:copy.deepcopy",
+   "A:datetime.date",
+   "A:datetime.datetime",
+   "A:datetime.timezone",
+   "A:decimal.Decimal",
+   "A:fractions.Fraction",
+   "A:functools.partial",
+   "A:functools.reduce",
+   "A:functools.total_ordering",
+   "A:heapq.heapify",
+   "A:heapq.heappop",
+   "A:heapq.heappush",
+   "A:heapq.heappushpop",
+   "A:heapq.heapreplace",
+   "A:heapq.merge",
+   "A:heapq.nlargest",
+   "A:heapq.nsmallest",
+   "A:itertools.accumulate",
+   "A:itertools.chain",
+   "A:itertools.combinations",
+   "A:itertools.combinations_with_replacement",
+   "A:itertools.compress",
+   "A:itertools.cycle",
+   "A:itertools.dropwhile",
+   "A:itertools.filterfalse",
+   "A:itertools.islice",
+   "A:itertools.pairwise",
+   "A:itertools.permutations",
+   "A:itertools.product",
+   "A:itertools.starmap",
+   "A:itertools.takewhile",
+   "A:itertools.tee",
+   "A:itertools.zip_longest",
+   "A:json.JSONDecodeError",
+   "A:json.JSONEncoder",
+   "A:json.dump",
+   "A:json.dumps",
+   "A:json.load",
+   "A:json.loads",
+   "A:math.acos",
+   "A:math.acosh",
+   "A:math.asin",
+   "A:math.asinh",
+   "A:math.atan",
+   "A:math.atan2",
+   "A:math.atanh",
+   "A:math.ceil",
+   "A:math.comb",
+   "A:math.copysign",
+   "A:math.cos",
+   "A:math.cosh",
+   "A:math.degrees",
+   "A:math.exp",
+   "A:math.expm1",
+   "A:math.fabs",
+   "A:math.floor",
+   "A:math.fmod",
+   "A:math.fsum",
+   "A:math.isclose",
+   "A:math.isfinite",
+   "A:math.isinf",
+   "A:math.isnan",
+   "A:math.log",
+   "A:math.log10",
+   "A:math.log1p",
+   "A:math.log2",
+   "A:math.prod",
+   "A:math.radians",
+   "A:math.sin",
+   "A:math.sinh",
+   "A:math.tan",
+   "A:math.tanh",
+   "A:math.trunc",
+   "A:operator.abs",
+   "A:operator.add",
+   "A:operator.concat",
+   "A:operator.contains",
+   "A:operator.floordiv",
+   "A:operator.ge",
+   "A:operator.getitem",
+   "A:operator.gt",
+   "A:operator.itemgetter",
+   "A:operator.le",
+   "A:operator.lt",
+   "A:operator.mod",
+   "A:operator.mul",
+   "A:operator.neg",
+   "A:operator.pos",
+   "A:operator.pow",
+   "A:operator.sub",
+   "A:operator.truediv",
+   "A:random.Random",
+   "A:random.betavariate",
+   "A:random.choice",
+   "A:random.choices",
+   "A:random.expovariate",
+   "A:random.gammavariate",
+   "A:random.gauss",
+   "A:random.getrandbits",
+   "A:random.lognormvariate",
+   "A:random.normalvariate",
+   "A:random.paretovariate",
+   "A:random.randbytes",
+   "A:random.randint",
+   "A:random.random",
+   "A:random.randrange",
+   "A:random.sample",
+   "A:random.seed",
+   "A:random.setstate",
+   "A:random.shuffle",
+   "A:random.triangular",
+   "A:random.uniform",
+   "A:random.vonmisesvariate",
+   "A:random.weibullvariate",
+   "A:re.Match",
+   "A:re.Pattern",
+   "A:re.compile",
+   "A:re.escape",
+   "A:re.findall",
+   "A:re.finditer",
+   "A:re.fullmatch",
+   "A:re.match",
+   "A:re.search",
+   "A:re.split",
+   "A:re.sub",
+   "A:re.subn",
+   "A:sys.exit",
+   "A:sys.intern",
+   "A:sys.set_int_max_str_digits",
+   "A:types.CoroutineType",
+   "A:types.coroutine",
+   "A:unicodedata.is_normalized",
+   "A:unicodedata.normalize",
+   "B:builtins.UnicodeDecodeError",
+   "B:builtins.UnicodeEncodeError",
+   "B:builtins.UnicodeTranslateError",
+   "B:builtins.all",
+   "B:builtins.any",
+   "B:builtins.bin",
+   "B:builtins.chr",
+   "B:builtins.delattr",
+   "B:builtins.dict",
+   "B:builtins.divmod",
+   "B:builtins.enumerate",
+   "B:builtins.format",
+   "B:builtins.frozenset",
+   "B:builtins.getattr",
+   "B:builtins.hasattr",
+   "B:builtins.hex",
+   "B:builtins.issubclass",
+   "B:builtins.list",
+   "B:builtins.oct",
+   "B:builtins.ord",
+   "B:builtins.pow",
+   "B:builtins.range",
+   "B:builtins.round",
+   "B:builtins.set",
+   "B:builtins.setattr",
+   "B:builtins.sorted",
+   "B:builtins.str",
+   "B:builtins.tuple",
+   "B:builtins.type",
+   "B:builtins.vars"
+  ],
+  "value": [
+   "A:cmath.isclose",
+   "A:collections.Counter",
+   "A:collections.OrderedDict",
+   "A:collections.deque",
+   "A:copy.copy",
+   "A:copy.deepcopy",
+   "A:decimal.Decimal",
+   "A:fractions.Fraction",
+   "A:functools.total_ordering",
+   "A:heapq.merge",
+   "A:itertools.accumulate",
+   "A:itertools.chain",
+   "A:itertools.cycle",
+   "A:itertools.pairwise",
+   "A:itertools.permutations",
+   "A:itertools.product",
+   "A:itertools.tee",
+   "A:itertools.zip_longest",
+   "A:json.JSONEncoder",
+   "A:json.dumps",
+   "A:math.isclose",
+   "A:math.prod",
+   "A:operator.itemgetter",
+   "A:random.Random",
+   "A:random.seed",
+   "B:builtins.pow",
+   "B:builtins.round",
+   "B:builtins.type",
+   "B:builtins.vars"
+  ]
+ },
+ "reported": {
+  "A:bisect.bisect": {
+   "EQUAL": 622,
+   "ERR-DIFFERS": 2
+  },
+  "A:bisect.bisect_left": {
+   "EQUAL": 622,
+   "ERR-DIFFERS": 2
+  },
+  "A:bisect.bisect_right": {
+   "EQUAL": 622,
+   "ERR-DIFFERS": 2
+  },
+  "A:bisect.insort": {
+   "EQUAL": 620,
+   "ERR-DIFFERS": 4
+  },
+  "A:bisect.insort_left": {
+   "EQUAL": 620,
+   "ERR-DIFFERS": 4
+  },
+  "A:bisect.insort_right": {
+   "EQUAL": 620,
+   "ERR-DIFFERS": 4
+  },
+  "A:cmath.cosh": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.isclose": {
+   "EQUAL": 330,
+   "ERR-DIFFERS": 128,
+   "REFUSED-ARITY": 255,
+   "VAL-LOUD": 2
+  },
+  "A:cmath.isfinite": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.isinf": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.isnan": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.log": {
+   "EQUAL": 460,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 255
+  },
+  "A:cmath.log10": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.phase": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.polar": {
+   "EQUAL": 196,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.sinh": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.sqrt": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.tan": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:cmath.tanh": {
+   "EQUAL": 180,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:collections.Counter": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 496,
+   "VAL-LOUD": 2
+  },
+  "A:collections.OrderedDict": {
+   "EQUAL": 96,
+   "ERR-DIFFERS": 516,
+   "VAL-LOUD": 2
+  },
+  "A:collections.defaultdict": {
+   "EQUAL": 564,
+   "ERR-DIFFERS": 50
+  },
+  "A:collections.deque": {
+   "EQUAL": 354,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 253,
+   "VAL-LOUD": 4
+  },
+  "A:collections.namedtuple": {
+   "EQUAL": 298,
+   "ERR-DIFFERS": 72,
+   "REFUSED-ARITY": 255
+  },
+  "A:copy.copy": {
+   "EQUAL": 112,
+   "REFUSED-ARITY": 507,
+   "VAL-LOUD": 2
+  },
+  "A:copy.deepcopy": {
+   "EQUAL": 602,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 14,
+   "VAL-LOUD": 2
+  },
+  "A:datetime.date": {
+   "EQUAL": 574,
+   "ERR-DIFFERS": 46
+  },
+  "A:datetime.datetime": {
+   "EQUAL": 574,
+   "ERR-DIFFERS": 40
+  },
+  "A:datetime.timezone": {
+   "EQUAL": 354,
+   "ERR-DIFFERS": 266
+  },
+  "A:decimal.Decimal": {
+   "EQUAL": 356,
+   "ERR-DIFFERS": 256,
+   "VAL-LOUD": 2
+  },
+  "A:fractions.Fraction": {
+   "EQUAL": 356,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 253,
+   "VAL-LOUD": 2
+  },
+  "A:functools.partial": {
+   "EQUAL": 520,
+   "ERR-DIFFERS": 8,
+   "REFUSED": 108
+  },
+  "A:functools.reduce": {
+   "EQUAL": 110,
+   "ERR-DIFFERS": 510
+  },
+  "A:functools.total_ordering": {
+   "EQUAL": 4,
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 498,
+   "VAL-LOUD": 110
+  },
+  "A:heapq.heapify": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 498
+  },
+  "A:heapq.heappop": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 498
+  },
+  "A:heapq.heappush": {
+   "EQUAL": 280,
+   "ERR-DIFFERS": 84,
+   "REFUSED-ARITY": 255
+  },
+  "A:heapq.heappushpop": {
+   "EQUAL": 280,
+   "ERR-DIFFERS": 84,
+   "REFUSED-ARITY": 255
+  },
+  "A:heapq.heapreplace": {
+   "EQUAL": 224,
+   "ERR-DIFFERS": 22,
+   "REFUSED-ARITY": 373
+  },
+  "A:heapq.merge": {
+   "EQUAL": 200,
+   "ERR-DIFFERS": 472,
+   "VAL-LOUD": 2
+  },
+  "A:heapq.nlargest": {
+   "EQUAL": 212,
+   "ERR-DIFFERS": 410
+  },
+  "A:heapq.nsmallest": {
+   "EQUAL": 212,
+   "ERR-DIFFERS": 410
+  },
+  "A:itertools.accumulate": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 198,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.chain": {
+   "EQUAL": 80,
+   "ERR-DIFFERS": 466,
+   "REFUSED": 56,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.combinations": {
+   "EQUAL": 200,
+   "ERR-DIFFERS": 110,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.combinations_with_replacement": {
+   "EQUAL": 200,
+   "ERR-DIFFERS": 110,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.compress": {
+   "EQUAL": 32,
+   "ERR-DIFFERS": 278,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.cycle": {
+   "EQUAL": 24,
+   "ERR-DIFFERS": 40,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 498,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.dropwhile": {
+   "EQUAL": 16,
+   "ERR-DIFFERS": 292,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.filterfalse": {
+   "EQUAL": 24,
+   "ERR-DIFFERS": 284,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.islice": {
+   "EQUAL": 412,
+   "ERR-DIFFERS": 152,
+   "REFUSED": 56
+  },
+  "A:itertools.pairwise": {
+   "EQUAL": 24,
+   "ERR-DIFFERS": 40,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 498,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.permutations": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 196,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.product": {
+   "EQUAL": 74,
+   "ERR-DIFFERS": 472,
+   "REFUSED": 56,
+   "VAL-LOUD": 2
+  },
+  "A:itertools.starmap": {
+   "EQUAL": 12,
+   "ERR-DIFFERS": 296,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.takewhile": {
+   "EQUAL": 16,
+   "ERR-DIFFERS": 292,
+   "REFUSED": 56,
+   "REFUSED-ARITY": 255
+  },
+  "A:itertools.tee": {
+   "EQUAL": 278,
+   "ERR-DIFFERS": 68,
+   "REFUSED-ARITY": 255,
+   "VAL-LOUD": 18
+  },
+  "A:itertools.zip_longest": {
+   "EQUAL": 74,
+   "ERR-DIFFERS": 472,
+   "REFUSED": 56,
+   "VAL-LOUD": 2
+  },
+  "A:json.JSONDecodeError": {
+   "EQUAL": 172,
+   "ERR-DIFFERS": 450
+  },
+  "A:json.JSONEncoder": {
+   "EQUAL": 10,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 605,
+   "VAL-LOUD": 2
+  },
+  "A:json.dump": {
+   "ERR-DIFFERS": 626
+  },
+  "A:json.dumps": {
+   "EQUAL": 106,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 507,
+   "VAL-LOUD": 4
+  },
+  "A:json.load": {
+   "EQUAL": 110,
+   "ERR-DIFFERS": 516
+  },
+  "A:json.loads": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 512
+  },
+  "A:math.acos": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.acosh": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.asin": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.asinh": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.atan": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.atan2": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:math.atanh": {
+   "EQUAL": 128,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.ceil": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.comb": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:math.copysign": {
+   "EQUAL": 230,
+   "ERR-DIFFERS": 134,
+   "REFUSED-ARITY": 255
+  },
+  "A:math.cos": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.cosh": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.degrees": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.exp": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.expm1": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.fabs": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.floor": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.fmod": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:math.fsum": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.isclose": {
+   "EQUAL": 306,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255,
+   "VAL-LOUD": 2
+  },
+  "A:math.isfinite": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.isinf": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.isnan": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.log": {
+   "EQUAL": 356,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 255
+  },
+  "A:math.log10": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.log1p": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.log2": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.prod": {
+   "EQUAL": 78,
+   "ERR-DIFFERS": 42,
+   "REFUSED-ARITY": 498,
+   "VAL-LOUD": 4
+  },
+  "A:math.radians": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.sin": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.sinh": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.tan": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.tanh": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:math.trunc": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:operator.abs": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:operator.add": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.concat": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.contains": {
+   "EQUAL": 198,
+   "ERR-DIFFERS": 48,
+   "REFUSED-ARITY": 373
+  },
+  "A:operator.floordiv": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.ge": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.getitem": {
+   "EQUAL": 266,
+   "ERR-DIFFERS": 98,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.gt": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.itemgetter": {
+   "EQUAL": 15,
+   "REFUSED": 624,
+   "VAL-LOUD": 1
+  },
+  "A:operator.le": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.lt": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.mod": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.mul": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.neg": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:operator.pos": {
+   "EQUAL": 144,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:operator.pow": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.sub": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:operator.truediv": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "A:random.Random": {
+   "EQUAL": 610,
+   "ERR-DIFFERS": 2,
+   "VAL-LOUD": 2
+  },
+  "A:random.betavariate": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.choice": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 506
+  },
+  "A:random.choices": {
+   "EQUAL": 362,
+   "ERR-DIFFERS": 264
+  },
+  "A:random.expovariate": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 498
+  },
+  "A:random.gammavariate": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.gauss": {
+   "EQUAL": 358,
+   "ERR-DIFFERS": 256
+  },
+  "A:random.getrandbits": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 506
+  },
+  "A:random.lognormvariate": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.normalvariate": {
+   "EQUAL": 358,
+   "ERR-DIFFERS": 256
+  },
+  "A:random.paretovariate": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 506
+  },
+  "A:random.randbytes": {
+   "EQUAL": 102,
+   "ERR-DIFFERS": 520
+  },
+  "A:random.randint": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.random": {
+   "EQUAL": 62,
+   "ERR-DIFFERS": 552
+  },
+  "A:random.randrange": {
+   "EQUAL": 608,
+   "ERR-DIFFERS": 14
+  },
+  "A:random.sample": {
+   "EQUAL": 250,
+   "ERR-DIFFERS": 374
+  },
+  "A:random.seed": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 256,
+   "VAL-LOUD": 54
+  },
+  "A:random.setstate": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 506
+  },
+  "A:random.shuffle": {
+   "EQUAL": 104,
+   "ERR-DIFFERS": 518
+  },
+  "A:random.triangular": {
+   "EQUAL": 608,
+   "ERR-DIFFERS": 6
+  },
+  "A:random.uniform": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.vonmisesvariate": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:random.weibullvariate": {
+   "EQUAL": 304,
+   "ERR-DIFFERS": 318
+  },
+  "A:re.Match": {
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 605
+  },
+  "A:re.Pattern": {
+   "EQUAL": 610,
+   "ERR-DIFFERS": 4
+  },
+  "A:re.compile": {
+   "EQUAL": 486,
+   "ERR-DIFFERS": 22,
+   "REFUSED": 4,
+   "REFUSED-ARITY": 255
+  },
+  "A:re.escape": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 8,
+   "REFUSED": 4,
+   "REFUSED-ARITY": 498
+  },
+  "A:re.findall": {
+   "EQUAL": 482,
+   "ERR-DIFFERS": 60,
+   "REFUSED-ARITY": 118
+  },
+  "A:re.finditer": {
+   "EQUAL": 446,
+   "ERR-DIFFERS": 60,
+   "REFUSED-ARITY": 118
+  },
+  "A:re.fullmatch": {
+   "EQUAL": 476,
+   "ERR-DIFFERS": 60,
+   "REFUSED-ARITY": 118
+  },
+  "A:re.match": {
+   "EQUAL": 478,
+   "ERR-DIFFERS": 60,
+   "REFUSED-ARITY": 118
+  },
+  "A:re.search": {
+   "EQUAL": 502,
+   "ERR-DIFFERS": 60,
+   "REFUSED-ARITY": 118
+  },
+  "A:re.split": {
+   "EQUAL": 566,
+   "ERR-DIFFERS": 100,
+   "REFUSED": 4
+  },
+  "A:re.sub": {
+   "EQUAL": 330,
+   "ERR-DIFFERS": 310
+  },
+  "A:re.subn": {
+   "EQUAL": 316,
+   "ERR-DIFFERS": 310
+  },
+  "A:sys.exit": {
+   "EQUAL": 606,
+   "ERR-DIFFERS": 8
+  },
+  "A:sys.intern": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 498
+  },
+  "A:sys.set_int_max_str_digits": {
+   "EQUAL": 620,
+   "ERR-DIFFERS": 2
+  },
+  "A:types.CoroutineType": {
+   "ERR-DIFFERS": 10,
+   "REFUSED-ARITY": 605
+  },
+  "A:types.coroutine": {
+   "EQUAL": 142,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "A:unicodedata.is_normalized": {
+   "EQUAL": 274,
+   "ERR-DIFFERS": 346
+  },
+  "A:unicodedata.normalize": {
+   "EQUAL": 274,
+   "ERR-DIFFERS": 346
+  },
+  "B:builtins.UnicodeDecodeError": {
+   "EQUAL": 614,
+   "ERR-DIFFERS": 6
+  },
+  "B:builtins.UnicodeEncodeError": {
+   "EQUAL": 614,
+   "ERR-DIFFERS": 6
+  },
+  "B:builtins.UnicodeTranslateError": {
+   "EQUAL": 614,
+   "ERR-DIFFERS": 6
+  },
+  "B:builtins.all": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "B:builtins.any": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "B:builtins.bin": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 6,
+   "REFUSED": 6,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.chr": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "B:builtins.delattr": {
+   "EQUAL": 290,
+   "ERR-DIFFERS": 330
+  },
+  "B:builtins.dict": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 498
+  },
+  "B:builtins.divmod": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "B:builtins.enumerate": {
+   "EQUAL": 614,
+   "ERR-DIFFERS": 8
+  },
+  "B:builtins.format": {
+   "EQUAL": 354,
+   "ERR-DIFFERS": 256,
+   "REFUSED-ARITY": 9
+  },
+  "B:builtins.frozenset": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.getattr": {
+   "EQUAL": 552,
+   "ERR-DIFFERS": 68
+  },
+  "B:builtins.hasattr": {
+   "EQUAL": 302,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 255
+  },
+  "B:builtins.hex": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 6,
+   "REFUSED": 6,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.issubclass": {
+   "EQUAL": 300,
+   "ERR-DIFFERS": 314,
+   "REFUSED": 6
+  },
+  "B:builtins.list": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.oct": {
+   "EQUAL": 112,
+   "ERR-DIFFERS": 6,
+   "REFUSED": 6,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.ord": {
+   "EQUAL": 114,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "B:builtins.pow": {
+   "EQUAL": 552,
+   "ERR-DIFFERS": 62,
+   "REFUSED-ARITY": 5,
+   "VAL-LOUD": 2
+  },
+  "B:builtins.range": {
+   "EQUAL": 606,
+   "ERR-DIFFERS": 14
+  },
+  "B:builtins.round": {
+   "EQUAL": 432,
+   "ERR-DIFFERS": 188,
+   "VAL-LOUD": 2
+  },
+  "B:builtins.set": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.setattr": {
+   "EQUAL": 254,
+   "ERR-DIFFERS": 6,
+   "REFUSED-ARITY": 361
+  },
+  "B:builtins.sorted": {
+   "EQUAL": 118,
+   "ERR-DIFFERS": 8,
+   "REFUSED-ARITY": 498
+  },
+  "B:builtins.str": {
+   "EQUAL": 2490,
+   "ERR-DIFFERS": 2
+  },
+  "B:builtins.tuple": {
+   "EQUAL": 116,
+   "ERR-DIFFERS": 2,
+   "REFUSED-ARITY": 496
+  },
+  "B:builtins.type": {
+   "EQUAL": 656,
+   "ERR-DIFFERS": 4,
+   "VAL-LOUD": 2
+  },
+  "B:builtins.vars": {
+   "EQUAL": 100,
+   "ERR-DIFFERS": 476,
+   "REFUSED": 30,
+   "VAL-LOUD": 8
+  }
+ },
+ "run": {
+  "binary_sha256": "4b06b699aa83ddbda0e0f9ebce4aa946eb564a33103d85d6b872d6704a28f914",
+  "case_lanes": 380415,
+  "counts": {
+   "EQUAL": 80316,
+   "EVICT": 4,
+   "EXACT": 404,
+   "NOT-EXECUTED": 28,
+   "REFUSED": 91718,
+   "THIRD-ANSWER": 10
+  },
+  "runtime_sha256": "09ec7f866516b8c10e7c9b879a9dca0da3fce839ff6aedf966257613fae2a58c"
+ }
+}

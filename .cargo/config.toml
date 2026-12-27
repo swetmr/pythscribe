@@ -1,0 +1,6 @@
+# Test threads get a stack sized like the compiler's own: `pyths` runs every command on a 512 MiB worker thread
+# (crates/pyths_cli/src/main.rs, STACK_SIZE) because the parser, the emitter and the wasm analyses recurse as deep as
+# the input nests. libtest's worker threads default to 2 MiB, which unoptimized (debug) frames exceed on modestly
+# nested test inputs. An explicit RUST_MIN_STACK in the caller's environment still wins (no `force`).
+[env]
+RUST_MIN_STACK = "67108864"

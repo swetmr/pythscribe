@@ -14,7 +14,7 @@
 // Run:  node tests/differential/gen_identifier_cases.mjs
 
 import { checkPythonAvailable, runPython, runCase } from "./harness.mjs";
-import { ORACLE_BIN, oracleArgs } from "./oracle_python.mjs";
+import { spawnOracleProgram } from "./oracle_python.mjs";
 import { spawnSync } from "node:child_process";
 
 const WORDS = (
@@ -26,14 +26,25 @@ const WORDS = (
 ).split(/\s+/);
 
 if (!checkPythonAvailable()) {
+    // As tests/differential/run.mjs: under PYTHS_ORACLE_REQUIRED=1 an absent oracle is RED.
+    if (process.env.PYTHS_ORACLE_REQUIRED === "1") {
+        console.error("[S1] oracle CPython not runnable and PYTHS_ORACLE_REQUIRED=1 — the identifier suite did NOT run; "
+            + "refusing a vacuous pass");
+        process.exit(1);
+    }
     console.log("[S1] python not on PATH — skipping identifier suite");
     process.exit(0);
 }
 
+// The suite's shape, pinned: the word list, the words CPython 3.14 accepts as identifiers, and the judged case
+// count. A shrunk word list, an oracle that rejects a legal identifier, or a lost template changes one of these and
+// is RED until the pin is updated with the deliberate change.
+const PINNED = { words: 45, identifiers: 36, cases: 179 };
+
 // --- Step 1: programmatic Python-identifier-validity filter -----------
 function isValidPythonIdentifier(word) {
     const code = `compile(${JSON.stringify(word + " = 1")}, "<string>", "exec")`;
-    const r = spawnSync(ORACLE_BIN, oracleArgs(["-c", code]), { encoding: "utf8" });
+    const r = spawnOracleProgram(code, { encoding: "utf8" });
     return r.status === 0;
 }
 
@@ -73,9 +84,11 @@ const SKIP = new Set([
 function templatesFor(w) {
     return [
         {
+            // a MODULE binding of the builtin name `eval` is refused by key (LINC:B:builtins.eval), so that word is
+            // bound where the refusal says to bind it: inside a function
             template: "var_binding",
-            _setup: `${w} = 1`,
-            expr: `${w} + 1`,
+            _setup: w === "eval" ? `def g():\n    ${w} = 1\n    return ${w} + 1` : `${w} = 1`,
+            expr: w === "eval" ? "g()" : `${w} + 1`,
         },
         {
             template: "fn_param",
@@ -134,5 +147,11 @@ for (const f of failures) {
         console.log(`      cpython:    ${JSON.stringify(f.py)}`);
         console.log(`      pythscribe: ${JSON.stringify(f.ps)}`);
     }
+}
+const shape = { words: WORDS.length, identifiers: surviving.length, cases: total };
+const off = Object.keys(PINNED).filter((k) => shape[k] !== PINNED[k]);
+if (off.length) {
+    console.log(`[S1] SHAPE RED: ${off.map((k) => `${k} ${shape[k]} (pinned ${PINNED[k]})`).join(", ")}`);
+    process.exit(1);
 }
 process.exit(fail === 0 ? 0 : 1);

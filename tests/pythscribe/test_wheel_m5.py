@@ -24,7 +24,7 @@ third-party notices, verified on the BUILT distribution; every gate ships its PA
       -> the sha binding RED.
 Builds a wheel from this checkout with `python -m build` (binary-less `py3-none-any` unless a
 compiler is staged at pythscribe/_bin/ by the M1 suite, in which case host-tagged -- both are valid
-inputs). Under PYTHSCRIBE_SKIP_PACKAGING=1 the wheel gates are skipped (same switch as the M1 suite).
+inputs). Under the packaging switch (_packaging_switch.py) the wheel gates are skipped (same switch as the M1 suite).
 """
 from __future__ import annotations
 
@@ -38,6 +38,8 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from conftest import REPO, gate
 from pythscribe.build._native import TRIPLE_TO_TAG, host_wheel_tag
@@ -49,7 +51,7 @@ import verify_wheel_license as vl  # noqa: E402
 
 THIRD_PARTY = REPO / "third_party"
 LOCK_SHA = gen.cargo_lock_sha256()
-SKIP_PACKAGING = os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1"
+from _packaging_switch import skip_packaging_if_requested  # noqa: E402  (#518: the ONE reader of the switch)
 MIT_BYTES = (REPO / "pythscribe" / "LICENSE").read_bytes()
 FSL_BYTES = (REPO / "LICENSE.md").read_bytes()
 
@@ -68,8 +70,12 @@ def _has_cargo() -> bool:
 def test_pyproject_declares_the_mixed_expression_and_every_notice_file():
     py = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert py["license"] == vl.EXPECTED_EXPRESSION
+    # third_party/: licence texts only, never the vendored C sources (user decision 2026-10-29, plan §9 "Ship
+    # notices only"); test_repo_licence_tree_is_every_licence_text_and_no_vendored_source binds the globs to the tree
     assert py["license-files"] == ["pythscribe/LICENSE", "LICENSE.md", "pythscribe/_runtime/pyths-runtime/LICENSE",
-                                   "pythscribe/LICENSES-MAP.md", "third_party/**/*"]
+                                   "pythscribe/LICENSES-MAP.md", "third_party/*.md", "third_party/*.json",
+                                   "third_party/notices/*", "third_party/*/LICENSE*", "third_party/*/COPYRIGHT*",
+                                   "third_party/*/PROVENANCE.md"]
     for rel in py["license-files"][:4]:
         assert (REPO / rel).is_file(), rel
     # the three fixed texts are what they claim (the same fingerprints the wheel gate applies)
@@ -165,8 +171,7 @@ def test_generator_check_reproduces_the_committed_directory_byte_for_byte():
 
 @pytest.fixture(scope="module")
 def wheel(tmp_path_factory) -> Path:
-    if SKIP_PACKAGING:
-        pytest.skip("packaging gate skipped by env")
+    skip_packaging_if_requested()
     out = tmp_path_factory.mktemp("dist")
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}  # never the repo root on the build's sys.path (setup.py docstring)
     if any((REPO / "pythscribe" / "_bin" / n).is_file() for n in ("pyths", "pyths.exe")):
@@ -345,3 +350,297 @@ def test_h1_verifier_iterates_all_wheels_third_corrupt_is_red(wheel, tmp_path):
     assert len(whls) == 3 and problems and all(p.startswith(names[2]) for p in problems), problems
     assert vl.main(["--dist", str(dist), "--cargo-lock", "none"]) == 1
     assert vl.verify_all(tmp_path / "empty", cargo_lock_sha=LOCK_SHA) == ([], [f"no wheel in {tmp_path / 'empty'}/"])
+
+
+# ----------------------------------------------------------------------------- Windows MAX_PATH budget
+#
+# User decision 2026-10-29 (plan/v0.2.10_plan.md §9, "Shorten notice names"; LongPathsEnabled stays off): the
+# 50-char `902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt` put a 263-char path into `pip install -e .` and
+# broke it. Without long-path support Win32 takes a FILE path of at most 259 chars (MAX_PATH 260 incl. the NUL) and
+# a DIRECTORY path of at most 247 (CreateDirectoryW keeps 12 for an 8.3 name). Every wheel member is checked under
+# two documented roots:
+#   BUILD    pip's editable / sdist build -- where it failed. pip 26.2 + setuptools write the wheel tree under
+#            %TEMP%\pip-ephem-wheel-cache-<8>\wheels\<2>\<2>\<2>\<rest of a sha224: 50>\tmp<8>\.tmp-<8>\ ; budgeted
+#            for a BUILD_USER_BUDGET-char user name (170 chars). The measured root (a 4-character user name, 157)
+#            is pinned below as a SPOT. The budget is TIGHT against the generator's notice-name cap: a NOTICE_NAME_MAX-char notice
+#            fits at 17 and breaks at 18 (test_build_budget_is_tight_against_the_notice_name_cap) -- after the
+#            "Ship notices only" narrowing (2026-10-29) the binding member is a notice, no longer a C source.
+#   INSTALL  a wheel unpacked into site-packages: a 128-char root (C:\Users\<20 chars>\AppData\Local\Programs\
+#            Python\Python314\Lib\site-packages\ is 88, plus 40 for a project venv).
+# The version inside `pythscribe-<ver>.dist-info` is budgeted at >= 6 chars (`0.2.10`).
+WIN_FILE_MAX, WIN_DIR_MAX = 259, 247
+VERSION_BUDGET = 6
+BUILD_USER_BUDGET = 17
+# The measuring machine's 4-character user name is written as `user`: the pin is the LENGTH, and no machine path is
+# carried here.
+MEASURED_BUILD_ROOT = (r"C:\Users\user\AppData\Local\Temp\pip-ephem-wheel-cache-f2fcg3uh\wheels\c6\d2\e9"
+                       r"\ecce8727ff73dc8c22ae3bff42ff8f6d3842154338584023f4\tmpwddf9dz8\.tmp-64gled_0" "\\")
+
+
+def _build_root(user: str) -> str:
+    return (rf"C:\Users\{user}\AppData\Local\Temp\pip-ephem-wheel-cache-{'x' * 8}\wheels\ab\cd\ef\{'f' * 50}"
+            rf"\tmp{'x' * 8}\.tmp-{'x' * 8}" "\\")
+
+
+PATH_ROOTS = {"BUILD": _build_root("u" * BUILD_USER_BUDGET), "INSTALL": "C:\\" + "r" * 124 + "\\"}
+
+
+def _path_budget_problems(members, dist_info: str, roots: dict[str, str] = PATH_ROOTS) -> list[str]:
+    """RED lines: a wheel member whose file path (or parent directory) under any `roots` root exceeds Win32's
+    non-long-path limits. `members` are wheel names (`/`-separated); only the dist-info carries the version."""
+    pad = "v" * max(0, VERSION_BUDGET - (len(dist_info) - len("pythscribe-") - len(".dist-info")))
+    P = []
+    for root_name, root in roots.items():
+        for m in members:
+            if m.endswith("/"):
+                continue
+            full = root + (pad if m.startswith(dist_info + "/") else "") + m.replace("/", "\\")
+            parent = full.rsplit("\\", 1)[0]
+            if len(full) > WIN_FILE_MAX:
+                P.append(f"{root_name}: {m} -> {len(full)}-char path (> {WIN_FILE_MAX})")
+            elif len(parent) > WIN_DIR_MAX:
+                P.append(f"{root_name}: {m} -> {len(parent)}-char directory (> {WIN_DIR_MAX})")
+    return P
+
+
+def _repo_licence_members(base: Path = REPO, patterns: list[str] | None = None) -> tuple[list[str], str]:
+    """The wheel's licence tree as the checkout declares it (no build): pyproject's `license-files` globs (or
+    `patterns`) under `<dist-info>/licenses/`, de-duplicated as setuptools does. (The package members -- remapped
+    by `package-dir` -- are judged on the BUILT wheel.)"""
+    py = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    di = f"pythscribe-{py['version']}.dist-info"
+    rels = dict.fromkeys(p.relative_to(base).as_posix() for pat in (patterns or py["license-files"])
+                         for p in sorted(base.glob(pat)) if p.is_file())
+    return [f"{di}/licenses/{r}" for r in rels], di
+
+
+def test_build_root_template_is_the_measured_pip_layout():
+    assert len(_build_root("user")) == len(MEASURED_BUILD_ROOT) == 157
+    assert len(PATH_ROOTS["BUILD"]) == 157 - 4 + BUILD_USER_BUDGET == 170 and len(PATH_ROOTS["INSTALL"]) == 128
+
+
+def test_build_budget_is_tight_against_the_notice_name_cap():
+    """Every generator-legal notice name (<= NOTICE_NAME_MAX) fits under the BUILD budget, and one more user-name
+    char breaks it: the budget is the most the cap supports, not a guess (SPOT on both sides of the boundary)."""
+    di = "pythscribe-0.2.10.dist-info"
+    worst = [f"{di}/licenses/third_party/notices/{gen.notice_filename(906, 'n' * 64)}"]
+    assert len(worst[0].rsplit("/", 1)[1]) == gen.NOTICE_NAME_MAX
+    assert _path_budget_problems(worst, di) == []
+    over = {"BUILD": _build_root("u" * (BUILD_USER_BUDGET + 1))}
+    assert _path_budget_problems(worst, di, over) == [f"BUILD: {worst[0]} -> {WIN_FILE_MAX + 1}-char path (> {WIN_FILE_MAX})"]
+
+
+def test_generator_notice_names_are_short_stable_ids():
+    inv = _inventory()
+    on_disk = {p.name for p in (THIRD_PARTY / "notices").iterdir()}
+    assert on_disk == set(inv["notices"]) and on_disk
+    assert all(len(f) <= gen.NOTICE_NAME_MAX == 32 and gen.NOTICE_FILE.match(f) for f in on_disk), sorted(on_disk, key=len)[-3:]
+    # the blob rows: `9NN_<component>.txt`, the 900-based ordinals unchanged; the licence lives in the file + index
+    assert {r["component"]: r["notice"] for r in inv["vendored_blob"]} == {
+        "core-math": "900_core-math.txt", "musl": "901_musl.txt", "compiler-rt": "902_compiler-rt.txt",
+        "rust-core": "905_rust-core.txt", "rust-compiler-builtins": "906_rust-compiler-builtins.txt"}
+    assert inv["notices"]["902_compiler-rt.txt"]["license_id"] == "Apache-2.0 WITH LLVM-exception"
+
+
+@settings(max_examples=400, deadline=None)
+@given(st.integers(0, 999), st.text(max_size=120))
+def test_pbt_the_notice_name_rule_caps_every_name(n, stem):
+    f = gen.notice_filename(n, stem)
+    assert len(f) <= gen.NOTICE_NAME_MAX and gen.NOTICE_FILE.match(f) and f.startswith(f"{n:03d}_")
+    assert gen.notice_filename(n, stem) == f  # stable: a pure function of (ordinal, stem)
+
+
+def test_control_the_pre_fix_name_rule_breaks_the_cap():
+    old_blob = f"902_{gen._slug('compiler-rt')}-{gen._slug('Apache-2.0 WITH LLVM-exception')}.txt"
+    assert old_blob == "902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt" and len(old_blob) > gen.NOTICE_NAME_MAX
+    # the PBT's property refutes the old uncapped rule on this stem (it is the capped rule that holds it)
+    stem = "rust-compiler-builtins-MIT-OR-Apache-2.0"
+    assert len(f"906_{gen._slug(stem)}.txt") > gen.NOTICE_NAME_MAX
+    assert gen.notice_filename(906, stem) == "906_rust-compiler-builtins-M.txt"  # cut to the cap, the ordinal kept
+
+
+def test_repo_declared_licence_tree_fits_the_windows_path_budget():
+    members, di = _repo_licence_members()
+    assert _path_budget_problems(members, di) == []
+    assert any(m.endswith("/third_party/notices/902_compiler-rt.txt") for m in members), "the lister sees the licence tree"
+
+
+def test_control_a_planted_long_notice_name_in_a_tree_copy_is_red(tmp_path):
+    base = tmp_path / "t"
+    shutil.copytree(THIRD_PARTY, base / "third_party")
+    for f in ("pythscribe/LICENSE", "LICENSE.md", "pythscribe/_runtime/pyths-runtime/LICENSE", "pythscribe/LICENSES-MAP.md"):
+        (base / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / f, base / f)
+    members, di = _repo_licence_members(base)
+    assert len(members) == len(_repo_licence_members()[0])
+    assert _path_budget_problems(members, di) == [], "sandwich step 1: the clean copy is GREEN"
+    (base / "third_party/notices/902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt").write_text("x\n", encoding="utf-8")
+    red = _path_budget_problems(_repo_licence_members(base)[0], di)
+    assert red and all("902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt" in p for p in red), red
+    assert any(p.startswith("BUILD:") for p in red) and not any(p.startswith("INSTALL:") for p in red), red
+
+
+def test_built_wheel_members_fit_the_windows_path_budget(wheel):
+    di = _dist_info(wheel)
+    with zipfile.ZipFile(wheel) as z:
+        names = z.namelist()
+    assert _path_budget_problems(names, di) == []
+    assert f"{di}/licenses/third_party/notices/902_compiler-rt.txt" in names, "the licence tree reached the wheel"
+
+
+def test_control_a_long_notice_name_planted_in_a_wheel_copy_is_red(wheel, tmp_path):
+    di = _dist_info(wheel)
+    planted = f"{di}/licenses/third_party/notices/902_compiler-rt-Apache-2.0-WITH-LLVM-exception.txt"
+    bad = _mutate(wheel, tmp_path / "w", lambda n, b: b)
+    with zipfile.ZipFile(bad, "a") as z:
+        z.writestr(planted, b"x\n")
+    with zipfile.ZipFile(bad) as z:
+        red = _path_budget_problems(z.namelist(), di)
+    build = len(PATH_ROOTS["BUILD"])
+    assert red == [f"BUILD: {planted} -> {build + VERSION_BUDGET + 31 + 70}-char path (> {WIN_FILE_MAX})"], red
+    # and a member deep enough to break the directory limit alone (a short file name in a long directory): the
+    # directory is 1 over WIN_DIR_MAX, the file path (dir + `\x`) still within WIN_FILE_MAX
+    n = WIN_DIR_MAX + 1 - (build + VERSION_BUDGET + 31 + len("third_party/"))
+    deep = f"{di}/licenses/third_party/{'d' * n}/x"
+    assert _path_budget_problems([deep], di) == [f"BUILD: {deep} -> {WIN_DIR_MAX + 1}-char directory (> {WIN_DIR_MAX})"]
+
+
+# ----------------------------------------------------------------------------- licence texts only, never sources
+#
+# User decision 2026-10-29 (plan/v0.2.10_plan.md §9, "Ship notices only"): the wheel's licence tree carries every
+# licence TEXT under third_party/ (notices, inventory, THIRD_PARTY_NOTICES.md, README, vendored.json, each vendored
+# component's LICENSE / COPYRIGHT / PROVENANCE) and none of the vendored C SOURCES (core-math, musl, compiler-rt),
+# which stay in the repo and the sdist. The split is ONE rule, `verify_wheel_license.is_vendored_source`; the
+# expectation is derived from the TREE (every file under third_party/), never from a hand list, so a new
+# component's licence file that no `license-files` glob matches is RED, as is a source file that one does match.
+
+OLD_LICENSE_FILES = ["pythscribe/LICENSE", "LICENSE.md", "pythscribe/_runtime/pyths-runtime/LICENSE",
+                     "pythscribe/LICENSES-MAP.md", "third_party/**/*"]  # the pre-2026-10-29 value (shipped the C trees)
+
+
+def _licence_tree_problems(base: Path = REPO, patterns: list[str] | None = None) -> list[str]:
+    shipped = {m.split("/licenses/", 1)[1] for m in _repo_licence_members(base, patterns)[0]}
+    tree = {p.relative_to(base).as_posix() for p in (base / "third_party").rglob("*") if p.is_file()}
+    P = [f"vendored source ships: {r}" for r in sorted(shipped) if vl.is_vendored_source(r)]
+    P += [f"licence text not shipped: {r}" for r in sorted(tree - shipped) if not vl.is_vendored_source(r)]
+    return P
+
+
+def _tree_copy(tmp_path: Path) -> Path:
+    base = tmp_path / "t"
+    shutil.copytree(THIRD_PARTY, base / "third_party")
+    for f in ("pythscribe/LICENSE", "LICENSE.md", "pythscribe/_runtime/pyths-runtime/LICENSE", "pythscribe/LICENSES-MAP.md"):
+        (base / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / f, base / f)
+    return base
+
+
+def test_repo_licence_tree_is_every_licence_text_and_no_vendored_source():
+    assert _licence_tree_problems() == []
+    tree = [p.relative_to(REPO).as_posix() for p in THIRD_PARTY.rglob("*") if p.is_file()]
+    sources = [r for r in tree if vl.is_vendored_source(r)]
+    # non-vacuous: the rule sees the three C trees, and the licence files of every vendored component ship
+    assert {r.split("/")[1] for r in sources} == {"core-math", "musl", "compiler-rt"} and len(sources) >= 30, sources
+    shipped = {m.split("/licenses/", 1)[1] for m in _repo_licence_members()[0]}
+    assert {"third_party/compiler-rt/LICENSE.TXT", "third_party/musl/COPYRIGHT", "third_party/core-math/PROVENANCE.md",
+            "third_party/vendored.json", "third_party/README.md"} <= shipped
+    members, di = _repo_licence_members()
+    assert len(members) == len(set(members))
+
+
+def test_control_licence_tree_rule_is_red_on_a_planted_source_and_an_unmatched_licence_text(tmp_path):
+    base = _tree_copy(tmp_path)
+    assert _licence_tree_problems(base) == [], "sandwich step 1: the clean copy is GREEN"
+    planted = base / "third_party/compiler-rt/lib/builtins/planted_extra.c"
+    planted.write_text("int planted_extra(void) { return 0; }\n", encoding="utf-8")
+    # the current globs never ship it ...
+    assert _licence_tree_problems(base) == []
+    assert not any(m.endswith("planted_extra.c") for m in _repo_licence_members(base)[0])
+    # ... and the reverted `third_party/**/*` value ships it (and every C source) -> RED
+    red = _licence_tree_problems(base, OLD_LICENSE_FILES)
+    assert "vendored source ships: third_party/compiler-rt/lib/builtins/planted_extra.c" in red
+    assert "vendored source ships: third_party/compiler-rt/lib/builtins/int_endianness.h" in red
+    assert all(p.startswith("vendored source ships: ") for p in red), red
+    planted.unlink()
+    # a new component's licence text that no glob matches -> RED (the expectation comes from the tree)
+    (base / "third_party/newcomp").mkdir()
+    (base / "third_party/newcomp/NOTICE").write_text("x\n", encoding="utf-8")
+    assert _licence_tree_problems(base) == ["licence text not shipped: third_party/newcomp/NOTICE"]
+
+
+def _inventory_notice_problems(names, di: str) -> list[str]:
+    """RED lines: a licence obligation of third_party/inventory.json absent from the wheel `names` -- every notice
+    text, every notice a crate row (any target) or a vendored-blob row references, and each blob component's own
+    notice files (third_party/vendored.json `notice_files`)."""
+    inv, L, have = _inventory(), f"{di}/licenses/", set(names)
+    owed = set(inv["notices"]) | {f for rows in inv["targets"].values() for r in rows for f in r["notices"]}
+    owed |= {r["notice"] for r in inv["vendored_blob"]}
+    P = [f"notice third_party/notices/{f} missing" for f in sorted(owed) if f"{L}third_party/notices/{f}" not in have]
+    comps = {c["name"]: c for c in json.loads((THIRD_PARTY / "vendored.json").read_text(encoding="utf-8"))["components"]}
+    for r in inv["vendored_blob"]:
+        nfs = comps[r["component"]]["notice_files"]
+        if not nfs:
+            P.append(f"blob component {r['component']} has no notice file")
+        P += [f"{r['component']}: {nf} missing" for nf in nfs if L + nf not in have]
+    return P
+
+
+def test_built_wheel_ships_every_inventory_obligation_and_no_vendored_source(wheel, tmp_path):
+    di = _dist_info(wheel)
+    with zipfile.ZipFile(wheel) as z:
+        names = z.namelist()
+        L = f"{di}/licenses/"
+        for c in json.loads((THIRD_PARTY / "vendored.json").read_text(encoding="utf-8"))["components"]:
+            for nf in c["notice_files"]:
+                if nf.startswith("third_party/"):
+                    assert z.read(L + nf) == (REPO / nf).read_bytes(), nf  # byte-exact
+    assert _inventory_notice_problems(names, di) == []
+    assert {r["component"] for r in _inventory()["vendored_blob"]} >= {"core-math", "musl", "compiler-rt"}
+    lic = sorted(n[len(L):] for n in names if n.startswith(L) and not n.endswith("/"))
+    assert not [f for f in lic if vl.is_vendored_source(f)]
+    # the wheel ships exactly what the checkout declares
+    assert lic == sorted(m[len(L):] for m in _repo_licence_members()[0])
+    # controls: a dropped blob notice / component licence file -> RED; a planted C source -> the wheel gate RED
+    for gone in ("third_party/notices/902_compiler-rt.txt", "third_party/compiler-rt/LICENSE.TXT"):
+        red = _inventory_notice_problems([n for n in names if n != L + gone], di)
+        assert red and all(gone in p for p in red), (gone, red)
+    planted = f"{L}third_party/compiler-rt/lib/builtins/planted_extra.c"
+    bad = _mutate(wheel, tmp_path / "w", lambda n, b: b)
+    with zipfile.ZipFile(bad, "a") as z:
+        z.writestr(planted, b"int planted_extra(void) { return 0; }\n")
+    red = _red(bad)
+    assert any("licenses/third_party/compiler-rt/lib/builtins/planted_extra.c is vendored SOURCE" in p for p in red), red
+    assert _red(wheel) == []
+
+
+@pytest.fixture(scope="module")
+def sdist(clean_source_tree, tmp_path_factory) -> tuple[Path, Path]:
+    """An sdist built from the TRACKED tree (conftest `clean_source_tree`, #602): a stale `*.egg-info/SOURCES.txt` in a
+    dev checkout re-adds every file it lists (setuptools reads it back), which would hide a dropped MANIFEST.in line."""
+    skip_packaging_if_requested()
+    out = tmp_path_factory.mktemp("sdist")
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    p = subprocess.run([sys.executable, "-m", "build", "--sdist", "--outdir", str(out), str(clean_source_tree)], capture_output=True,
+                       text=True, timeout=900, cwd=str(clean_source_tree), env=env)
+    gate(p.returncode == 0, f"python -m build --sdist failed: {p.stderr[-2000:]}")
+    [sd] = out.glob("*.tar.gz")
+    return sd, clean_source_tree
+
+
+def _sdist_third_party_missing(members: list[str], base: Path) -> list[str]:
+    have = {m.split("/", 1)[1] for m in members if "/" in m}
+    tree = sorted(p.relative_to(base).as_posix() for p in (base / "third_party").rglob("*") if p.is_file())
+    return [r for r in tree if r not in have]
+
+
+def test_sdist_keeps_every_third_party_file_including_the_vendored_sources(sdist):
+    import tarfile
+
+    sd, base = sdist
+    with tarfile.open(sd) as t:
+        members = [m.name for m in t.getmembers() if m.isfile()]
+    assert _sdist_third_party_missing(members, base) == []
+    assert sum(vl.is_vendored_source(r) for r in (m.split("/", 1)[1] for m in members if "/third_party/" in m)) >= 30
+    # control: an sdist without one C source (MANIFEST.in's `graft third_party` dropped) -> RED naming it
+    gone = [m for m in members if not m.endswith("/third_party/compiler-rt/lib/builtins/int_endianness.h")]
+    assert _sdist_third_party_missing(gone, base) == ["third_party/compiler-rt/lib/builtins/int_endianness.h"]

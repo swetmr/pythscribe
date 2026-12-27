@@ -1,0 +1,25 @@
+{
+ "_doc": "Spine 2.7a §1.4: annotation -> Type::canonical_spelling(), the ONE spelling the `pyths.abi` exports rows carry. Read by BOTH crates/pyths_hir/tests/list_params_2_7a.rs (Rust side: resolve_type(annotation).canonical_spelling() == canonical) and tests/pythscribe/test_spine_2_7a_canonical_spelling.py (pip side: the descriptor parser classifies `canonical` into `lane`; `unmarshalable` = refused at CALL, never at construction, should-fix 3). Alias spellings are accepted on input and never echoed.",
+ "rows": [
+  {"annotation": "int", "canonical": "int", "lane": "scalar"},
+  {"annotation": "float", "canonical": "float", "lane": "scalar"},
+  {"annotation": "bool", "canonical": "bool", "lane": "scalar"},
+  {"annotation": "str", "canonical": "str", "lane": "scalar"},
+  {"annotation": "None", "canonical": "None", "lane": "return_only"},
+  {"annotation": "list[int]", "canonical": "list[int]", "lane": "list"},
+  {"annotation": "List[int]", "canonical": "list[int]", "lane": "list"},
+  {"annotation": "list[float]", "canonical": "list[float]", "lane": "list"},
+  {"annotation": "List[float]", "canonical": "list[float]", "lane": "list"},
+  {"annotation": "list[bool]", "canonical": "list[bool]", "lane": "list"},
+  {"annotation": "list[str]", "canonical": "list[str]", "lane": "unmarshalable"},
+  {"annotation": "Optional[int]", "canonical": "int | None", "lane": "unmarshalable"},
+  {"annotation": "Optional[str]", "canonical": "str | None", "lane": "return_only"},
+  {"annotation": "Array[float64]", "canonical": "Array[float64, 1]", "lane": "array"},
+  {"annotation": "Array[float64, 1]", "canonical": "Array[float64, 1]", "lane": "array"},
+  {"annotation": "Array[float32, 2]", "canonical": "Array[float32, 2]", "lane": "array"},
+  {"annotation": "Array[int32]", "canonical": "Array[int32, 1]", "lane": "array"},
+  {"annotation": "Array[int64, 2]", "canonical": "Array[int64, 2]", "lane": "array"},
+  {"annotation": "Array[uint8, 2]", "canonical": "Array[uint8, 2]", "lane": "array"}
+ ],
+ "alias_forms_never_echoed": ["List[int]", "Optional[int]", "void", "Array[float64]"]
+}

@@ -8,7 +8,9 @@ sweep of random images/factors. Paired negative controls, each provably RED:
      that path) while the same poison IS observable on the glue path (so the control is
      not vacuous): resolution, not behaviour-only;
   K6 a corrupt .wasm makes the shim THROW (never a silent fallback);
-  K7 the glue's list marshaller text equals the layout the shim pins (the declared binding);
+  K7 the glue's list marshallers keep the layout the shim pins (invariants over every DataView
+     access; RED under seeded layout mutations), and K7b the shipped glue module and the shim
+     write byte-identical list memory (RED when one element byte differs);
   K8 the component's shim copy is byte-identical to the canonical one.
 """
 from __future__ import annotations
@@ -292,52 +294,124 @@ def test_k6b_shim_refuses_wrong_arity_and_types(down):
     assert not r["ok"] and "exports no function" in r["error"]
 
 
-_GLUE_LIST_TO_WASM = """function __list_to_wasm(arr, kind) {
-  const n = arr.length;
-  const esize = kind === 'i32' ? 4 : 8;
-  const ptr = __wasm.__alloc(8 + n * esize);
-  const view = new DataView(__wasm.memory.buffer);
-  view.setInt32(ptr, n, true);
-  view.setInt32(ptr + 4, n, true);
-  for (let i = 0; i < n; i++) {
-    const off = ptr + 8 + i * esize;
-    if (kind === 'f64') view.setFloat64(off, arr[i], true);
-    else if (kind === 'i64') {
-      const b = typeof arr[i] === 'bigint' ? arr[i] : BigInt(Math.trunc(arr[i]));
-      if (b > 9223372036854775807n || b < -9223372036854775808n) throw new RangeError('OverflowError: list element exceeds the i64 range of the WASM fast path');
-      view.setBigInt64(off, b, true);
-    }
-    else view.setInt32(off, arr[i] | 0, true);
-  }
-  return ptr;
-}
-"""
+# K7 pins the list LAYOUT the shim writes/reads as INVARIANTS over the emitted marshallers --
+# not as a hand-copied function body (a full-body text copy re-broke on every codegen refactor,
+# e.g. the #493a M2 per-kind dispatch hoist, without the layout changing). Every DataView access
+# the glue's list marshallers make on linear memory is classified: the two header words
+# `[len:i32 LE][cap:i32 LE]` at ptr / ptr+4, and elements at `ptr+8+i*esize` with esize 8 for
+# i64 (BigInt64 LE) / f64 (Float64 LE) and 4 for i32 (Int32 LE). Any access that fits none of
+# those, a missing writer/reader, or a big-endian access is a violation.
+_LIST_MARSHALLERS = ("__list_to_wasm", "__list_from_wasm", "__list_write_back")
+_ELEM_WIDTH = {"BigInt64": 8, "Float64": 8, "Int32": 4}
 
-_GLUE_LIST_FROM_WASM = """function __list_from_wasm(ptr, kind) {
-  const view = new DataView(__wasm.memory.buffer);
-  const n = view.getInt32(ptr, true);
-  const esize = kind === 'i32' ? 4 : 8;
-  const out = new Array(n);
-  for (let i = 0; i < n; i++) {
-    const off = ptr + 8 + i * esize;
-    if (kind === 'f64') out[i] = view.getFloat64(off, true);
-    else if (kind === 'i64') { const v = view.getBigInt64(off, true); out[i] = (v >= -9007199254740991n && v <= 9007199254740991n) ? Number(v) : v; }
-    else out[i] = view.getInt32(off, true);
-  }
-  return out;
-}
-"""
+
+def _js_function_body(src: str, name: str) -> str:
+    """The text of `function name(...) {...}` in `src` (brace-matched; the marshallers contain
+    no braces inside string literals that would unbalance it -- a mismatch fails loudly)."""
+    start = src.index(f"function {name}(")
+    i = src.index("{", start)
+    depth = 0
+    for j in range(i, len(src)):
+        if src[j] == "{":
+            depth += 1
+        elif src[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return src[start : j + 1]
+    raise AssertionError(f"unbalanced body for {name}")
+
+
+def _dataview_calls(body: str, op: str) -> list[tuple[str, list[str]]]:
+    """Every `view.<op><Type>(args)` call in `body` -> (Type, top-level args, whitespace-normalised).
+    Only the linear-memory DataView (`view`) is inspected; the write-back shadow (`sh`) is a
+    private copy, not the layout."""
+    out = []
+    for m in re.finditer(rf"\bview\.{op}(Int32|BigInt64|Float64)\(", body):
+        depth, args, cur = 1, [], ""
+        for ch in body[m.end():]:
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+                if depth == 0:
+                    break
+            if ch == "," and depth == 1:
+                args.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        args.append(cur)
+        out.append((m.group(1), [" ".join(x.split()) for x in args]))
+    return out
+
+
+def _is_elem_offset(expr: str, width: int, has_base: bool, has_esize: bool) -> bool:
+    origin = r"(?:base|ptr \+ 8)" if has_base else r"ptr \+ 8"
+    stride = rf"(?:{width}|esize)" if has_esize else str(width)
+    return re.fullmatch(rf"{origin} \+ i \* {stride}", expr) is not None
+
+
+def _list_layout_violations(glue: str) -> list[str]:
+    """[] iff the emitted list marshallers keep the shim's layout (see the block comment)."""
+    bad: list[str] = []
+    for name in _LIST_MARSHALLERS:
+        body = _js_function_body(glue, name)
+        norm = " ".join(body.split())
+        has_base = re.search(r"\bbase\b", body) is not None
+        if has_base and "const base = ptr + 8;" not in norm:
+            bad.append(f"{name}: element base is not ptr + 8")
+        has_esize = re.search(r"\besize\b", body) is not None
+        if has_esize and "const esize = kind === 'i32' ? 4 : 8;" not in norm:
+            bad.append(f"{name}: esize is not (i32 -> 4, i64/f64 -> 8)")
+        # The checker trusts the NAMES ptr/base/esize/n; a hidden rebase (`ptr = ptr + 8;`) would keep every
+        # access textually "right" while the bytes move (fable delta review, T14). Any assignment to them
+        # outside their single `const` declaration is a violation.
+        for m in re.finditer(r"(?<![.\w])(ptr|base|esize|n)\s*(?:=(?!=)|\+=|-=|\+\+|--)", body):
+            if not re.search(r"\bconst\s+$", body[max(0, m.start() - 16):m.start()]):
+                bad.append(f"{name}: {m.group(1)} is reassigned ({body[m.start():m.end() + 12].strip()!r})")
+        op = "set" if name == "__list_to_wasm" else "get"
+        calls = _dataview_calls(body, op)
+        seen = set()
+        for ty, args in calls:
+            le = args[-1] == "true"
+            if not le:
+                bad.append(f"{name}: {op}{ty}({', '.join(args)}) is not little-endian")
+            off = args[0]
+            if ty == "Int32" and off == "ptr":
+                seen.add("len")
+                if op == "set" and args[1] != "n":
+                    bad.append(f"{name}: len header writes {args[1]!r}, not n")
+                continue
+            if ty == "Int32" and off == "ptr + 4" and op == "set":
+                seen.add("cap")
+                if args[1] != "n":
+                    bad.append(f"{name}: cap header writes {args[1]!r}, not n")
+                continue
+            if _is_elem_offset(off, _ELEM_WIDTH[ty], has_base, has_esize):
+                seen.add(ty)
+            else:
+                bad.append(f"{name}: {op}{ty} at {off!r} is neither a header word nor ptr+8+i*{_ELEM_WIDTH[ty]}")
+        want = {"len", "cap", "BigInt64", "Float64", "Int32"} if op == "set" else {"len", "BigInt64", "Float64", "Int32"}
+        if missing := want - seen:
+            bad.append(f"{name}: missing {sorted(missing)} access(es)")
+    # the list's block comes from the 8-aligned allocator (`__pyAlloc8(__wasm, size)`, main)
+    if "__pyAlloc8(__wasm, 8 + n * esize)" not in glue:
+        bad.append("__list_to_wasm: allocation is not 8 + n * esize")
+    return bad
 
 
 def test_k7_layout_binding_glue_matches_shim(down):
-    """The declared binding: the compiler's marshallers, as emitted into THIS artifact's
-    glue, must be EXACTLY the [len:i32 LE][cap:i32 LE][i64 LE | f64 LE | i32 elements at
-    ptr+8+i*esize] layout the shim writes and reads (the full function bodies, incl. the
-    setBigInt64/getBigInt64 little-endian element writer/reader -- review r1/B7). A
-    compiler-side layout change goes RED here, not in a corrupted buffer."""
+    """The declared binding: the compiler's list marshallers, as emitted into THIS artifact's
+    glue, must keep the [len:i32 LE][cap:i32 LE][i64 LE | f64 LE | i32 LE elements at
+    ptr+8+i*esize] layout the shim writes and reads -- pinned as layout INVARIANTS over every
+    DataView access of __list_to_wasm/__list_from_wasm/__list_write_back (incl. the
+    BigInt64/Float64 little-endian element writer/reader -- review r1/B7), not as a copied body
+    (which broke on the #493a M2 dispatch hoist with the layout unchanged). A compiler-side
+    layout change goes RED here (paired control: test_k7_control_layout_mutation_goes_red),
+    not in a corrupted buffer."""
     glue = (down.artifact.dir / "downscale_box.glue.js").read_text(encoding="utf-8")
-    assert _GLUE_LIST_TO_WASM in glue, "the glue's __list_to_wasm no longer matches the pinned layout"
-    assert _GLUE_LIST_FROM_WASM in glue, "the glue's __list_from_wasm no longer matches the pinned layout"
+    violations = _list_layout_violations(glue)
+    assert violations == [], f"the glue's list marshallers no longer keep the pinned layout: {violations}"
     assert '__list_to_wasm(px, "i64")' in glue and '__list_to_wasm(out, "i64")' in glue
     shim = SHIM.read_text(encoding="utf-8")
     assert "HEADER_BYTES = 8" in shim and '"list[int]": 8' in shim and '"list[float]": 8' in shim and '"list[bool]": 4' in shim
@@ -352,8 +426,10 @@ def test_k7_layout_binding_glue_matches_shim(down):
     _list_layout = re.search(r'LIST_LAYOUT_VERSION: &str = "([^"]+)"', _abi_rs).group(1)
     assert f'LAYOUT_VERSION = "{_list_layout}"' in shim, \
         f"shim LAYOUT_VERSION must mirror the compiler's abi.rs LIST_LAYOUT_VERSION ({_list_layout!r})"
-    assert "dv.setInt32(p, n, true)" in shim and "dv.setInt32(p + 4, n, true)" in shim  # the header the glue writes
-    assert "new BigInt64Array(ex.memory.buffer, p + HEADER_BYTES, n)" in shim  # i64 elements, platform (LE) order
+    # (n645b 58a47271c: the shim writes through captured intrinsics; the layout is unchanged)
+    assert "__pyDVSetI32(dv, p, b.n, true)" in shim and "__pyDVSetI32(dv, p + 4, b.n, true)" in shim  # len, cap
+    assert "readI64List(ex.memory.buffer, p + HEADER_BYTES, n)" in shim  # i64 elements after the 8-byte header
+    assert "new BigInt64Array(buffer, byteOffset, n)" in shim  # ... platform (LE) order
     # #484 (SYMMETRIC marshalling): the glue now DOES copy mutable list params
     # back on return -- via `__list_write_back` (NOT `__list_from_wasm`, which is
     # the list-RETURN path #364 still refuses). The shim is kept belt-and-
@@ -363,44 +439,162 @@ def test_k7_layout_binding_glue_matches_shim(down):
     wrapper = glue.split("export function downscale_box")[1]
     assert "__list_from_wasm(" not in wrapper, "list-RETURN path must stay refused (#364)"
     assert 'const __wb_arg_4 = __list_to_wasm(out, "i64")' in wrapper
-    assert '__list_write_back(out, __wb_arg_4, "i64")' in wrapper, "out-param must be written back (#484)"
+    assert '__list_write_back(out, __a.a4, "i64")' in wrapper, "out-param must be written back (#484)"
     assert "function __list_write_back(arr, ptr, kind)" in glue
 
 
-def test_k7b_shim_and_glue_agree_on_the_bytes(down, tmp_path):
-    """Behavioural half of the binding (not just text): the SAME list written by the glue's
-    marshaller and by the shim must produce byte-identical linear memory. Runs the glue's
-    __list_to_wasm (extracted from the artifact) and the shim side by side under Node."""
+# K7 paired negative control (H4): each mutation is a real layout change applied to a copy of
+# the SHIPPED glue text; the invariant checker must go RED on every one (and the mutation must
+# actually apply, so the control is not vacuous).
+_K7_LAYOUT_MUTATIONS = {
+    "cap-header-at-ptr+8": ("view.setInt32(ptr + 4, n, true);", "view.setInt32(ptr + 8, n, true);"),
+    "len-header-writes-0": ("view.setInt32(ptr, n, true);", "view.setInt32(ptr, 0, true);"),
+    "esize-4-for-i64": ("const esize = kind === 'i32' ? 4 : 8;", "const esize = kind === 'f64' ? 8 : 4;"),
+    "i64-stride-4": ("view.setBigInt64(base + i * 8,", "view.setBigInt64(base + i * 4,"),
+    "i64-writer-big-endian": ("BigInt(e), true);", "BigInt(e), false);"),
+    "f64-reader-off-by-4": ("view.getFloat64(base + i * 8, true)", "view.getFloat64(base + 4 + i * 8, true)"),
+    "element-base-ptr+4": ("const base = ptr + 8;", "const base = ptr + 4;"),
+    "write-back-ptr-rebased": ("function __list_write_back(arr, ptr, kind) {\n",
+                               "function __list_write_back(arr, ptr, kind) {\n  ptr = ptr + 8;\n"),
+    "from-wasm-ptr-rebased": ("function __list_from_wasm(ptr, kind) {\n",
+                              "function __list_from_wasm(ptr, kind) {\n  ptr += 8;\n"),
+}
+
+
+@pytest.mark.parametrize("mutation", sorted(_K7_LAYOUT_MUTATIONS))
+def test_k7_control_layout_mutation_goes_red(down, mutation):
     glue = (down.artifact.dir / "downscale_box.glue.js").read_text(encoding="utf-8")
-    start = glue.index("function __list_to_wasm(")
-    end = glue.index("function __list_from_wasm(")
-    marshaller = glue[start:end]
-    script = tmp_path / "agree.mjs"
-    script.write_text(
-        "import { instantiate, call, HEADER_BYTES } from " + repr(SHIM.resolve().as_uri()) + ";\n"
-        "const k = await instantiate(" + repr(down.artifact.wasm.resolve().as_posix()) + ");\n"
-        "const __wasm = k.exports;\n" + marshaller + "\n"
-        "const sample = [0, 1, -1, 2147483647, -2147483648, 4294967296, -4294967297, 9007199254740991, -9007199254740991, 16711935];\n"
-        "const sp = __wasm.__heap_ptr.value;\n"
-        "const pg = __list_to_wasm(sample, 'i64');\n"
-        "const g = new Uint8Array(__wasm.memory.buffer.slice(pg, pg + HEADER_BYTES + 8 * sample.length));\n"
-        "__wasm.__heap_ptr.value = sp;\n"
-        "// the shim path: write through call() with a probe kernel is not available, so use its own writer via a 1-element read-back trick:\n"
-        "// allocate identically and write with the shim's generic (BigInt) writer by calling the export with the list as `px`\n"
-        "const r = call(k, 'downscale_box', ['list[int]','int','int','int','list[int]'], [sample, 1, 1, 1, new Int32Array(1)], { readBack: [4] });\n"
-        "const ps = pg; // same heap start after restore: the shim's first alloc lands where the glue's did\n"
-        "const s = new Uint8Array(__wasm.memory.buffer.slice(ps, ps + HEADER_BYTES + 8 * sample.length));\n"
-        "let same = g.length === s.length; for (let i = 0; i < g.length && same; i++) same = g[i] === s[i];\n"
-        "console.log(JSON.stringify({ same, len: g.length, first: Array.from(g.slice(0, 16)), first_shim: Array.from(s.slice(0, 16)) }));\n",
-        encoding="utf-8",
-    )
+    old, new = _K7_LAYOUT_MUTATIONS[mutation]
+    assert old in glue, f"control {mutation!r} no longer applies to the emitted glue (update the control)"
+    assert _list_layout_violations(glue) == []
+    violations = _list_layout_violations(glue.replace(old, new))
+    assert violations, f"K7 stayed GREEN under the layout mutation {mutation!r}"
+
+
+# K7b runs the glue's marshaller AS SHIPPED: the whole emitted glue module is imported (a copy of
+# the artifact dir, with ONE appended export line so the module-private marshaller is reachable),
+# so every helper __list_to_wasm references (__i64Oob, __gIsInt, __gIsFloat, PythsBoundaryFault,
+# ...) is the emitted one -- never a hand-sliced partial body. The shim marshals the SAME values
+# through its real call() path into its own instance; the shim's __alloc is observed (not
+# assumed) to locate its buffers. Bytes [header + n*esize] must be identical per list.
+_K7B_SCRIPT = """\
+import {{ instantiate, call, HEADER_BYTES, ELEM_BYTES }} from {shim};
+import * as G from {glue};
+const K = await instantiate({wasm});
+const ptrs = [];
+const ex = Object.assign(Object.create(null), K.exports);
+ex.__alloc = (n) => {{ const p = K.exports.__alloc(n); ptrs.push(p); return p; }};
+const box = G.__f64Box ?? ((v) => {{ throw new Error("glue has no __f64Box"); }});
+const types = {types};
+const args = {args};
+const kinds = {{ "list[int]": "i64", "list[float]": "f64", "list[bool]": "i32" }};
+const bytes = (mem, p, t, n) => Array.from(new Uint8Array(mem.buffer, p, HEADER_BYTES + n * ELEM_BYTES[t]));
+const sp = G.__glue_wasm.__heap_ptr.value;
+const glue = [];
+for (let i = 0; i < types.length; i++) if (types[i] in kinds) {{
+  const p = G.__list_to_wasm(args[i], kinds[types[i]], G.__gIsFloat);  // B1: the public (host) entry's classifier
+  glue.push(bytes(G.__glue_wasm.memory, p, types[i], args[i].length));
+}}
+G.__glue_wasm.__heap_ptr.value = sp;
+call({{ ...K, exports: ex }}, {fn}, types, args, {{}});
+const shim = [];
+let j = 0;
+for (let i = 0; i < types.length; i++) if (types[i] in kinds) {{ shim.push(bytes(K.exports.memory, ptrs[j++], types[i], args[i].length)); }}
+console.log(JSON.stringify({{ glue, shim }}));
+"""
+
+_EXPORT_LINE = "\nexport { __list_to_wasm, __wasm as __glue_wasm };\n"
+
+# M2's change is the boxed (integer-valued) float on the list[float] path: box(2) and box(-0)
+# are the glue's own boxes, which the list[float] marshaller must write as the plain f64.
+_K7B_PROBE_SRC = (
+    "from pythscribe import wasm\n\n@wasm\n"
+    "def probe(a: list[int], b: list[float], c: list[bool]) -> int:\n"
+    "    return len(a) + len(b) + len(c)\n"
+)
+_K7B_I64 = "[0, 1, -1, 2147483647, -2147483648, 4294967296, -4294967297, 9007199254740991, -9007199254740991, 16711935, 9223372036854775807n, -9223372036854775808n]"
+_K7B_F64 = "[0.5, -1.25, box(1e300), -5e-324, Infinity, -Infinity, NaN, box(2), box(-0), box(9007199254740992)]"
+_K7B_BOOL = "[true, false, true]"  # odd length: the bool block ends at 4 mod 8
+
+
+def _k7b_agree(art_dir: Path, fn: str, types: list[str], args_js: str, tmp_path: Path, *, mutate=None) -> tuple[list, list]:
+    """Run the shipped glue module and the shim on the same lists; return (glue_bytes, shim_bytes)."""
     import json
     import subprocess
 
+    copy = tmp_path / f"art_{fn}"
+    shutil.copytree(art_dir, copy)
+    gpath = copy / f"{fn}.glue.js"
+    src = gpath.read_text(encoding="utf-8")
+    if mutate is not None:
+        src = mutate(src)
+    exports = _EXPORT_LINE if "const __f64Box" not in src else _EXPORT_LINE.replace(" };", ", __f64Box };")
+    if "const __gIsFloat = " in src:
+        exports = exports.replace(" };", ", __gIsFloat };")
+    gpath.write_text(src + exports, encoding="utf-8")
+    script = tmp_path / f"agree_{fn}.mjs"
+    script.write_text(
+        _K7B_SCRIPT.format(
+            shim=json.dumps(SHIM.resolve().as_uri()),
+            glue=json.dumps(gpath.resolve().as_uri()),
+            wasm=json.dumps((copy / f"{fn}.wasm").resolve().as_posix()),
+            types=json.dumps(types),
+            args=args_js,
+            fn=json.dumps(fn),
+        ),
+        encoding="utf-8",
+    )
     out = subprocess.run(["node", str(script)], capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stderr
     res = json.loads(out.stdout.strip().splitlines()[-1])
-    assert res["same"], res
+    return res["glue"], res["shim"]
+
+
+def _first_diff(g: list, s: list) -> str | None:
+    for k, (x, y) in enumerate(zip(g, s)):
+        if x != y:
+            return f"list {k}: lengths {len(x)} vs {len(y)}" if len(x) != len(y) else \
+                f"list {k} byte {next(i for i in range(len(x)) if x[i] != y[i])}"
+    return None if len(g) == len(s) else f"list count {len(g)} vs {len(s)}"
+
+
+@pytest.fixture(scope="module")
+def k7b_probe(tmp_path_factory):
+    return _build_variant(tmp_path_factory.mktemp("k7b_probe"), _K7B_PROBE_SRC, "probe").parent
+
+
+def test_k7b_shim_and_glue_agree_on_the_bytes(down, k7b_probe, tmp_path):
+    """Behavioural half of the binding (not just text): the SAME list written by the glue's
+    marshaller (the whole emitted module, run as shipped) and by the shim must produce
+    byte-identical linear memory -- on the shipped downscale_box artifact (i64) and on a probe
+    kernel taking every list kind (i64 incl. the extremes, f64 incl. boxed integer-valued floats
+    and -0.0/NaN/inf/subnormal, odd-length bool)."""
+    g, s = _k7b_agree(down.artifact.dir, "downscale_box", ["list[int]", "int", "int", "int", "list[int]"],
+                      f"[{_K7B_I64}, 1, 1, 1, new Int32Array(3)]", tmp_path)
+    assert len(g) == 2 and len(g[0]) == 8 + 8 * 12
+    assert _first_diff(g, s) is None, _first_diff(g, s)
+    g, s = _k7b_agree(k7b_probe, "probe", ["list[int]", "list[float]", "list[bool]"],
+                      f"[{_K7B_I64}, {_K7B_F64}, {_K7B_BOOL}]", tmp_path)
+    assert [len(x) for x in g] == [8 + 8 * 12, 8 + 8 * 10, 8 + 4 * 3]
+    assert _first_diff(g, s) is None, _first_diff(g, s)
+
+
+def test_k7b_control_one_element_byte_differs_goes_red(k7b_probe, tmp_path):
+    """Paired negative control (H4): the shipped glue with ONE element byte flipped after each
+    list write (every kind) must make the agreement check RED -- the comparison reads the bytes
+    the shipped marshaller wrote, not a copy of them."""
+    flip = "  new Uint8Array(__wasm.memory.buffer)[ptr + 8] ^= 1;\n  return ptr;\n}\n\nfunction __list_from_wasm("
+
+    def mutate(src: str) -> str:
+        old = "  return ptr;\n}\n\nfunction __list_from_wasm("
+        assert src.count(old) == 1, "control no longer applies to the emitted glue (update the control)"
+        return src.replace(old, flip)
+
+    g, s = _k7b_agree(k7b_probe, "probe", ["list[int]", "list[float]", "list[bool]"],
+                      f"[{_K7B_I64}, {_K7B_F64}, {_K7B_BOOL}]", tmp_path, mutate=mutate)
+    for k in range(3):
+        assert g[k][:8] == s[k][:8] and g[k][8] != s[k][8] and g[k][9:] == s[k][9:], k
+    assert _first_diff(g, s) is not None
 
 
 def test_k9_i64_list_read_back_is_exact(tmp_path):

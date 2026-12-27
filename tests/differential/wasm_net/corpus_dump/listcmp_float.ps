@@ -1,0 +1,74 @@
+def cmp_eq(a: list[float], b: list[float]) -> bool:
+    return a == b
+
+def cmp_ne(a: list[float], b: list[float]) -> bool:
+    return a != b
+
+def cmp_lt(a: list[float], b: list[float]) -> bool:
+    return a < b
+
+def cmp_le(a: list[float], b: list[float]) -> bool:
+    return a <= b
+
+def cmp_gt(a: list[float], b: list[float]) -> bool:
+    return a > b
+
+def cmp_ge(a: list[float], b: list[float]) -> bool:
+    return a >= b
+
+def cmp_chain(a: list[float], b: list[float], c: list[float]) -> bool:
+    return a == b == c
+
+def self_eq(a: list[float]) -> bool:
+    return a == a
+
+def self_ne(a: list[float]) -> bool:
+    return a != a
+
+def self_lt(a: list[float]) -> bool:
+    return a < a
+
+def self_le(a: list[float]) -> bool:
+    return a <= a
+
+def self_gt(a: list[float]) -> bool:
+    return a > a
+
+def self_ge(a: list[float]) -> bool:
+    return a >= a
+
+def alias_eq(a: list[float], b: list[float]) -> bool:
+    return a == b
+
+def truth_if(xs: list[float]) -> int:
+    if xs:
+        return 1
+    return 0
+
+def truth_while(xs: list[float]) -> int:
+    while xs:
+        return 1
+    return 0
+
+def truth_assert(xs: list[float]) -> int:
+    assert xs
+    return 1
+
+def truth_not(xs: list[float]) -> bool:
+    return not xs
+
+def truth_ifexp(xs: list[float]) -> int:
+    return 1 if xs else 0
+
+def truth_and(xs: list[float], k: int) -> int:
+    if xs and k > 0:
+        return 1
+    return 0
+
+def truth_or(xs: list[float], k: int) -> int:
+    if xs or k > 0:
+        return 1
+    return 0
+
+def and_value(xs: list[float], k: int) -> int:
+    return xs and k

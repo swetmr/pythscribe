@@ -14,9 +14,182 @@ use logos::Logos;
 /// stays literal — backslash + char — matching the VALUE CPython
 /// produces for unknown escapes (its deprecation warning has no output
 /// effect).
-pub fn decode_py_escapes(s: &str) -> String {
+/// I3: the exact DECIMAL digits of an over-range integer literal (`123_456...`, `0x1f...`,
+/// `0o17...`, `0b10...`), or `None` when the text is not a valid integer literal (then the lexer
+/// keeps its range diagnostic). Arbitrary width: schoolbook base conversion over base-10^9 limbs.
+pub fn wide_int_literal_decimal(slice: &str) -> Option<String> {
+    let (radix, body) = match slice.get(..2) {
+        Some("0x") | Some("0X") => (16u32, &slice[2..]),
+        Some("0o") | Some("0O") => (8, &slice[2..]),
+        Some("0b") | Some("0B") => (2, &slice[2..]),
+        _ => (10, slice),
+    };
+    // CPython's grammar: one optional `_` right after a base prefix, else `_` only between digits.
+    let body = if radix != 10 {
+        body.strip_prefix('_').unwrap_or(body)
+    } else {
+        body
+    };
+    if body.is_empty() || body.starts_with('_') || body.ends_with('_') || body.contains("__") {
+        return None;
+    }
+    let digits: Vec<u32> = body
+        .chars()
+        .filter(|c| *c != '_')
+        .map(|c| c.to_digit(radix))
+        .collect::<Option<Vec<u32>>>()?;
+    if radix == 10 && digits.len() > 1 && digits[0] == 0 {
+        return None; // a decimal literal with a leading zero is a SyntaxError (unless all zeros)
+    }
+    // limbs: little-endian base 10^9
+    const BASE: u64 = 1_000_000_000;
+    let mut limbs: Vec<u64> = vec![0];
+    for d in digits {
+        let mut carry = d as u64;
+        for limb in limbs.iter_mut() {
+            let v = *limb * radix as u64 + carry;
+            *limb = v % BASE;
+            carry = v / BASE;
+        }
+        while carry > 0 {
+            limbs.push(carry % BASE);
+            carry /= BASE;
+        }
+    }
+    let mut out = limbs.last().copied().unwrap_or(0).to_string();
+    for limb in limbs.iter().rev().skip(1) {
+        out.push_str(&format!("{limb:09}"));
+    }
+    Some(out)
+}
+
+/// A str-literal escape (`\uXXXX` / `\UXXXXXXXX`) whose value is a lone surrogate code point
+/// (U+D800..U+DFFF). CPython accepts it and stores the code point
+/// (`Objects/unicodeobject.c:_PyUnicode_DecodeUnicodeEscapeInternal2`); the runtime's str (a UTF-16
+/// JS string) cannot hold it with Python's code-point semantics, so the literal is refused at
+/// compile time (key `refusal:lone-surrogate-literal`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoneSurrogate {
+    /// The surrogate code point the escape spells.
+    pub code_point: u32,
+    /// Its index (in code points) in the literal's decoded value.
+    pub index: usize,
+    /// The escape as written (`\ud800`, `\U0000DC00`).
+    pub escape: String,
+}
+
+/// The key every lone-surrogate refusal message starts with.
+pub const LONE_SURROGATE_KEY: &str = "refusal:lone-surrogate-literal";
+
+/// The one refusal message for a lone-surrogate literal. `what` names the literal kind
+/// (`string literal`, `f-string literal part`, `f-string format spec`); the caller's span gives
+/// the line and column.
+pub fn lone_surrogate_refusal_message(what: &str, ls: &LoneSurrogate) -> String {
+    format!(
+        "{LONE_SURROGATE_KEY}: the {what} holds the lone surrogate U+{:04X} \
+         (escape `{}` at index {} of its value); a str cannot hold a lone surrogate in compiled \
+         code, so this literal is refused",
+        ls.code_point, ls.escape, ls.index
+    )
+}
+
+/// Why a str literal body cannot be decoded: CPython's unicode-escape decoder
+/// (`Objects/unicodeobject.c:_PyUnicode_DecodeUnicodeEscapeInternal2`) stores a lone surrogate
+/// (which compiled code cannot hold: a keyed refusal) or fails on a `\N` escape (a SyntaxError in
+/// CPython: a compile-time error here, worded as CPython words it).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DecodeFault {
+    LoneSurrogate(LoneSurrogate),
+    NamedEscape(NamedEscapeFault),
+}
+
+/// A `\N` escape CPython's decoder rejects (`case 'N':` of
+/// `_PyUnicode_DecodeUnicodeEscapeInternal2`): no `{`, an empty or unclosed name ("malformed"), or
+/// a name `Modules/unicodedata.c:_getcode` does not know ("unknown").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NamedEscapeFault {
+    /// `true`: "unknown Unicode character name"; `false`: "malformed \N character escape".
+    pub unknown: bool,
+    /// The UTF-8 byte range CPython reports (`position <start>-<end>`, both inclusive).
+    pub start: usize,
+    pub end: usize,
+}
+
+/// The one message for a body the decoder rejects. `what` names the literal kind for a lone
+/// surrogate (see [`lone_surrogate_refusal_message`]); a `\N` fault is CPython's own SyntaxError
+/// text.
+pub fn decode_fault_message(what: &str, fault: &DecodeFault) -> String {
+    match fault {
+        DecodeFault::LoneSurrogate(ls) => lone_surrogate_refusal_message(what, ls),
+        DecodeFault::NamedEscape(f) => format!(
+            "(unicode error) 'unicodeescape' codec can't decode bytes in position {}-{}: {}",
+            f.start,
+            f.end,
+            if f.unknown {
+                "unknown Unicode character name"
+            } else {
+                "malformed \\N character escape"
+            }
+        ),
+    }
+}
+
+/// Why a token callback failed. `Other` is every pre-existing failure (reported by the recovery
+/// loop in `indent.rs` as before); `Decode` is a str literal the decoder rejects
+/// ([`decode_fault_message`]).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub enum LexFault {
+    #[default]
+    Other,
+    Decode(DecodeFault),
+    /// a letter run before a quote that is no string prefix ([`scan_string_prefix`])
+    Prefix(PrefixFault),
+    /// a `t` (template string) prefix: refused ([`TEMPLATE_STRING_KEY`])
+    TemplateString,
+}
+
+/// The message of a prefix the scan rejects, or of a refused template string.
+pub fn prefix_fault_message(fault: &LexFault) -> Option<String> {
+    match fault {
+        LexFault::Prefix(PrefixFault::Incompatible(a, b)) => {
+            Some(format!("'{a}' and '{b}' prefixes are incompatible"))
+        }
+        LexFault::Prefix(PrefixFault::NotAPrefix) => {
+            Some("invalid syntax: this letter run before a quote is not a string prefix".into())
+        }
+        LexFault::TemplateString => Some(format!(
+            "{TEMPLATE_STRING_KEY}: a template string (`t` prefix, Python 3.14) has no compiled form; \
+             use an f-string"
+        )),
+        _ => None,
+    }
+}
+
+/// Decode a str literal body (the port of CPython's unicode-escape decoding). `Err`: the first
+/// escape whose value is a lone surrogate, or a `\N` escape CPython rejects.
+pub fn decode_py_escapes(s: &str) -> Result<String, DecodeFault> {
+    decode_py_escapes_impl(s, false)
+}
+
+/// A.11 C14 (#608): the BYTES-literal escape decoder. CPython's bytes
+/// literals recognise the same escapes as str EXCEPT the three Unicode ones —
+/// `\u`, `\U` and `\N{...}` are NOT escapes inside `b'…'` and stay verbatim
+/// (`b'ሴ'` is the six bytes `\ u 1 2 3 4`; CPython only warns). The
+/// shared decoder previously mapped them to a code point, so `b'ሴ'`
+/// became one char and printed as `b'4'` — silent. One flag at the one
+/// decoder; the parser's code-point→byte narrowing is unchanged.
+pub fn decode_py_bytes_escapes(s: &str) -> String {
+    // A bytes body has no `\u` / `\U` / `\N` escape (they stay verbatim), and `\x` / octal stay
+    // at or below U+01FF, so no surrogate is ever decoded and no name looked up here.
+    match decode_py_escapes_impl(s, true) {
+        Ok(v) => v,
+        Err(f) => unreachable!("bytes literal decode fault: {f:?}"),
+    }
+}
+
+fn decode_py_escapes_impl(s: &str, bytes: bool) -> Result<String, DecodeFault> {
     if !s.contains('\\') {
-        return s.to_string();
+        return Ok(s.to_string());
     }
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::with_capacity(s.len());
@@ -88,6 +261,13 @@ pub fn decode_py_escapes(s: &str) -> String {
                 out.push(char::from_u32(val).unwrap_or('\u{fffd}'));
                 i += 1 + n;
             }
+            // C14: `\u`/`\U` are str-only escapes; in a bytes literal they
+            // fall to the unknown-escape arm below (literal backslash + char).
+            'u' | 'U' if bytes => {
+                out.push('\\');
+                out.push(esc);
+                i += 2;
+            }
             'x' | 'u' | 'U' => {
                 let want = match esc {
                     'x' => 2,
@@ -96,10 +276,18 @@ pub fn decode_py_escapes(s: &str) -> String {
                 };
                 let digits: String = chars[i + 2..].iter().take(want).collect();
                 if digits.len() == want && digits.chars().all(|d| d.is_ascii_hexdigit()) {
-                    if let Some(ch) = u32::from_str_radix(&digits, 16)
-                        .ok()
-                        .and_then(char::from_u32)
-                    {
+                    let value = u32::from_str_radix(&digits, 16).ok();
+                    // `_PyUnicode_DecodeUnicodeEscapeInternal2` (`hexescape:`) accepts a
+                    // surrogate value (only `ch > MAX_UNICODE` is an error) and stores the
+                    // code point; that value cannot be compiled (see `LoneSurrogate`).
+                    if let Some(v @ 0xD800..=0xDFFF) = value {
+                        return Err(DecodeFault::LoneSurrogate(LoneSurrogate {
+                            code_point: v,
+                            index: out.chars().count(),
+                            escape: chars[i..i + 2 + want].iter().collect(),
+                        }));
+                    }
+                    if let Some(ch) = value.and_then(char::from_u32) {
                         out.push(ch);
                         i += 2 + want;
                         continue;
@@ -111,6 +299,44 @@ pub fn decode_py_escapes(s: &str) -> String {
                 out.push(esc);
                 i += 2;
             }
+            // `case 'N':` of `_PyUnicode_DecodeUnicodeEscapeInternal2` (str only: a bytes literal
+            // has no `\N` escape and keeps it verbatim, below): `{`, the name up to the FIRST `}`,
+            // looked up by `Modules/unicodedata.c:_getcode` ([`crate::named_escape::lookup`]).
+            'N' if !bytes => {
+                // CPython reports byte positions in the text it decodes, where every non-ASCII
+                // character was first rewritten as the 10-byte `\U%08x`
+                // (`Parser/string_parser.c:decode_unicode_with_escapes`)
+                let at = |k: usize| {
+                    chars[..k]
+                        .iter()
+                        .map(|c| if c.is_ascii() { 1 } else { 10 })
+                        .sum::<usize>()
+                };
+                let fault = |unknown, end_char: usize| {
+                    DecodeFault::NamedEscape(NamedEscapeFault {
+                        unknown,
+                        start: at(i),
+                        end: at(end_char) - 1,
+                    })
+                };
+                if chars.get(i + 2) != Some(&'{') {
+                    // `\N` at the end, or not followed by `{`: CPython's `s` is just after the `N`
+                    return Err(fault(false, i + 2));
+                }
+                let Some(close) = chars[i + 3..].iter().position(|&c| c == '}') else {
+                    return Err(fault(false, chars.len())); // `incomplete`: up to the end
+                };
+                let close = i + 3 + close;
+                if close == i + 3 {
+                    return Err(fault(false, close)); // `\N{}`: `s` stops at the `}`
+                }
+                let name: String = chars[i + 3..close].iter().collect();
+                match crate::named_escape::lookup(&name) {
+                    Some(ch) => out.push(ch),
+                    None => return Err(fault(true, close + 1)),
+                }
+                i = close + 1;
+            }
             other => {
                 // Unknown escape: literal backslash + char (CPython value
                 // semantics for e.g. `\d` in a non-raw string).
@@ -120,7 +346,7 @@ pub fn decode_py_escapes(s: &str) -> String {
             }
         }
     }
-    out
+    Ok(out)
 }
 
 /// #283: parse an imaginary literal (`2j`, `3.5j`, `1e3j`, `.5j`, `1.j`) into
@@ -142,6 +368,34 @@ fn parse_imag(lex: &mut logos::Lexer<Token>) -> Option<f64> {
     s.parse::<f64>().ok()
 }
 
+/// The name an identifier token denotes: CPython's `_PyPegen_new_identifier` (`Parser/pegen.c`).
+/// An ASCII identifier is itself; any other is replaced by its NFKC form (Unicode 16.0.0, the
+/// tables CPython 3.14.7's `unicodedata` uses, through `pyths_ucd`). Keywords are recognised on
+/// the token's SOURCE text, before this (`_PyPegen_fill_token` -> `_get_keyword_or_name_type`),
+/// and the token is never reclassified: a non-ASCII spelling whose normal form is a keyword
+/// (`ｐａｓｓ`, `ｉｆ`) is the NAME `pass` / `if`. Its emitted spelling is the naming authority's
+/// (`sanitize_ident` escapes a JS reserved word). The three names that denote constants are
+/// rejected afterwards, as `Python/ast.c:validate_name` does (`None`: a lex error). NFKC maps
+/// XID_Continue into XID_Continue (UAX #31 closure), so the normal form is one identifier.
+fn nfkc_identifier(src: &str) -> Option<String> {
+    if src.is_ascii() {
+        return Some(src.to_string());
+    }
+    let ucd = &pyths_ucd::UCD;
+    let form = pyths_ucd::Form::Nfkc;
+    let n = ucd.nf_scratch_len(form, src.as_bytes()).ok()?;
+    let mut scratch = vec![0u32; n];
+    let n = ucd.normalize_cps(form, src.as_bytes(), &mut scratch).ok()?;
+    let id: String = scratch[..n]
+        .iter()
+        .map(|&cp| char::from_u32(cp))
+        .collect::<Option<String>>()?;
+    match id.as_str() {
+        "None" | "True" | "False" => None,
+        _ => Some(id),
+    }
+}
+
 /// Universal-newline normalization for multi-line string-literal BODIES.
 ///
 /// CPython reads source files in universal-newlines mode, so by the time the
@@ -158,170 +412,184 @@ fn normalize_universal_newlines(s: &str) -> String {
     s.replace("\r\n", "\n").replace('\r', "\n")
 }
 
-/// Lex a triple-double-quoted string: scan until closing `"""`
-fn lex_triple_double_string(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("\"\"\"") {
-        let content = &remainder[..end];
-        lex.bump(end + 3); // consume content + closing """
-        Some(decode_py_escapes(&normalize_universal_newlines(content)))
-    } else {
-        None
-    }
-}
-
-/// Lex a triple-single-quoted string: scan until closing `'''`
-fn lex_triple_single_string(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("'''") {
-        let content = &remainder[..end];
-        lex.bump(end + 3);
-        Some(decode_py_escapes(&normalize_universal_newlines(content)))
-    } else {
-        None
-    }
-}
-
-/// Raw triple-double-quoted string (`r"""..."""`) — body verbatim (#100)
-/// modulo universal-newline normalization (raw-ness suppresses ESCAPE
-/// processing, not source-decoding: CPython gives `r'''a<CRLF>b'''` the value
-/// `'a\nb'` too).
-fn lex_triple_double_raw_string(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("\"\"\"") {
-        let content = &remainder[..end];
-        lex.bump(end + 3);
-        Some(normalize_universal_newlines(content))
-    } else {
-        None
-    }
-}
-
-/// Raw triple-single-quoted string (`r'''...'''`) — body verbatim (#100)
-/// modulo universal-newline normalization (see above).
-fn lex_triple_single_raw_string(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("'''") {
-        let content = &remainder[..end];
-        lex.bump(end + 3);
-        Some(normalize_universal_newlines(content))
-    } else {
-        None
-    }
-}
-
-/// PBT-3 (PEP 701 subset): scan a single-line f-string body whose
-/// expression parts may reuse the outer quote (CPython >= 3.12 allows
-/// `f'{'a'}'`; `ast.unparse` emits this form, so any 3.12-authored source
-/// can contain it). A regex cannot see brace depth, so `f'...'` / `f"..."`
-/// are lexed by this scanner instead:
-///   - `\` skips the next char (escape);
-///   - `{{` at literal level is an escaped brace; a lone `{` enters an
-///     expression part (depth += 1), `}` leaves it;
-///   - inside an expression part (depth > 0), a nested SINGLE-LINE string
-///     literal of either quote — same or different from the f-string's own —
-///     is skipped to its closing quote (its braces/quotes don't count);
-///   - the f-string closes at the first unescaped own-quote at depth 0.
-///
-/// Subset limits (documented, unchanged from before where noted): raw
-/// newlines still terminate (PEP 701 multi-line expression parts in
-/// single-quoted f-strings are unsupported), and a same-quote f-string
-/// nested INSIDE an expression part (f-in-f quote reuse) is not supported —
-/// the nested `f'...'` is skipped as a plain string, which is correct
-/// unless ITS expression parts reuse the quote again.
-fn scan_line_fstring(lex: &mut logos::Lexer<Token>, quote: char) -> Option<String> {
-    let rem = lex.remainder();
-    let mut depth = 0usize;
-    let mut iter = rem.char_indices().peekable();
-    while let Some((i, c)) = iter.next() {
-        match c {
-            '\\' => {
-                iter.next();
-            }
-            '\n' => return None,
-            '{' => {
-                if depth == 0 && matches!(iter.peek(), Some(&(_, '{'))) {
-                    iter.next(); // literal `{{`
-                } else {
-                    depth += 1;
-                }
-            }
-            '}' => {
-                if depth == 0 && matches!(iter.peek(), Some(&(_, '}'))) {
-                    iter.next(); // literal `}}`
-                } else {
-                    depth = depth.saturating_sub(1);
-                }
-            }
-            '\'' | '"' if depth > 0 => {
-                // Nested string literal inside an expression part.
-                let q = c;
-                let mut closed = false;
-                while let Some((_, c2)) = iter.next() {
-                    match c2 {
-                        '\\' => {
-                            iter.next();
-                        }
-                        '\n' => return None,
-                        _ if c2 == q => {
-                            closed = true;
-                            break;
-                        }
-                        _ => {}
-                    }
-                }
-                if !closed {
-                    return None;
-                }
-            }
-            _ if c == quote => {
-                // depth == 0 here (the depth > 0 quote arm above matched first).
-                let content = &rem[..i];
-                lex.bump(i + quote.len_utf8());
-                return Some(content.to_string());
-            }
-            _ => {}
+/// The byte offset of the triple delimiter that closes a triple-quoted literal body (raw too), as
+/// CPython's tokenizer finds it (`Parser/lexer/lexer.c:tok_get_normal_mode`, the string loop: a
+/// backslash takes the next character with it, `if (c == '\\') { c = tok_nextc(tok); }`), so an
+/// escaped quote never starts the closing delimiter.
+fn find_triple_close(body: &str, q: char) -> Option<usize> {
+    let b = body.as_bytes();
+    let q = q as u8;
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'\\' {
+            i += 2;
+        } else if b[i] == q && b.get(i + 1) == Some(&q) && b.get(i + 2) == Some(&q) {
+            return Some(i);
+        } else {
+            i += 1;
         }
     }
     None
 }
 
-fn lex_double_quote_fstring(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    scan_line_fstring(lex, '"')
+/// The prefix flags of a string literal, as CPython's tokenizer records them
+/// (`Parser/lexer/lexer.c:tok_get_normal_mode`: `saw_b`, `saw_r`, `saw_u`, `saw_f`, `saw_t`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PrefixFlags {
+    pub b: bool,
+    pub r: bool,
+    pub u: bool,
+    pub f: bool,
+    pub t: bool,
 }
 
-fn lex_single_quote_fstring(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    scan_line_fstring(lex, '\'')
+/// Why a letter run before a quote is not a string prefix.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PrefixFault {
+    /// a letter outside `bBrRuUfFtT`, or one seen twice: CPython's loop breaks and reads the run as an
+    /// identifier (followed by a string: invalid syntax)
+    NotAPrefix,
+    /// `maybe_raise_syntax_error_for_string_prefixes`: two letters CPython rejects together
+    Incompatible(&'static str, &'static str),
 }
 
-/// Lex a triple-double-quoted f-string: scan until closing `"""`
-fn lex_triple_double_fstring(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("\"\"\"") {
-        let content = &remainder[..end];
-        lex.bump(end + 3);
-        Some(normalize_universal_newlines(content))
-    } else {
-        None
+/// THE prefix scan: the port of the loop in `Parser/lexer/lexer.c:tok_get_normal_mode` ("Process the
+/// various legal combinations of b"", r"", u"", and f"""), then
+/// `maybe_raise_syntax_error_for_string_prefixes` (its seven tests, in its order). `letters` is the
+/// whole run before the quote. Every reader of a literal's prefix (the token pattern below, and a
+/// literal inside an f-string replacement field, `fstring.rs`) decides through here.
+pub fn scan_string_prefix(letters: &str) -> Result<PrefixFlags, PrefixFault> {
+    let mut s = PrefixFlags::default();
+    for c in letters.chars() {
+        if !s.b && (c == 'b' || c == 'B') {
+            s.b = true;
+        } else if !s.u && (c == 'u' || c == 'U') {
+            s.u = true;
+        } else if !s.r && (c == 'r' || c == 'R') {
+            s.r = true;
+        } else if !s.f && (c == 'f' || c == 'F') {
+            s.f = true;
+        } else if !s.t && (c == 't' || c == 'T') {
+            s.t = true;
+        } else {
+            return Err(PrefixFault::NotAPrefix);
+        }
+    }
+    let pairs = [
+        (s.u && s.b, "u", "b"),
+        (s.u && s.r, "u", "r"),
+        (s.u && s.f, "u", "f"),
+        (s.u && s.t, "u", "t"),
+        (s.b && s.f, "b", "f"),
+        (s.b && s.t, "b", "t"),
+        (s.f && s.t, "f", "t"),
+    ];
+    for (hit, a, b) in pairs {
+        if hit {
+            return Err(PrefixFault::Incompatible(a, b));
+        }
+    }
+    Ok(s)
+}
+
+/// The key every template-string refusal starts with.
+pub const TEMPLATE_STRING_KEY: &str = "refusal:template-string";
+
+/// An f-string token's body (verbatim, between its delimiters) and whether its prefix holds `r`
+/// (CPython keeps the prefix on the token: `Parser/action_helpers.c:_PyPegen_decode_fstring_part`
+/// reads `is_raw` from it).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct FStr {
+    pub body: String,
+    pub raw: bool,
+}
+
+impl From<&str> for FStr {
+    fn from(body: &str) -> Self {
+        FStr {
+            body: body.to_string(),
+            raw: false,
+        }
     }
 }
 
-/// Lex a triple-single-quoted f-string: scan until closing `'''`
-fn lex_triple_single_fstring(lex: &mut logos::Lexer<Token>) -> Option<String> {
-    let remainder = lex.remainder();
-    if let Some(end) = remainder.find("'''") {
-        let content = &remainder[..end];
-        lex.bump(end + 3);
-        Some(normalize_universal_newlines(content))
-    } else {
-        None
+/// The body of a plain (not f-/t-) string literal, `chars` just after its opening delimiter:
+/// CPython's `letter_quote:` loop (`Parser/lexer/lexer.c`): a backslash takes the next character with
+/// it (and one more after a `\r`, so `\` CR LF is one escaped line break), the closing delimiter ends
+/// it (three quotes for a triple-quoted literal). `None`: the text ends first, or a bare line break
+/// ends a single-quoted literal (CPython: "unterminated string literal", for every prefix).
+fn read_plain_body(rem: &str, q: char, triple: bool) -> Option<&str> {
+    if triple {
+        return find_triple_close(rem, q).map(|end| &rem[..end]);
     }
+    let b = rem.as_bytes();
+    let q = q as u8;
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'\\' {
+            i += if b.get(i + 1) == Some(&b'\r') && b.get(i + 2) == Some(&b'\n') {
+                3
+            } else {
+                2
+            };
+        } else if b[i] == q {
+            return Some(&rem[..i]);
+        } else if b[i] == b'\n' || b[i] == b'\r' {
+            return None;
+        } else {
+            i += 1;
+        }
+    }
+    None
+}
+
+/// Lex one string literal of any prefix and quote kind: the slice is the letter run and the opening
+/// quote. The prefix is decided by [`scan_string_prefix`]; `f` goes to the f-string body reader (the
+/// one the parser uses, [`crate::fstring::read_fstring_body`]: a field may reuse the quotes, hold a
+/// nested f-string, comments and line breaks), anything else to the plain loop
+/// ([`read_plain_body`]); the value is decoded per `_PyPegen_parse_string` (bytes / str escapes,
+/// verbatim when raw), after universal-newline normalisation (CPython reads source that way).
+fn lex_string_literal(lex: &mut logos::Lexer<Token>) -> Result<Token, LexFault> {
+    let slice = lex.slice();
+    let q = slice.chars().last().expect("the pattern ends in a quote");
+    let letters = &slice[..slice.len() - 1];
+    let flags = scan_string_prefix(letters).map_err(LexFault::Prefix)?;
+    let rem = lex.remainder();
+    let triple =
+        rem.as_bytes().first() == Some(&(q as u8)) && rem.as_bytes().get(1) == Some(&(q as u8));
+    let open = if triple { 2 } else { 0 };
+    let close = if triple { 3 } else { 1 };
+    if flags.f || flags.t {
+        let mut chars = rem[open..].chars().peekable();
+        let body = crate::fstring::read_fstring_body(q, triple, flags.r, &mut chars)
+            .ok_or(LexFault::Other)?;
+        lex.bump(open + body.len() + close);
+        if flags.t {
+            return Err(LexFault::TemplateString);
+        }
+        let body = if triple || body.contains('\r') {
+            normalize_universal_newlines(&body)
+        } else {
+            body
+        };
+        return Ok(Token::FString(FStr { body, raw: flags.r }));
+    }
+    let body = read_plain_body(&rem[open..], q, triple).ok_or(LexFault::Other)?;
+    lex.bump(open + body.len() + close);
+    let body = normalize_universal_newlines(body);
+    Ok(match (flags.b, flags.r) {
+        (true, true) => Token::BytesString(body),
+        (true, false) => Token::BytesString(decode_py_bytes_escapes(&body)),
+        (false, true) => Token::String_(body),
+        (false, false) => Token::String_(decode_py_escapes(&body).map_err(LexFault::Decode)?),
+    })
 }
 
 /// Token type produced by the lexer.
 /// The logos-derived tokens handle raw tokenization; the indentation
 /// preprocessor adds Indent/Dedent/Newline tokens.
 #[derive(Logos, Debug, Clone, PartialEq)]
+#[logos(error = LexFault)]
 #[logos(skip r"[ \t]+")] // Skip spaces/tabs (handled by indent preprocessor for line starts)
 pub enum Token {
     // ── Keywords ──────────────────────────────────────────
@@ -423,6 +691,11 @@ pub enum Token {
     #[regex(r"0[bB]_?[01][01_]*", |lex| i128::from_str_radix(&lex.slice()[2..].replace('_', ""), 2).ok())]
     #[regex(r"[0-9][0-9_]*", |lex| lex.slice().replace('_', "").parse::<i128>().ok())]
     Integer(i128),
+    /// I3 (spec 15-10-26-lib-bigint-completion): an integer literal wider than the i128 store,
+    /// carried EXACTLY as its decimal digits (no sign, no leading zero, `_` removed, any base
+    /// converted). Never produced by a logos pattern: the raw-token pass turns the over-range
+    /// `Integer` match into it (`wide_int_literal_decimal`).
+    BigInteger(String),
 
     #[regex(r"[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9]+)?", |lex| lex.slice().replace('_', "").parse::<f64>().ok())]
     #[regex(r"[0-9][0-9_]*[eE][+-]?[0-9]+", |lex| lex.slice().replace('_', "").parse::<f64>().ok())]
@@ -460,71 +733,35 @@ pub enum Token {
     #[regex(r"[0-9][0-9_]*[jJ]", parse_imag)]
     Imaginary(f64),
 
-    // Triple-double-quoted string (must come before single-double)
-    #[regex(r#"""""#, lex_triple_double_string)]
-    // Triple-single-quoted string
-    #[regex(r"'''", lex_triple_single_string)]
-    // #100: raw strings — the r/R prefix is consumed (not left to lex as
-    // an identifier) and the body is kept VERBATIM (no escape decoding;
-    // the backslash still prevents the quote from terminating the
-    // literal, exactly like CPython). Triple-quoted raw forms first so
-    // `r'''` doesn't lex as an empty `r''`.
-    #[regex(r#"[rR]""""#, lex_triple_double_raw_string)]
-    #[regex(r"[rR]'''", lex_triple_single_raw_string)]
-    #[regex(r#"[rR]"([^"\\]|\\.)*""#, |lex| {
-        let s = lex.slice();
-        Some(s[2..s.len()-1].to_string())
-    })]
-    #[regex(r#"[rR]'([^'\\]|\\.)*'"#, |lex| {
-        let s = lex.slice();
-        Some(s[2..s.len()-1].to_string())
-    })]
-    // Double-quoted string (#95: escapes decoded at the lexer boundary)
-    #[regex(r#""([^"\\]|\\.)*""#, |lex| {
-        let s = lex.slice();
-        Some(decode_py_escapes(&s[1..s.len()-1]))
-    })]
-    // Single-quoted string
-    #[regex(r#"'([^'\\]|\\.)*'"#, |lex| {
-        let s = lex.slice();
-        Some(decode_py_escapes(&s[1..s.len()-1]))
-    })]
+    /// Every string literal, of every prefix and quote kind, starts here: the letter run CPython's
+    /// prefix loop can accept (at most the five flags) and the opening quote. The callback
+    /// ([`lex_string_literal`], THE prefix scan) returns the literal's own token -- `String_`,
+    /// `BytesString` or `FString` -- so this variant itself is never produced. A longer letter run
+    /// is an identifier, as in CPython.
+    #[regex(r#"[bBrRuUfFtT]{0,5}["']"#, lex_string_literal)]
+    StringStart,
+
+    /// A str literal's value (any prefix without `b`, `f`, `t`), decoded unless raw.
     String_(String),
 
-    // Bytes literals (autotester byte_arrays): `b'...'` / `b"..."` with the
-    // same escape decoding as str; the parser narrows code points to bytes.
-    #[regex(r#"[bB]"([^"\\]|\\.)*""#, |lex| {
-        let s = lex.slice();
-        Some(decode_py_escapes(&s[2..s.len()-1]))
-    })]
-    #[regex(r#"[bB]'([^'\\]|\\.)*'"#, |lex| {
-        let s = lex.slice();
-        Some(decode_py_escapes(&s[2..s.len()-1]))
-    })]
+    /// A bytes literal's value as code points (`b` / `br` / `rb`, any case and quote kind), decoded
+    /// with the bytes escapes (C14: `\u`/`\U` stay verbatim) unless raw; the parser narrows code
+    /// points to bytes.
     BytesString(String),
 
-    // Triple-quoted f-strings
-    #[regex(r#"f""""#, lex_triple_double_fstring)]
-    #[regex(r"f'''", lex_triple_single_fstring)]
-    // Single-line f-strings — custom scanner (PBT-3): PEP 701 quote reuse
-    // inside {...} expression parts needs brace-depth tracking a regex
-    // cannot express. The `f"""`/`f'''` triple patterns above are longer
-    // matches, so logos still prefers them.
-    #[regex(r#"f""#, lex_double_quote_fstring)]
-    #[regex(r"f'", lex_single_quote_fstring)]
-    FString(String),
+    /// An f-string (`f`, `rf`, `fr`, any case and quote kind): its body verbatim and whether it is raw.
+    FString(FStr),
 
     // ── Identifiers ──────────────────────────────────────
     // PEP 3131: identifiers are `XID_Start XID_Continue*` (plus a leading
     // `_`, which is XID_Continue but not XID_Start). ASCII letters/digits/`_`
     // are a subset of XID, so ordinary names still match; non-ASCII names
-    // (`übervar`, `café`, `变量`) now lex instead of hitting the
-    // "Unexpected character" path. JS permits the same XID identifier set,
-    // so the codegen passes these through verbatim. (Caveat: CPython NFKC-
-    // normalizes identifiers before comparison; we keep them verbatim, so two
-    // names that are distinct code points but NFKC-equal — e.g. the `ﬀ`
-    // ligature vs `ff` — stay distinct here. Rare in practice.)
-    #[regex(r"[_\p{XID_Start}][\p{XID_Continue}]*", |lex| lex.slice().to_string(), priority = 1)]
+    // (`übervar`, `café`, `变量`) lex too. The token's VALUE is the identifier
+    // as CPython names it: a non-ASCII identifier is NFKC-normalised
+    // (`nfkc_identifier`), so `ﬁ` and `fi`, or a fullwidth and an ASCII
+    // spelling, are one name in every later stage. The token's span is the
+    // source text.
+    #[regex(r"[_\p{XID_Start}][\p{XID_Continue}]*", |lex| nfkc_identifier(lex.slice()), priority = 1)]
     Identifier(String),
 
     // ── Operators ─────────────────────────────────────────
@@ -654,11 +891,13 @@ impl std::fmt::Display for Token {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Token::Integer(n) => write!(f, "{}", n),
+            Token::BigInteger(d) => write!(f, "{}", d),
             Token::Float(n) => write!(f, "{}", n),
             Token::Imaginary(n) => write!(f, "{}j", n),
             Token::String_(s) => write!(f, "\"{}\"", s),
             Token::BytesString(s) => write!(f, "b\"{}\"", s),
-            Token::FString(s) => write!(f, "f\"{}\"", s),
+            Token::FString(s) => write!(f, "{}f\"{}\"", if s.raw { "r" } else { "" }, s.body),
+            Token::StringStart => write!(f, "string"),
             Token::Identifier(s) => write!(f, "{}", s),
             Token::True_ => write!(f, "True"),
             Token::False => write!(f, "False"),

@@ -1,3 +1,6 @@
+//! the WB-16 raw `.constructor` read on a Python value is retired: a host name CPython
+//! lacks is ABSENT (CPython's AttributeError). The first two tests state the new contract; the naming
+//! and binding guards below are unchanged. The original WB-16 text, for the record:
 //! WB-16 — `obj.constructor.name` must return the bare class name, not
 //! "bound <Class>". `.constructor` is a CLASS reference, not a method; routing
 //! it through the value-position method-binder (pyBoundMethod) `.bind()`-wrapped
@@ -30,12 +33,15 @@ fn node_run(js: &str, name: &str) -> Option<String> {
 }
 
 #[test]
-fn constructor_name_is_bare_class_name_under_node() {
+fn constructor_is_absent_on_a_python_instance_under_node() {
+    // a host name CPython lacks is ABSENT. `d.constructor` on an
+    // instance of a compiled class is CPython's AttributeError (WB-16 returned the JS class on purpose;
+    // that contract is retired). The Python class-name reads keep working.
     let js = compile_inline(
         "class Animal:\n    def __init__(self, n):\n        self.n = n\n\
          class Dog(Animal):\n    pass\n\
          d = Dog(\"rex\")\n\
-         print(d.constructor.name)\n\
+         try:\n    print(d.constructor.name)\nexcept AttributeError as e:\n    print(\"AttributeError\", e)\n\
          print(type(d).__name__)\n\
          print(d.__class__.__name__)\n",
     );
@@ -44,8 +50,8 @@ fn constructor_name_is_bare_class_name_under_node() {
     };
     let lines: Vec<&str> = got.trim().lines().collect();
     assert_eq!(
-        lines[0], "Dog",
-        "d.constructor.name must be the bare class name, not \"bound Dog\"\n--- JS ---\n{js}"
+        lines[0], "AttributeError 'Dog' object has no attribute 'constructor'",
+        "d.constructor must be CPython's AttributeError (Q3), never the JS class\n--- JS ---\n{js}"
     );
     // The Python-idiom class-name reads must keep working (regression guard).
     assert_eq!(
@@ -59,22 +65,22 @@ fn constructor_name_is_bare_class_name_under_node() {
 }
 
 #[test]
-fn getattr_constructor_name_is_bare_class_name_under_node() {
-    // WB-16 RESIDUAL: the direct `.constructor` read was patched in
-    // pyBoundMethod, but the getattr/hasattr path (__attrLookup) was NOT — so
-    // `getattr(o, "constructor").name` bound the class and returned "bound A".
+fn getattr_constructor_is_absent_on_a_python_instance_under_node() {
+    // on the getattr / hasattr path (`__attrLookup`, the same authority): the 2-arg form raises
+    // CPython's AttributeError, the 3-arg form returns the default, `hasattr` is False.
     let js = compile_inline(
         "class A:\n    def __init__(self):\n        self.x = 1\n\
          o = A()\n\
-         print(getattr(o, \"constructor\").name)\n",
+         try:\n    print(getattr(o, \"constructor\").name)\nexcept AttributeError as e:\n    print(\"AttributeError\", e)\n\
+         print(getattr(o, \"constructor\", \"dflt\"), hasattr(o, \"constructor\"))\n",
     );
     let Some(got) = node_run(&js, "getattr_ctor") else {
         return;
     };
     assert_eq!(
         got.trim(),
-        "A",
-        "getattr(o, \"constructor\").name must be the bare class name, not \"bound A\"\n--- JS ---\n{js}"
+        "AttributeError 'A' object has no attribute 'constructor'\ndflt False",
+        "getattr(o, \"constructor\") must be absent as in CPython (Q3)\n--- JS ---\n{js}"
     );
 }
 

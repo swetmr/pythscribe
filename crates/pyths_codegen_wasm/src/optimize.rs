@@ -31,7 +31,7 @@ pub enum OptLevel {
 /// WASM feature flags passed to EVERY `wasm-opt` invocation, in this order.
 ///
 /// `--enable-mutable-globals`: the compiler INTENTIONALLY exports MUTABLE
-/// globals (`__heap_ptr` / `__err_code` / `__ovf`, see `emit.rs` — the JS FFI
+/// globals (`__heap_ptr` / `__err_code` / `__ovf` / `__refuse`, see `emit.rs` — the JS FFI
 /// reads and resets them around each call). Exporting a mutable global is the
 /// post-MVP `mutable-globals` feature; binaryen builds that do not enable it by
 /// default (e.g. version_105 — Ubuntu jammy's apt `binaryen`) REFUSE the
@@ -209,6 +209,164 @@ pub fn has_generated_marker(bytes: &[u8]) -> bool {
     false
 }
 
+// ---------------------------------------------------------------------------
+// Spine 2.7a M-C (plan `plans/PLAN_spine_2_7a.md` §1.7): the ONE section rule of the
+// optimizer round-trip. The Python pass (`pythscribe/build/optimizer.py::_preserve_sections`)
+// is the second copy; both are bound to ONE committed verdict table over ONE fixture set
+// (`tests/fixtures/abi_optimizer_verdicts.json`). No constant section is ever appended: after
+// 2.7a the `pyths.abi` payload carries per-module `exports` rows, so only the INPUT's own
+// section is the truth.
+// ---------------------------------------------------------------------------
+
+/// The custom sections the optimizer must carry across, in re-append order (mirrored by
+/// `optimizer.py::PRESERVED_SECTIONS`): the ownership marker, the ABI section, and the binding inventory the
+/// loader reads to run a function as WASM (#634; `compile.rs` appends it before this pass runs).
+pub const PRESERVED_SECTIONS: [&str; 3] = [
+    GENERATED_SECTION_NAME,
+    crate::abi::ABI_SECTION_NAME,
+    crate::bindings::BINDINGS_SECTION_NAME,
+];
+
+/// Why a candidate is not adopted. `reason_id` is the verdict-table spelling (`refuse:<id>`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// the input (`"input"`) or the candidate (`"candidate"`) is not a well-formed section stream.
+    Malformed(&'static str),
+    /// the INPUT carries no such section: the compiler emitted it wrong (never fixed here).
+    InputMissing(&'static str),
+    /// the INPUT carries two or more: ambiguous (never fixed here).
+    InputDuplicate(&'static str),
+    /// the candidate carries one, with a payload different from the input's.
+    Altered(&'static str),
+    /// the candidate carries two or more (a reader keeping one of them could pick a stale one).
+    Duplicate(&'static str),
+}
+
+impl Refusal {
+    pub fn reason_id(&self) -> &'static str {
+        match self {
+            Refusal::Malformed(_) => "malformed",
+            Refusal::InputMissing(_) => "input-missing",
+            Refusal::InputDuplicate(_) => "input-duplicate",
+            Refusal::Altered(_) => "altered",
+            Refusal::Duplicate(_) => "duplicate",
+        }
+    }
+}
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Refusal::Malformed(which) => write!(
+                f,
+                "the {which} module is not a well-formed WebAssembly section stream; output refused"
+            ),
+            Refusal::InputMissing(n) => write!(
+                f,
+                "the compiled module carries no `{n}` custom section (the compiler emitted it wrong); output refused"
+            ),
+            Refusal::InputDuplicate(n) => write!(
+                f,
+                "the compiled module carries more than one `{n}` custom section (ambiguous); output refused"
+            ),
+            Refusal::Altered(n) => {
+                write!(f, "wasm-opt altered the `{n}` custom section; output refused")
+            }
+            Refusal::Duplicate(n) => write!(
+                f,
+                "wasm-opt output carries more than one `{n}` custom section (ambiguous); output refused"
+            ),
+        }
+    }
+}
+
+/// One custom section: its name, its RAW encoded bytes (id + size + payload) and its payload
+/// (the bytes after the name — the one equality the rule compares; the LEB header is not).
+struct RawCustom<'a> {
+    name: &'a [u8],
+    raw: &'a [u8],
+    payload: &'a [u8],
+}
+
+/// Every custom section of `bytes`, STRICT: `None` on any malformed framing.
+fn custom_sections_strict(bytes: &[u8]) -> Option<Vec<RawCustom<'_>>> {
+    if bytes.len() < 8 || &bytes[0..4] != b"\0asm" {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut i = 8;
+    while i < bytes.len() {
+        let start = i;
+        let id = bytes[i];
+        let (size, n) = read_leb128_u32(bytes, i + 1)?;
+        let body = i + 1 + n;
+        let end = body.checked_add(size as usize)?;
+        if end > bytes.len() {
+            return None;
+        }
+        if id == 0 {
+            let (name_len, m) = read_leb128_u32(bytes, body)?;
+            let name_end = (body + m).checked_add(name_len as usize)?;
+            // a custom-section name must be UTF-8 (the wasm spec); the Python copy decodes every name,
+            // so a non-UTF-8 one is malformed in BOTH copies (review r1 SF4, fixture `f`)
+            if name_end > end || std::str::from_utf8(&bytes[body + m..name_end]).is_err() {
+                return None;
+            }
+            out.push(RawCustom {
+                name: &bytes[body + m..name_end],
+                raw: &bytes[start..end],
+                payload: &bytes[name_end..end],
+            });
+        }
+        i = end;
+    }
+    Some(out)
+}
+
+/// THE rule (§1.7), per [`PRESERVED_SECTIONS`] name, in order: the INPUT must carry exactly one
+/// (0 → [`Refusal::InputMissing`], ≥2 → [`Refusal::InputDuplicate`]); a CANDIDATE with 0 gets the
+/// INPUT's raw section re-appended; 1 with an equal PAYLOAD is kept; 1 with a different payload →
+/// [`Refusal::Altered`]; ≥2 → [`Refusal::Duplicate`]. Returns the final bytes.
+pub fn preserve_sections(input: &[u8], candidate: &[u8]) -> Result<Vec<u8>, Refusal> {
+    let ins = custom_sections_strict(input).ok_or(Refusal::Malformed("input"))?;
+    let outs = custom_sections_strict(candidate).ok_or(Refusal::Malformed("candidate"))?;
+    let mut fin = candidate.to_vec();
+    for name in PRESERVED_SECTIONS {
+        let named = |v: &[RawCustom<'_>]| -> Vec<(Vec<u8>, Vec<u8>)> {
+            v.iter()
+                .filter(|s| s.name == name.as_bytes())
+                .map(|s| (s.raw.to_vec(), s.payload.to_vec()))
+                .collect()
+        };
+        let in_named = named(&ins);
+        let (in_raw, in_payload) = match &in_named[..] {
+            [one] => one,
+            [] => return Err(Refusal::InputMissing(name)),
+            _ => return Err(Refusal::InputDuplicate(name)),
+        };
+        match &named(&outs)[..] {
+            [] => fin.extend_from_slice(&reappend_bytes(name, in_raw)),
+            [(_, p)] if p == in_payload => {}
+            [_] => return Err(Refusal::Altered(name)),
+            _ => return Err(Refusal::Duplicate(name)),
+        }
+    }
+    Ok(fin)
+}
+
+/// The section re-appended for `name`: the INPUT's raw section. Test-faults builds only:
+/// `constant_section_reappend` restores the pre-2.7a bug (the rows-less CONSTANT `pyths.abi`).
+fn reappend_bytes(name: &str, input_raw: &[u8]) -> Vec<u8> {
+    #[cfg(feature = "test-faults")]
+    if name == crate::abi::ABI_SECTION_NAME
+        && crate::test_faults::active().as_deref() == Some("constant_section_reappend")
+    {
+        return crate::abi::abi_section_bytes();
+    }
+    let _ = name;
+    input_raw.to_vec()
+}
+
 /// The private per-invocation directory for wasm-opt output: OS-RNG name,
 /// exclusive creation, and on unix an EXPLICIT mode 0700 handed to mkdir
 /// itself (tempfile's default dir mode is umask-dependent — a permissive
@@ -308,20 +466,18 @@ pub fn run_wasm_opt_at(
         return Err(format!("wasm-opt failed: {}", stderr));
     }
 
-    // Preserve the ownership custom section across the optimize round-trip.
-    // The file lives inside our 0700 private dir, so a plain read here is
-    // race-free. No rename: the caller performs the fd-verified placement.
-    let mut optimized =
+    // Preserve the ownership + `pyths.abi` custom sections across the optimize
+    // round-trip through the ONE rule (`preserve_sections`, spine 2.7a §1.7): the
+    // INPUT's own section is re-appended if stripped, never a constant (the input's
+    // `pyths.abi` carries per-module `exports` rows); an altered / duplicated section,
+    // or an input that does not carry exactly one, REFUSES — the `Err` keeps the
+    // original module (the caller never places it). The file lives inside our 0700
+    // private dir, so a plain read here is race-free. No rename: the caller performs
+    // the fd-verified placement.
+    let input = fs::read(wasm_path).map_err(|e| format!("Cannot read {}: {}", wasm_path, e))?;
+    let candidate =
         fs::read(&opt_path).map_err(|e| format!("Cannot read wasm-opt output: {}", e))?;
-    append_generated_marker(&mut optimized);
-    // M2.1: likewise preserve the `pyths.abi` contract section (spec 13-09-26
-    // §5.6) — the input was emitted by THIS compiler with THESE constants, so
-    // re-appending them restores exactly what a stripping binaryen dropped.
-    // Without it the runtime would refuse the optimized module (loud, but
-    // avoidable).
-    if !crate::abi::has_current_abi_section(&optimized) {
-        optimized.extend_from_slice(&crate::abi::abi_section_bytes());
-    }
+    let optimized = preserve_sections(&input, &candidate).map_err(|r| r.to_string())?;
 
     let size_after = optimized.len();
     Ok(Some(OptimizeResult {

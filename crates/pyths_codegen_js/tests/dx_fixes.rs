@@ -16,7 +16,18 @@
 
 fn compile(source: &str) -> String {
     let module = pyths_parser::parse(source).expect("parse failed");
+    // A.11 R25 (#514): every def opens with its O(1) arity prologue
+    // (`if (arguments.length !== N) __pyArityErr(...)`). These tests probe the
+    // BUILTIN lowering of `len` & co. (`.length` / `pyLen` / `pySetOf`), so the
+    // prologue lines -- whose `arguments.length` is not a `len` lowering -- are
+    // dropped from the text under test.
     pyths_codegen_js::codegen(&module)
+        .lines()
+        .filter(|l| {
+            !(l.trim_start().starts_with("if (arguments.length ") && l.contains(") __pyArityErr("))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 // ── breakpoint() → debugger; ──
@@ -69,7 +80,7 @@ fn dxb1_nested_fn_uses_enclosing_binding() {
         "set must call the enclosing param:\n{js}"
     );
     assert!(
-        js.contains("len([1])"),
+        js.contains("len(__pyNewMadeL([1]))"),
         "len must call the enclosing param:\n{js}"
     );
 }
@@ -150,15 +161,17 @@ fn dxb2_camel_convergence_aliases_both_bindings() {
         "zustand keeps the plain binding:\n{js}"
     );
     assert!(
-        js.contains("import { createStore as __pyimp_createStore_0 } from \"redux\";"),
+        js.contains("import { createStore as $pyimp_createStore_0 } from \"redux\";"),
         "redux must hoist under a unique alias:\n{js}"
     );
     assert!(
         js.contains("let a = createStore(1);"),
         "a binds zustand's:\n{js}"
     );
+    // (a name bound by an import that may be a project module's is called through `__pyExcHost`, which returns the
+    // function itself unless it is a host-called coroutine function's deferred twin)
     assert!(
-        js.contains("let b = __pyimp_createStore_0(2);"),
+        js.contains("let b = __pyExcHost($pyimp_createStore_0)(2);"),
         "b must call redux's aliased binding:\n{js}"
     );
 }
@@ -182,15 +195,17 @@ fn dxb2_camel_convergence_aliases_order_independent() {
         "redux keeps the plain binding:\n{js}"
     );
     assert!(
-        js.contains("import { createStore as __pyimp_createStore_0 } from \"zustand\";"),
+        js.contains("import { createStore as $pyimp_createStore_0 } from \"zustand\";"),
         "zustand must hoist under a unique alias:\n{js}"
     );
     assert!(
-        js.contains("let a = __pyimp_createStore_0(1);"),
+        js.contains("let a = $pyimp_createStore_0(1);"),
         "a must call zustand's aliased binding:\n{js}"
     );
+    // (a name bound by an import that may be a project module's is called through `__pyExcHost`, which returns the
+    // function itself unless it is a host-called coroutine function's deferred twin)
     assert!(
-        js.contains("let b = createStore(2);"),
+        js.contains("let b = __pyExcHost(createStore)(2);"),
         "b binds redux's:\n{js}"
     );
     // No unconverted create_store leaks (the old order-B ReferenceError).
@@ -230,11 +245,14 @@ fn dxb2_alias_shadowed_by_function_local() {
         .next()
         .unwrap_or("");
     assert!(
-        body.contains("createStore(9)") && !body.contains("__pyimp"),
+        body.contains("__pyExcHost(createStore)(9)") && !body.contains("$pyimp"),
         "param must shadow the aliased import inside f:\n{js}"
     );
     // Module scope still rewrites.
-    assert!(js.contains("let b = __pyimp_createStore_0(2);"), "{js}");
+    assert!(
+        js.contains("let b = __pyExcHost($pyimp_createStore_0)(2);"),
+        "{js}"
+    );
 }
 
 #[test]
@@ -416,7 +434,7 @@ fn c_dataclass_reserved_word_field() {
     assert_valid(&js, "c_dataclass");
     // Constructor param + RHS use the sanitized local; the property stays raw.
     assert!(
-        js.contains("constructor(default$"),
+        js.contains("__init__(default$"),
         "ctor param not sanitized:\n{js}"
     );
     assert!(
@@ -530,7 +548,7 @@ fn prepass_forward_ref_builtin_name_is_local() {
         !js.contains("Array.from"),
         "forward-ref shadow mis-lowered list:\n{js}"
     );
-    assert!(js.contains("list([1])"), "{js}");
+    assert!(js.contains("list(__pyNewMadeL([1]))"), "{js}");
 }
 
 // ── Stage 2: import binding correctness under the pre-pass ──
@@ -547,7 +565,7 @@ fn import_alias_shadowing_param_rebinds_locally() {
         "operator not imported:\n{js}"
     );
     assert!(
-        js.contains("op = __pyimp_op_0"),
+        js.contains("op = $pyimp_op_0"),
         "param `op` must be rebound to the imported namespace:\n{js}"
     );
     // NOT a plain `import * as op` shadowed by the param.
@@ -609,7 +627,7 @@ fn function_still_order_independent_after_module_fix() {
         !js.contains("Array.from"),
         "function forward-ref shadow regressed:\n{js}"
     );
-    assert!(js.contains("list([1])"), "{js}");
+    assert!(js.contains("list(__pyNewMadeL([1]))"), "{js}");
 }
 
 // ── Review: comprehension leftmost iterable is evaluated in the enclosing scope ──
@@ -649,7 +667,7 @@ fn comprehension_leftmost_list_builtin_not_target() {
     let js = compile("def f():\n    return [list for list in list([[1], [2]])]\n");
     assert_valid(&js, "comp_leftmost_list");
     assert!(
-        js.contains("pyListOf([[1], [2]])"),
+        js.contains("pyListOf(__pyNewMadeL([__pyNewMadeL([1]), __pyNewMadeL([2])]))"),
         "leftmost list(...) must be the builtin:\n{js}"
     );
     assert!(
@@ -689,7 +707,7 @@ fn walrus_in_nested_def_default_binds_enclosing() {
         !js.contains(".length"),
         "walrus-bound len lowered to builtin:\n{js}"
     );
-    assert!(js.contains("len([1])"), "{js}");
+    assert!(js.contains("len(__pyNewMadeL([1]))"), "{js}");
 }
 
 // ── Review finding 5: from-import param shadow + export identity ──
@@ -700,11 +718,11 @@ fn from_import_shadowing_param_rebinds_locally() {
     let js = compile("def f(sqrt):\n    from math import sqrt\n    return sqrt(9)\n");
     assert_valid(&js, "from_import_param_shadow");
     assert!(
-        js.contains("sqrt as __pyimp_sqrt_0"),
+        js.contains("sqrt as $pyimp_sqrt_0"),
         "sqrt not hoisted under a unique name:\n{js}"
     );
     assert!(
-        js.contains("sqrt = __pyimp_sqrt_0"),
+        js.contains("sqrt = $pyimp_sqrt_0"),
         "param sqrt must be reassigned:\n{js}"
     );
 }
@@ -736,10 +754,10 @@ fn from_import_same_export_still_dedups() {
         "duplicate sqrt import:\n{js}"
     );
     // Round-3: TRUE dedup — no unique re-hoist, and above all no
-    // `sqrt = __pyimp_sqrt_0;` (assignment to an immutable import binding —
+    // `sqrt = $pyimp_sqrt_0;` (assignment to an immutable import binding —
     // a runtime TypeError the pre-planner ordering emitted).
     assert!(
-        !js.contains("__pyimp"),
+        !js.contains("$pyimp"),
         "idempotent re-import must fully dedup:\n{js}"
     );
 }
@@ -747,7 +765,7 @@ fn from_import_same_export_still_dedups() {
 #[test]
 fn plain_import_same_module_dedups_without_reassign() {
     // Round-3: `import json` twice — the second is a Python no-op rebind. The
-    // planner must dedup it, NOT emit `json = __pyimp_json_0;` (assignment to
+    // planner must dedup it, NOT emit `json = $pyimp_json_0;` (assignment to
     // an immutable namespace import binding → runtime TypeError).
     let js = compile("import json\nimport json\nx = json.dumps([1])\n");
     assert_valid(&js, "plain_import_dedup");
@@ -757,7 +775,7 @@ fn plain_import_same_module_dedups_without_reassign() {
         "duplicate json namespace import:\n{js}"
     );
     assert!(
-        !js.contains("__pyimp"),
+        !js.contains("$pyimp"),
         "idempotent namespace re-import must fully dedup:\n{js}"
     );
     assert!(
@@ -820,7 +838,7 @@ fn annotation_only_target_is_a_local() {
         !js.contains(".length") && !js.contains("pyLen"),
         "annotation-only `len: int` must suppress the builtin lowering:\n{js}"
     );
-    assert!(js.contains("len([1, 2])"), "{js}");
+    assert!(js.contains("len(__pyNewMadeL([1, 2]))"), "{js}");
 }
 
 #[test]
@@ -833,7 +851,7 @@ fn walrus_in_annotation_binds_the_scope() {
         !js.contains(".length") && !js.contains("pyLen"),
         "walrus-in-annotation `len` must suppress the builtin lowering:\n{js}"
     );
-    assert!(js.contains("len([1, 2])"), "{js}");
+    assert!(js.contains("len(__pyNewMadeL([1, 2]))"), "{js}");
 }
 
 #[test]
@@ -854,7 +872,7 @@ fn walrus_in_nested_def_param_annotation_binds_enclosing_scope() {
 #[test]
 fn special_react_import_shadowing_param_rebinds_locally() {
     // `def f(hook): from pyths.react import use_effect as hook` — the hybrid
-    // pyths.react path must REASSIGN the param (`hook = __pyimp_hook_0;`),
+    // pyths.react path must REASSIGN the param (`hook = $pyimp_hook_0;`),
     // not emit `const hook = ...` (a redeclaration SyntaxError inside
     // `function f(hook)`).
     let js = compile(
@@ -862,15 +880,15 @@ fn special_react_import_shadowing_param_rebinds_locally() {
     );
     assert_valid(&js, "special_react_param_shadow");
     assert!(
-        js.contains("useEffect as __pyimp_hook_0"),
+        js.contains("useEffect as $pyimp_hook_0"),
         "useEffect must hoist under a unique name:\n{js}"
     );
     assert!(
-        js.contains("hook = __pyimp_hook_0"),
+        js.contains("hook = $pyimp_hook_0"),
         "param `hook` must be reassigned to the import:\n{js}"
     );
     assert!(
-        !js.contains("const hook = __pyimp") && !js.contains("let hook = __pyimp"),
+        !js.contains("const hook = $pyimp") && !js.contains("let hook = $pyimp"),
         "must not redeclare `hook` beside the param:\n{js}"
     );
 }
@@ -906,7 +924,7 @@ fn relative_import_same_module_reimport_dedups() {
         "duplicate x import:\n{js}"
     );
     assert!(
-        !js.contains("__pyimp"),
+        !js.contains("$pyimp"),
         "same-module relative re-import must dedup:\n{js}"
     );
 }
@@ -918,15 +936,15 @@ fn relative_import_shadowing_param_rebinds_locally() {
     let js = compile("def f(x):\n    from .a import x\n    return x\n");
     assert_valid(&js, "relative_param_shadow");
     assert!(
-        js.contains("x as __pyimp_x_0"),
+        js.contains("x as $pyimp_x_0"),
         "relative import must hoist under a unique name:\n{js}"
     );
     assert!(
-        js.contains("x = __pyimp_x_0"),
+        js.contains("x = $pyimp_x_0"),
         "param `x` must be reassigned:\n{js}"
     );
     assert!(
-        !js.contains("const x = __pyimp") && !js.contains("let x = __pyimp"),
+        !js.contains("const x = $pyimp") && !js.contains("let x = $pyimp"),
         "must not redeclare `x` beside the param:\n{js}"
     );
 }
@@ -946,7 +964,7 @@ fn relative_import_distinct_function_scopes_bind_correct_modules() {
     assert!(js.contains("from \"./a\""), "./a import dropped:\n{js}");
     assert!(js.contains("from \"./b\""), "./b import dropped:\n{js}");
     assert!(
-        js.contains("let x = __pyimp_x_0"),
+        js.contains("let x = $pyimp_x_0"),
         "g must rebind `x` to the ./b import locally:\n{js}"
     );
 }
@@ -972,7 +990,7 @@ fn reimport_after_assignment_is_not_deduped() {
     let body = js.split("function f").nth(1).unwrap_or(&js);
     let last_sqrt_assign = body.rfind("sqrt = ").expect("sqrt rebind");
     assert!(
-        body[last_sqrt_assign..].starts_with("sqrt = __pyimp_sqrt_"),
+        body[last_sqrt_assign..].starts_with("sqrt = $pyimp_sqrt_"),
         "the last `sqrt` binding before the return must be the re-import:\n{js}"
     );
 }
@@ -990,7 +1008,7 @@ fn function_local_import_does_not_dedup_against_outer() {
     assert_valid(&js, "fn_local_no_outer_dedup");
     let body = js.split("function f").nth(1).unwrap_or(&js);
     assert!(
-        body.contains("let sqrt = __pyimp_sqrt_"),
+        body.contains("let sqrt = $pyimp_sqrt_"),
         "function-local import must bind a body-local `let sqrt`:\n{js}"
     );
     // The early use precedes the `let`, so it is a TDZ read (≈UnboundLocalError),
@@ -1019,14 +1037,14 @@ fn function_local_reimport_rebind_no_function_wide_tdz() {
         1,
         "exactly one `let op` — the second import must reassign, not re-declare:\n{js}"
     );
-    // The reassignment (`op = __pyimp_op_1`) rebinds without a new `let`.
+    // The reassignment (`op = $pyimp_op_1`) rebinds without a new `let`.
     assert!(
-        body.contains("op = __pyimp_op_1") || body.matches("op = __pyimp_op_").count() >= 1,
+        body.contains("op = $pyimp_op_1") || body.matches("op = $pyimp_op_").count() >= 1,
         "second import must reassign `op`:\n{js}"
     );
     // `op(4)` (first read) precedes the reassignment — no function-wide TDZ.
     let first_read = body.find("op(4)").expect("first read");
-    let reassign = body.rfind("op = __pyimp_op_").expect("reassign");
+    let reassign = body.rfind("op = $pyimp_op_").expect("reassign");
     assert!(
         first_read < reassign,
         "first read must precede the rebind:\n{js}"
@@ -1071,17 +1089,17 @@ fn dotted_import_no_alias_binds_head() {
         "dotted namespace binding is invalid JS:\n{js}"
     );
     assert!(
-        js.contains("import * as __pyimp_pkg_sub_0 from \"pkg/sub\";"),
+        js.contains("import * as $pyimp_pkg_sub_0 from \"pkg/sub\";"),
         "namespace must hoist under a unique identifier:\n{js}"
     );
     assert!(js.contains("let pkg = {};"), "head object not bound:\n{js}");
     assert!(
-        js.contains("pkg.sub = __pyimp_pkg_sub_0;"),
+        js.contains("pkg.sub = $pyimp_pkg_sub_0;"),
         "dotted path not grafted onto the head:\n{js}"
     );
     assert!(
-        js.contains("pkg.sub.f()"),
-        "reference site must stay dotted:\n{js}"
+        js.contains("($cr = pkg.sub, $cm = $cr.f,"),
+        "reference site must stay dotted (A.11 #539: through the untyped-call guard):\n{js}"
     );
 }
 
@@ -1101,11 +1119,11 @@ fn dotted_import_no_alias_deep_and_shared_head() {
         "intermediate level missing:\n{js}"
     );
     assert!(
-        js.contains("a.b.c = __pyimp_a_b_c_0;"),
+        js.contains("a.b.c = $pyimp_a_b_c_0;"),
         "deep leaf graft:\n{js}"
     );
     assert!(
-        js.contains("a.d = __pyimp_a_d_1;"),
+        js.contains("a.d = $pyimp_a_d_1;"),
         "second leaf graft:\n{js}"
     );
 }
@@ -1116,7 +1134,7 @@ fn dotted_import_no_alias_idempotent() {
     let js = compile("import pkg.sub\nimport pkg.sub\npkg.sub.f()\n");
     assert_valid(&js, "dotted_idempotent");
     assert_eq!(
-        js.matches("import * as __pyimp_pkg_sub_").count(),
+        js.matches("import * as $pyimp_pkg_sub_").count(),
         1,
         "re-import must dedup:\n{js}"
     );
@@ -1324,7 +1342,7 @@ fn wf1_effect_callback_wrapped_in_pyeffect() {
         "from pyths.react import component, use_effect\n@component\ndef Eff():\n    def _effect():\n        return None\n    use_effect(_effect, [])\n    return None\n",
     );
     assert!(
-        js.contains("useEffect(__pyEffect(_effect), [])"),
+        js.contains("useEffect(__pyEffect(_effect), __pyNewMadeL([]))"),
         "effect callback must be wrapped in __pyEffect:\n{js}"
     );
 }
@@ -1346,11 +1364,11 @@ fn wf1_layout_and_insertion_effects_wrapped() {
         "from pyths.react import component, use_layout_effect, use_insertion_effect\n@component\ndef Eff():\n    def _l():\n        return None\n    def _i():\n        return None\n    use_layout_effect(_l, [])\n    use_insertion_effect(_i, [])\n    return None\n",
     );
     assert!(
-        js.contains("useLayoutEffect(__pyEffect(_l), [])"),
+        js.contains("useLayoutEffect(__pyEffect(_l), __pyNewMadeL([]))"),
         "layout effect wrapped:\n{js}"
     );
     assert!(
-        js.contains("useInsertionEffect(__pyEffect(_i), [])"),
+        js.contains("useInsertionEffect(__pyEffect(_i), __pyNewMadeL([]))"),
         "insertion effect wrapped:\n{js}"
     );
 }

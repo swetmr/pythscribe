@@ -1,0 +1,79 @@
+# 609b perf cells (plans/PLAN_609b.md §4): the asyncio await path. run.py compiles this file AS IS
+# (no coroutine-protocol evidence: the JS `async function` form, byte-identical to dev main) and
+# with the one evidence line appended (protocol mode: coroutine objects driven by the Promise
+# driver), timed in one node process with performance.now(). Run: python benchmarks/609b_coro/run.py
+import asyncio
+
+N = 20000
+
+
+async def leaf(i):
+    return i + 1
+
+
+async def mid(i):
+    return await leaf(i) + await leaf(i + 1)
+
+
+async def top(i):
+    return await mid(i) + 1
+
+
+async def sleeper(i):
+    await asyncio.sleep(0)
+    return i
+
+
+async def c_await_leaf():
+    s = 0
+    for i in range(N):
+        s += await leaf(i)
+    return s
+
+
+async def c_await_chain3():
+    s = 0
+    for i in range(N // 2):
+        s += await top(i)
+    return s
+
+
+async def c_gather_100():
+    s = 0
+    for _ in range(N // 200):
+        rs = await asyncio.gather(*[leaf(j) for j in range(100)])
+        s += len(rs)
+    return s
+
+
+async def c_await_sleep0():
+    s = 0
+    for i in range(N // 400):
+        s += await sleeper(i)
+    return s
+
+
+def c_plain_sync():
+    s = 0
+    for i in range(N * 5):
+        s += i % 7
+    return s
+
+
+CELLS = [("await_leaf", c_await_leaf), ("await_chain3", c_await_chain3), ("gather_100", c_gather_100),
+         ("await_sleep0", c_await_sleep0)]
+
+
+async def main():
+    for name, f in CELLS:
+        await f()  # warm
+        t0 = performance.now()
+        await f()
+        print("CELL", name, performance.now() - t0)
+    c_plain_sync()
+    t0 = performance.now()
+    c_plain_sync()
+    print("CELL", "plain_sync", performance.now() - t0)
+
+
+asyncio.run(main())

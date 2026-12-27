@@ -24,9 +24,12 @@ free for any non-competing use, and automatically Apache-2.0 after two years.
 `license = "MIT AND LicenseRef-FSL-1.1-ALv2"` — the Python package is MIT, the compiler binary it bundles is
 FSL — and `license-files` ships every notice into `<dist-info>/licenses/`: `pythscribe/LICENSE` (MIT),
 `LICENSE.md` (FSL), the vendored runtime's own `pythscribe/_runtime/pyths-runtime/LICENSE` (MIT),
-`pythscribe/LICENSES-MAP.md` (which installed path is under which licence) and `third_party/**`
-(`inventory.json` + `notices/*.txt` + `THIRD_PARTY_NOTICES.md`: every third-party crate statically linked
-into the binary, per release target, with its licence text). `third_party/` is GENERATED from `Cargo.lock`
+`pythscribe/LICENSES-MAP.md` (which installed path is under which licence) and the licence texts of
+`third_party/` (`inventory.json` + `notices/*.txt` + `THIRD_PARTY_NOTICES.md`: every third-party crate statically linked
+into the binary, per release target, with its licence text; plus `vendored.json` and each vendored component's
+LICENSE / COPYRIGHT / PROVENANCE file). The vendored C sources under `third_party/` (core-math, musl, compiler-rt)
+are NOT shipped in the wheel -- they stay in the repository and the sdist; their copyright lines and licence texts
+are in `notices/9NN_<component>.txt` (user decision 2026-10-29). `third_party/` is GENERATED from `Cargo.lock`
 by `scripts/gen_third_party_notices.py` (`cargo metadata` per target + `cargo about`, config `about.toml`)
 and committed; it records the `Cargo.lock` sha it came from, so a dependency bump without regeneration is
 RED. `scripts/verify_wheel_license.py` checks every built wheel (expression, every notice by name AND

@@ -16,10 +16,13 @@ members = [
     "crates/pyths_expand",
     "crates/pyths_config",
     "crates/pyths_print",
+    "crates/pyths_ucd",
+    "crates/pyths_sre",
+    "crates/pyths_numtext",
 ]
 
 [workspace.package]
-version = "0.2.9"
+version = "0.2.10"
 edition = "2021"
 license-file = "LICENSE.md"
 repository = "https://github.com/swetmr/pythscribe"
@@ -30,6 +33,22 @@ repository = "https://github.com/swetmr/pythscribe"
 # binary against this output).
 [profile.release]
 strip = "symbols"
+
+# A.4-U MU2: pyths_ucd's native tests are EXHAUSTIVE (~112M checks over every code point); optimise the crate and its
+# test targets in the dev/test profile too, so `cargo test --workspace` (debug, ci.yml) stays a few minutes.
+[profile.dev.package.pyths_ucd]
+opt-level = 3
+
+# The same for the crates every compile runs through: their tests compile thousands of programs each. Only the
+# optimisation level changes; debug assertions and overflow checks stay on, as everywhere in the dev profile.
+[profile.dev.package.pyths_lexer]
+opt-level = 3
+[profile.dev.package.pyths_parser]
+opt-level = 3
+[profile.dev.package.pyths_codegen_js]
+opt-level = 3
+[profile.dev.package.pyths_codegen_wasm]
+opt-level = 3
 
 [workspace.dependencies]
 # Lexer
@@ -83,3 +102,6 @@ pyths_lsp = { path = "crates/pyths_lsp" }
 pyths_expand = { path = "crates/pyths_expand" }
 pyths_config = { path = "crates/pyths_config" }
 pyths_print = { path = "crates/pyths_print" }
+pyths_ucd = { path = "crates/pyths_ucd" }
+pyths_sre = { path = "crates/pyths_sre" }
+pyths_numtext = { path = "crates/pyths_numtext" }

@@ -28,13 +28,19 @@ fn make_output(exports: Vec<WasmExportInfo>) -> WasmCodegenOutput {
         wasm: vec![0x00],
         compiled_functions: exports.iter().map(|e| e.name.clone()).collect(),
         rejected_functions: vec![],
+        array_kernels: vec![],
         export_info: exports,
         math_imports: BTreeSet::new(),
+        crm_routines: BTreeSet::new(),
         needs_strings: false,
         needs_errors: false,
         needs_dicts: false,
         custom_exceptions: BTreeMap::new(),
+        exception_live: Default::default(),
         has_ovf: false,
+        certificate: Default::default(),
+        exports_rows: vec![],
+        exception_rows: vec![],
     }
 }
 
@@ -74,6 +80,9 @@ fn assert_valid(js: &str, name: &str) {
 fn sec4_wasm_filename_breakout_all_loaders() {
     let hostile = "a.wasm', import.meta.url); globalThis.PWNED=1; new URL('b.wasm";
     let o = make_output(vec![WasmExportInfo {
+        mutates: Vec::new(),
+        pos_only: 0,
+        array_kernel: false,
         name: "f".to_string(),
         params: vec![("x".to_string(), WasmType::F64)],
         return_type: Some(WasmType::F64),
@@ -103,6 +112,9 @@ fn sec4_wasm_filename_newline() {
     // A newline in the name would split the `new URL('...')` statement.
     let hostile = "a.wasm');globalThis.PWNED=1;//\n//";
     let o = make_output(vec![WasmExportInfo {
+        mutates: Vec::new(),
+        pos_only: 0,
+        array_kernel: false,
         name: "f".to_string(),
         params: vec![("x".to_string(), WasmType::F64)],
         return_type: Some(WasmType::F64),
@@ -132,6 +144,9 @@ fn sec13_wasm_param_reserved_words() {
     // out of scope — matching the emit.rs reserved-word list.)
     for kw in ["default", "new", "in", "let", "delete", "static"] {
         let o = make_output(vec![WasmExportInfo {
+            mutates: Vec::new(),
+            pos_only: 0,
+            array_kernel: false,
             name: "f".to_string(),
             params: vec![
                 (kw.to_string(), WasmType::F64),
@@ -159,6 +174,9 @@ fn sec13_wasm_param_i64_reserved_ovf() {
     // The i64 overflow-guard path also references the param name; make sure the
     // sanitized binding is used there too (has_ovf=true, I64 param).
     let mut o = make_output(vec![WasmExportInfo {
+        mutates: Vec::new(),
+        pos_only: 0,
+        array_kernel: false,
         name: "g".to_string(),
         params: vec![("in".to_string(), WasmType::I64)],
         return_type: Some(WasmType::I64),
@@ -186,6 +204,9 @@ fn issue439_wasm_export_name_reserved_words() {
     // while the WASM binary export (a property access) stays the raw name.
     for kw in ["default", "new", "in", "let", "delete", "static"] {
         let o = make_output(vec![WasmExportInfo {
+            mutates: Vec::new(),
+            pos_only: 0,
+            array_kernel: false,
             name: kw.to_string(),
             params: vec![("a".to_string(), WasmType::I64)],
             return_type: Some(WasmType::I64),
@@ -202,6 +223,7 @@ fn issue439_wasm_export_name_reserved_words() {
             false,
             false,
             &std::collections::BTreeMap::new(),
+            &std::collections::BTreeSet::new(),
             false,
             true,
             Some(&twin),
@@ -222,7 +244,7 @@ fn issue439_wasm_export_name_reserved_words() {
             "fallback dispatch must call `__jsfb.{kw}$`:\n{g}"
         );
         assert!(
-            g.contains(&format!("{kw}$.__pyparams__")),
+            g.contains(&format!("__PY_STAMP_glue.own({kw}$).__pyparams__")),
             "kwarg metadata must attach to `{kw}$`:\n{g}"
         );
         // The WASM binary export is accessed as a property — raw name kept.

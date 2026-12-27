@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pythscribe"
-version = "0.2.9"
+version = "0.2.10"
 description = "`@wasm` for ordinary Python: sandboxed WebAssembly, in the browser or on the server."
 readme = "pythscribe/README.md"
 requires-python = ">=3.10"
@@ -19,13 +19,21 @@ requires-python = ">=3.10"
 # the FSL text, the vendored runtime's own MIT notice, the per-path map, and the per-target third-party
 # inventory GENERATED from Cargo.lock by scripts/gen_third_party_notices.py (drift-gated). Verified on
 # every built wheel by scripts/verify_wheel_license.py (validation §H1). Repo-level map: LICENSING.md.
+# third_party/: licence TEXTS only, never the vendored C sources (user decision 2026-10-29, plan §9 "Ship
+# notices only"; the sources stay in the repo + sdist via MANIFEST.in `graft third_party`). Every non-source
+# file under third_party/ must match one of the globs below -- test_wheel_m5.py is RED on one that does not.
 license = "MIT AND LicenseRef-FSL-1.1-ALv2"
 license-files = [
   "pythscribe/LICENSE",                        # MIT -- the pip package + gradio_wasmfunction
   "LICENSE.md",                                # FSL-1.1-ALv2 -- the bundled compiler binary
   "pythscribe/_runtime/pyths-runtime/LICENSE", # MIT -- the vendored pyths-runtime payload's own notice
   "pythscribe/LICENSES-MAP.md",                # the per-path map (which installed path is under which licence)
-  "third_party/**/*",                          # the third-party inventory: inventory.json + notices/*.txt + THIRD_PARTY_NOTICES.md
+  "third_party/*.md",                          # THIRD_PARTY_NOTICES.md + README.md
+  "third_party/*.json",                        # inventory.json + vendored.json (the blob attribution authority)
+  "third_party/notices/*",                     # every licence text (crate texts NNN_*, blob components 9NN_*)
+  "third_party/*/LICENSE*",                    # each vendored component's own licence file
+  "third_party/*/COPYRIGHT*",
+  "third_party/*/PROVENANCE.md",
 ]
 keywords = ["webassembly", "wasm", "gradio", "streamlit", "sandbox", "wasmtime", "compiler", "python"]
 classifiers = [
@@ -70,18 +78,55 @@ all = ["gradio>=6,<7", "streamlit>=1.37"]  # frameworks only; NEVER nodejs-wheel
 # README's environment table names it and the README gate (scripts/readme_spots.py) refuses an undeclared
 # extra; M7 wires the resolver (PYTHS_NODE -> PATH -> vendored) and the engines.node lockstep gate (M7-7).
 web-bundled = ["nodejs-wheel-binaries>=22.12,<23"]
+# RELPREP1 (owner 2026-11-03: the cap goes where the data engine's requirement is declared, so a clean install of
+# the extra gets 3.0.x): the data engine's supported host libraries (R-A1-8). The range is
+# pythscribe.data.engine.pip_spec (PANDAS_RANGES / POLARS_RANGES), pinned to these lines by
+# tests/pythscribe/data_engine/test_relprep1_version_route.py. Outside it `engine=wasm` is ROUTED: the default
+# fallback runs engine="python" with a WasmEngineFallbackWarning (reason unsupported-pandas-version /
+# unsupported-polars-version); fallback="raise" raises DataEngineVersionError. pandas 3.1 support is v0.2.11.
+# pandas 2.2.x is the PyFlink / Databricks floor (Python 3.11 / 3.12, pyarrow 20+; the wrapper entries only: pandas 2.2
+# has no engine= protocol); 2.3.x is outside. A plain install on Python >= 3.11 still resolves 3.0.x.
+# pyarrow is deliberately NOT a requirement here: pandas runs without it, and whether it is installed changes what
+# pandas builds (pandas 3's default `str` storage), so requiring it would change users' data. Where it is installed
+# the engine needs pyarrow>=16.0.0 (pythscribe.data.engine.PYARROW_RANGES), enforced at run time: an older pyarrow is
+# ROUTED (reason unsupported-pyarrow-version), as an unsupported pandas is.
+pandas = ["pandas>=2.2.0,!=2.3.*,<3.1; python_version >= '3.11'"]
+polars = ["polars>=1.20.0"]
 test = ["pytest>=8", "pytest-timeout>=2", "hypothesis>=6", "playwright>=1.50", "wasmtime>=48", "gradio>=6,<7",
         "pyyaml>=6",  # M4 workflow-lint (tests/pythscribe/test_wheel_m4_acceptance.py parses release.yml / publish-pypi.yml)
+        # #518 (GTT3): the acceptor-demo gate's paired control runs examples/constrained-decoding/acceptor_demo.py,
+        # which parses with lark (REQUIRED under PYTHSCRIBE_REQUIRE_ORACLE: tests/pythscribe/test_gtt3_waiver_pairings.py)
+        "lark>=1.2",
         # M1 (examples/gradio-image-preprocess): the reference resize, the notebook and its executor
         "pillow>=10", "numpy>=1.26", "matplotlib>=3.8", "nbformat>=5", "nbclient>=0.10", "ipykernel>=6",
         # The pip test suite gate-imports these as REQUIRED prerequisites (a skip is a FAILURE under
         # PYTHSCRIBE_REQUIRE_ORACLE): streamlit for the callback/E2E adapter tests, numba for the M4
         # Livermore/admission perf-comparison. Both have cp314 wheels, so the CI (py 3.14) provisions them.
-        "streamlit>=1.37", "numba>=0.60"]
+        "streamlit>=1.37", "numba>=0.60",
+        # v0.2.10 data-engine spine M0: the pandas / polars ORACLE, pinned by
+        # tests/pythscribe/data_engine/test_oracle_pins.py (REQUIRED under PYTHSCRIBE_REQUIRE_ORACLE: a skip
+        # is a FAILURE). The support range is pandas >=3.0.0,<3.1 (3.0 needs Python >=3.11, so the marker;
+        # on 3.10 the pandas engine is unreachable) and polars >=1.20.0 (the oldest tested capsule export).
+        "pandas>=3.0.0,<3.1; python_version >= '3.11'", "polars>=1.20.0",
+        # The Spark Tier-1 preview (pythscribe.data.spark): local-mode tests, REQUIRED under
+        # PYTHSCRIBE_REQUIRE_ORACLE (they also need a JDK >= 17 on the host).
+        "pyspark>=4.0,<5; python_version >= '3.11'",
+        # The remote-worker transport suites (tests/pythscribe/data_engine/test_remote_*.py) pickle every UDF as
+        # PyFlink and PySpark ship one; gate-imported, so REQUIRED under PYTHSCRIBE_REQUIRE_ORACLE. An exact pin, as
+        # the data engine's floor leg pins it (floor_requirements.txt).
+        "cloudpickle==3.1.3",
+        # evidence schema v1 (spec 25-09-26): the pytest differentials ONLY -- schema_subset vs jsonschema
+        # (P6) and canonical() vs RFC 8785 (P5). Exact pins; the stdlib-only gate path never imports them.
+        "jsonschema==4.26.0", "rfc8785==0.1.4",
+        # #534 C2: the correctly rounded reference `cr_ref` (mpmath, pure Python). The second oracle
+        # `cr_ref_mpfr` needs gmpy2, NOT added here: provisioning it is an open user decision (V-C0.1).
+        "mpmath==1.3.0"]
 
 [tool.setuptools]
 packages = [
   "pythscribe", "pythscribe.build", "pythscribe.gradio", "pythscribe.ffi", "pythscribe.runtime", "pythscribe.streamlit",
+  # v0.2.10 data-engine spine M2: the pure-Python Arrow boundary (R-A2-1..R-A2-6; no import-time deps).
+  "pythscribe.data",
   # M7 (spec 13-09-26): the pure-Python frontend tooling (find_node / find_scaffolder resolvers). The
   # vendored `create-pyths-app` scaffolder ships as package DATA under it (globs below), mirror-gated.
   "pythscribe._web",
@@ -109,6 +154,9 @@ gradio_wasmfunction = "pythscribe/gradio/wasm_function/backend/gradio_wasmfuncti
   "_bin/pyths", "_bin/pyths.exe"]
 "pythscribe.build" = ["*.mjs"]
 "pythscribe.ffi" = ["*.mjs"]
+# spine plan 0.4: the generated lane-exactness table (R-A2-5c), read by pythscribe.data.admission at bind
+# time; until it is generated every field is reported (the glob matches nothing, harmlessly).
+"pythscribe.data" = ["lane_exactness.json"]
 "pythscribe.gradio" = ["*.js"]  # fix B: the in-tab image client inlined by browser.py
 # M3: the Streamlit custom component (vanilla ES-module frontend + a byte-identical shim copy),
 # VENDORED into the wheel (no separate install; mirrors the Gradio component)
@@ -118,4 +166,4 @@ gradio_wasmfunction = "pythscribe/gradio/wasm_function/backend/gradio_wasmfuncti
 [tool.pytest.ini_options]
 # every Python test surface in the repo -- adding a root pyproject must not SHRINK what a
 # bare `pytest` collects (review R1/SF8)
-testpaths = ["tests/pythscribe"]
+testpaths = ["tests/pythscribe", "tests/assurance", "tests/sweep_judge"]

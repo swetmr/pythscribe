@@ -1,0 +1,13 @@
+def abs(x: int) -> int:
+    return x * 7
+
+def len(x: int) -> int:
+    return x + 1000
+
+def use_abs(x: int) -> int:
+    f = lambda z: z
+    return f(abs(x))
+
+def use_len(x: int) -> int:
+    f = lambda z: z
+    return f(len(x))

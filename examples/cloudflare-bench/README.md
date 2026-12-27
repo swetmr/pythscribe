@@ -53,6 +53,12 @@ cloudflare-bench/
 
 ## Running it
 
+> **v0.2.10: the PythScribe Worker does not start on Cloudflare Workers (#571).** `--target wasm-edge` compiles its
+> embedded WASM from bytes when the module loads, which Workers forbid, so the deployed Worker fails loudly at startup
+> (`CompileError: WebAssembly.compile(): Wasm code generation disallowed by embedder`). The build step below still
+> works and the bundle-size numbers in `RESULTS.md` are sizes of the built artifact; the deploy step does not
+> work on Workers in this release. See `docs/known-limitations.md` D-B8-ci.
+
 ```bash
 # 1. Build the PythScribe worker
 cd pythscribe-worker

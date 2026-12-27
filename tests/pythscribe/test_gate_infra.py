@@ -17,7 +17,7 @@ TARGET = "tests/pythscribe/test_differential.py::test_d1_spot_battery_compiled_e
 
 
 def _run(extra_env):
-    env = {**os.environ, "PYTHSCRIBE_DISABLE_ARTIFACTS": "1", **extra_env}
+    env = os.environ | {"PYTHSCRIBE_DISABLE_ARTIFACTS": "1", **extra_env}
     env.pop("PYTHSCRIBE_REQUIRE_ORACLE", None)
     env.update(extra_env)
     return subprocess.run(

@@ -1,0 +1,14 @@
+using resource1
+closing resource1
+inside with block
+closing resource2
+in outer: outer
+in inner: inner
+closing inner
+closing outer
+42
+step 1
+step 2
+step 3
+closing multi
+all contexts closed

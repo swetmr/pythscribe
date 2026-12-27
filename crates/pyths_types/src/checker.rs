@@ -528,7 +528,7 @@ impl TypeChecker {
     fn infer_expr_type(&self, expr: &Expr) -> Option<Type> {
         match &expr.kind {
             // Literals
-            ExprKind::IntLiteral(_) => Some(Type::Int),
+            ExprKind::IntLiteral(_) | ExprKind::BigIntLiteral(_) => Some(Type::Int),
             ExprKind::FloatLiteral(_) => Some(Type::Float),
             ExprKind::StringLiteral(_) => Some(Type::Str),
             ExprKind::FString { .. } => Some(Type::Str),

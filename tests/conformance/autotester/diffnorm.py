@@ -19,10 +19,11 @@ from __future__ import annotations
 import math
 import os
 import re
-import shlex
-import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import spawn as _spawn  # noqa: E402  (tests/conformance/spawn.py — the ONE capped spawner)
 
 ROOT = Path(__file__).resolve().parents[3]
 _EXE = "pyths.exe" if sys.platform == "win32" else "pyths"
@@ -31,7 +32,7 @@ PYTHS = os.environ.get("PYTHS_BIN") or next(
                       ROOT / "target" / "debug" / _EXE) if p.exists()),
     str(ROOT / "target" / "release" / _EXE),
 )
-ORACLE = shlex.split(os.environ.get("PYTHS_ORACLE_PYTHON", "python"))
+ORACLE = _spawn.oracle_argv()   # THE quote-aware splitter (backslashes literal; quoted spaced paths)
 TIMEOUT = int(os.environ.get("PS_TIMEOUT", "45"))
 SENTINEL = "__PS_PASS__"
 
@@ -42,35 +43,38 @@ _INFRA = re.compile(r"(EAGAIN|ENOMEM|cannot allocate|resource temporarily unavai
 RETRIES = int(os.environ.get("PS_RETRY", "2"))
 
 
-def run(cmd, timeout=None):
-    """Popen + taskkill /T so the whole tree (pyths -> node) dies on timeout."""
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def run(cmd, timeout=None, env=None):
+    """Through the ONE capped spawner (tests/conformance/spawn.py): 1 GiB/process Job Object (or
+    rlimit) + timeout, whole tree reaped. A timeout keeps this runner's historical contract
+    (-9, "", "TIMEOUT"); the memory cap returns spawn.RESOURCE_RC and the output budget
+    spawn.OUTPUT_RC (captured prefix kept), neither retried."""
+    is_oracle = bool(cmd) and cmd[0] in ORACLE
     try:
-        out, err = p.communicate(timeout=timeout or TIMEOUT)
-        return p.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired:
-        if sys.platform == "win32":
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if is_oracle:  # r1-codex B2: the ONE attesting oracle spawner (spawn.run_oracle)
+            rc, out, err = _spawn.run_oracle(cmd, env=env, timeout=timeout or TIMEOUT)
         else:
-            p.kill()
-        try:
-            p.communicate(timeout=5)
-        except Exception:
-            pass
+            rc, out, err = _spawn.run_capped(cmd, env=env, timeout=timeout or TIMEOUT)
+    except OSError as exc:  # an unspawnable ORACLE is an oracle_error (exit 3), never a crash
+        if not is_oracle:
+            raise
+        return _spawn.SPAWN_FAIL_RC, "", f"ORACLE SPAWN FAILED: {exc}"
+    if rc == _spawn.TIMEOUT_RC:
         return -9, "", "TIMEOUT"
+    return rc, out, err
 
 
 def _is_infra(rc, stderr):
+    if rc in (_spawn.RESOURCE_RC, _spawn.OUTPUT_RC):  # deterministic caps: never retried
+        return False
     return rc == -9 or (rc != 0 and bool(_INFRA.search(stderr or "")))
 
 
-def run_robust(cmd, timeout=None):
-    rc, out, err = run(cmd, timeout=timeout)
+def run_robust(cmd, timeout=None, env=None):
+    rc, out, err = run(cmd, timeout=timeout, env=env)
     tries = 0
     while _is_infra(rc, err) and tries < RETRIES:
         tries += 1
-        rc, out, err = run(cmd, timeout=timeout)
+        rc, out, err = run(cmd, timeout=timeout, env=env)
     return rc, out, err
 
 
@@ -156,16 +160,24 @@ def _ulp_eq_rec(a, b):
 
 
 def classify_line(cpy, ps):
+    # Named rules (tests/conformance/normalise.py RULES); `--mutant normal:<rule>` disables one.
+    try:
+        from normalise import DISABLED
+    except ImportError:  # standalone use outside the harness
+        DISABLED = set()
     ka, va = _lit(cpy); kb, vb = _lit(ps)
     if ka == "ok" and kb == "ok":
-        if _num_norm(va) == _num_norm(vb):
+        if "d1" not in DISABLED and _num_norm(va) == _num_norm(vb):
             return "d1"
-        if _multiset(va) == _multiset(vb):
+        if "set_order" not in DISABLED and _multiset(va) == _multiset(vb):
             return "set_order"
-        if _ulp_eq_rec(va, vb):
+        if "ulp" not in DISABLED and _ulp_eq_rec(va, vb):
             return "ulp"
         return "real"
     return "real"
+
+
+EXAMPLES, EXAMPLE_CHARS = 3, 200
 
 
 def classify_outputs(out_py, out_ps):
@@ -181,8 +193,8 @@ def classify_outputs(out_py, out_ps):
             continue
         c = classify_line(av, bv)
         cats.add(c)
-        if len(examples) < 4:
-            examples.append((i, av, bv, c))
+        if len(examples) < EXAMPLES:  # r2 S2: bounded count AND length (no output-sized detail)
+            examples.append((i, av[:EXAMPLE_CHARS], bv[:EXAMPLE_CHARS], c))
     for sev in ("real", "set_order", "ulp", "d1"):
         if sev in cats:
             return sev, examples

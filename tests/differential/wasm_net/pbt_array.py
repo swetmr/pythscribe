@@ -159,6 +159,23 @@ def eq_f32(exp: np.ndarray, got: list) -> None:
         assert math.isclose(fa, fb, rel_tol=1e-6, abs_tol=1e-6) or fa == fb, f"f32 >tol: {fa!r} !~= {fb!r}"
 
 
+I64_MIN, I64_MAX = -(2 ** 63), 2 ** 63 - 1
+
+
+def _leaves_i64(v: int) -> bool:
+    return not I64_MIN <= v <= I64_MAX
+
+
+def _a_prefix_sum_leaves_i64(xs: list) -> bool:
+    """`total_i64` adds left to right, so it refuses at the first partial sum outside int64 (the whole sum may fit)."""
+    s = 0
+    for x in xs:
+        s += x
+        if _leaves_i64(s):
+            return True
+    return False
+
+
 i32v = st.integers(min_value=-(2 ** 31), max_value=2 ** 31 - 1)
 i64v = st.integers(min_value=-(2 ** 63), max_value=2 ** 63 - 1)
 u8v = st.integers(min_value=0, max_value=255)
@@ -231,18 +248,28 @@ def test_array_direct_vs_numpy(b):
     for i, o in enumerate(res["scale_i32"]):
         assert o["kind"] == "ok", o
         eq_int(refs_scale[i], o["arrays"]["1"])
+    # int64 cells do not wrap: an array kernel refuses (channel R, loud) the call in which an int64 result leaves
+    # the lane, where NumPy would wrap silently. The exact Python-int result decides which of the two must happen.
     for i, o in enumerate(res["add1_i64"]):
+        if any(_leaves_i64(x + 1) for x in b["i64"][i]):
+            assert o["kind"] == "refused", (b["i64"][i], o)
+            continue
+        assert o["kind"] == "ok", (b["i64"][i], o)
         eq_int(refs_i64[i], o["arrays"]["1"])
     for i, o in enumerate(res["total_i64"]):
-        if o["kind"] == "ovf":
-            continue  # by contract the twin answers an out-of-i64 sum
-        assert o["kind"] == "ok", o
-        assert int(o["value"]) == refs_sum[i], f"sum {o['value']} != {refs_sum[i]}"
+        if _a_prefix_sum_leaves_i64(b["i64"][i]):
+            assert o["kind"] == "refused", (b["i64"][i], o)
+            continue
+        assert o["kind"] == "ok", (b["i64"][i], o)
+        assert int(o["value"]) == sum(b["i64"][i]) == refs_sum[i], f"sum {o['value']} != {refs_sum[i]}"
     for i, o in enumerate(res["add1_u8"]):
+        assert o["kind"] == "ok", o
         eq_int(refs_u8[i], o["arrays"]["1"])
     for i, o in enumerate(res["scale_f64"]):
+        assert o["kind"] == "ok", o
         eq_f64(refs_f64[i], o["arrays"]["1"])
     for i, o in enumerate(res["madd_f32"]):
+        assert o["kind"] == "ok", o
         eq_f32(refs_f32[i], o["arrays"]["2"])
 
 

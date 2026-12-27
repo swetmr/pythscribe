@@ -1,0 +1,12 @@
+{
+ "_doc": "Spine 2.7a M-C (plan \u00a71.7): THE committed verdict table of the optimizer section rule -- fixture id (tests/fixtures/spine_2_7a/abi_optimizer_fixtures.json) -> keep | reappend | refuse:<reason-id>. Asserted by BOTH copies over the SAME fixture bytes (Rust optimize.rs::preserve_sections, Python optimizer.py::_preserve_sections). The verdict of a pair is the first refusal in PRESERVED_SECTIONS order (pythscribe.generated, pyths.abi, pyths.bindings), else reappend if any section was re-appended, else keep. Authored by hand from the rule, never derived from either copy's output.",
+ "verdicts": {
+  "a": "reappend",
+  "b": "keep",
+  "c": "refuse:altered",
+  "c2": "refuse:duplicate",
+  "d": "refuse:input-missing",
+  "e": "refuse:input-duplicate",
+  "f": "refuse:malformed"
+ }
+}

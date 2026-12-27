@@ -1,0 +1,238 @@
+[
+ {
+  "id": "posarg_datetime_date_replace__year",
+  "expr": "date(2020, 1, 1).replace(2021).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.date.replace:year"
+ },
+ {
+  "id": "posarg_datetime_date_replace__month",
+  "expr": "date(2020, 1, 1).replace(2021, 3).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.date.replace:month"
+ },
+ {
+  "id": "posarg_datetime_date_replace__day",
+  "expr": "date(2020, 1, 1).replace(2021, 3, 4).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.date.replace:day"
+ },
+ {
+  "id": "posarg_extra",
+  "expr": "date(2020, 1, 1).replace(2021, day=5).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "posarg_extra_2",
+  "expr": "[_probe(lambda: date(2020, 1, 1).replace(2021, year=2022)), _probe(lambda: date(2020, 1, 1).replace(1, 2, 3, 4)), _probe(lambda: date(2020, 1, 1).replace(2021, hour=1))]",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__year",
+  "expr": "datetime(2020, 1, 1, 5, 6, 7).replace(2021).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:year"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__month",
+  "expr": "datetime(2020, 1, 1, 5, 6, 7).replace(2021, 2).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:month"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__day",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:day"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__hour",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3, 4).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:hour"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__minute",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3, 4, 5).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:minute"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__second",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3, 4, 5, 6).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:second"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__microsecond",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3, 4, 5, 6, 7).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:microsecond"
+ },
+ {
+  "id": "posarg_datetime_datetime_replace__tzinfo",
+  "expr": "datetime(2020, 1, 1).replace(2021, 2, 3, 4, 5, 6, 7, timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.replace:tzinfo"
+ },
+ {
+  "id": "posarg_extra_3",
+  "expr": "datetime(2020, 1, 1, tzinfo=timezone.utc).replace(2021, 1, 1, 0, 0, 0, 0, None).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "posarg_extra_4",
+  "expr": "datetime(2020, 1, 1).replace(2021, day=5).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "posarg_extra_5",
+  "expr": "datetime(2020, 1, 1, 5, 6, 7).replace(2021, 2, minute=9, tzinfo=timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n"
+ },
+ {
+  "id": "posarg_extra_6",
+  "expr": "[_probe(lambda: datetime(2020, 1, 1).replace(2021, year=2022)), _probe(lambda: datetime(2020, 1, 1).replace(1, 2, 3, 4, 5, 6, 7, None, 9))]",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "posarg_decimal_Decimal_quantize__exp",
+  "expr": "str(Decimal('1.29').quantize(Decimal('0.1')))",
+  "_setup": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, ROUND_HALF_EVEN\n",
+  "pos": "decimal.Decimal.quantize:exp"
+ },
+ {
+  "id": "posarg_decimal_Decimal_quantize__rounding",
+  "expr": "str(Decimal('1.29').quantize(Decimal('0.1'), ROUND_DOWN))",
+  "_setup": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, ROUND_HALF_EVEN\n",
+  "pos": "decimal.Decimal.quantize:rounding"
+ },
+ {
+  "id": "posarg_decimal_Decimal_quantize__context",
+  "expr": "str(Decimal('1.29').quantize(Decimal('0.1'), ROUND_DOWN, None))",
+  "_setup": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, ROUND_HALF_EVEN\n",
+  "pos": "decimal.Decimal.quantize:context"
+ },
+ {
+  "id": "posarg_extra_7",
+  "expr": "[str(Decimal('2.675').quantize(Decimal('0.01'), ROUND_HALF_UP)), str(Decimal('-1.21').quantize(Decimal('0.1'), ROUND_UP)), str(Decimal('1.25').quantize(Decimal('0.1'), None)), str(Decimal('1.25').quantize(exp=Decimal('0.1'), rounding=ROUND_HALF_EVEN))]",
+  "_setup": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, ROUND_HALF_EVEN\n"
+ },
+ {
+  "id": "posarg_extra_8",
+  "expr": "[_probe(lambda: Decimal('1.29').quantize(Decimal('0.1'), ROUND_DOWN, rounding=ROUND_UP)), _probe(lambda: Decimal('1.29').quantize())]",
+  "_setup": "from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP, ROUND_UP, ROUND_HALF_EVEN\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "posarg_collections_deque__maxlen",
+  "expr": "list(deque([1, 2, 3], 2))",
+  "_setup": "from collections import deque\n",
+  "pos": "collections.deque:maxlen"
+ },
+ {
+  "id": "posarg_collections_OrderedDict_move_to_end__last",
+  "expr": "(lambda od: (od.move_to_end('b', False), list(od))[1])(OrderedDict([('a', 1), ('b', 2)]))",
+  "_setup": "from collections import OrderedDict\n",
+  "pos": "collections.OrderedDict.move_to_end:last"
+ },
+ {
+  "id": "posarg_collections_OrderedDict_popitem__last",
+  "expr": "OrderedDict([('a', 1), ('b', 2)]).popitem(False)",
+  "_setup": "from collections import OrderedDict\n",
+  "pos": "collections.OrderedDict.popitem:last"
+ },
+ {
+  "id": "posarg_datetime_datetime__hour",
+  "expr": "datetime(2020, 1, 2, 3).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime:hour"
+ },
+ {
+  "id": "posarg_datetime_datetime__minute",
+  "expr": "datetime(2020, 1, 2, 3, 4).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime:minute"
+ },
+ {
+  "id": "posarg_datetime_datetime__second",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime:second"
+ },
+ {
+  "id": "posarg_datetime_datetime__microsecond",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, 6).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime:microsecond"
+ },
+ {
+  "id": "posarg_datetime_datetime__tzinfo",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, 6, timezone.utc).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime:tzinfo"
+ },
+ {
+  "id": "posarg_datetime_datetime_astimezone__tz",
+  "expr": "datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=2))).isoformat()",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\n",
+  "pos": "datetime.datetime.astimezone:tz"
+ },
+ {
+  "id": "posarg_itertools_repeat__times",
+  "expr": "list(itertools.repeat('a', 2))",
+  "_setup": "import itertools\n",
+  "pos": "itertools.repeat:times"
+ },
+ {
+  "id": "posarg_itertools_count__start",
+  "expr": "list(itertools.islice(itertools.count(5), 3))",
+  "_setup": "import itertools\n",
+  "pos": "itertools.count:start"
+ },
+ {
+  "id": "posarg_itertools_count__step",
+  "expr": "list(itertools.islice(itertools.count(5, 2), 3))",
+  "_setup": "import itertools\n",
+  "pos": "itertools.count:step"
+ },
+ {
+  "id": "posarg_itertools_accumulate__func",
+  "expr": "list(itertools.accumulate([1, 2, 3], operator.mul))",
+  "_setup": "import itertools\nimport operator\n",
+  "pos": "itertools.accumulate:func"
+ },
+ {
+  "id": "posarg_itertools_groupby__key",
+  "_xfail": "LOUD, LINC refusal LINC:A:itertools.groupby: `itertools.groupby` is evicted by LINC's R1 rule (admission/linc_verdicts.json `evict`, a non-equal cell), so it is refused at compile time; remedy: fix the cell and re-admit; pre-existing: identical on main 6d8fff4a3 (run.mjs RED there too); pinned by sweep18b A32 after the per-row review plans/sweep18/records/sweep18b/a32_runmjs_review.tsv; owner: orchestrator",
+  "expr": "[k for k, _ in itertools.groupby([1, 3, 2, 4], lambda x: x % 2)]",
+  "_setup": "import itertools\n",
+  "pos": "itertools.groupby:key"
+ },
+ {
+  "id": "posarg_random_choices__population",
+  "expr": "random.choices(['q'])",
+  "_setup": "import random\n",
+  "pos": "random.choices:population"
+ },
+ {
+  "id": "posarg_random_choices__weights",
+  "expr": "random.choices(['x', 'y', 'z'], [0, 0, 1])",
+  "_setup": "import random\n",
+  "pos": "random.choices:weights"
+ },
+ {
+  "id": "posarg_extra_9",
+  "expr": "[len(random.choices(['x', 'y', 'z'], None, k=2)), random.choices(['x', 'y'], [1, 0], k=3), _probe(lambda: random.choices(['x'], [1], weights=[1]))]",
+  "_setup": "import random\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "posarg_extra_10",
+  "expr": "[_probe(lambda: date(2020, 1, 1).replace(None)), _probe(lambda: date(2020, 1, 1).replace(month=None)), _probe(lambda: datetime(2020, 1, 1).replace(None)), _probe(lambda: datetime(2020, 1, 1).replace(2021, 1, 1, None)), _probe(lambda: date(2020, 1, 1).replace(month=1.5)), date(2020, 1, 1).replace(True).isoformat()]",
+  "_setup": "from datetime import datetime, date, timedelta, timezone\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ },
+ {
+  "id": "posarg_extra_11",
+  "expr": "[_probe(lambda: random.choices(['x'], None, None, 3)), _probe(lambda: random.choices(['x'], None, None)), _probe(lambda: random.choices(['x'], None, None, 3, **{})), random.choices(['x'], None, k=3)]",
+  "_setup": "import random\ndef _probe(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__\n"
+ }
+]

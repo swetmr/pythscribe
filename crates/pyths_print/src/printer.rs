@@ -217,12 +217,13 @@ impl PsPrinter {
                 decorator_list,
                 return_type,
                 is_async,
+                ..
             } => {
                 for dec in decorator_list {
                     let d = self.expr(dec);
                     self.line(&format!("@{}", d));
                 }
-                let params_str: Vec<String> = params.iter().map(|p| self.param(p)).collect();
+                let params_str: Vec<String> = self.param_list(params);
                 let prefix = if *is_async { "async def" } else { "def" };
                 let ret = match return_type {
                     Some(rt) => format!(" -> {}", self.expr(rt)),
@@ -243,6 +244,7 @@ impl PsPrinter {
                 bases,
                 body,
                 decorator_list,
+                ..
             } => {
                 for dec in decorator_list {
                     let d = self.expr(dec);
@@ -448,6 +450,129 @@ impl PsPrinter {
         }
     }
 
+    /// An f-string replacement field `{expr[!conv][:spec]}`. The parser LOWERS a
+    /// field at parse time into calls of synthesised runtime-helper references
+    /// (`$rt:pyRepr`/`$rt:pyStr`/`$rt:pyAscii` for `!r`/`!s`/`!a`; `$rt:pyFixed(e, N[, 1])`
+    /// for `.Nf`/`.NF`; `$rt:pyFormatSpec(e, {"raw": spec, …})`; `$rt:pyFormatDynamic(e,
+    /// f"…" | "spec")` for a nested or unparseable spec -- `pyths_syntax::ast::runtime_ref`,
+    /// #jsrt). Those spellings are not Python, so the printer UN-LOWERS them back to the
+    /// field syntax; the result re-parses to the identical lowered AST (the raw spec text
+    /// rides in the opts dict precisely so this is exact). A user's own call to a
+    /// same-named function (`Name("pyRepr")`, unmarked) prints verbatim as a call.
+    fn fstring_field(&self, e: &Expr) -> String {
+        let (e, spec) = self.peel_format_spec(e);
+        let (e, conv) = Self::peel_conversion(e);
+        let conv = conv.map(|c| format!("!{c}")).unwrap_or_default();
+        let spec = spec.map(|s| format!(":{s}")).unwrap_or_default();
+        format!("{{{}{}{}}}", self.expr(e), conv, spec)
+    }
+
+    /// `$rt:pyRepr(e)` / `$rt:pyStr(e)` / `$rt:pyAscii(e)` -> (`e`, `r`/`s`/`a`).
+    fn peel_conversion(e: &Expr) -> (&Expr, Option<char>) {
+        if let ExprKind::Call {
+            func,
+            args,
+            kwargs,
+            optional: false,
+        } = &e.kind
+        {
+            if let (ExprKind::Name(n), [inner], true) =
+                (&func.kind, args.as_slice(), kwargs.is_empty())
+            {
+                let conv = match runtime_ref_helper(n) {
+                    Some("pyRepr") => Some('r'),
+                    Some("pyStr") => Some('s'),
+                    Some("pyAscii") => Some('a'),
+                    _ => None,
+                };
+                if conv.is_some() {
+                    return (inner, conv);
+                }
+            }
+        }
+        (e, None)
+    }
+
+    /// The format-spec helper calls -> (`e`, the spec text as written in the field).
+    fn peel_format_spec<'a>(&self, e: &'a Expr) -> (&'a Expr, Option<String>) {
+        let ExprKind::Call {
+            func,
+            args,
+            kwargs,
+            optional: false,
+        } = &e.kind
+        else {
+            return (e, None);
+        };
+        let ExprKind::Name(n) = &func.kind else {
+            return (e, None);
+        };
+        if !kwargs.is_empty() {
+            return (e, None);
+        }
+        match (runtime_ref_helper(n), args.as_slice()) {
+            // `.Nf` / `.NF` (the third arg `1` marks the uppercase presentation type)
+            (
+                Some("pyFixed"),
+                [inner, Expr {
+                    kind: ExprKind::IntLiteral(n),
+                    ..
+                }, rest @ ..],
+            ) if rest.len() <= 1 => {
+                let upper = matches!(
+                    rest,
+                    [Expr {
+                        kind: ExprKind::IntLiteral(1),
+                        ..
+                    }]
+                );
+                (
+                    inner,
+                    Some(format!(".{n}{}", if upper { 'F' } else { 'f' })),
+                )
+            }
+            // the full helper: the raw spec is the opts dict's `"raw"` entry
+            (
+                Some("pyFormatSpec"),
+                [inner, Expr {
+                    kind: ExprKind::Dict { items },
+                    ..
+                }],
+            ) => {
+                let raw = items.iter().find_map(|it| match it {
+                    DictItem::KeyValue { key, value } => match (&key.kind, &value.kind) {
+                        (ExprKind::StringLiteral(k), ExprKind::StringLiteral(v)) if k == "raw" => {
+                            Some(v.clone())
+                        }
+                        _ => None,
+                    },
+                    DictItem::Spread(_) => None,
+                });
+                match raw {
+                    Some(raw) => (inner, Some(raw)),
+                    None => (e, None),
+                }
+            }
+            // a nested-field spec (`{x:{w}}`, `{x:.{p}f}`) is an f-string of literal runs and
+            // `{expr}` fields; an unparseable spec is carried as its literal text
+            (Some("pyFormatDynamic"), [inner, spec]) => match &spec.kind {
+                ExprKind::StringLiteral(s) => (inner, Some(s.clone())),
+                ExprKind::FString { parts } => {
+                    let text: String = parts
+                        .iter()
+                        .map(|p| match p {
+                            FStringPart::Literal(s) => s.clone(),
+                            FStringPart::Expr(x) => format!("{{{}}}", self.expr(x)),
+                        })
+                        .collect();
+                    (inner, Some(text))
+                }
+                _ => (e, None),
+            },
+            _ => (e, None),
+        }
+    }
+
     /// Emit an expression that will be used as the base of a postfix operation
     /// (attribute access, subscript, call). Only atoms and other postfix
     /// expressions (Name, Call, Attribute, Subscript, literals, collections)
@@ -459,6 +584,7 @@ impl PsPrinter {
             // Atoms — no parens needed
             ExprKind::Name(_)
             | ExprKind::IntLiteral(_)
+            | ExprKind::BigIntLiteral(_)
             | ExprKind::FloatLiteral(_)
             | ExprKind::ImagLiteral(_)
             | ExprKind::BoolLiteral(_)
@@ -528,6 +654,7 @@ impl PsPrinter {
     fn expr(&self, e: &Expr) -> String {
         match &e.kind {
             ExprKind::IntLiteral(n) => n.to_string(),
+            ExprKind::BigIntLiteral(d) => d.clone(), // I3: the exact decimal digits
             ExprKind::FloatLiteral(f) => {
                 // Ensure there's a decimal point for canonical form
                 let s = format!("{}", f);
@@ -594,7 +721,7 @@ impl PsPrinter {
                             }
                             escaped
                         }
-                        FStringPart::Expr(e) => format!("{{{}}}", self.expr(e)),
+                        FStringPart::Expr(e) => self.fstring_field(e),
                     })
                     .collect();
 
@@ -790,7 +917,7 @@ impl PsPrinter {
             }
 
             ExprKind::Lambda { params, body } => {
-                let params_str: Vec<String> = params.iter().map(|p| self.param(p)).collect();
+                let params_str: Vec<String> = self.param_list(params);
                 let b = self.expr(body);
                 format!("lambda {}: {}", params_str.join(", "), b)
             }
@@ -811,7 +938,13 @@ impl PsPrinter {
             }
 
             ExprKind::Await(inner) => {
-                format!("await {}", self.expr(inner))
+                // `await`'s operand is a primary (CPython grammar): a compound operand keeps
+                // its parentheses (`await (x ** 2)` must not print as `(await x) ** 2`).
+                if expr_prec(inner).is_some() {
+                    format!("await ({})", self.expr(inner))
+                } else {
+                    format!("await {}", self.expr(inner))
+                }
             }
 
             ExprKind::Yield(val) => match val {
@@ -827,6 +960,27 @@ impl PsPrinter {
                 format!("{} := {}", self.expr(target), self.expr(value))
             }
         }
+    }
+
+    /// A.11 R25: the parameter list, with the bare `*` re-inserted before the
+    /// first keyword-only parameter when no `*args` carries the boundary (the
+    /// parser drops the bare `*`; `Param::kw_only` keeps the information), and
+    /// the `/` after the last positional-only one (`Param::pos_only`).
+    fn param_list(&self, params: &[Param]) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut star_written = params.iter().any(|p| p.is_args);
+        let slash = params.iter().rposition(|p| p.pos_only);
+        for (i, p) in params.iter().enumerate() {
+            if p.kw_only && !star_written {
+                out.push("*".to_string());
+                star_written = true;
+            }
+            out.push(self.param(p));
+            if Some(i) == slash {
+                out.push("/".to_string());
+            }
+        }
+        out
     }
 
     fn param(&self, p: &Param) -> String {
@@ -895,6 +1049,7 @@ impl PsPrinter {
                 None => "*_".to_string(),
             },
             Pattern::Value(e) => self.expr(e),
+            Pattern::Keyword { attr, pattern } => format!("{}={}", attr, self.pattern(pattern)),
         }
     }
 
@@ -968,6 +1123,27 @@ mod tests {
         let mut p = PsPrinter::new();
         p.emit_module(&m);
         assert_eq!(p.finish(), "");
+    }
+
+    /// 609b: `await`'s operand is a primary, so a compound operand keeps its parentheses and the
+    /// print re-parses to the same tree (`await (x ** 2)` vs `(await x) ** 2`).
+    #[test]
+    fn await_operand_round_trips() {
+        for src in [
+            "async def f():\n    return await (x ** 2)\n",
+            "async def f():\n    return await x ** 2\n",
+            "async def f():\n    return await (a + b)\n",
+            "async def f():\n    return await g(1)\n",
+        ] {
+            let once = print_src(src);
+            assert_eq!(
+                print_src(&once),
+                once,
+                "print must be a fixed point:\n{once}"
+            );
+        }
+        assert!(print_src("async def f():\n    return await (x ** 2)\n").contains("await (x ** 2)"));
+        assert!(print_src("async def f():\n    return await x ** 2\n").contains("await x ** 2"));
     }
 
     #[test]

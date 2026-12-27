@@ -80,8 +80,7 @@ def sum_sq_py(xs):
 
 
 @pytest.fixture(autouse=True)
-def _jit_on(tmp_path, monkeypatch):
-    monkeypatch.setenv("PYTHSCRIBE_CACHE", str(tmp_path / "jit"))
+def _jit_on(jit_cache, monkeypatch):
     monkeypatch.delenv("PYTHSCRIBE_NO_JIT", raising=False)
 
 

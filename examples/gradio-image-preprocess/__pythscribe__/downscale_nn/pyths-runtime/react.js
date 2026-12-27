@@ -1,5 +1,6 @@
 // PythScribe React Runtime Helpers
 // Provides Python-friendly wrappers around React APIs.
+import { __pyExcHost, __pyFnCall } from "./runtime.js"; // THE Python-call authority
 
 /**
  * `@component` and `@psx` are codegen-meta decorators — the compiler
@@ -62,20 +63,17 @@ export function createPropTransformer(createElement) {
         for (const [key, value] of Object.entries(props)) {
             if (PROP_MAP[key]) {
                 result[PROP_MAP[key]] = value;
-            } else if (key.startsWith(EVENT_PREFIX)) {
+            } else if (__pyFnCall(__pyExcHost(key.startsWith), key, EVENT_PREFIX)) {
                 // on_click → onClick, on_key_down → onKeyDown
-                const eventName = key
-                    .slice(3)
-                    .split("_")
-                    .map((part, i) => (i === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
-                    .join("");
-                result["on" + eventName.charAt(0).toUpperCase() + eventName.slice(1)] = value;
-            } else if (key.startsWith("aria_")) {
+                const eventName = (($r) => __pyFnCall(__pyExcHost($r.join), $r, ""))((($r) => __pyFnCall(__pyExcHost($r.map), $r, (part, i) => (i === 0 ? part : (($r) => __pyFnCall(__pyExcHost($r.toUpperCase), $r))(__pyFnCall(__pyExcHost(part.charAt), part, 0)) + __pyFnCall(__pyExcHost(part.slice), part, 1))))((($r) => __pyFnCall(__pyExcHost($r.split), $r, "_"))(__pyFnCall(__pyExcHost(key
+                    .slice), key, 3))));
+                result["on" + (($r) => __pyFnCall(__pyExcHost($r.toUpperCase), $r))(__pyFnCall(__pyExcHost(eventName.charAt), eventName, 0)) + __pyFnCall(__pyExcHost(eventName.slice), eventName, 1)] = value;
+            } else if (__pyFnCall(__pyExcHost(key.startsWith), key, "aria_")) {
                 // aria_label → aria-label
-                result[key.replace(/_/g, "-")] = value;
-            } else if (key.startsWith("data_")) {
+                result[__pyFnCall(__pyExcHost(key.replace), key, /_/g, "-")] = value;
+            } else if (__pyFnCall(__pyExcHost(key.startsWith), key, "data_")) {
                 // data_testid → data-testid
-                result[key.replace(/_/g, "-")] = value;
+                result[__pyFnCall(__pyExcHost(key.replace), key, /_/g, "-")] = value;
             } else {
                 result[key] = value;
             }
@@ -109,8 +107,8 @@ export function style(obj) {
     if (obj == null) return null;
     const result = {};
     for (const [key, value] of Object.entries(obj)) {
-        if (key.includes("_")) {
-            const camelKey = key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+        if (__pyFnCall(__pyExcHost(key.includes), key, "_")) {
+            const camelKey = __pyFnCall(__pyExcHost(key.replace), key, /_([a-z])/g, (_, c) => __pyFnCall(__pyExcHost(c.toUpperCase), c));
             result[camelKey] = value;
         } else {
             result[key] = value;
@@ -125,5 +123,5 @@ export function style(obj) {
  *   → "btn btn-active btn-primary"
  */
 export function classes(...args) {
-    return args.filter(Boolean).join(" ");
+    return (($r) => __pyFnCall(__pyExcHost($r.join), $r, " "))(__pyFnCall(__pyExcHost(args.filter), args, Boolean));
 }

@@ -39,7 +39,7 @@ fn variable_regex_routes_through_smart_dispatcher() {
     let js =
         compile_inline("gp = RegExp(r\"^(a|b):\")\ndef f(s):\n    return s.replace(gp, \"\")\n");
     assert!(
-        js.contains("pyStrReplaceSmart("),
+        js.contains("pyStrReplaceSmart$2(s, gp"),
         "variable-regex .replace must route through pyStrReplaceSmart:\n{js}"
     );
 }

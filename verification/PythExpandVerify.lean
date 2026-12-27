@@ -29,6 +29,7 @@ import KwargData
 import TierAData
 import HookData
 import IdiomData
+import ReservedData
 
 namespace PythExpandVerify
 
@@ -1688,9 +1689,12 @@ def idiomExactB (M : Dict) : Bool :=
     (expandIdiomStr M ("%" ++ e.1) == e.2)
     && (expandIdiomStr M ("s = \"%" ++ e.1 ++ "\"") == "s = \"%" ++ e.1 ++ "\"")
 
+set_option maxHeartbeats 10000 in
 /-- **The fixture table is exactly what Tier E implements** — decided on the
-    real 9-entry committed fixture. -/
-theorem committed_idioms_exact : idiomExactB committedIdioms = true := by decide
+    real 9-entry committed fixture. `+kernel`: the elaborator's `whnf` route
+    allocates far more on the same evaluation (see `lean_ram_gate.py`). -/
+theorem committed_idioms_exact : idiomExactB committedIdioms = true := by
+  decide +kernel
 
 /-- Sigil discipline, decided: `%` fires only before an identifier char;
     unknown names pass through verbatim; a bare `%` (modulo) is untouched. -/
@@ -1964,9 +1968,12 @@ def tierAExactB : Bool :=
       (tierA (e.1 ++ "\n") == e.2 ++ "\n")
       && (tierA (e.1 ++ "(coerce=True)\n") == e.2 ++ "(coerce=True)\n"))
 
+set_option maxHeartbeats 10000 in
 /-- **The committed tables are exactly what Tier A implements** — decided on
-    the real 8 presets + 5 decorators. -/
-theorem committed_tierA_exact : tierAExactB = true := by decide
+    the real 8 presets + 5 decorators. `+kernel`: the elaborator's `whnf` route
+    allocates far more on the same evaluation (see `lean_ram_gate.py`). -/
+theorem committed_tierA_exact : tierAExactB = true := by
+  decide +kernel
 
 /-! ### THE ZONE-SAFETY THEOREM FOR TIER A
 
@@ -2641,6 +2648,10 @@ inductive WasmRepr where
   -- `array…_wrongWidthStub_fails` theorems; the 2-D row-major offset by
   -- `arrayTranspose_offsetStub_fails`.
   | ptrArray (dtype : WasmArrayDtype) (ndim : Nat)
+  -- A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-7): the `str | None` value — the address 0
+  -- (None) or a finished str view. Mirror of `WasmType::OptStr`. A RETURN-only boundary repr (an
+  -- explicit request's `-> str | None`); `isWasmEligible (.opt _)` stays false.
+  | optPtr
 deriving Repr
 
 /-- The canonical annotation spelling of a WASM array dtype — mirror of
@@ -2718,6 +2729,9 @@ def toWasmType : WasmTy → Option WasmRepr
   -- (so `wasm_admission_sound` holds for the admitted 1-D/2-D and any refused
   -- arm alike).
   | .array dtype ndim => some (.ptrArray dtype ndim)
+  -- A.4 (B-3): `str | None` is representable (the explicit-request return); every other
+  -- optional has no lowering. Mirror of `Type::Optional(inner) if inner == Str => OptStr`.
+  | .opt .str => some .optPtr
   | _ => none
 
 /-- Element-position helper lemma: if the inner-eligibility flag
@@ -3208,9 +3222,9 @@ theorem setIndex_inbounds (n : Nat) (key i : Int) (h : getIndex n key = some i) 
 
 /-! ### PyBool — Python truthiness over the value representation (Tier 2, §9)
 
-Lean model of the shipping `pyBool` (types.js:8-22). `PyValue` is the value-
+Lean model of the shipping `pyBool` (types.js). `PyValue` is the value-
 representation relation (§10.3 spine) carrying just enough structure to state
-truthiness. `pyBool_iff_not_falsy` binds the shipped helper to PYTHON's own
+truthiness and its one exceptional outcome (`PyTruth`). `pyBool_iff_not_falsy` binds the shipped helper to PYTHON's own
 falsy rule — the JS quirks (`{}` truthy in JS but falsy in Python, #211; #272)
 are corrected. Spec validated Stage-3 vs CPython `bool()` (DRY). -/
 
@@ -3234,16 +3248,30 @@ inductive PyValue where
   | lenObj (size : Nat)
 deriving Repr
 
-/-- Truthiness as the shipping `pyBool` computes it (types.js:8-22). -/
-def pyBoolM : PyValue → Bool
-  | .none => false
-  | .bool b => b
-  | .num n => n ≠ 0
-  | .str s => 0 < s.length
-  | .list xs => 0 < xs.length
-  | .dict es => 0 < es.length
-  | .set es => 0 < es.length
-  | .lenObj k => 0 < k
+/-- The OUTCOME of a truthiness test. `val b`: the test answers `b`. `overflow`: the test raises
+    `OverflowError: cannot fit 'int' into an index-sized integer` -- the object's `__len__` returned an int
+    that does not fit `Py_ssize_t` (CPython `PyObject_IsTrue` -> the length slot -> `PyNumber_AsSsize_t`). -/
+inductive PyTruth where
+  | val (b : Bool)
+  | overflow
+deriving Repr, DecidableEq
+
+/-- The largest length a `__len__` may report: `PY_SSIZE_T_MAX` = 2^63 - 1. -/
+def pyLenMax : Nat := 9223372036854775807
+
+#guard pyLenMax = 2 ^ 63 - 1
+
+/-- Truthiness as the shipping `pyBool` computes it (types.js `pyBool`; the `__len__` arm goes through the
+    runtime's one length-result rule, `__pyLenResult`, which raises OverflowError past `pyLenMax`). -/
+def pyBoolM : PyValue → PyTruth
+  | .none => .val false
+  | .bool b => .val b
+  | .num n => .val (n ≠ 0)
+  | .str s => .val (0 < s.length)
+  | .list xs => .val (0 < xs.length)
+  | .dict es => .val (0 < es.length)
+  | .set es => .val (0 < es.length)
+  | .lenObj k => if k ≤ pyLenMax then .val (0 < k) else .overflow
 
 /-- Python's OWN falsy rule (the language reference: None, False, numeric zero,
     and every empty sequence/mapping/set/`__len__`), stated over the abstract
@@ -3258,12 +3286,31 @@ def pyFalsy : PyValue → Bool
   | .set es => es.isEmpty
   | .lenObj k => decide (k = 0)
 
-#guard pyBoolM (.dict []) = false    -- {} is FALSY in Python (#211), truthy in raw JS
-#guard pyBoolM (.list []) = false
-#guard pyBoolM (.num 0) = false
-#guard pyBoolM (.str "") = false
-#guard pyBoolM (.bool true) = true
-#guard pyBoolM (.lenObj 0) = false
+/-- Python's OWN rule for when a truthiness test RAISES instead of answering: only an object whose
+    `__len__` reports a length outside `Py_ssize_t` (the data model: "`__len__` ... should return the
+    length of the object, an integer >= 0"; CPython raises OverflowError from 2^63 on). Stated with the
+    strict bound, independently of `pyBoolM`'s `≤ pyLenMax` test. -/
+def pyLenOverflows : PyValue → Bool
+  | .lenObj k => decide (9223372036854775808 ≤ k)
+  | _ => false
+
+/-- Python's truthiness OUTCOME, from the two independent rules above. -/
+def pyTruthPy (v : PyValue) : PyTruth :=
+  if pyLenOverflows v then .overflow else .val (!(pyFalsy v))
+
+#guard pyBoolM (.dict []) = .val false    -- {} is FALSY in Python (#211), truthy in raw JS
+#guard pyBoolM (.list []) = .val false
+#guard pyBoolM (.num 0) = .val false
+#guard pyBoolM (.str "") = .val false
+#guard pyBoolM (.bool true) = .val true
+#guard pyBoolM (.lenObj 0) = .val false
+-- the `__len__` result contract at its boundary (CPython 3.14.7: `bool(L())` with `__len__` returning
+-- 2**63 - 1 is True; returning 2**63 it is OverflowError)
+#guard pyBoolM (.lenObj 9223372036854775807) = .val true
+#guard pyBoolM (.lenObj 9223372036854775808) = .overflow
+#guard pyBoolM (.lenObj (2 ^ 70)) = .overflow
+#guard pyTruthPy (.lenObj 9223372036854775807) = .val true
+#guard pyTruthPy (.lenObj 9223372036854775808) = .overflow
 
 /-- Helper: `0 < k` and `¬(k = 0)` decide identically over `Nat` — the bridge
     between the shipping `> 0` checks and Python's `= empty` falsy rule. -/
@@ -3277,19 +3324,61 @@ private theorem decide_not_eq_not_decide (p : Prop) [inst : Decidable p] :
     decide (¬p) = !decide p := by
   cases inst <;> rfl
 
-/-- **Truthiness characterization (Tier-2 flagship #2).** The shipping `pyBool`
-    is truthy on EXACTLY the non-falsy Python values — it implements Python's
-    documented truthiness rule, quirks corrected. -/
-theorem pyBool_iff_not_falsy (v : PyValue) : pyBoolM v = !(pyFalsy v) := by
+/-- **Truthiness characterization (Tier-2 flagship #2).** For EVERY modeled value the shipping `pyBool`
+    has exactly Python's outcome: it answers truthy on EXACTLY the non-falsy values (the documented
+    truthiness rule, quirks corrected), and it raises OverflowError on EXACTLY the values Python raises
+    it on (a `__len__` result outside `Py_ssize_t`). -/
+theorem pyBool_iff_not_falsy (v : PyValue) : pyBoolM v = pyTruthPy v := by
   cases v with
   | none => rfl
   | bool b => cases b <;> rfl
-  | num n => exact decide_not_eq_not_decide (n = 0)
-  | str s => exact decide_pos_eq_not_decide_eq_zero s.length
+  | num n => exact congrArg PyTruth.val (decide_not_eq_not_decide (n = 0))
+  | str s => exact congrArg PyTruth.val (decide_pos_eq_not_decide_eq_zero s.length)
   | list xs => cases xs <;> rfl
   | dict es => cases es <;> rfl
   | set es => cases es <;> rfl
-  | lenObj k => exact decide_pos_eq_not_decide_eq_zero k
+  | lenObj k =>
+    by_cases h : k ≤ pyLenMax
+    · have h' : ¬ (9223372036854775808 ≤ k) := by unfold pyLenMax at h; omega
+      simp only [pyBoolM, pyTruthPy, pyLenOverflows, pyFalsy, h, h', if_true, decide_false,
+        Bool.false_eq_true, if_false]
+      exact congrArg PyTruth.val (decide_pos_eq_not_decide_eq_zero k)
+    · have h' : 9223372036854775808 ≤ k := by unfold pyLenMax at h; omega
+      simp only [pyBoolM, pyTruthPy, pyLenOverflows, h, h', if_false, decide_true, if_true]
+
+/-- On every value whose test does not raise, the answer is `!pyFalsy` (the boolean statement this
+    section carried before the exceptional outcome was modeled, now a corollary). -/
+theorem pyBool_val_iff_not_falsy (v : PyValue) (h : pyLenOverflows v = false) :
+    pyBoolM v = .val (!(pyFalsy v)) := by
+  rw [pyBool_iff_not_falsy]; simp [pyTruthPy, h]
+
+/-- The exceptional outcome is reached, and only by a `__len__` result past `pyLenMax`. -/
+theorem pyBool_overflow_iff (v : PyValue) :
+    pyBoolM v = .overflow ↔ ∃ k, v = .lenObj k ∧ pyLenMax < k := by
+  constructor
+  · intro h
+    cases v with
+    | lenObj k =>
+      refine ⟨k, rfl, ?_⟩
+      by_cases hk : k ≤ pyLenMax
+      · simp [pyBoolM, hk] at h
+      · omega
+    | _ => simp [pyBoolM] at h
+  · rintro ⟨k, rfl, hk⟩
+    have : ¬ (k ≤ pyLenMax) := by omega
+    simp [pyBoolM, this]
+
+/-- FALSE WORLD: a model of `pyBool` that answers a boolean for every `__len__` result (the total model
+    this section had while the runtime accepted any length) does NOT have Python's outcome: at
+    `__len__` = 2^63 it answers `True` where Python (and the shipped `pyBool`) raise OverflowError. -/
+def pyBoolTotalStub : PyValue → PyTruth
+  | .lenObj k => .val (0 < k)
+  | v => pyBoolM v
+
+theorem pyBool_total_stub_fails : ¬ (∀ v : PyValue, pyBoolTotalStub v = pyTruthPy v) := by
+  intro h
+  have := h (.lenObj 9223372036854775808)
+  simp [pyBoolTotalStub, pyTruthPy, pyLenOverflows] at this
 
 /- Axiom note: `Classical.choice`/`Quot.sound` enter through core's `String.length`
    (UTF-8 machinery) referenced by `pyBoolM`/`pyFalsy` themselves — even the `rfl`
@@ -8767,10 +8856,11 @@ correction), so both backends' `//` are certified against the SAME
 `Int.fdiv`/`Int.fmod` reference.
 
 FRAME (honest):
-- `b = 0` is out of frame: `i64.div_s`/`i64.rem_s` trap there, surfaced as
-  Python `ZeroDivisionError`; `hb : b ≠ 0` is a genuine precondition, and
-  the theorems are non-vacuous under it (the divergence `#guard`s are
-  witnesses inside the frame).
+- `b = 0` is out of frame (`hb : b ≠ 0`, genuine; the divergence `#guard`s are witnesses inside
+  it). Shipped non-frozen code never reaches `div_s`/`rem_s` with `b = 0`: `emit_int_zero_divisor_guard`
+  (`bbce8ad7`) raises `ZeroDivisionError` via `__err_code` first (the raw export carries the kind; the
+  C4 rows of `wasm_cluster_a_shipped_binding.py`). #493b Mb1a: an array kernel's element `//`
+  is guarded too (the NumPy-int zero divisor is channel R, `np-int-zero-div`); no shipped path traps.
 - the single pair `(-2^63, -1)` is `__ovf`-guarded in the shipped `//`
   (raw `div_s` would trap on it); the glue re-runs that call on the exact JS
   twin, whose floor-correctness is `jsFdiv_eq_fdiv`. The MODEL evaluates the
@@ -8899,8 +8989,8 @@ private theorem wmod_core (a b : Int) (hb : b ≠ 0) :
     computes exactly the i64 wrap of Python's FLOOR division `Int.fdiv`
     (toward −∞), NOT of the truncation `Int.tdiv` (the divergence `#guard`s
     above witness `wfdiv (-7) 2 = -4 ≠ wrapI64 (Int.tdiv (-7) 2) = -3`).
-    `hb` is genuine: `b = 0` traps (Python `ZeroDivisionError`), out of
-    frame. -/
+    `hb` is genuine: `b = 0` is out of frame (the shipped zero-divisor guard
+    raises `ZeroDivisionError` before `div_s`; see the FRAME note above). -/
 theorem wasmFdiv_floor_correct (a b : Int) (hb : b ≠ 0) :
     wfdiv a b = wrapI64 (Int.fdiv a b) := by
   simp only [wfdiv]
@@ -11812,31 +11902,64 @@ example : evalNbjs (.bnot (.fdiv (.lit (-7)) (.lit 2))) [] = some 3 := by
 /-! ## Naming — soundness of the compiler's identifier-naming logic
 
 Models the identifier-naming pipeline of the JS emitter:
-- `crates/pyths_codegen_js/src/emit.rs` `fn sanitize_ident` (emit.rs:3640):
-  a Python identifier emitted into a JS *binding/reference* position gets a
-  `$` appended iff it is in `is_js_reserved_word`'s list; every other
+- `crates/pyths_codegen_js/src/reserved.rs` `fn sanitize_ident` (THE
+  authority; `JsCodegen::sanitize_ident` in emit.rs delegates to it): a
+  Python identifier emitted into a JS *binding/reference* position gets a
+  `$` appended iff it is in `is_js_reserved_word`'s list OR in the
+  compiler-RESERVED set `compiler_reserved_names` (#jsrt: the runtime import
+  manifest `EMITTABLE_RUNTIME_SYMBOLS` + the inline prelude's top-level
+  declarations, minus the Python builtins — DERIVED in Rust, committed as
+  verification/reserved-names.txt by its cargo in-sync test, and generated
+  into ReservedData.lean's `compilerReservedNames` by gen-reserved-data.py
+  --check: a generated-table binding, never a transcription); every other
   identifier passes through verbatim.
-- `fn is_js_reserved_word` (emit.rs:11800): the closed 42-word list below,
-  transcribed verbatim.
+- `fn is_js_reserved_word` (`crates/pyths_syntax/src/js_reserved.rs`, THE list
+  shared by codegen_js `reserved.rs` and the WASM glue `bridge.rs`; #jsrt r2):
+  the closed 42-word list below, transcribed verbatim
+  (`#guard jsReservedWords.length = 52`).
+- NOT modeled, deliberately (#jsrt r2): `reserved::export_name`, the
+  MODULE-INTERFACE name of a user binding (`export { pyLen$ as pyLen }`; the
+  Python name, `$`-escaped only for a JS reserved word). It is the
+  `isJsReserved` half of `sanitizeIdent` applied on its own and adds no
+  claim here. `sanitize_no_helper_collision` covers the MAPPING -- a
+  sanitized user name is never a helper's -- not the binding SITES (which
+  export / import / destructure / glue-import site actually applies it); the
+  sites are pinned by the shipped-path SPOTs (tests/differential/jsrt, the
+  r2 cases site_39..site_43) and `reserved_controls.rs`, not by this model.
 - `crates/pyths_codegen_js/src/react.rs` `fn snake_to_camel` /
   `generic_snake_to_camel` (react.rs:11/319) and `fn nextjs_export_mapping`
   (react.rs:302).
 
 FRAME (honest — what is modeled vs not):
-- The Rust reserved list deliberately OMITS JS reserved words that are also
+- The Rust reserved list CONTAINS the JS reserved words that are also
   Python hard keywords (`class`, `if`, `for`, `while`, `return`, `else`,
-  `break`, `continue`, `try`, `with`): those can never lex as Python
-  identifiers, so `sanitize_ident` never sees them. The model transcribes
-  the ACTUAL list — `isJsReserved "class" = false` is real behavior, not a
-  missing case. The sharper theorem `sanitize_no_ecma_reserved_collision`
-  closes the apparent gap honestly: (Rust list ∪ Python keywords) covers
-  the FULL ECMA-262 reserved-word set (kernel-checked below), so on the
-  reachable domain — Python identifiers that are not Python keywords — the
-  emitted name is never ECMA-reserved.
-- emit.rs:3637's doc comment says "`super` is intentionally excluded", but
-  the shipped list CONTAINS `"super"` (emit.rs:11808). The model follows
-  the code, not the comment (`#guard isJsReserved "super"`). Doc drift,
-  not a soundness gap: escaping `super` is conservative.
+  `break`, `continue`, `try`, `with`): an ASCII keyword never lexes as a
+  NAME, but a non-ASCII spelling whose NFKC form is a keyword is the NAME
+  (CPython classifies keywords on the source text,
+  Parser/pegen.c:_PyPegen_fill_token, then normalises the NAME,
+  _PyPegen_new_identifier), so `sanitize_ident` does see them. The list
+  covers the FULL ECMA-262 reserved-word set on its own (`ecma_in_reserved_list`,
+  kernel-checked below), so `sanitize_no_ecma_reserved_collision_all` holds
+  for every string, with no keyword premise; the earlier
+  `sanitize_no_ecma_reserved_collision` (premise: not a Python keyword) is
+  kept, unchanged, as a corollary.
+- The shipped list CONTAINS `"super"` (`#guard isJsReserved "super"`;
+  an older emit.rs doc comment claimed it was excluded — the model follows
+  the code). Escaping `super` is conservative, not a soundness gap.
+- The compiler-reserved set is NOT a transcription: `compilerReservedNames`
+  is generated from the committed table the shipped compiler derives (see
+  ReservedData.lean). The theorems below quantify over it as a list; the
+  only fact they need is kernel-checked on the generated list itself
+  (`compilerReserved_all_pyident`: every entry is a `$`-free identifier,
+  `decide +kernel` over the table's character lists). The headline it buys is
+  `sanitize_no_helper_collision`: no sanitized user name is ever a runtime
+  helper's, so a user binding can no longer shadow the helper the emitted
+  code calls (the #jsrt silent-wrong-value class).
+- Out of frame: the SYNTHESISED helper references the parser injects for
+  f-string conversions / format specs (`$rt:pyRepr`, …,
+  `pyths_syntax::ast::runtime_ref`). They are not user identifiers (a `$`
+  spelling cannot lex), never reach `sanitize_ident`, and are emitted
+  verbatim; the codegen SPOTs (tests/differential/jsrt) pin them.
 - Identifiers are ASCII (`[A-Za-z_][A-Za-z0-9_]*`, the PythScribe lexer's
   identifier shape); on this domain the Rust byte-length/char-index
   arithmetic in `generic_snake_to_camel` coincides with char indexing, so
@@ -12004,7 +12127,7 @@ theorem pyIdent_no_dollar {s : String} (h : isPyIdent s = true) :
 source order. Every entry is itself a valid Python identifier (guarded
 below) — which is exactly why the emitter must rename them. -/
 
-/-- The 42-word reserved list of `is_js_reserved_word`, verbatim. -/
+/-- The 52-word reserved list of `is_js_reserved_word`, verbatim. -/
 def jsReservedWords : List String :=
   ["let", "const", "var", "new", "function", "this", "typeof",
    "delete", "void", "switch", "case", "default", "catch",
@@ -12013,14 +12136,45 @@ def jsReservedWords : List String :=
    "NaN", "Infinity", "arguments", "eval", "await", "yield",
    "super",
    "implements", "interface", "package", "private", "protected",
-   "public", "finally", "in", "of", "import"]
+   "public", "finally", "in", "of", "import",
+   "break", "class", "continue", "else", "for", "if", "return", "try",
+   "while", "with"]
 
 /-- `fn is_js_reserved_word`. -/
 def isJsReserved (s : String) : Bool := jsReservedWords.contains s
 
-/-- `fn sanitize_ident` (emit.rs:3640): append `$` iff reserved. -/
+/-- `fn is_compiler_reserved` (reserved.rs): membership in the GENERATED
+    `compilerReservedNames` (ReservedData.lean ← reserved-names.txt ← the
+    shipped compiler's derived set). -/
+def isCompilerReserved (s : String) : Bool := compilerReservedNames.contains s
+
+/-- The full reserved predicate of `sanitize_ident`: a JS reserved word OR a
+    compiler-reserved runtime helper. -/
+def isReserved (s : String) : Bool := isJsReserved s || isCompilerReserved s
+
+/-- `fn sanitize_ident` (reserved.rs): append `$` iff reserved. -/
 def sanitizeIdent (s : String) : String :=
-  if isJsReserved s then s ++ "$" else s
+  if isReserved s then s ++ "$" else s
+
+-- Model ↔ reality pins (#jsrt): the three witnesses that found the class, one
+-- representative per reserved-name family, and the Python builtins that must
+-- NOT be reserved (user shadowing of `ValueError` is Python semantics).
+#guard isCompilerReserved "pyLen" = true
+#guard isCompilerReserved "pyPrint" = true
+#guard isCompilerReserved "__pyF" = true
+#guard isCompilerReserved "PyDict" = true
+#guard isCompilerReserved "__UNBOUND" = true
+#guard isCompilerReserved "__reqNum" = true
+#guard isCompilerReserved "__seqLt" = true
+#guard isCompilerReserved "ValueError" = false
+#guard isCompilerReserved "Exception" = false
+#guard isCompilerReserved "len" = false
+#guard isCompilerReserved "foo" = false
+#guard sanitizeIdent "pyLen" = "pyLen$"
+#guard sanitizeIdent "__pyF" = "__pyF$"
+#guard sanitizeIdent "ValueError" = "ValueError"
+-- the two lists are disjoint (a helper is never a JS reserved word)
+#guard compilerReservedNames.any isJsReserved = false
 
 -- Model ↔ reality pins.
 #guard sanitizeIdent "default" = "default$"
@@ -12030,11 +12184,12 @@ def sanitizeIdent (s : String) : String :=
 #guard sanitizeIdent "delete" = "delete$"
 #guard isJsReserved "let" = true
 #guard isJsReserved "foo" = false
--- Real behavior, contra the wave brief's assumption: `class` is NOT in the
--- Rust list (it is a Python hard keyword — unreachable as an identifier).
--- The ECMA theorem below covers it on the reachable domain.
-#guard isJsReserved "class" = false
-#guard sanitizeIdent "class" = "class"
+-- `class` IS in the Rust list: a Python hard keyword is reachable as a NAME
+-- through NFKC (`ｃｌａｓｓ` is the name `class`; keywords are classified on
+-- the source text, Parser/pegen.c:_PyPegen_fill_token).
+#guard isJsReserved "class" = true
+#guard sanitizeIdent "class" = "class$"
+#guard sanitizeIdent "if" = "if$"
 -- Doc-drift pin: emit.rs's comment claims `super` is excluded; the code
 -- includes it. The model follows the code.
 #guard isJsReserved "super" = true
@@ -12042,7 +12197,81 @@ def sanitizeIdent (s : String) : String :=
 -- Every reserved word is identifier-shaped (why the escape exists at all),
 -- and none contains `$`.
 #guard jsReservedWords.all isPyIdent = true
-#guard jsReservedWords.length = 42
+#guard jsReservedWords.length = 52
+
+/-- Kernel-checked: every JS reserved word of the Rust list is a (`$`-free)
+    Python identifier. -/
+theorem jsReserved_all_pyident : jsReservedWords.all isPyIdent = true := by
+  decide
+
+/-- `isPyIdent` of a string built from a character list is `isPyIdentChars` of
+    that list: the bridge that keeps kernel evaluation off `String.toList`. -/
+theorem isPyIdent_ofList (l : List Char) :
+    isPyIdent (String.ofList l) = isPyIdentChars l := by
+  simp [isPyIdent]
+
+set_option maxHeartbeats 10000 in
+/-- The kernel evaluation behind `compilerReserved_all_pyident`, over the
+    generated character lists. Every `Char` literal is one shared term, so
+    this costs a few hundred MB; the limit above is what `lean_ram_gate.py`
+    requires of every kernel evaluation. -/
+theorem compilerReservedChars_all_ident :
+    compilerReservedChars.all isPyIdentChars = true := by
+  decide +kernel
+
+/-- Kernel-checked on the GENERATED table (ReservedData.lean ← the shipped
+    compiler's derived set): every compiler-reserved runtime-helper name is a
+    (`$`-free) Python identifier — the one fact about the table the headline
+    theorems need.
+
+    Why not `decide +kernel` on this statement directly: `String.toList` on a
+    string runs the UTF-8 encoder and decoder inside the kernel, with no term
+    sharing between characters. That one proof cost 14.6 GB on the 915-entry
+    table (the rest of this file: 1.8 GB). So the table is generated as
+    `List (List Char)`, `compilerReservedNames` is derived from it with
+    `String.ofList`, and `String.toList_ofList` crosses from strings to
+    characters structurally, leaving the kernel only `isPyIdentChars` over
+    `Char` literals. No `native_decide`, so the axiom footprint stays at
+    Lean's three, and no per-entry lemma, so the proof does not depend on the
+    table's size. -/
+theorem compilerReserved_all_pyident :
+    compilerReservedNames.all isPyIdent = true := by
+  unfold compilerReservedNames
+  rw [List.all_map]
+  have hcomp : (isPyIdent ∘ String.ofList) = isPyIdentChars :=
+    funext isPyIdent_ofList
+  rw [hcomp]
+  exact compilerReservedChars_all_ident
+
+theorem toList_injective {a b : String} (h : a.toList = b.toList) :
+    a = b := by
+  have h2 := congrArg String.ofList h
+  rwa [String.ofList_toList, String.ofList_toList] at h2
+
+theorem append_dollar_toList (s : String) :
+    (s ++ "$").toList = s.toList ++ ['$'] := by
+  rw [String.toList_append, show "$".toList = ['$'] from by decide]
+
+/-- No `$`-escaped name is a member of a list of `$`-free identifiers: the
+    escape target set is disjoint from ANY identifier list, whatever the
+    list — the one lemma behind every no-collision headline below. -/
+theorem escaped_not_in_ident_list (L : List String) (hL : L.all isPyIdent = true)
+    (s : String) : L.contains (s ++ "$") = false := by
+  cases h : L.contains (s ++ "$") with
+  | false => rfl
+  | true =>
+    exfalso
+    have hm : (s ++ "$") ∈ L := by simpa using h
+    have hid := List.all_eq_true.mp hL _ hm
+    apply pyIdent_no_dollar hid
+    rw [append_dollar_toList]
+    simp
+
+/-- `isReserved s = false` splits into its two conjuncts. -/
+theorem not_reserved_split {s : String} (h : isReserved s = false) :
+    isJsReserved s = false ∧ isCompilerReserved s = false := by
+  have h' : (isJsReserved s || isCompilerReserved s) = false := h
+  exact Bool.or_eq_false_iff.mp h'
 
 /-- Kernel-checked: appending `$` to any listed reserved word leaves the
     list — the escape target set is disjoint from the reserved set. -/
@@ -12058,12 +12287,43 @@ theorem escaped_reserved_not_reserved :
 theorem sanitize_no_reserved_collision (s : String) :
     isJsReserved (sanitizeIdent s) = false := by
   unfold sanitizeIdent
-  cases h : isJsReserved s with
-  | false => simp [h]
+  cases h : isReserved s with
+  | false =>
+    simp only [Bool.false_eq_true, if_false]
+    exact (not_reserved_split h).1
   | true =>
-    have hm : s ∈ jsReservedWords := by simpa [isJsReserved] using h
-    have hf := List.all_eq_true.mp escaped_reserved_not_reserved s hm
-    simpa [h] using hf
+    simp only [if_true]
+    exact escaped_not_in_ident_list _ jsReserved_all_pyident s
+
+/-- **Headline 3 — no runtime-helper collision (#jsrt).** For EVERY string,
+    the sanitized name is never a compiler-reserved runtime-helper name
+    (`pyLen`, `__pyF`, `PyDict`, `__UNBOUND`, an inline-prelude helper, …):
+    reserved input gains `$` and leaves the generated table
+    (`compilerReserved_all_pyident`); non-reserved input was already
+    outside it. This is the statement that closes the silent-wrong-value
+    class — `def g(xs): pyLen = …; return len(xs)` emitted a `let pyLen`
+    that shadowed the import the emitted `pyLen(xs)` resolves to. -/
+theorem sanitize_no_helper_collision (s : String) :
+    isCompilerReserved (sanitizeIdent s) = false := by
+  unfold sanitizeIdent
+  cases h : isReserved s with
+  | false =>
+    simp only [Bool.false_eq_true, if_false]
+    exact (not_reserved_split h).2
+  | true =>
+    simp only [if_true]
+    exact escaped_not_in_ident_list _ compilerReserved_all_pyident s
+
+-- The three witnesses that found the class, through the theorem's function.
+#guard isCompilerReserved (sanitizeIdent "pyLen") = false
+#guard isCompilerReserved (sanitizeIdent "pyPrint") = false
+#guard isCompilerReserved (sanitizeIdent "__pyF") = false
+-- and the pre-fix mapping (JS reserved words only) is REFUTED on them: a
+-- discriminating witness, so the headline is not vacuous.
+def sanitizeIdentPreJsrt (s : String) : String :=
+  if isJsReserved s then s ++ "$" else s
+#guard isCompilerReserved (sanitizeIdentPreJsrt "pyLen") = true
+#guard isCompilerReserved (sanitizeIdentPreJsrt "__pyF") = true
 
 /-! ### The sharper claim — no ECMA-262 reserved word survives
 
@@ -12118,6 +12378,10 @@ theorem escaped_not_ecma :
     jsReservedWords.all (fun w => !isEcmaReserved (w ++ "$")) = true := by
   decide
 
+/-- Kernel-checked: every ECMA-262 reserved word is a (`$`-free) identifier. -/
+theorem ecma_all_pyident : ecmaReservedWords.all isPyIdent = true := by
+  decide
+
 /-- **Headline 1′ — no ECMA-262 reserved word, on the reachable domain.**
     Any name that is not a Python hard keyword (every name the emitter can
     see: Python keywords cannot lex as identifiers) sanitizes to a
@@ -12127,20 +12391,52 @@ theorem sanitize_no_ecma_reserved_collision (s : String)
     (hkw : pyKeywords.contains s = false) :
     isEcmaReserved (sanitizeIdent s) = false := by
   unfold sanitizeIdent
-  cases h : isJsReserved s with
+  cases h : isReserved s with
   | true =>
-    have hm : s ∈ jsReservedWords := by simpa [isJsReserved] using h
-    have hf := List.all_eq_true.mp escaped_not_ecma s hm
-    simpa [h] using hf
+    simp only [if_true]
+    exact escaped_not_in_ident_list _ ecma_all_pyident s
   | false =>
     simp only [Bool.false_eq_true, if_false]
+    have hj : isJsReserved s = false := (not_reserved_split h).1
     cases he : isEcmaReserved s with
     | false => rfl
     | true =>
       have hm : s ∈ ecmaReservedWords := by simpa [isEcmaReserved] using he
       have hc := List.all_eq_true.mp ecma_covered s hm
-      rw [h, hkw] at hc
+      rw [hj, hkw] at hc
       exact absurd hc (by decide)
+
+/-- Kernel-checked COVERAGE without the keyword half: every ECMA-262 reserved
+    word is in the Rust list itself (the ten Python keywords among them are
+    reachable as a NAME through NFKC). -/
+theorem ecma_in_reserved_list :
+    ecmaReservedWords.all isJsReserved = true := by
+  decide
+
+/-- **Headline 1″ — no ECMA-262 reserved word, for EVERY string.** The
+    premise of `sanitize_no_ecma_reserved_collision` is not needed: a name
+    that is ECMA-reserved is in the list, so it is escaped. -/
+theorem sanitize_no_ecma_reserved_collision_all (s : String) :
+    isEcmaReserved (sanitizeIdent s) = false := by
+  unfold sanitizeIdent
+  cases h : isReserved s with
+  | true =>
+    simp only [if_true]
+    exact escaped_not_in_ident_list _ ecma_all_pyident s
+  | false =>
+    simp only [Bool.false_eq_true, if_false]
+    have hj : isJsReserved s = false := (not_reserved_split h).1
+    cases he : isEcmaReserved s with
+    | false => rfl
+    | true =>
+      have hm : s ∈ ecmaReservedWords := by simpa [isEcmaReserved] using he
+      have hc := List.all_eq_true.mp ecma_in_reserved_list s hm
+      rw [hj] at hc
+      exact absurd hc (by decide)
+
+-- the NFKC-reachable keywords are escaped through the theorem's function
+#guard isEcmaReserved (sanitizeIdent "class") = false
+#guard isEcmaReserved (sanitizeIdent "while") = false
 
 /-! ### Headline 2 — injectivity: no silent shadowing
 
@@ -12150,24 +12446,15 @@ emitted as one JS name. The crux is the `$`-freeness of identifiers
 unescaped valid identifier, and escaping is append-`$` (cancellable) while
 non-escaping is the identity. -/
 
-theorem toList_injective {a b : String} (h : a.toList = b.toList) :
-    a = b := by
-  have h2 := congrArg String.ofList h
-  rwa [String.ofList_toList, String.ofList_toList] at h2
-
-theorem append_dollar_toList (s : String) :
-    (s ++ "$").toList = s.toList ++ ['$'] := by
-  rw [String.toList_append, show "$".toList = ['$'] from by decide]
-
 /-- **Headline 2 — `sanitize_ident` is injective on valid Python
     identifiers.** Distinct Python bindings never merge into one JS name. -/
 theorem sanitize_injective (a b : String)
     (ha : isPyIdent a = true) (hb : isPyIdent b = true)
     (h : sanitizeIdent a = sanitizeIdent b) : a = b := by
   unfold sanitizeIdent at h
-  cases hra : isJsReserved a with
+  cases hra : isReserved a with
   | true =>
-    cases hrb : isJsReserved b with
+    cases hrb : isReserved b with
     | true =>
       rw [hra, hrb] at h
       simp only [reduceIte] at h
@@ -12185,7 +12472,7 @@ theorem sanitize_injective (a b : String)
       rw [← ht]
       simp
   | false =>
-    cases hrb : isJsReserved b with
+    cases hrb : isReserved b with
     | true =>
       rw [hra, hrb] at h
       simp only [reduceIte, Bool.false_eq_true, if_false] at h
@@ -12625,17 +12912,37 @@ Everything is at or below Lean's three standard axioms (`String` itself
 carries `Classical.choice`/`Quot.sound` in Lean 4.31; the pure char-list
 theorems are propext-only or axiom-free). -/
 
-/-- info: 'PythExpandVerify.sanitize_no_reserved_collision' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'PythExpandVerify.sanitize_no_reserved_collision' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms sanitize_no_reserved_collision
 
-/-- info: 'PythExpandVerify.sanitize_no_ecma_reserved_collision' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'PythExpandVerify.sanitize_no_ecma_reserved_collision' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms sanitize_no_ecma_reserved_collision
+
+/-- info: 'PythExpandVerify.sanitize_no_ecma_reserved_collision_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms sanitize_no_ecma_reserved_collision_all
 
 /-- info: 'PythExpandVerify.sanitize_injective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms sanitize_injective
+
+/-- info: 'PythExpandVerify.compilerReserved_all_pyident' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms compilerReserved_all_pyident
+
+/-- info: 'PythExpandVerify.compilerReservedChars_all_ident' does not depend on any axioms -/
+#guard_msgs in
+#print axioms compilerReservedChars_all_ident
+
+/-- info: 'PythExpandVerify.isPyIdent_ofList' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms isPyIdent_ofList
+
+/-- info: 'PythExpandVerify.sanitize_no_helper_collision' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms sanitize_no_helper_collision
 
 /-- info: 'PythExpandVerify.snake_camel_round_trip' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
@@ -18519,6 +18826,17 @@ def isScalarWasmReturn : WasmTy → Bool
   | .int | .float | .bool | .wnone | .void => true
   | _ => false
 
+/-- A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-70, decision Q1): the EXPLICIT-request
+    (`@wasm`) parameter admission -- `str_subset::is_explicit_kernel_param`, arm-for-arm: the #364
+    numeric-kernel params plus `str`. -/
+def isExplicitKernelParam (t : WasmTy) : Bool :=
+  isNumericKernelParam t || t == .str
+
+/-- A.4: the EXPLICIT-request return admission -- `str_subset::is_explicit_wasm_return`,
+    arm-for-arm: the #364 scalar returns plus `str` and `str | None`. -/
+def isExplicitWasmReturn (t : WasmTy) : Bool :=
+  isScalarWasmReturn t || t == .str || t == .opt .str
+
 /-- `list_elem_kind`, arm-for-arm: the element slot a list's contents cross
     the boundary in (f64/i64 wide slots; EVERYTHING else an i32 slot). -/
 def listElemKind : WasmRepr → String
@@ -18529,7 +18847,11 @@ def listElemKind : WasmRepr → String
 /-- `convert_js_to_wasm("x", ·)`, arm-for-arm — the LITERAL conversion
     expression the glue emits for a JS argument crossing into WASM. -/
 def jsToWasmExpr : WasmRepr → String
-  | .i64 => "(typeof x === \"bigint\" ? x : BigInt(Math.trunc(x)))"
+  -- #493a M2 (A4): the int crossing converts an EXACT int only. The marshal step refuses every
+  -- argument that is not exactly an int (`__gIsInt`: a BigInt or an integer Number) BEFORE this
+  -- expression runs (`FaultEvent.reprMismatch`), so no truncation; the v0.2.9
+  -- `BigInt(Math.trunc(x))` is gone with the frozen arm (#493b Mb1a).
+  | .i64 => "(typeof x === \"bigint\" ? x : BigInt(x))"
   -- #38/#461/#465 value-boundary authority: identity on a native Number, but
   -- a large int arrives as a BigInt (the hybrid form past 2⁵³) and ToNumber
   -- at the WASM JS-API boundary THROWS on BigInt — so the glue-local
@@ -18553,6 +18875,11 @@ def jsToWasmExpr : WasmRepr → String
   -- ndim (1 or 2) is threaded from the repr. Byte-agrees with `bridge.rs`.
   | .ptrArray dtype ndim =>
       "__array_to_wasm(x, \"" ++ dtype.spelling ++ "\", " ++ toString ndim ++ ")"
+  -- A.4 R-A4-7: `str | None` is return-only; the argument arm is the defensive loud
+  -- `RangeError` the Rust `convert_js_to_wasm(OptStr)` emits (byte-agrees with `bridge.rs`).
+  | .optPtr =>
+      "(()=>{throw new RangeError('pythscribe: a str | None argument is not a WASM boundary "
+        ++ "type (A.4: return-only). expr=x')})()"
 
 /-- `convert_wasm_to_js("x", ·)`, arm-for-arm — the conversion for a WASM
     result crossing back to JS. -/
@@ -18580,6 +18907,9 @@ def wasmToJsExpr : WasmRepr → String
   | .ptrArray _ _ =>
       "(()=>{throw new RangeError('pythscribe: Array/f32 return marshalling is out of "
         ++ "scope (array returns are #377/M6). expr=x')})()"
+  -- A.4 D-A3: `0` is None, any other value a fresh `[u32 len][UTF-8 bytes]` record, decoded
+  -- strictly (`bridge.rs` `__optstr_from_wasm`).
+  | .optPtr => "__optstr_from_wasm(x)"
 
 /-- Whether the bridge embeds exact JS twins (`--target js+wasm`) or not
     (edge targets: workers/wasi/deno). Both ship. -/
@@ -18594,6 +18924,11 @@ inductive FaultEvent where
   | ovfFlag        -- sticky `__ovf` i64-exactness flag set by in-WASM arithmetic
   | wasmTrap       -- WebAssembly.RuntimeError (OOB access, unreachable, …)
   | pyException    -- deliberate Python exception dispatched by `__check_err`
+  -- #493a M2 (H.1), NON-frozen exports only: an argument that is not EXACTLY its annotated repr
+  -- (`__gIsInt` / `__gIsFloat` / `typeof boolean`, scalar and per list element)
+  | reprMismatch
+  -- #493a channel R (H.1): a refusing cell set `__refuse` and trapped; read FIRST at step 2
+  | refused
   deriving DecidableEq, Repr
 
 /-- The shipped failure DISPOSITIONS — mirror of the emitted guard/ladder
@@ -18603,13 +18938,16 @@ inductive FaultEvent where
 def faultDispo : FaultEvent → BridgeMode → String
   | .i64ArgOob, .twins => "reroute-twin"
   | .i64ArgOob, .notwins => "throw-range"
-  | .listElemI64Oob, .twins => "reroute-twin"   -- RangeError → __isWasmFault ladder → twin
+  | .listElemI64Oob, .twins => "reroute-twin"   -- RangeError → settleCall marshal phase → twin
   | .listElemI64Oob, .notwins => "throw-range"  -- no ladder: fail loud, never wrap
   | .ovfFlag, .twins => "reroute-twin"
   | .ovfFlag, .notwins => "throw-overflow"
   | .wasmTrap, .twins => "reroute-twin"
   | .wasmTrap, .notwins => "propagate-trap"
   | .pyException, _ => "propagate-py"           -- NOT a fault: same error as the pure-JS path
+  | .reprMismatch, .twins => "reroute-twin"     -- PythsBoundaryFault -> settleCall step 0 -> the exact twin
+  | .reprMismatch, .notwins => "throw-type"     -- no twin: a loud TypeError, never a coercion
+  | .refused, _ => "throw-refused"              -- PythscribeRefused on BOTH modes, never the twin
 
 def faultEventName : FaultEvent → String
   | .i64ArgOob => "i64-arg-oob"
@@ -18617,6 +18955,8 @@ def faultEventName : FaultEvent → String
   | .ovfFlag => "ovf-flag"
   | .wasmTrap => "wasm-trap"
   | .pyException => "py-exception"
+  | .reprMismatch => "repr-mismatch"
+  | .refused => "refused"
 
 def bridgeModeName : BridgeMode → String
   | .twins => "twins"
@@ -18631,6 +18971,7 @@ def marshalAlphabet : List (String × WasmTy) :=
     ++ [("list<list<int>>", .list (.list .int)),
         ("set<int>", .set .int),
         ("opt<int>", .opt .int),
+        ("opt<str>", .opt .str),
         ("dict<str,int>", .dict .str .int),
         ("tuple<int,float>", .tuple .int .float),
         ("callable<int,int>", .callable .int .int),
@@ -18677,8 +19018,25 @@ def marshalWbRow (name : String) (t : WasmTy) : Option String :=
       ++ toString ndim ++ ")\n")
   | _ => none
 
+/-- A.4 (R-A4-70): one shape's EXPLICIT-request rows (`argE` / `retE`), present iff the explicit
+    verdict differs from the automatic one. Must byte-match `bridge::marshalling_table()`'s
+    Section 1d. -/
+def marshalRowExplicit (name : String) (t : WasmTy) : String :=
+  let argE := match toWasmType t with
+    | some r => jsToWasmExpr r
+    | none => "-"
+  let retE := match toWasmType t with
+    | some r => wasmToJsExpr r
+    | none => "-"
+  (if isExplicitKernelParam t != isNumericKernelParam t then
+      "argE " ++ name ++ " -> " ++ wasmBit (isExplicitKernelParam t) ++ " ; " ++ argE ++ "\n"
+    else "")
+  ++ (if isExplicitWasmReturn t != isScalarWasmReturn t then
+      "retE " ++ name ++ " -> " ++ wasmBit (isExplicitWasmReturn t) ++ " ; " ++ retE ++ "\n"
+    else "")
+
 def faultEvents : List FaultEvent :=
-  [.i64ArgOob, .listElemI64Oob, .ovfFlag, .wasmTrap, .pyException]
+  [.i64ArgOob, .listElemI64Oob, .ovfFlag, .wasmTrap, .pyException, .reprMismatch, .refused]
 
 /-- Must byte-match `bridge::marshalling_table()`. -/
 def marshallingTable : String := Id.run do
@@ -18690,6 +19048,9 @@ def marshallingTable : String := Id.run do
     match marshalWbRow n t with
     | some r => out := out ++ r
     | none => pure ()
+  -- Section 1d (A.4 R-A4-70): the explicit-request rows.
+  for (n, t) in marshalAlphabet do
+    out := out ++ marshalRowExplicit n t
   for e in faultEvents do
     for m in [BridgeMode.twins, BridgeMode.notwins] do
       out := out ++ "fault " ++ faultEventName e ++ " " ++ bridgeModeName m
@@ -19122,6 +19483,53 @@ theorem marshal_ret_admitted_sound (t : WasmTy) :
   | void => exact Or.inl ⟨rfl, Or.inr rfl⟩
   | _ => simp [isScalarWasmReturn] at h
 
+/-- A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-70, decision Q1) **Explicit-request
+    marshalling soundness (params).** An explicit `@wasm` request admits EXACTLY the #364
+    numeric-kernel params plus `str`, and a `str` lowers to the view-pointer repr `.ptr` (whose
+    host conversion is the strict codec `__str_to_wasm`, pinned per row below). Bound to the
+    shipped predicates `str_subset::is_explicit_kernel_param` through the committed table's
+    `argE` rows (both twins generate them; `expanddiff --check-marshalling-table`). -/
+theorem marshal_param_explicit_sound (t : WasmTy) :
+    isExplicitKernelParam t = true →
+    isNumericKernelParam t = true ∨ (t = .str ∧ toWasmType t = some .ptr) := by
+  intro h
+  unfold isExplicitKernelParam at h
+  cases hn : isNumericKernelParam t
+  · simp only [hn, Bool.false_or, beq_iff_eq] at h
+    subst h
+    exact Or.inr ⟨rfl, rfl⟩
+  · exact Or.inl rfl
+
+/-- A.4 **Explicit-request marshalling soundness (returns).** An explicit request admits EXACTLY
+    the #364 scalar returns plus `str` (the `.ptr` record) and `str | None` (the `.optPtr` record,
+    `0` = None, D-A3). -/
+theorem marshal_ret_explicit_sound (t : WasmTy) :
+    isExplicitWasmReturn t = true →
+    isScalarWasmReturn t = true ∨ (t = .str ∧ toWasmType t = some .ptr) ∨
+      (t = .opt .str ∧ toWasmType t = some .optPtr) := by
+  intro h
+  unfold isExplicitWasmReturn at h
+  cases hs : isScalarWasmReturn t
+  · simp only [hs, Bool.false_or, Bool.or_eq_true, beq_iff_eq] at h
+    rcases h with h | h
+    · subst h
+      exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+    · subst h
+      exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+  · exact Or.inl rfl
+
+-- Non-vacuity: the explicit request is STRICTLY wider than the automatic one exactly at `str`
+-- (param and return) and `str | None` (return); the automatic verdicts stay 0 (R-A4-70).
+example : isExplicitKernelParam .str = true ∧ isNumericKernelParam .str = false := ⟨rfl, rfl⟩
+example : isExplicitWasmReturn (.opt .str) = true ∧ isScalarWasmReturn (.opt .str) = false := ⟨rfl, rfl⟩
+example : isExplicitKernelParam (.opt .str) = false := rfl
+example : isExplicitKernelParam (.list .str) = false := rfl
+
+/-- info: 'PythExpandVerify.marshal_param_explicit_sound' depends on axioms: [propext] -/
+#guard_msgs in #print axioms marshal_param_explicit_sound
+/-- info: 'PythExpandVerify.marshal_ret_explicit_sound' depends on axioms: [propext] -/
+#guard_msgs in #print axioms marshal_ret_explicit_sound
+
 /-! ### Exhaustiveness — the finite table covers the whole representable
     domain -/
 
@@ -19194,30 +19602,50 @@ theorem marshal_exhaustive_admitted (t : WasmTy) (r : WasmRepr)
 
 /-! ### Non-vacuity + anti-forgery pins -/
 
--- The table is non-empty, has exactly the committed shape (66 conversion
--- rows [33 arg + 33 ret] + 17 write-back rows [7 list #484 + 10 array: 5×1-D +
--- 5×2-D, M2a-4/M2b] + 10 fault rows), and every disposition class is witnessed.
-#guard (marshallingTable.splitOn "\n").length = 94  -- 93 rows + trailing newline
+-- The table is non-empty, has exactly the committed shape (68 conversion
+-- rows [34 arg + 34 ret] + 17 write-back rows [7 list #484 + 10 array: 5×1-D +
+-- 5×2-D, M2a-4/M2b] + 3 explicit-request rows + 14 fault rows), and every
+-- disposition class is witnessed. #493b Mb1a: the 68 FROZEN rows (#493a A5(e),
+-- `argF`/`retF`, Section 1c) are GONE with the frozen arm (G-B1).
+#guard (marshallingTable.splitOn "\n").length = 103 -- 102 rows + trailing newline (M2: +4 fault; A.4: +4 opt<str>, +3 explicit; Mb1a: −68 frozen)
 #guard (marshallingTable.splitOn "wb ").length = 18     -- 17 write-back rows (7 list + 10 array)
 #guard (marshallingTable.splitOn "__list_write_back").length = 8  -- one per LIST wb row (7)
 #guard (marshallingTable.splitOn "__array_write_back").length = 11 -- one per ARRAY wb row (10: 5×1-D + 5×2-D)
-#guard (marshallingTable.splitOn "__array_to_wasm").length = 11    -- one per ARRAY arg row (10: 5×1-D + 5×2-D)
-#guard (marshallingTable.splitOn "arg ").length = 34    -- 33 arg rows
-#guard (marshallingTable.splitOn "ret ").length = 34    -- 33 ret rows
-#guard (marshallingTable.splitOn "fault ").length = 11  -- 10 fault rows
-#guard (marshallingTable.splitOn "reroute-twin").length = 5   -- 4 twin reroutes
+#guard (marshallingTable.splitOn "__array_to_wasm").length = 11    -- one per ARRAY arg row (10: 5×1-D + 5×2-D; the frozen arm's 10 are gone)
+#guard (marshallingTable.splitOn "arg ").length = 35    -- 34 arg rows (A.4: + opt<str>)
+#guard (marshallingTable.splitOn "ret ").length = 35    -- 34 ret rows (A.4: + opt<str>)
+#guard (marshallingTable.splitOn "fault ").length = 15  -- 14 fault rows (M2: + repr-mismatch ×2, refused ×2)
+#guard (marshallingTable.splitOn "argF ").length = 1    -- #493b Mb1a: NO frozen arg row survives
+#guard (marshallingTable.splitOn "retF ").length = 1    -- #493b Mb1a: NO frozen ret row survives
+#guard (marshallingTable.splitOn "throw-type").length = 2     -- repr-mismatch notwins
+#guard (marshallingTable.splitOn "throw-refused").length = 3  -- refused, both modes
+#guard (marshallingTable.splitOn "reroute-twin").length = 6   -- 5 twin reroutes (M2: + repr-mismatch)
 #guard (marshallingTable.splitOn "throw-range").length = 3
 #guard (marshallingTable.splitOn "throw-overflow").length = 2
 #guard (marshallingTable.splitOn "propagate-trap").length = 2
 #guard (marshallingTable.splitOn "propagate-py").length = 3
-#guard (marshallingTable.splitOn "-> 1 ;").length = 22  -- 21 admitted rows (16 arg + 5 ret)
-#guard (marshallingTable.splitOn " ; -").length = 17    -- 16 no-marshal rows (no repr / void ret)
+#guard (marshallingTable.splitOn "-> 1 ;").length = 25  -- 24 admitted rows (16 arg + 5 ret + 3 explicit, A.4; Mb1a: the frozen arm's 21 are gone)
+-- A.4 (R-A4-70): the explicit-request rows, each with the STRICT str codec conversion
+#guard (marshallingTable.splitOn "argE ").length = 2  -- 1 explicit arg row (str)
+#guard (marshallingTable.splitOn "retE ").length = 3  -- 2 explicit ret rows (str, opt<str>)
+#guard (marshallingTable.splitOn "argE str -> 1 ; __str_to_wasm(x)").length = 2
+#guard (marshallingTable.splitOn "retE str -> 1 ; __str_from_wasm(x)").length = 2
+#guard (marshallingTable.splitOn "retE opt<str> -> 1 ; __optstr_from_wasm(x)").length = 2
+#guard (marshallingTable.splitOn " ; -").length = 17    -- 16 no-marshal rows (Mb1a: the frozen arm's 16 are gone)
+-- #493a M2: the int arg row never truncates. #493b Mb1a (G-B1): the frozen row that did
+-- (`BigInt(Math.trunc(x))`, the v0.2.9 marshaller) is GONE — no row in the table truncates.
+#guard (marshallingTable.splitOn "arg int -> 1 ; (typeof x === \"bigint\" ? x : BigInt(x))").length = 2
+#guard (marshallingTable.splitOn "BigInt(Math.trunc(").length = 1  -- NO truncating int marshaller
 
 -- Anti-forgery: the byte-equality check REJECTS a single drifted disposition
 -- row (the checker gates — a forged silent-wrap row cannot pass).
 #guard marshallingTable
     ≠ marshallingTable.replace "fault list-elem-i64-oob twins -> reroute-twin"
         "fault list-elem-i64-oob twins -> silent-wrap"
+-- #493a M2: a repr mismatch silently COERCED (the v0.2.9 behaviour) is a rejected row too.
+#guard marshallingTable
+    ≠ marshallingTable.replace "fault repr-mismatch notwins -> throw-type"
+        "fault repr-mismatch notwins -> silent-wrap"
 #guard (marshallingTable.splitOn "silent-wrap").length = 1  -- and none is present
 
 -- Executable pins of the value model at the discriminating witnesses.

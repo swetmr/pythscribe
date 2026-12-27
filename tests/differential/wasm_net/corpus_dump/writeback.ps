@@ -1,0 +1,29 @@
+def fill_int(out: list[int], n: int) -> int:
+    for i in range(n):
+        out[i] = i * i
+    return n
+
+def fill_float(out: list[float], n: int) -> int:
+    for i in range(n):
+        out[i] = i * 0.5
+    return n
+
+def fill_bool(out: list[bool], n: int) -> int:
+    for i in range(n):
+        out[i] = i % 2 == 0
+    return n
+
+def swap_first(a: list[int], b: list[int]) -> int:
+    t = a[0]
+    a[0] = b[0]
+    b[0] = t
+    return 0
+
+def scale_inplace(xs: list[float], k: float) -> float:
+    for i in range(len(xs)):
+        xs[i] = xs[i] * k
+    return xs[0]
+
+def aug_sub(xs: list[int], i: int, v: int) -> int:
+    xs[i] += v
+    return xs[i]

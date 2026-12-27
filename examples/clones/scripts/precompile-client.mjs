@@ -17,8 +17,8 @@
 // first non-docstring statement is the literal `"use client"` gets
 // precompiled. New clones need zero changes to this script.
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync, globSync } from 'node:fs'
-import { rewritePsImports } from 'next-plugin-pyths/loader.js'
+import { readFileSync, globSync } from 'node:fs'
+import { rewritePsImportsInFile } from 'next-plugin-pyths/loader.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -54,12 +54,14 @@ if (clientFiles.length === 0) {
 for (const file of clientFiles) {
   const out = file.replace(/\.ps$/, '.client.js')
   console.log(`precompile-client: ${path.relative(root, file)} -> ${path.relative(root, out)}`)
-  execFileSync(PYTHS, ['compile', file, '-o', out], { stdio: 'inherit' })
+  // --emit-deps: the compiler records the imports it wrote (<out>.deps.json);
+  // the rewrite below edits only those, never text that merely looks like one.
+  execFileSync(PYTHS, ['compile', file, '-o', out, '--emit-deps'], { stdio: 'inherit' })
   // Rewrite extensionless relative imports to explicit .client.js/.psc/.ps
   // siblings (same importer-aware fix as next-plugin #66) — without this a
   // MULTI-FILE island's sub-imports resolve the .tsx oracle via global
   // extension order in Next's client graph (found by the YouTube clone;
   // single-module islands were the workaround, now unnecessary).
-  writeFileSync(out, rewritePsImports(readFileSync(out, 'utf8'), file))
+  rewritePsImportsInFile(out, file)
 }
 console.log(`precompile-client: ${clientFiles.length} island(s) compiled`)

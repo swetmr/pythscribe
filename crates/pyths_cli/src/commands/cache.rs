@@ -175,13 +175,29 @@ pub fn fnv1a64(bytes: &[u8]) -> u64 {
 /// value model (hybrid gen2 or Option A gen3) must never be served.
 const CACHE_KEY_GENERATION: &str = "gen4";
 
-/// Build the cache key for a source/target combo.
-pub fn cache_key(source_text: &str, target: &str) -> u64 {
+/// Build the cache key for a source/target combo. `module` and `file` are the names the output carries (#858: the
+/// module's own name and the stem of the file it is written to), so two files with equal text never share a record.
+pub fn cache_key(source_text: &str, target: &str, module: &str, file: &str) -> u64 {
     let mut combined = String::with_capacity(source_text.len() + 64);
     combined.push_str(source_text);
     combined.push('\0');
     combined.push_str(target);
     combined.push('\0');
+    if !pyths_codegen_js::test_faults::is_active("js_modname_cache_no_names") {
+        combined.push_str(module);
+        combined.push('\0');
+        combined.push_str(file);
+        combined.push('\0');
+    }
+    // 609c D5: every build-fact value the emission reads (the driver's facts; the module's own
+    // scan is a function of its source). A module cached under one fact value is never served
+    // under another. The `js_609c_cache_no_facts` test fault drops it (V5x control (g)).
+    if !pyths_codegen_js::test_faults::is_active("js_609c_cache_no_facts") {
+        let facts = pyths_codegen_js::build_facts::current_build_facts().unwrap_or_default();
+        combined.push_str("facts=");
+        combined.push_str(&facts.to_spec());
+        combined.push('\0');
+    }
     combined.push_str(env!("CARGO_PKG_VERSION"));
     combined.push('\0');
     combined.push_str(CACHE_KEY_GENERATION);
@@ -397,15 +413,40 @@ mod tests {
     #[test]
     fn cache_key_changes_with_target() {
         let src = "def add(a: int, b: int) -> int:\n    return a + b\n";
-        let k1 = cache_key(src, "js");
-        let k2 = cache_key(src, "wasm");
+        let k1 = cache_key(src, "js", "m", "m");
+        let k2 = cache_key(src, "wasm", "m", "m");
         assert_ne!(k1, k2);
     }
 
     #[test]
+    fn cache_key_changes_with_the_names_the_output_carries() {
+        let k = |m, f| cache_key("print(__name__)", "js", m, f);
+        assert_ne!(k("a", "a"), k("b", "b"));
+        assert_ne!(k("a", "a"), k("a", "b"));
+        assert_ne!(k("ab", "c"), k("a", "bc"));
+    }
+
+    #[test]
+    fn cache_key_changes_with_build_facts() {
+        // 609c D5 / V5x (vii): the build facts are part of the key
+        let src = "def ln(xs: list) -> int:\n    return len(xs)\n";
+        pyths_codegen_js::build_facts::set_build_facts(None);
+        let k0 = cache_key(src, "js", "m", "m");
+        pyths_codegen_js::build_facts::set_build_facts(Some(
+            pyths_codegen_js::build_facts::BuildFacts::parse_spec("list").unwrap(),
+        ));
+        let k1 = cache_key(src, "js", "m", "m");
+        pyths_codegen_js::build_facts::set_build_facts(None);
+        assert_ne!(
+            k0, k1,
+            "a module cached with fact false must not be served with fact true"
+        );
+    }
+
+    #[test]
     fn cache_key_changes_with_source() {
-        let k1 = cache_key("a = 1", "js");
-        let k2 = cache_key("a = 2", "js");
+        let k1 = cache_key("a = 1", "js", "m", "m");
+        let k2 = cache_key("a = 2", "js", "m", "m");
         assert_ne!(k1, k2);
     }
 
@@ -459,7 +500,7 @@ mod tests {
     // Helper: build a valid record for `source`/`output` and store it.
     fn store_valid(dir: &Path, source: &str, output: &Path, bytes: &[u8]) -> u64 {
         std::fs::write(output, bytes).unwrap();
-        let key = cache_key(source, "js");
+        let key = cache_key(source, "js", "m", "m");
         let record = CacheRecord {
             key,
             source: "src.ps".into(),
@@ -545,7 +586,7 @@ mod tests {
 
         // Hostile record: valid source_hash + output_hash, but output_path
         // escapes the project. The attacker can compute all of these.
-        let key = cache_key("benign", "js");
+        let key = cache_key("benign", "js", "m", "m");
         let record = CacheRecord {
             key,
             source: "app.ps".into(),
@@ -598,7 +639,7 @@ mod tests {
 
         // Record claims source "benign" (so it could hit for benign input) and
         // output payload.js. This is exactly the substitution attack shape.
-        let key = cache_key("benign", "js");
+        let key = cache_key("benign", "js", "m", "m");
         let record = CacheRecord {
             key,
             source: "app.ps".into(),

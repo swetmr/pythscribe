@@ -1,0 +1,1984 @@
+{
+ "about": "The JS lane's cells of #827 (open): `+inf % y`, `+inf // y` and `divmod(+inf, y)` return the negative NaN 0xfff8000000000000 in the JavaScript pyths emits, on every host; CPython on Windows returns 0x7ff8000000000000 (the UCRT's fmod gives the dividend's sign). Per host: {cell id: {want: CPython's observation, got: the JS lane's}}. Read by test_nanprop_sweep.py (JS_FMOD_827): a listed cell must be observed exactly so, and any other difference is RED. Written by plans/winde2/js_fmod_827_list.py.",
+ "hosts": {
+  "windows-x86_64": {
+   "js|s_b_fdiv_fb|inf|True": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_fdiv_ff|inf|-inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_fdiv_ff|inf|1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_fdiv_fi|inf|-1": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_fdiv_fi|inf|9223372036854775807": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_mod_fb|inf|True": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_mod_ff|inf|-inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_mod_ff|inf|1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_mod_fi|inf|-1": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_b_mod_fi|inf|9223372036854775807": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_f_divmod|inf|-inf": {
+    "got": {
+     "bits": null,
+     "deep": "{\"e\":[{\"b\":\"fff8000000000000\",\"t\":\"builtins.float\"},{\"b\":\"fff8000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+     "eq_self": "True",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": null,
+     "repr": "(nan, nan)",
+     "str": "(nan, nan)",
+     "type": "builtins.tuple"
+    },
+    "want": {
+     "bits": null,
+     "deep": "{\"e\":[{\"b\":\"7ff8000000000000\",\"t\":\"builtins.float\"},{\"b\":\"7ff8000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+     "eq_self": "True",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": null,
+     "repr": "(nan, nan)",
+     "str": "(nan, nan)",
+     "type": "builtins.tuple"
+    }
+   },
+   "js|s_f_divmod|inf|1.5": {
+    "got": {
+     "bits": null,
+     "deep": "{\"e\":[{\"b\":\"fff8000000000000\",\"t\":\"builtins.float\"},{\"b\":\"fff8000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+     "eq_self": "True",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": null,
+     "repr": "(nan, nan)",
+     "str": "(nan, nan)",
+     "type": "builtins.tuple"
+    },
+    "want": {
+     "bits": null,
+     "deep": "{\"e\":[{\"b\":\"7ff8000000000000\",\"t\":\"builtins.float\"},{\"b\":\"7ff8000000000000\",\"t\":\"builtins.float\"}],\"t\":\"builtins.tuple\"}",
+     "eq_self": "True",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": null,
+     "repr": "(nan, nan)",
+     "str": "(nan, nan)",
+     "type": "builtins.tuple"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-0.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-1.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-1.7976931348623157e+308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-1e+300": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-2.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-2.2250738585072014e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-2.225073858507201e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-5e-324": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-9007199254740992.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|-inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|0.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|1.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|1.7976931348623157e+308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|1e+300": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|2.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|2.2250738585072014e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|2.225073858507201e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|5e-324": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|9007199254740992.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_lx_inf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_0_5|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl__0_5|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl__2_0|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_i1|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_im1|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_inf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_mone|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_ninf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_one|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_fdiv_xl_two|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-0.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-1.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-1.7976931348623157e+308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-1e+300": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-2.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-2.2250738585072014e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-2.225073858507201e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-5e-324": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-9007199254740992.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|-inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|0.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|1.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|1.5": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|1.7976931348623157e+308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|1e+300": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|2.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|2.2250738585072014e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|2.225073858507201e-308": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|5e-324": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|9007199254740992.0": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_lx_inf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_0_5|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl__0_5|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl__2_0|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_i1|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_im1|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_inf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_mone|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_ninf|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_one|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   },
+   "js|s_l_mod_xl_two|inf": {
+    "got": {
+     "bits": "fff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    },
+    "want": {
+     "bits": "7ff8000000000000",
+     "deep": null,
+     "eq_self": "False",
+     "hash": "<not-reflexive>",
+     "is": [],
+     "kind": "value",
+     "missing": "NaN",
+     "repr": "nan",
+     "str": "nan",
+     "type": "builtins.float"
+    }
+   }
+  }
+ },
+ "issue": 827
+}

@@ -39,6 +39,7 @@ const dirs = [
     "app",
     "components",
     "public",
+    "scripts",
 ];
 
 for (const dir of dirs) {
@@ -55,7 +56,9 @@ writeFileSync(
             private: true,
             type: "module",
             scripts: {
+                predev: "node scripts/precompile-client.mjs",
                 dev: "next dev",
+                prebuild: "node scripts/precompile-client.mjs",
                 build: "next build",
                 start: "next start",
             },
@@ -85,39 +88,61 @@ export default withPyths(nextConfig);
 `
 );
 
-// app/layout.ps
+// .gitignore (the precompiled client islands are build outputs)
+writeFileSync(
+    join(projectDir, ".gitignore"),
+    `node_modules/
+.next/
+next-env.d.ts
+components/**/*.client.js
+`
+);
+
+// app/layout.ps (a server component: the root layout)
 writeFileSync(
     join(projectDir, "app", "layout.ps"),
-    `def metadata():
-    return {"title": "PythScribe App", "description": "Built with PythScribe"}
+    `metadata = {"title": "PythScribe App", "description": "Built with PythScribe"}
 
 @component
 def RootLayout(children):
     return html(lang="en",
         body(children),
     )
+
+__default__ = RootLayout
 `
 );
 
-// app/page.ps
+// app/page.ps (a server component: the page; the interactive part is a client island)
 writeFileSync(
     join(projectDir, "app", "page.ps"),
-    `"use client"
-
-from react import use_state
+    `from ..components.counter import Counter
 
 @component
 def Home():
-    count, set_count = use_state(0)
-
     return main(class_name="container",
         h1("Welcome to PythScribe!"),
         p("Write Python. Ship to the Web."),
-        div(class_name="counter",
-            p(f"Count: {count}"),
-            button(on_click=lambda: set_count(count + 1), "Increment"),
-            button(on_click=lambda: set_count(count - 1), "Decrement"),
-        ),
+        Counter(),
+    )
+
+__default__ = Home
+`
+);
+
+// components/counter.ps (a client island: precompiled by scripts/precompile-client.mjs)
+writeFileSync(
+    join(projectDir, "components", "counter.ps"),
+    `"use client"
+from react import use_state
+
+@component
+def Counter():
+    count, set_count = use_state(0)
+    return div(class_name="counter",
+        p(f"Count: {count}"),
+        button(on_click=lambda: set_count(count + 1), "Increment"),
+        button(on_click=lambda: set_count(count - 1), "Decrement"),
     )
 `
 );
@@ -141,6 +166,60 @@ def Header(title):
 `
 );
 
+// scripts/precompile-client.mjs (run as predev / prebuild): the client islands, compiled ahead of the server
+writeFileSync(
+    join(projectDir, "scripts", "precompile-client.mjs"),
+    [
+        "// Precompiles every \"use client\" component under components/ to a sibling",
+        "// `<name>.client.js` before `next dev` / `next build` (wired as predev / prebuild).",
+        "//",
+        "// Next's client graph cannot take a custom-extension (.ps/.psc) module as a",
+        "// client boundary, so client islands are compiled ahead of time to plain .js;",
+        "// server components, layouts and pages compile through next-plugin-pyths live.",
+        "// The loader's import rewrite prefers `.client.js`, so `from ..components.counter",
+        "// import Counter` in a page resolves to the precompiled island.",
+        "//",
+        "// The compiler is the one the loader uses (PYTHS_BIN when set, which `pyths dev`",
+        "// exports; else the app's `pythscribe` package).",
+        "import { execFileSync } from \"node:child_process\";",
+        "import { readdirSync, readFileSync } from \"node:fs\";",
+        "import { dirname, join } from \"node:path\";",
+        "import { fileURLToPath } from \"node:url\";",
+        "import { resolvePythsCommand, rewritePsImportsInFile } from \"next-plugin-pyths/loader.js\";",
+        "",
+        "const root = join(dirname(fileURLToPath(import.meta.url)), \"..\");",
+        "",
+        "/** True when the first statement (after an optional docstring and comments) is \"use client\". */",
+        "function isUseClient(src) {",
+        "    const body = src.replace(/^\\s*(\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?''')\\s*/, \"\");",
+        "    const first = body.split(\"\\n\").find((l) => l.trim() !== \"\" && !l.trim().startsWith(\"#\")) ?? \"\";",
+        "    return first.trim() === '\"use client\"' || first.trim() === \"'use client'\";",
+        "}",
+        "",
+        "function sources(dir) {",
+        "    const out = [];",
+        "    for (const e of readdirSync(dir, { withFileTypes: true })) {",
+        "        const p = join(dir, e.name);",
+        "        if (e.isDirectory()) out.push(...sources(p));",
+        "        else if (e.name.endsWith(\".ps\")) out.push(p);",
+        "    }",
+        "    return out.sort();",
+        "}",
+        "",
+        "const cmd = resolvePythsCommand({});",
+        "let n = 0;",
+        "for (const src of sources(join(root, \"components\"))) {",
+        "    if (!isUseClient(readFileSync(src, \"utf8\"))) continue;",
+        "    const out = src.replace(/\\.ps$/, \".client.js\");",
+        "    // --emit-deps: the compiler records the imports it wrote; the rewrite reads only that record.",
+        "    execFileSync(cmd.command, [...(cmd.prefixArgs || []), \"compile\", src, \"-o\", out, \"--quiet\", \"--emit-deps\"], { stdio: \"inherit\" });",
+        "    rewritePsImportsInFile(out, src);",
+        "    n++;",
+        "}",
+        "console.log(`precompile-client: ${n} island(s) compiled`);",
+    ].join("\n") + "\n"
+);
+
 // Claude Code skills — scaffold the authoring skills into .claude/skills/ so an
 // agent working in this project can write idiomatic .ps and compress to .psc. The
 // bundle ships in this package under ./skills/ (see scripts/copy-skills.cjs).
@@ -162,9 +241,12 @@ for (const [file, name] of skillMap) {
 console.log("Created project files:");
 console.log("  package.json");
 console.log("  next.config.mjs");
+console.log("  .gitignore");
 console.log("  app/layout.ps");
 console.log("  app/page.ps");
+console.log("  components/counter.ps");
 console.log("  components/header.ps");
+console.log("  scripts/precompile-client.mjs");
 for (const name of scaffoldedSkills) {
     console.log(`  .claude/skills/${name}/SKILL.md`);
 }

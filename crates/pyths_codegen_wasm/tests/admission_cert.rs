@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 use pyths_codegen_wasm::cert::{build_certificate, check_certificate};
 use pyths_codegen_wasm::codegen_wasm;
 
+#[path = "support/fixture_drift.rs"]
+mod fixture_drift;
+
 fn ps_files(dir: &Path, out: &mut Vec<PathBuf>) {
     if !dir.exists() {
         return;
@@ -44,9 +47,15 @@ fn admission_certificate_accepted_on_entire_examples_corpus() {
         let Ok(module) = pyths_parser::parse(&src) else {
             continue;
         };
-        let cert = build_certificate(&module);
+        // #562: the certificate of THIS compilation (settled admitted set); the
+        // convenience `build_certificate` must agree with it.
         let out = codegen_wasm(&module);
-        let violations = check_certificate(&cert, &out.wasm, &module);
+        let cert = &out.certificate;
+        assert_eq!(
+            build_certificate(&module).admitted_names(),
+            cert.admitted_names()
+        );
+        let violations = check_certificate(cert, &out.wasm, &module);
         assert!(
             violations.is_empty(),
             "WASM-admission certificate REJECTED for {}:\n{}",
@@ -71,11 +80,25 @@ fn wasm_admission_table_matches_committed_fixture() {
     // row also finitely witnesses `wasm_admission_sound` (no elig=1,lower=0).
     let fixture = include_str!("../../../verification/wasm-admission-table.txt");
     let ours = pyths_codegen_wasm::cert::admission_table();
-    assert_eq!(
-        fixture.replace("\r\n", "\n"),
-        ours,
-        "\nWASM boundary admission/lowering rules changed — update \
-         verification/wasm-admission-table.txt AND the Lean WasmAdmission model \
-         together (regenerate with `lake exe expanddiff --print-wasm-admission-table`)"
+    if let Err(e) = fixture_drift::fixture_drift(fixture, &ours) {
+        panic!(
+            "{e}\nWASM boundary admission/lowering rules changed — update \
+             verification/wasm-admission-table.txt AND the Lean WasmAdmission model \
+             together (regenerate with `lake exe expanddiff --print-wasm-admission-table`)"
+        );
+    }
+}
+
+/// The paired control of `wasm_admission_table_matches_committed_fixture`: every mutant generated from the
+/// committed fixture's rows is judged a drift by the comparison the gate runs (`fixture_drift`).
+#[test]
+fn wasm_admission_table_matches_committed_fixture_control_is_red_on_every_generated_fixture_mutant()
+{
+    let n = fixture_drift::assert_every_generated_mutant_is_red(
+        include_str!("../../../verification/wasm-admission-table.txt"),
+        &pyths_codegen_wasm::cert::admission_table(),
+    );
+    println!(
+        "wasm_admission_table_matches_committed_fixture: {n} generated fixture mutants, all RED"
     );
 }

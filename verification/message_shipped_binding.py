@@ -45,6 +45,8 @@ PYTHS = Path(os.environ.get("PYTHS_BIN") or next(
     str(ROOT / "target" / "release" / _EXE),
 ))
 ORACLE = shlex.split(os.environ.get("PYTHS_ORACLE_PYTHON", "python"))
+sys.path.insert(0, str(ROOT / "tests" / "differential"))
+from oracle_python import oracle_env  # noqa: E402  (THE oracle env pin, #490s r5)
 TIMEOUT = int(os.environ.get("PS_TIMEOUT", "30"))
 
 # Terminal exception line: `SomeError: message` / `SomeException: message`.
@@ -98,7 +100,7 @@ def main() -> int:
 
     if not Path(PYTHS).exists():
         sys.exit(f"pyths binary not found at {PYTHS} — run `cargo build --release -p pyths_cli`")
-    rc, _, err = run([*ORACLE, "-c", "print(1)"])
+    rc, _, err = run([*ORACLE, "-c", "print(1)"], env=oracle_env())
     if rc != 0:
         sys.exit(f"oracle {' '.join(ORACLE)} not runnable: {err.strip()[:200]}")
     # Review r2 (should-fix): the table's `oracle` field is an EXACT pin
@@ -108,7 +110,7 @@ def main() -> int:
     m = re.fullmatch(r"cpython-(\d+\.\d+\.\d+)", pinned)
     if not m:
         sys.exit(f"message-table.json `oracle` must be 'cpython-X.Y.Z', got {pinned!r}")
-    rc, out, _ = run([*ORACLE, "-c", "import platform; print(platform.python_version())"])
+    rc, out, _ = run([*ORACLE, "-c", "import platform; print(platform.python_version())"], env=oracle_env())
     got = out.strip()
     if rc != 0 or got != m.group(1):
         sys.exit(f"oracle version mismatch: message-table.json pins CPython "
@@ -133,7 +135,7 @@ def main() -> int:
             py.write_text(src, encoding="utf-8")
             executed += 1
 
-            rc_py, _, err_py = run([*ORACLE, "-X", "utf8", str(py)], env=env)
+            rc_py, _, err_py = run([*ORACLE, "-X", "utf8", str(py)], env=oracle_env(env))
             got_py = last_exc_line(err_py)
             rc_ps, _, err_ps = run([str(PYTHS), "run", str(ps)], env=env)
             got_ps = last_exc_line(err_ps)

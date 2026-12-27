@@ -120,17 +120,25 @@ The `pyths` toolchain compiles ~124,000 lines/sec end-to-end. For most projects 
    > project. Set `PYTHS_CACHE_DIR` (or rely on the default user cache dir —
    > `%LOCALAPPDATA%\pyths`, `$XDG_CACHE_HOME/pyths`, or `~/.cache/pyths`).
 
-## Cloudflare Workers deployment
+## Cloudflare Workers deployment (not supported in v0.2.10)
 
-```yaml
-- run: pyths compile src/worker.ps --target wasm-edge
-- uses: cloudflare/wrangler-action@v3
-  with:
-    apiToken: ${{ secrets.CF_API_TOKEN }}
-    command: deploy
-```
+**`--target wasm-edge` is not supported on Cloudflare Workers in v0.2.10 (#571). Do not deploy its output to Workers.**
+There is no deployment recipe for this release.
 
-`--target wasm-edge` produces a single JS file with the WASM bytes embedded as base64 — Workers can't fetch sibling files at module scope, so inlining is required.
+- **What the target emits.** One JS file with the WASM bytes embedded as base64, plus a `wrangler.toml` and a
+  `package.json` beside it. The loader decodes the bytes and compiles them when the module loads, with a top-level
+  `await WebAssembly.compile(...)`. The compiler still accepts the flag and still writes that scaffold; the scaffold
+  does not make the output deployable.
+- **Why it fails.** Workers forbid compiling WebAssembly from bytes. They accept only a WebAssembly module binding
+  (a `.wasm` imported as a module).
+- **How it fails.** Loudly, when the Worker starts, before it serves any request. It never falls back silently and
+  never returns a wrong value. Under `workerd` (2026-11-10) the startup error is:
+
+  ```
+  Uncaught CompileError: WebAssembly.compile(): Wasm code generation disallowed by embedder
+  ```
+
+- **Details:** `docs/known-limitations.md` D-B8-ci.
 
 ## Vercel deployment
 

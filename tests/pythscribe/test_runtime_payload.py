@@ -73,18 +73,39 @@ def _tree(root: Path) -> dict[str, bytes]:
 # ----------------------------------------------------------------------------- the authority E
 
 
-def test_e_is_the_70_file_authority_with_34_maps():
-    """rev-8 pin: E = runtime_package_files() = 70 paths incl. all 34 .js.map (requirements §2).
+def test_e_is_the_file_authority_with_a_map_per_js():
+    """rev-9 pin: E = runtime_package_files() = 106 paths incl. all 52 .js.map (requirements §2; A.4-U MU1 added
+    src/ucd.js + src/ucd_norm.js and their maps, R-U-L5; then +32 = 16 .js + their maps: src/refused.js and
+    src/stdlib/types.js (609b), and #534 C6's correctly-rounded JS runtime src/crm_link.js +
+    src/crm/{_load + 12 routines}.js).
+    Then +40 = 20 .js + their maps (LINC, f502fb561 on main): src/linc_table.js and one src/stdlib/<m>.facade.js per
+    stdlib module (19).
     Update this pin ONLY together with crates/pyths_runtime/src/lib.rs (a new entrypoint)."""
-    assert len(E) == 70, (len(E), E)
+    assert len(E) == 146, (len(E), E)
     maps = [p for p in E if p.endswith(".js.map")]
     js = [p for p in E if p.endswith(".js")]
-    assert len(maps) == 34 and len(js) == 34 and {f"{p}.map" for p in js} == set(maps)
+    assert len(maps) == 72 and len(js) == 72 and {f"{p}.map" for p in js} == set(maps)
+    facades = {p for p in js if p.endswith(".facade.js")}
+    stdlib = {p for p in js if p.startswith("src/stdlib/") and not p.endswith(".facade.js") and p != "src/stdlib/index.js"}
+    assert len(stdlib) == 19 and facades == {p[:-3] + ".facade.js" for p in stdlib}, sorted(facades ^ stdlib)
+    assert "src/linc_table.js" in js
+    crm = {p for p in js if p.startswith("src/crm/")}
+    assert crm == {f"src/crm/{n}.js" for n in ("_load", "acos", "asin", "atan", "atan2", "cos", "exp", "log", "log10",
+                                               "log2", "pow", "sin", "tan")}, sorted(crm)
+    assert {"src/refused.js", "src/crm_link.js", "src/stdlib/types.js"} <= set(js)
     assert {"package.json", "README.md", "asyncio.js", "src/index.js", "src/core.js"} <= set(E)
     # every exports-map target of runtime/package.json is in E (the #177 class, from the Python side)
     pkg = json.loads((RUNTIME / "package.json").read_text(encoding="utf-8"))
     for target in pkg["exports"].values():
-        assert target.startswith("./") and target[2:] in E, target
+        assert target.startswith("./"), target
+        if "*" in target:  # a subpath pattern (#534 C6 `./crm/*` -> `./src/crm/*.js`): every file it can name is in E
+            import fnmatch
+
+            on_disk = sorted(p.relative_to(RUNTIME).as_posix() for p in RUNTIME.glob(target[2:]))
+            assert on_disk and set(on_disk) <= set(E), (target, on_disk)
+            assert set(fnmatch.filter(E, target[2:])) == set(on_disk), target
+        else:
+            assert target[2:] in E, target
     assert "LICENSE" not in E and prep.NPM_ONLY == frozenset({"LICENSE"})
 
 
@@ -464,6 +485,40 @@ def test_d1_control_missing_vendored_file_is_red(payload_dir, tmp_path):
     assert any(x.startswith("MISSING") and "src/web/router.js.map" in x for x in problems), problems
 
 
+def test_vu7_control_ucd_tables_one_byte_edit_and_drop_are_red(payload_dir, tmp_path):
+    """A.4-U V-U7: the generated Unicode tables are members of E, so the mirror gate covers them by name: one byte
+    of the vendored ucd.js changed is CHANGED, the vendored ucd_norm.js dropped is MISSING."""
+    v = _vendored_copy(tmp_path)
+    p = v / "src" / "ucd.js"
+    b = bytearray(p.read_bytes())
+    b[len(b) // 2] ^= 0x01
+    p.write_bytes(bytes(b))
+    (v / "src" / "ucd_norm.js").unlink()
+    problems = mirror.verify(payload_dir, v)
+    assert any(x.startswith("CHANGED") and "src/ucd.js" in x for x in problems), problems
+    assert any(x.startswith("MISSING") and "src/ucd_norm.js" in x for x in problems), problems
+
+
+def test_vu7_crate_shim_is_a_pure_reexport():
+    """A.4-U V-U7: crates/pyths_runtime/js/*.js stay shims (no second runtime copy to drift). Control: a divergent
+    `export function` added to a shim is RED (checked on the text, so the control below plants exactly that)."""
+    shim_dir = REPO / "crates" / "pyths_runtime" / "js"
+
+    def problems(text_of):
+        bad = []
+        for name in ("runtime.js", "operators.js"):
+            code = [ln for ln in text_of(name).splitlines() if ln.strip() and not ln.lstrip().startswith("//")]
+            if not code or any(not ln.startswith("export * from ") for ln in code):
+                bad.append(name)
+        return bad
+
+    real = lambda n: (shim_dir / n).read_text(encoding="utf-8")  # noqa: E731
+    assert problems(real) == []
+    planted = lambda n: real(n) + ("\nexport function pyStrLower(s) { return s.toLowerCase(); }\n"  # noqa: E731
+                                   if n == "runtime.js" else "")
+    assert problems(planted) == ["runtime.js"]
+
+
 def test_d1_control_extra_vendored_file_is_red(payload_dir, tmp_path):
     v = _vendored_copy(tmp_path)
     (v / "src" / "extra.js").write_text("export {};\n", encoding="utf-8", newline="\n")
@@ -579,8 +634,9 @@ def test_d4_control_crlf_embed_is_red_with_the_hint(payload_dir, tmp_path):
 # ----------------------------------------------------------------------------- W the built wheel
 
 
-@pytest.mark.skipif(os.environ.get("PYTHSCRIBE_SKIP_PACKAGING") == "1", reason="packaging gate skipped by env")
 def test_w_wheel_vendors_exactly_e_plus_license_raw_bytes(tmp_path):
+    from _packaging_switch import skip_packaging_if_requested  # #518: the ONE reader of the switch
+    skip_packaging_if_requested()
     out = tmp_path / "dist"
     p = subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(out), str(REPO)], capture_output=True, text=True, check=False, cwd=str(REPO))
     gate(p.returncode == 0, f"python -m build --wheel failed: {p.stderr[-2000:]}")

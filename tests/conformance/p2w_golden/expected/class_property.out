@@ -1,0 +1,21 @@
+get x
+1
+get y
+2
+get celsius
+0
+set celsius
+get celsius
+100
+212
+get value
+42
+set value
+get value
+100
+del value
+get value
+None
+secret
+AttributeError: can't set
+class_property tests done

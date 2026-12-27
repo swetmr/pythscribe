@@ -7,6 +7,16 @@ edition.workspace = true
 name = "pyths"
 path = "src/main.rs"
 
+[features]
+# spine M1: `pyths --test-fault NAME` (the settleCall mutation controls). Test builds only.
+test-faults = ["pyths_codegen_wasm/test-faults", "pyths_codegen_js/test-faults"]
+# test builds only: the admitted-form census (WASM_FORM_CENSUS). Never shipped.
+form-census = ["pyths_codegen_wasm/form-census"]
+# WASM production gate G1: `pyths prod-exec-strip` + the `features` key of `build-info`.
+# Test builds only (tools/prod_exec/). Never shipped.
+prod-exec = ["pyths_codegen_wasm/prod-exec"]
+prod-exec-cov = ["prod-exec", "pyths_codegen_wasm/prod-exec-cov"]
+
 [dependencies]
 clap = { workspace = true }
 pyths_lexer = { workspace = true }

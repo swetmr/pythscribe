@@ -1,0 +1,67 @@
+[
+ {
+  "id": "b4_send_stopiteration_value",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nasync def f(x):\n    return x * 2\nc = f(21)\n",
+  "expr": "(type(c).__name__, _d(c), _d(c), c.cr_running, c.cr_suspended, c.cr_await)"
+ },
+ {
+  "id": "b4_just_started_and_reuse",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nasync def f():\n    return await Aw()\nc = f()\n",
+  "expr": "(_d(c, 1), _d(c), type(c.cr_await).__name__, _d(c, 'v'), _d(c), _k(lambda: c.throw(ValueError)))"
+ },
+ {
+  "id": "b4_lazy_body_and_call_time_arity",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nlog = []\nasync def f(a, b=2):\n    log.append(a)\n    return a + b\nc = f(1)\n",
+  "expr": "(list(log), _d(c), list(log), _k(lambda: f()), _k(lambda: f(1, 2, 3)), _d(f(b=5, a=1)))"
+ },
+ {
+  "id": "b4_throw_raw_and_delegation",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\n@types.coroutine\ndef g():\n    try:\n        yield 'g'\n    except KeyError as e:\n        return 'caught ' + repr(e)\nasync def f():\n    return await g()\nc = f()\nfirst = _d(c)\n",
+  "expr": "(first, _k(lambda: c.throw(KeyError, 'k')), _d(c), _k(lambda: f().throw(1)))"
+ },
+ {
+  "id": "b4_close_semantics",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nasync def ign():\n    try:\n        await Aw()\n    except GeneratorExit:\n        await Aw()\nasync def ret():\n    try:\n        await Aw()\n    except GeneratorExit:\n        return 9\na = ign()\nb = ret()\nfa = _d(a)\nfb = _d(b)\n",
+  "expr": "(fa, fb, _k(a.close), b.close(), _d(b), f'{ret().close()}')"
+ },
+ {
+  "id": "b4_being_awaited_and_reentry",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nasync def x():\n    await Aw()\nxb = x()\nfx = _d(xb)\nasync def w():\n    await xb\nasync def me():\n    return _d(cr)\ncr = me()\n",
+  "expr": "(fx, _d(w()), _d(cr))"
+ },
+ {
+  "id": "b4_pep479_and_awaitable_errors",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\ndef plain():\n    yield 1\nclass R1:\n    def __await__(self):\n        return 5\nasync def e1():\n    raise StopIteration(3)\nasync def e2():\n    await 1\nasync def e3():\n    await plain()\nasync def e4():\n    await R1()\n",
+  "expr": "(_d(e1()), _d(e2()), _d(e3()), _d(e4()))"
+ },
+ {
+  "id": "b4_await_wrapper_and_types",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nasync def f():\n    return 'w'\nc = f()\nw = c.__await__()\n",
+  "expr": "(type(w).__name__, iter(w) is w, _k(lambda: next(w)), _k(lambda: next(w)), _k(lambda: iter(f())), type(f()) is types.CoroutineType, types.coroutine(f) is f, _k(lambda: types.coroutine(3)))"
+ },
+ {
+  "id": "b4_async_for_and_with",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nclass AI:\n    def __init__(self):\n        self.i = 0\n    def __aiter__(self):\n        return self\n    async def __anext__(self):\n        self.i += 1\n        if self.i > 3:\n            raise StopAsyncIteration\n        return self.i\nclass CM:\n    async def __aenter__(self):\n        return 'cm'\n    async def __aexit__(self, t, e, tb):\n        return t is KeyError\nasync def f():\n    out = []\n    async for i in AI():\n        if i == 2:\n            continue\n        out.append(i)\n    else:\n        out.append('else')\n    async with CM() as v:\n        out.append(v)\n        raise KeyError('s')\n    return out\nasync def g():\n    async for x in 5:\n        pass\n",
+  "expr": "(_d(f()), _d(g()))"
+ },
+ {
+  "id": "b4_methods_and_names",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nclass K:\n    async def m(self):\n        return 1\n    @staticmethod\n    async def s(x):\n        return x\ndef outer():\n    async def inner():\n        return 2\n    return inner()\nkm = K().m()\noc = outer()\n",
+  "expr": "(km.__name__, km.__qualname__, oc.__qualname__, _d(km), _d(K.s(5)), _d(oc), _d(oc))"
+ },
+ {
+  "id": "b4_await_precedence",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\n@types.coroutine\ndef three():\n    yield\n    return 3\nasync def f():\n    return await three() ** 2\nc = f()\nfirst = _d(c)\n",
+  "expr": "(first, _d(c))"
+ },
+ {
+  "id": "b4_r1_async_for_targets",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nclass AIt:\n    def __init__(self, n):\n        self.i = 0\n        self.n = n\n    def __aiter__(self):\n        return self\n    async def __anext__(self):\n        if self.i >= self.n:\n            raise StopAsyncIteration\n        self.i += 1\n        return (self.i, -self.i)\nasync def f():\n    out = []\n    async for x in AIt(2):\n        out.append(x)\n    async for x in AIt(1):\n        out.append(x)\n    if out:\n        async for p, q in AIt(1):\n            out.append(p)\n    async for p, q in AIt(2):\n        out.append(q)\n    return out, x, p\n",
+  "expr": "(_d(f()),)"
+ },
+ {
+  "id": "b4_r1_awaitable_types_coroutine",
+  "_setup": "import types\ndef _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef _d(c, v=None):\n    try:\n        return 'Y ' + repr(c.send(v))\n    except StopIteration as e:\n        return 'S ' + repr(e.value)\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Aw:\n    def __await__(self):\n        x = yield 'a1'\n        return x\nimport asyncio\n@types.coroutine\ndef tick():\n    yield\n    return 42\nclass Fut:\n    def __await__(self):\n        yield\n        return 99\nasync def m():\n    return (await tick(), await Fut())\nr = asyncio.run(m())\n",
+  "expr": "(r,)"
+ }
+]

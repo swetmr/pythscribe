@@ -1,0 +1,47 @@
+# spark_4_3.ipynb run log
+date (UTC): 2026-12-23T10:26:33Z
+base commit: 0cb40e4c583dedc31f2bf372e6ffae8a1f3a8930
+host: Linux x86_64, 4 CPUs
+python: Python 3.13.18; compiler: pyths 0.2.10 (target/release, cargo build --release -p pyths_cli)
+environment: examples/dataframe-engine/envs/spark.txt, Jupyter kernel pythscribe-spark
+installed: pythscribe 0.2.10, pyspark 4.3.0, pandas 3.0.6, pyarrow 27.0.0, numpy 2.5.5, polars 2.2.0, nbclient 0.11.0, nbconvert 7.18.0, ipykernel 7.4.0
+jdk: openjdk version "21.0.13.1" 2026-11-17
+engine cache: a new empty directory per run (the notebook sets PYTHSCRIBE_CACHE), so the warm-ups compile
+runs: 2, each from a clean kernel
+command (from examples/dataframe-engine): jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=5400 --ExecutePreprocessor.kernel_name=pythscribe-spark spark_4_3.ipynb
+---
+run 1 of 2
+[NbConvertApp] Converting notebook spark_4_3.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/23 10:26:35 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/23 10:26:35 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/23 10:26:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[NbConvertApp] Writing 56881 bytes to spark_4_3.ipynb
+[peakrss] rc=0 max_rss_children_kb=391476
+local paths made repository-relative in 2 output line(s)
+CHECK-CELLS-PASSED 5/5; controls RED 4/4
+DEMO-CHECKS-PASSED 55
+exit code: 0; wall time: 87 s
+---
+run 2 of 2
+[NbConvertApp] Converting notebook spark_4_3.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/23 10:28:02 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/23 10:28:02 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/23 10:28:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[NbConvertApp] Writing 57083 bytes to spark_4_3.ipynb
+[peakrss] rc=0 max_rss_children_kb=391624
+local paths made repository-relative in 2 output line(s)
+CHECK-CELLS-PASSED 5/5; controls RED 4/4
+DEMO-CHECKS-PASSED 55
+exit code: 0; wall time: 85 s

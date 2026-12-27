@@ -1,0 +1,53 @@
+# The emitter sites that read a JS global on purpose under a spelling a program binding can have. A single-file
+# emission renames such a binding (`Map` -> `Map$`), so the spelling at these sites still means the host global.
+# Checked by `inline_name_sink` on every inline emission: any other reference to a renamed spelling is refused.
+# One site per line: `Name.member`, `instanceof Name`, `new Name`, `typeof Name`, `Name(` (a call) or `Name`.
+# Source: the census of the differential corpus and the repository's programs under
+# `--test-fault js_inline_escape_all`, and the member / `new` / `instanceof` forms in the emitter's string literals.
+Array.from
+Array.isArray
+Array.of
+Array.prototype
+BigInt(
+Infinity
+Math.abs
+Math.floor
+Number(
+Number.isFinite
+Number.isInteger
+Number.isSafeInteger
+Object.assign
+Object.defineProperty
+Object.freeze
+Object.fromEntries
+Object.getOwnPropertyDescriptor
+Object.getPrototypeOf
+Object.hasOwn
+Object.is
+Object.keys
+Object.prototype
+Object.values
+Promise.reject
+Reflect.apply
+Reflect.ownKeys
+String(
+String.prototype
+Symbol.asyncIterator
+Symbol.for
+TypeError.__name__
+instanceof Map
+instanceof Set
+instanceof Uint8Array
+isFinite(
+isNaN(
+new Array
+new ArrayBuffer
+new AssertionError
+new AttributeError
+new DataView
+new Error
+new RangeError
+new RegExp
+new TypeError
+parseInt(
+undefined

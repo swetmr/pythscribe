@@ -60,7 +60,10 @@ test("#456 type(): interned singletons with CPython __name__ and __mro__", () =>
     assert.equal(pyType(BA("ab")), __pyTypeBytearray);
     assert.equal(pyType(B("ab")).__name__, "bytes");
     assert.equal(pyType(BA("ab")).__name__, "bytearray");
-    assert.equal(String(__pyTypeBytes.__repr__()), "<class 'bytes'>");
+    // (609c r1 B8: `bytes.__repr__` is the builtin's UNBOUND method -- `bytes.__repr__(b)` is
+    // repr(b), CPython's; the type's own repr is `repr(bytes)`)
+    assert.equal(pyRepr(__pyTypeBytes), "<class 'bytes'>");
+    assert.equal(__pyTypeBytes.__repr__(B("ab")), "b'ab'");
     // bytes.__mro__ ends in object; bytearray is NOT a bytes subclass.
     assert.equal(__pyTypeBytes.__mro__.at(-1).__name__, "object");
     assert.equal(__pyTypeBytearray.__mro__.length, 2);

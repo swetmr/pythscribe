@@ -1,0 +1,37 @@
+{
+  "description": "Nuitka tests/basics (upstream Nuitka @ a839ce06, Apache-2.0) — the JS path + the refusal boundary (A.11)",
+  "upstream": {
+    "repo": "https://github.com/Nuitka/Nuitka"
+  },
+  "programs_dir": "programs",
+  "globs": [
+    "*.py"
+  ],
+  "expected_count": 60,
+  "scorer": "stdout",
+  "paths": {
+    "js": "js",
+    "wasm": "js+wasm"
+  },
+  "oracle_exceptions": "score",
+  "license_header": "Licensed under the Apache License, Version 2.0",
+  "timeout": 90,
+  "vendor": {
+    "repo": "https://github.com/Nuitka/Nuitka",
+    "commit": "a839ce06f09d68e60c16a467d69124c910c44511",
+    "path": "tests/basics/",
+    "license": "Apache-2.0 (whole tree at the pin; the AGPLv3 relicence is the NEXT commit 25d9589c — see ATTRIBUTION.md)",
+    "include": [
+      "tests/basics/*.py"
+    ],
+    "strip": "tests/basics/",
+    "exclude": {
+      "tests/basics/run_(all|xml)\\.py$": "Nuitka's test runner, not a test program",
+      "_2\\.py$": "Nuitka naming: `_2` suffix = Python-2-only program"
+    },
+    "pinned": {
+      "LICENSE": "LICENSE.txt"
+    },
+    "oracle_rc0": false
+  }
+}

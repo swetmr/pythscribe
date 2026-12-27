@@ -1,0 +1,39 @@
+{
+ "reasons": {
+  "object-identity": "SILENT, pre-existing on main (backlog): the `object` entry of a compiled class's __mro__ with two or more bases is not the `object` value (`class Y(X, F)`: `Y.__mro__[-1] is object` is False; a single-base class is right); not an exception-matching decision"
+ },
+ "rows": {
+  "xm621__other__diamond__attr__none__mro_identity": "object-identity",
+  "xm621__other__diamond__attr__spoof__mro_identity": "object-identity",
+  "xm621__other__diamond__key__none__mro_identity": "object-identity",
+  "xm621__other__diamond__key__spoof__mro_identity": "object-identity",
+  "xm621__other__first__attr__none__mro_identity": "object-identity",
+  "xm621__other__first__attr__spoof__mro_identity": "object-identity",
+  "xm621__other__first__key__none__mro_identity": "object-identity",
+  "xm621__other__first__key__spoof__mro_identity": "object-identity",
+  "xm621__other__second__attr__none__mro_identity": "object-identity",
+  "xm621__other__second__attr__spoof__mro_identity": "object-identity",
+  "xm621__other__second__key__none__mro_identity": "object-identity",
+  "xm621__other__second__key__spoof__mro_identity": "object-identity",
+  "xm621__other__sub__attr__none__mro_identity": "object-identity",
+  "xm621__other__sub__attr__spoof__mro_identity": "object-identity",
+  "xm621__other__sub__key__none__mro_identity": "object-identity",
+  "xm621__other__sub__key__spoof__mro_identity": "object-identity",
+  "xm621__same__diamond__attr__none__mro_identity": "object-identity",
+  "xm621__same__diamond__attr__spoof__mro_identity": "object-identity",
+  "xm621__same__diamond__key__none__mro_identity": "object-identity",
+  "xm621__same__diamond__key__spoof__mro_identity": "object-identity",
+  "xm621__same__first__attr__none__mro_identity": "object-identity",
+  "xm621__same__first__attr__spoof__mro_identity": "object-identity",
+  "xm621__same__first__key__none__mro_identity": "object-identity",
+  "xm621__same__first__key__spoof__mro_identity": "object-identity",
+  "xm621__same__second__attr__none__mro_identity": "object-identity",
+  "xm621__same__second__attr__spoof__mro_identity": "object-identity",
+  "xm621__same__second__key__none__mro_identity": "object-identity",
+  "xm621__same__second__key__spoof__mro_identity": "object-identity",
+  "xm621__same__sub__attr__none__mro_identity": "object-identity",
+  "xm621__same__sub__attr__spoof__mro_identity": "object-identity",
+  "xm621__same__sub__key__none__mro_identity": "object-identity",
+  "xm621__same__sub__key__spoof__mro_identity": "object-identity"
+ }
+}

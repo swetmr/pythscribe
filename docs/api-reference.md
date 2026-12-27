@@ -59,17 +59,15 @@ from pyths import math
 
 | Function | Description |
 |----------|-------------|
-| `math.factorial(n)` | n! |
 | `math.gcd(a, b)` | Greatest common divisor |
 | `math.lcm(a, b)` | Least common multiple |
 | `math.comb(n, k)` | Combinations (n choose k) |
-| `math.perm(n, k=None)` | Permutations |
 
 #### Other
 
 | Function | Description |
 |----------|-------------|
-| `math.abs(x)` / `math.fabs(x)` | Absolute value |
+| `math.fabs(x)` | Absolute value |
 | `math.copysign(x, y)` | x with sign of y |
 | `math.fmod(x, y)` | Floating-point modulo |
 | `math.isclose(a, b, rel_tol=1e-9, abs_tol=0.0)` | Approximate equality |
@@ -85,7 +83,6 @@ from pyths import math
 from pyths import math
 
 print(math.sqrt(16))              # 4.0
-print(math.factorial(5))          # 120
 print(math.gcd(12, 8))            # 4
 print(math.isclose(0.1 + 0.2, 0.3, rel_tol=1e-9))  # true
 angle = math.radians(45)
@@ -139,7 +136,7 @@ All functions return generators (lazy evaluation).
 | Function | Description |
 |----------|-------------|
 | `itertools.chain(*iterables)` | Concatenate iterables |
-| `itertools.chain_from_iterable(iterable)` | Chain from nested iterable |
+| `itertools.chain.from_iterable(iterable)` | Chain from nested iterable |
 | `itertools.islice(iterable, stop)` / `islice(iterable, start, stop, step)` | Slice an iterator |
 | `itertools.zip_longest(*iterables)` | Zip filling with None |
 | `itertools.accumulate(iterable, func=add, initial=None)` | Running accumulation |
@@ -147,7 +144,6 @@ All functions return generators (lazy evaluation).
 | `itertools.dropwhile(predicate, iterable)` | Drop while predicate is true |
 | `itertools.filterfalse(predicate, iterable)` | Elements where predicate is false |
 | `itertools.starmap(func, iterable)` | Apply func to unpacked arguments |
-| `itertools.groupby(iterable, key=None)` | Group consecutive elements |
 | `itertools.tee(iterable, n=2)` | Create n independent iterators |
 | `itertools.pairwise(iterable)` | Consecutive pairs |
 
@@ -174,11 +170,6 @@ combos = list(itertools.combinations("ABCD", 2))
 
 # Accumulate
 running = list(itertools.accumulate([1, 2, 3, 4]))  # [1, 3, 6, 10]
-
-# Group by
-data = [("a", 1), ("a", 2), ("b", 3)]
-for key, group in itertools.groupby(data, lambda x: x[0]):
-    print(key, list(group))
 ```
 
 ---
@@ -324,27 +315,36 @@ from pyths import random
 
 | Function | Description |
 |----------|-------------|
-| `random.seed(n)` | Seed the module PRNG — reproducible sequences (see note) |
+| `random.seed(a=None, version=2)` | Seed the module generator — CPython's exact MT19937 stream (see note) |
 | `random.random()` | Float in [0.0, 1.0) |
 | `random.randint(a, b)` | Integer in [a, b] |
 | `random.randrange(start, stop=None, step=1)` | Random from range |
 | `random.choice(seq)` | Random element |
-| `random.choices(population, weights=None, k=1)` | Weighted choices (with replacement) |
-| `random.shuffle(arr)` | Shuffle in-place |
-| `random.sample(population, k)` | k unique random elements |
+| `random.choices(population, weights=None, *, cum_weights=None, k=1)` | Weighted choices (with replacement) |
+| `random.shuffle(x)` | Shuffle in place (returns None) |
+| `random.sample(population, k, *, counts=None)` | k unique random elements |
+| `random.getrandbits(k)` / `random.randbytes(n)` | k random bits / n random bytes |
+| `random.getstate()` / `random.setstate(state)` | Save / restore the generator state |
 | `random.uniform(a, b)` | Float in [a, b] |
 | `random.gauss(mu=0, sigma=1)` | Gaussian distribution |
 | `random.expovariate(lambd)` | Exponential distribution |
 | `random.triangular(low=0, high=1, mode=None)` | Triangular distribution |
 | `random.betavariate(alpha, beta)` | Beta distribution |
 | `random.gammavariate(alpha, beta)` | Gamma distribution |
-| `random.Random(seed)` | Independent seedable PRNG instance |
+| `random.normalvariate` / `lognormvariate` / `vonmisesvariate` / `paretovariate` / `weibullvariate` | CPython's other distributions |
+| `random.Random(x=None)` | Independent seedable generator instance |
 
-> **Seeding note (by-design deviation):** `random.seed(n)` makes every
-> `random.*` call deterministic *within PythScribe* (same seed → same
-> sequence). The generator is mulberry32, not CPython's Mersenne Twister, so
-> the values do **not** match CPython's for the same seed — same class of
-> deviation as the ≤4-ULP transcendentals. See `docs/known-limitations.md`.
+> **Seeding note (609a):** the generator is a port of CPython 3.14's Mersenne
+> Twister (MT19937), seeded exactly as CPython seeds it (int, float, str,
+> bytes, bytearray; `version=1` and `2`). A seeded program draws **CPython's
+> exact values** from `random()`, `getrandbits()`, `randrange()`, `randint()`,
+> `choice()`, `shuffle()`, `sample()`, `choices()`, `randbytes()`,
+> `uniform()` and `triangular()`. The transcendental distributions (`gauss`,
+> `expovariate`, …) run CPython's algorithms over the same stream with the
+> platform's `exp`/`log`/`cos`, so they agree with CPython to within
+> 1e-9 × max(1, |value|) (a ULP bound cannot hold: `mu + z*sigma` cancels; see
+> `docs/known-limitations.md` D5). Unseeded use is
+> nondeterministic, as in CPython.
 
 #### Example
 
@@ -403,17 +403,6 @@ diff = today - d               # timedelta
 | `isoweekday()` | 1 = Monday, 7 = Sunday |
 | `strftime(fmt)` | Format with directives |
 
-#### `time(hour=0, minute=0, second=0, microsecond=0)`
-
-Represents a time of day.
-
-```python
-from pyths.datetime import time
-
-t = time(14, 30, 0)
-print(t.isoformat())          # "14:30:00"
-```
-
 #### `datetime(year, month, day, hour=0, minute=0, second=0, microsecond=0)`
 
 Represents date and time.
@@ -460,7 +449,6 @@ from pyths import re
 | `re.IGNORECASE` | `re.I` | Case-insensitive matching |
 | `re.MULTILINE` | `re.M` | `^`/`$` match line boundaries |
 | `re.DOTALL` | `re.S` | `.` matches newline |
-| `re.GLOBAL` | — | Find all matches |
 
 #### Functions
 

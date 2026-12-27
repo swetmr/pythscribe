@@ -1,0 +1,52 @@
+def u_neg(a: float) -> float:
+    return -a
+
+def u_pos(a: float) -> float:
+    return +a
+
+def u_not(a: float) -> bool:
+    return not a
+
+def u_abs(a: float) -> float:
+    return abs(a)
+
+def u_int(a: float) -> int:
+    return int(a)
+
+def u_float(a: float) -> float:
+    return float(a)
+
+def u_truth_if(a: float) -> int:
+    if a:
+        return 1
+    return 0
+
+def u_truth_while(a: float) -> int:
+    while a:
+        return 1
+    return 0
+
+def u_truth_assert(a: float) -> int:
+    assert a
+    return 1
+
+def u_truth_ifexp(a: float) -> int:
+    return 1 if a else 0
+
+def u_bool_ret(a: float) -> bool:
+    return a
+
+def u_invert(a: float) -> int:
+    return ~a
+
+def v_neg(a: float) -> float:
+    return float(-a)
+
+def v_pos(a: float) -> float:
+    return float(+a)
+
+def v_invert(a: float) -> float:
+    return float(~a)
+
+def v_not(a: float) -> float:
+    return float(not a)

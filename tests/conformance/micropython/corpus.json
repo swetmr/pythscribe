@@ -1,0 +1,36 @@
+{
+  "description": "MicroPython tests/basics + tests/unicode (MIT) — the A.4 string work (UTF-8 storage, code-point indexing)",
+  "upstream": {
+    "repo": "https://github.com/micropython/micropython"
+  },
+  "programs_dir": "programs",
+  "globs": [
+    "basics/*.py",
+    "unicode/*.py"
+  ],
+  "expected_count": 578,
+  "scorer": "stdout",
+  "paths": {
+    "js": "js",
+    "wasm": "js+wasm"
+  },
+  "oracle_exceptions": "error",
+  "timeout": 90,
+  "vendor": {
+    "repo": "https://github.com/micropython/micropython",
+    "commit": "09f5bb447504a058376c62fe991b3613531837e6",
+    "path": "tests/basics/, tests/unicode/",
+    "license": "MIT",
+    "include": [
+      "tests/basics/*.py",
+      "tests/unicode/*.py"
+    ],
+    "strip": "tests/",
+    "exclude": {},
+    "pinned": {
+      "LICENSE": "LICENSE"
+    },
+    "oracle_rc0": true
+  },
+  "skip_probe": true
+}

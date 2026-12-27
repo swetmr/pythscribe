@@ -112,6 +112,9 @@ function rewireImports(jsSource) {
             const url = pathToFileURL(path.join(RUNTIME_STDLIB_DIR, `${mod}.js`)).href;
             return `from "${url}"`;
         })
+        // #534 C6: the CR link prologue (`import "pyths-runtime/crm/<f>";`) + crm_link / refused
+        .replace(/(import\s+|from\s+)["']pyths-runtime\/(crm\/[a-z0-9_]+|crm_link|refused)["']/g, (_m, kw, sub) =>
+            `${kw}"${pathToFileURL(path.join(path.dirname(RUNTIME_INDEX), `${sub}.js`)).href}"`)
         .replace(/from\s+["']pyths-runtime["']/g, `from "${runtimeUrl}"`);
 }
 

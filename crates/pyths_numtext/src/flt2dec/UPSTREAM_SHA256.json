@@ -1,0 +1,12 @@
+{
+ "toolchain": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+ "files": {
+  "bignum.rs": "3bd2fe8996f18a031d55ee151b1b0a9565c94f7a8ec48fb941292596fd770af3",
+  "diy_float.rs": "e56e094d5c84c61787c01700efc97f287069da2696980bf11dcf09fbab57debe",
+  "flt2dec/estimator.rs": "2d109735cfff1317afd02e093012ee4d4c3b5bf39431da45f6afe99002b0f9b5",
+  "flt2dec/strategy/dragon.rs": "dda81282dd61bdd33ca1fb86cbefbc4135fd4ec9b5e0efd25748a9bbaec65130",
+  "flt2dec/strategy/grisu.rs": "3955b90116e363f151316c6bf78a52c1ddc9c0e20afae06e4744b61e1de4aa6b",
+  "flt2dec/mod.rs": "155bd4953edc4ef8fe004376b4fba894bb478ff853bcb7cb44cc6bdb3325fe03",
+  "flt2dec/decoder.rs": "16ff8a3257ed3aa71bf29f43d3e3ab93e930cc2210267cf7d577fc66d3875be3"
+ }
+}

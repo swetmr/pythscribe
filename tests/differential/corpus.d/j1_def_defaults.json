@@ -1,0 +1,298 @@
+[
+ {
+  "id": "j1d_issue_witness",
+  "_setup": "calls = []\ndef g():\n    calls.append(1); return len(calls)\ndef f(*args, k=g()):\n    return k",
+  "expr": "[f(), f(), calls]"
+ },
+ {
+  "id": "j1d_issue_mutable_shared",
+  "_setup": "def h(*, k=[]):\n    k.append(1)\n    return len(k)",
+  "expr": "[h(), h()]"
+ },
+ {
+  "id": "j1d_kwonly_after_star_args",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(*a, k=g('f')):\n    k.append(0)\n    return len(k)",
+  "expr": "[f(), f(1, 2), log]"
+ },
+ {
+  "id": "j1d_kwonly_bare_star",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(*, k=g('f')):\n    k.append(0)\n    return len(k)",
+  "expr": "[f(), f(), log]"
+ },
+ {
+  "id": "j1d_kwonly_with_kwargs",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(*, k=g('f'), **kw):\n    k.append(0)\n    return [len(k), sorted(kw)]",
+  "expr": "[f(), f(z=1), log]"
+ },
+ {
+  "id": "j1d_kwonly_positional_and_kwargs",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(a, b=g('b'), *rest, k=g('k'), **kw):\n    return [a, b, rest, k, kw]",
+  "expr": "[f(1), f(1, 2, 3, k=4, q=5), log]"
+ },
+ {
+  "id": "j1d_order_pos_then_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(a=g('pos1'), b=g('pos2'), *, c=g('kw1'), d=g('kw2')):\n    return 0",
+  "expr": "log"
+ },
+ {
+  "id": "j1d_order_star_args_between",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(a=g('pos1'), *r, c=g('kw1'), d=g('kw2')):\n    return [a, c, d]",
+  "expr": "[log, f(), f(), log]"
+ },
+ {
+  "id": "j1d_kwonly_explicit_skips_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(*, k=g('f')):\n    return k",
+  "expr": "[f(k=5), f(k=6), log]"
+ },
+ {
+  "id": "j1d_kwonly_default_snapshot",
+  "_setup": "base = 10\ndef f(*, k=base + 1):\n    return k\nbase = 20",
+  "expr": "f()"
+ },
+ {
+  "id": "j1d_pos_default_snapshot",
+  "_setup": "base = 10\ndef f(k=base + 1):\n    return k\nbase = 20",
+  "expr": "f()"
+ },
+ {
+  "id": "j1d_kwonly_name_self_ref",
+  "_setup": "k = 7\ndef f(*, k=k):\n    return k\nk = 8",
+  "expr": "[f(), k]"
+ },
+ {
+  "id": "j1d_plain_fn_param_named_self",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(self=g('self')):\n    self.append(0)\n    return len(self)",
+  "expr": "[f(), f(), log]"
+ },
+ {
+  "id": "j1d_plain_fn_param_named_cls",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef f(cls=g('cls')):\n    cls.append(0)\n    return len(cls)",
+  "expr": "[f(), f(), log]"
+ },
+ {
+  "id": "j1d_nested_def_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef outer():\n    def inner(*, k=g('inner')):\n        k.append(0)\n        return len(k)\n    return inner\ni1 = outer()",
+  "expr": "[i1(), i1(), log]"
+ },
+ {
+  "id": "j1d_nested_def_closure_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef outer(v):\n    def inner(*a, k=[v]):\n        k.append(0)\n        return list(k)\n    return inner\ni1 = outer(3)",
+  "expr": "[i1(), i1()]"
+ },
+ {
+  "id": "j1d_decorated_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef deco(fn):\n    log.append('deco')\n    return fn\n@deco\ndef f(*a, k=g('f')):\n    k.append(0)\n    return len(k)",
+  "expr": "[f(), f(), log]"
+ },
+ {
+  "id": "j1d_async_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nimport asyncio\nasync def af(*, k=g('af')):\n    k.append(0)\n    return len(k)\nasync def main():\n    return [await af(), await af()]",
+  "expr": "[asyncio.run(main()), log]"
+ },
+ {
+  "id": "j1d_generator_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef gen(*, k=g('gen')):\n    k.append(0)\n    yield len(k)",
+  "expr": "[next(gen()), next(gen()), log]"
+ },
+ {
+  "id": "j1d_lambda_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nlam = lambda *, k=g('lam'): (k.append(0), len(k))[1]",
+  "expr": "[lam(), lam(), log]"
+ },
+ {
+  "id": "j1d_lambda_star_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nlam = lambda *a, k=g('lam'): (k.append(0), len(k))[1]",
+  "expr": "[lam(), lam(9), log]"
+ },
+ {
+  "id": "j1d_lambda_in_def_default",
+  "_setup": "def f(a=[1], b=lambda a=2: a):\n    return [a, b()]\ng2 = lambda a=[1], b=(lambda a=3: a): [a, b()]",
+  "expr": "[f(), g2()]"
+ },
+ {
+  "id": "j1d_lambda_positional_control",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nlam = lambda x=g('lam'): (x.append(0), len(x))[1]",
+  "expr": "[lam(), lam(), log]"
+ },
+ {
+  "id": "j1d_method_pos",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    def m(self, k=g('m')):\n        k.append(0)\n        return len(k)\nc = C()",
+  "expr": "[log, c.m(), c.m(), C().m(), log]"
+ },
+ {
+  "id": "j1d_method_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    def m(self, *, k=g('m')):\n        k.append(0)\n        return len(k)\nc = C()",
+  "expr": "[log, c.m(), c.m(), log]"
+ },
+ {
+  "id": "j1d_method_star_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    def m(self, *a, k=g('m')):\n        k.append(0)\n        return len(k)\nc = C()",
+  "expr": "[c.m(), c.m(1), log]"
+ },
+ {
+  "id": "j1d_classmethod_pos_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    @classmethod\n    def cm(cls, a=g('cm_a'), *, k=g('cm_k')):\n        k.append(0)\n        return [a, len(k)]",
+  "expr": "[log, C.cm(), C.cm(), C().cm(), log]"
+ },
+ {
+  "id": "j1d_staticmethod_pos_kwonly",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    @staticmethod\n    def sm(a=g('sm_a'), *, k=g('sm_k')):\n        k.append(0)\n        return [a, len(k)]",
+  "expr": "[log, C.sm(), C.sm(), log]"
+ },
+ {
+  "id": "j1d_init_mutable_shared",
+  "_setup": "class A:\n    def __init__(self, xs=[]):\n        xs.append(1)\n        self.xs = xs\na1 = A()\na2 = A()",
+  "expr": "[a1.xs is a2.xs, len(a2.xs)]"
+ },
+ {
+  "id": "j1d_method_default_class_scope_name",
+  "_setup": "class D:\n    z = 3\n    def m(self, k=z, *, j=z + 1):\n        return [k, j]",
+  "expr": "D().m()"
+ },
+ {
+  "id": "j1d_method_default_class_scope_order",
+  "_setup": "z = 'module'\nclass D:\n    def a(self, k=z):\n        return k\n    z = 'class'\n    def b(self, k=z):\n        return k\n    z = 'rebound'",
+  "expr": "[D().a(), D().b(), D.z]"
+ },
+ {
+  "id": "j1d_method_default_eval_order_with_body",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    log.append('body1')\n    def m(self, k=g('m')):\n        return k\n    log.append('body2')\n    def n(self, *, k=g('n')):\n        return k",
+  "expr": "[log, C().m(), C().n(), log]"
+ },
+ {
+  "id": "j1d_method_default_module_snapshot",
+  "_setup": "base = 1\nclass C:\n    def m(self, k=base * 10):\n        return k\nbase = 2",
+  "expr": "C().m()"
+ },
+ {
+  "id": "j1d_method_default_sibling_method",
+  "_setup": "class C:\n    def helper(self):\n        return 'h'\n    def m(self, f=helper):\n        return f(self)",
+  "expr": "C().m()",
+  "_xfail": "pre-existing, loud (not #598): a class-body sibling-method VALUE lowers to the raw `C.prototype.helper`, so `f(self)` is a TypeError (main: `handlers = [helper]` fails the same way). J1 backlog."
+ },
+ {
+  "id": "j1d_nested_class_in_function",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\ndef make():\n    class K:\n        def m(self, *, k=g('K')):\n            k.append(0)\n            return len(k)\n    return K\nK1 = make()\nK2 = make()",
+  "expr": "[K1().m(), K1().m(), K2().m(), log]"
+ },
+ {
+  "id": "j1d_class_in_method",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass Outer:\n    def make(self):\n        class K:\n            def m(self, k=g('K')):\n                k.append(0)\n                return len(k)\n        return K\nK = Outer().make()",
+  "expr": "[K().m(), K().m(), log]"
+ },
+ {
+  "id": "j1d_exception_init_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass E(Exception):\n    def __init__(self, msg='x', extra=g('E')):\n        super().__init__(msg)\n        extra.append(0)\n        self.extra = extra",
+  "expr": "[len(E().extra), len(E().extra), log]"
+ },
+ {
+  "id": "j1d_class_in_loop",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nout = []\nfor i in range(2):\n    class L:\n        def m(self, k=g('loop')):\n            return k\n    out.append([L().m(), L().m()])",
+  "expr": "[out, log]"
+ },
+ {
+  "id": "j1d_method_generator_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass C:\n    def gen(self, k=g('gen')):\n        k.append(0)\n        yield len(k)",
+  "expr": "[next(C().gen()), next(C().gen()), log]"
+ },
+ {
+  "id": "j1d_method_async_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nimport asyncio\nclass C:\n    async def am(self, *, k=g('am')):\n        k.append(0)\n        return len(k)\nasync def main():\n    c = C()\n    return [await c.am(), await c.am()]",
+  "expr": "[asyncio.run(main()), log]"
+ },
+ {
+  "id": "j1d_method_const_literal_default_control",
+  "_setup": "class C:\n    def m(self, a=1, b=None, *, c='x', d=2.5):\n        return [a, b, c, d]",
+  "expr": "[C().m(), C().m(5, c='y')]"
+ },
+ {
+  "id": "j1d_subclass_inherits_shared_default",
+  "_setup": "log = []\ndef g(tag):\n    log.append(tag)\n    return [len(log)]\nclass B:\n    def m(self, k=g('B')):\n        k.append(0)\n        return len(k)\nclass S(B):\n    pass",
+  "expr": "[B().m(), S().m(), log]"
+ },
+ {
+  "id": "j1d2_lambda_body_skips_class_scope",
+  "_setup": "z = 100\nclass C:\n    z = 10\n    def f(self, k=lambda: z):\n        return k()",
+  "expr": "C().f()"
+ },
+ {
+  "id": "j1d2_comprehension_body_skips_class_scope",
+  "_setup": "z = 'module'\nclass C:\n    z = 'class'\n    zs = ['a', 'b']\n    def f(self, k=[z for _ in range(2)], j=[x + '!' for x in zs], g=list(z for _ in 'x')):\n        return [k, j, g]",
+  "expr": "C().f()"
+ },
+ {
+  "id": "j1d2_lambda_own_default_sees_class_scope",
+  "_setup": "z = 'module'\nclass C:\n    z = 'class'\n    def f(self, k=(lambda a=z: a), j=(lambda: (lambda b=z: b)())):\n        return [k(), j()]",
+  "expr": "C().f()"
+ },
+ {
+  "id": "j1d2_class_attr_lambda_skips_class_scope",
+  "_setup": "z = 'module'\nclass C:\n    z = 'class'\n    fns = [lambda: z]\n    names = [z for _ in range(1)]",
+  "expr": "[C.fns[0](), C.names]"
+ },
+ {
+  "id": "j1d2_class_in_function_lambda_reads_enclosing_local",
+  "_setup": "z = 'module'\ndef mk():\n    z = 'local'\n    class K:\n        z = 'class'\n        def m(self, k=z, j=lambda: z):\n            return [k, j()]\n    return K\nK = mk()",
+  "expr": "K().m()"
+ },
+ {
+  "id": "j1d2_own_name_not_yet_bound",
+  "_setup": "m = 7\nclass C:\n    def m(self, x=m):\n        return x",
+  "expr": "C().m() == 7"
+ },
+ {
+  "id": "j1d2_later_method_name_not_yet_bound",
+  "_setup": "b = 'module-b'\nclass C:\n    def a(self, k=b):\n        return k\n    def b(self):\n        return 'method'",
+  "expr": "[C().a(), C().b()]"
+ },
+ {
+  "id": "j1d2_own_name_in_function_reads_module",
+  "_setup": "m = 'module'\ndef mk():\n    m = 'local'\n    class K:\n        def m(self, x=m):\n            return x\n    return K\nK = mk()",
+  "expr": "K().m()"
+ },
+ {
+  "id": "j1d2_staticmethod_called_in_default",
+  "_setup": "class C:\n    @staticmethod\n    def helper():\n        return 7\n    def f(self, k=helper()):\n        return k",
+  "expr": "C().f()"
+ },
+ {
+  "id": "j1d2_staticmethod_called_in_attr_and_kwonly",
+  "_setup": "class C:\n    @staticmethod\n    def helper(n=2):\n        return [n]\n    v = helper(5)\n    def f(self, *, k=helper()):\n        k.append(0)\n        return len(k)",
+  "expr": "[C.v, C().f(), C().f()]"
+ },
+ {
+  "id": "j1d2_method_alias_before_def_reads_module",
+  "_setup": "def f(self):\n    return 'module'\nclass C:\n    g = f\n    def f(self):\n        return 'method'\n    h = f",
+  "expr": "[C().g(), C().f(), C().h()]"
+ },
+ {
+  "id": "j1d2_nested_class_in_default",
+  "_setup": "class Outer:\n    class Inner:\n        pass\n    def m(self, k=Inner):\n        return k",
+  "expr": "Outer().m() is Outer.Inner"
+ },
+ {
+  "id": "j1d2_nested_class_body_order",
+  "_setup": "Inner = 'module'\nclass Outer:\n    def a(self, k=Inner):\n        return k\n    class Inner:\n        tag = 'inner'\n    made = Inner()\n    def b(self, k=Inner):\n        return k.tag",
+  "expr": "[Outer().a(), Outer().b(), type(Outer.made).__name__]"
+ },
+ {
+  "id": "j1d2_async_and_generator_methods_snapshot",
+  "_setup": "import asyncio\nz = 'module'\nclass C:\n    async def am(self, k=z):\n        return k\n    z = 'class'\n    def gm(self, k=z, j=lambda: z):\n        yield k\n        yield j()",
+  "expr": "[asyncio.run(C().am()), list(C().gm())]"
+ },
+ {
+  "id": "j1d2_class_in_loop_snapshot",
+  "_setup": "out = []\nz = 'module'\nfor i in range(2):\n    class K:\n        z = i\n        def m(self, k=z, j=lambda: z):\n            return [k, j()]\n    out.append(K)",
+  "expr": "[Kc().m() for Kc in out]"
+ },
+ {
+  "id": "j1d2_kwonly_bytes_identity",
+  "_setup": "def f(*, k=b'x'):\n    return k",
+  "expr": "f() is f()"
+ },
+ {
+  "id": "j1d2_alloc_literal_identity_all_forms",
+  "_setup": "def f(*, k=2j, j=1.0, t=()):\n    return [k, j, t]\nh = lambda k=b'x', j=2j, f=1.0: [k, j, f]\nclass C:\n    def m(self, k=b'x', *, j=2j, f=1.0):\n        return [k, j, f]",
+  "expr": "[[a is b for a, b in zip(f(), f())], [a is b for a, b in zip(h(), h())], [a is b for a, b in zip(C().m(), C().m())]]"
+ }
+]

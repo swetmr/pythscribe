@@ -1,0 +1,55 @@
+import math
+
+def g_sqrt(x: float) -> float:
+    return math.sqrt(x)
+
+def g_log(x: float) -> float:
+    return math.log(x)
+
+def g_log2(x: float) -> float:
+    return math.log2(x)
+
+def g_log10(x: float) -> float:
+    return math.log10(x)
+
+def g_sin(x: float) -> float:
+    return math.sin(x)
+
+def g_cos(x: float) -> float:
+    return math.cos(x)
+
+def g_tan(x: float) -> float:
+    return math.tan(x)
+
+def g_asin(x: float) -> float:
+    return math.asin(x)
+
+def g_acos(x: float) -> float:
+    return math.acos(x)
+
+def g_exp(x: float) -> float:
+    return math.exp(x)
+
+def g_sqrt_int(a: int) -> float:
+    return math.sqrt(a)
+
+def try_sqrt(x: float) -> float:
+    try:
+        v = math.sqrt(x)
+    except ValueError:
+        v = -1.0
+    return v
+
+def try_log(x: float) -> float:
+    try:
+        v = math.log(x)
+    except ValueError:
+        v = -1.0
+    return v
+
+def try_exp(x: float) -> float:
+    try:
+        v = math.exp(x)
+    except OverflowError:
+        v = -1.0
+    return v

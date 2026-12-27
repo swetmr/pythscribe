@@ -1,0 +1,781 @@
+{
+ "oracle": "py -3.14",
+ "cases": [
+  {
+   "family": "ri_",
+   "old": "__ri_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "__ri_0 = 100\nt = 0\nfor i in range(3):\n    t += __ri_0\nprint(t)\n",
+   "expected": "300\n"
+  },
+  {
+   "family": "r_start_",
+   "old": "__r_start_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "__r_start_0 = 100\nt = 0\nfor i in range(1, 3):\n    t += __r_start_0\nprint(t)\n",
+   "expected": "200\n"
+  },
+  {
+   "family": "r_stop_",
+   "old": "__r_stop_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "__r_stop_0 = 100\nt = 0\nfor i in range(3):\n    t += __r_stop_0\nprint(t)\n",
+   "expected": "300\n"
+  },
+  {
+   "family": "r_step_",
+   "old": "__r_step_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "__r_step_0 = 100\nt = 0\nfor i in range(0, 6, 2):\n    t += __r_step_0\nprint(t)\n",
+   "expected": "300\n"
+  },
+  {
+   "family": "for_broke_",
+   "old": "__for_broke_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f():\n    out = []\n    for i in [1, 2]:\n        out.append(__for_broke_0)\n    else:\n        out.append('else')\n    return out\n__for_broke_0 = 'user'\nprint(f())\n",
+   "expected": "['user', 'user', 'else']\n"
+  },
+  {
+   "family": "for_it",
+   "old": "__for_it0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "def f():\n    out = []\n    for a, b in [(1, 2), (3, 4)]:\n        out.append((a, b, __for_it0))\n    return out\n__for_it0 = 'user'\nprint(f())\n",
+   "expected": "[(1, 2, 'user'), (3, 4, 'user')]\n"
+  },
+  {
+   "family": "while_broke_",
+   "old": "__while_broke_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f():\n    out = []\n    i = 0\n    while i < 2:\n        i += 1\n        out.append(__while_broke_0)\n    else:\n        out.append('else')\n    return out\n__while_broke_0 = 'user'\nprint(f())\n",
+   "expected": "['user', 'user', 'else']\n"
+  },
+  {
+   "family": "ai",
+   "old": "__ai1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class A:\n    def __init__(self):\n        self.i = 0\n    def __aiter__(self):\n        return self\n    async def __anext__(self):\n        self.i += 1\n        if self.i > 2:\n            raise StopAsyncIteration\n        return self.i\nasync def f():\n    out = []\n    async for v in A():\n        out.append((v, __ai1))\n    return out\n__ai1 = 'user'\nc = f()\ntry:\n    c.send(None)\nexcept StopIteration as e:\n    print(e.value)\n",
+   "expected": "[(1, 'user'), (2, 'user')]\n"
+  },
+  {
+   "family": "an",
+   "old": "__an1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class A:\n    def __init__(self):\n        self.i = 0\n    def __aiter__(self):\n        return self\n    async def __anext__(self):\n        self.i += 1\n        if self.i > 2:\n            raise StopAsyncIteration\n        return self.i\nasync def f():\n    out = []\n    async for v in A():\n        out.append((v, __an1))\n    return out\n__an1 = 'user'\nc = f()\ntry:\n    c.send(None)\nexcept StopIteration as e:\n    print(e.value)\n",
+   "expected": "[(1, 'user'), (2, 'user')]\n"
+  },
+  {
+   "family": "exc",
+   "old": "__exc",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "__exc = 'user'\ntry:\n    raise ValueError('boom')\nexcept ValueError:\n    print(__exc)\n",
+   "expected": "user\n"
+  },
+  {
+   "family": "else_",
+   "old": "__else_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f():\n    try:\n        x = __else_0\n    except ValueError:\n        x = 'except'\n    else:\n        x = x + '+else'\n    return x\n__else_0 = 'user'\nprint(f())\n",
+   "expected": "user+else\n"
+  },
+  {
+   "family": "fx",
+   "old": "__fx0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "import sys\ndef f():\n    try:\n        pass\n    finally:\n        r = __fx0\n    return r\n__fx0 = 'user'\nprint(f())\n",
+   "expected": "user\n"
+  },
+  {
+   "family": "fe",
+   "old": "__fe",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "import sys\n__fe = 'user'\ndef f():\n    try:\n        raise ValueError('v')\n    except ValueError:\n        r = 'caught'\n    finally:\n        r2 = __fe\n    return r, r2\nprint(f())\n",
+   "expected": "('caught', 'user')\n"
+  },
+  {
+   "family": "cx",
+   "old": "__cx",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "__cx = 'user'\ndef f():\n    try:\n        raise ValueError('a')\n    except ValueError:\n        raise KeyError(__cx)\ntry:\n    f()\nexcept KeyError as e:\n    print(e.args[0], type(e).__name__)\n",
+   "expected": "user KeyError\n"
+  },
+  {
+   "family": "unpack",
+   "old": "__unpack0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(t):\n    (a, b), c = t\n    return a, b, c, __unpack0\n__unpack0 = 'user'\nprint(f(((1, 2), 3)))\n",
+   "expected": "(1, 2, 3, 'user')\n"
+  },
+  {
+   "family": "nest",
+   "old": "__nest0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "safe",
+   "src": "def f(t):\n    (a, b), *c = t\n    return a, b, c, __nest0\n__nest0 = 'user'\nprint(f(((1, 2), 3, 4)))\n",
+   "expected": "(1, 2, [3, 4], 'user')\n"
+  },
+  {
+   "family": "chain_",
+   "old": "__chain_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f():\n    x = y = [1]\n    return x, y, __chain_0\n__chain_0 = 'user'\nprint(f())\n",
+   "expected": "([1], [1], 'user')\n"
+  },
+  {
+   "family": "clsv",
+   "old": "__clsv0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__clsv0 = 'user'\nclass C:\n    a = b = [1]\nprint(C.a, C.b, __clsv0)\n",
+   "expected": "[1] [1] user\n"
+  },
+  {
+   "family": "clsel",
+   "old": "__clsel2",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__clsel2 = 'user'\nclass C:\n    x, *y = [1, 2]\nprint(C.x, C.y, __clsel2)\n",
+   "expected": "1 [2] user\n"
+  },
+  {
+   "family": "rhs",
+   "old": "__rhs0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def g():\n    return 5\ndef f(xs):\n    xs[0] = g()\n    return xs, __rhs0\n__rhs0 = 'user'\nprint(f([0]))\n",
+   "expected": "([5], 'user')\n"
+  },
+  {
+   "family": "aug_o",
+   "old": "__aug_o0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(xs):\n    xs[0:1] += [__aug_o0]\n    return xs\n__aug_o0 = 'user'\nprint(f([1, 2]))\n",
+   "expected": "[1, 'user', 2]\n"
+  },
+  {
+   "family": "aug_l",
+   "old": "__aug_l0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(xs):\n    xs[0:1] += [__aug_l0]\n    return xs\n__aug_l0 = 'user'\nprint(f([1, 2]))\n",
+   "expected": "[1, 'user', 2]\n"
+  },
+  {
+   "family": "aug_u",
+   "old": "__aug_u0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(xs):\n    xs[0:1] += [__aug_u0]\n    return xs\n__aug_u0 = 'user'\nprint(f([1, 2]))\n",
+   "expected": "[1, 'user', 2]\n"
+  },
+  {
+   "family": "aug_s",
+   "old": "__aug_s0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(xs):\n    xs[0:1] += [__aug_s0]\n    return xs\n__aug_s0 = 'user'\nprint(f([1, 2]))\n",
+   "expected": "[1, 'user', 2]\n"
+  },
+  {
+   "family": "aug_k",
+   "old": "__aug_k1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class C:\n    def __init__(self):\n        self.d = {'a': 'x'}\ndef f(c, k):\n    c.d[k] += __aug_k1\n    return c.d\n__aug_k1 = '+user'\nprint(f(C(), 'a'))\n",
+   "expected": "{'a': 'x+user'}\n"
+  },
+  {
+   "family": "bo",
+   "old": "__bo",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "def f(a, b):\n    x = a or b\n    return x, __bo\n__bo = 'user'\nprint(f(0, 2))\n",
+   "expected": "(2, 'user')\n"
+  },
+  {
+   "family": "match",
+   "old": "__match0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(v):\n    match v:\n        case 1:\n            return __match0\n        case _:\n            return 'other'\n__match0 = 'user'\nprint(f(1))\n",
+   "expected": "user\n"
+  },
+  {
+   "family": "matchkw",
+   "old": "__matchkw0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class P:\n    def __init__(self):\n        self.a = 'attr'\ndef f(v):\n    match v:\n        case P(a=x):\n            return (x, __matchkw0)\n        case _:\n            return 'other'\n__matchkw0 = 'user'\nprint(f(P()))\n",
+   "expected": "('attr', 'user')\n"
+  },
+  {
+   "family": "cmp",
+   "old": "__cmp0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def mid():\n    return 2\ndef h(v):\n    return 3 if v == 'user' else 0\ndef f():\n    return 1 < mid() < h(__cmp0)\n__cmp0 = 'user'\nprint(f())\n",
+   "expected": "True\n"
+  },
+  {
+   "family": "cmpl",
+   "old": "__cmpl0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def lo():\n    return 1\ndef mid():\n    return 2\ndef h(v):\n    return 3 if v == 'user' else 0\ndef f():\n    return lo() < mid() < h(__cmpl0)\n__cmpl0 = 'user'\nprint(f())\n",
+   "expected": "True\n"
+  },
+  {
+   "family": "comp_it",
+   "old": "__comp_it",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__comp_it = 'user'\ndef f(xs):\n    return [(x, __comp_it) for x in xs for y in [0] if x]\nprint(f([1, 0, 2]))\n",
+   "expected": "[(1, 'user'), (2, 'user')]\n"
+  },
+  {
+   "family": "result",
+   "old": "__result",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__result = 'user'\ndef f(xs):\n    return [(x, __result) for x in xs for y in [0] if x]\nprint(f([1, 0, 2]))\n",
+   "expected": "[(1, 'user'), (2, 'user')]\n"
+  },
+  {
+   "family": "gen_it",
+   "old": "__gen_it",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__gen_it = 'user'\ndef f(xs):\n    return list((x, __gen_it) for x in xs)\nprint(f([1, 2]))\n",
+   "expected": "[(1, 'user'), (2, 'user')]\n"
+  },
+  {
+   "family": "cr",
+   "old": "__cr",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "class O:\n    def m(self):\n        return 'm'\ndef f(o):\n    return o.m(), __cr\n__cr = 'user'\nprint(f(O()))\n",
+   "expected": "('m', 'user')\n"
+  },
+  {
+   "family": "cm",
+   "old": "__cm0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class CM:\n    def __enter__(self):\n        return 'v'\n    def __exit__(self, *a):\n        return False\ndef f():\n    with CM() as c:\n        return c, __cm0\n__cm0 = 'user'\nprint(f())\n",
+   "expected": "('v', 'user')\n"
+  },
+  {
+   "family": "pc",
+   "old": "__pc",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def mk():\n    return lambda *a: a\ndef f(__pc):\n    return mk()(*[__pc, __pc])\nprint(f('user'))\n",
+   "expected": "('user', 'user')\n"
+  },
+  {
+   "family": "recv",
+   "old": "__recv0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "safe",
+   "src": "class K:\n    def m(self, a, k=0):\n        return a, k\nclass H:\n    def __init__(self):\n        self.k = K()\ndef f(__recv0):\n    return H().k.m(__recv0, k=__recv0)\nprint(f('a'))\n",
+   "expected": "('a', 'a')\n"
+  },
+  {
+   "family": "opt",
+   "old": "__opt1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def h(a, b=0):\n    return (a, b)\nclass R:\n    def m(self, a, b=0):\n        return (a, b)\ndef f(g):\n    return g?.(1, b=__opt1)\ndef k(r):\n    return r?.m(1, b=__opt1)\n__opt1 = 'user'\nprint(f(h), f(None), k(R()), k(None))\n",
+   "oracle_src": "def h(a, b=0):\n    return (a, b)\nclass R:\n    def m(self, a, b=0):\n        return (a, b)\ndef f(g):\n    return None if g is None else g(1, b=__opt1)\ndef k(r):\n    return None if r is None else r.m(1, b=__opt1)\n__opt1 = 'user'\nprint(f(h), f(None), k(R()), k(None))\n",
+   "expected": "(1, 'user') None (1, 'user') None\n"
+  },
+  {
+   "family": "optrecv",
+   "old": "__optrecv0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(xs):\n    return xs?.index(__optrecv0)\n__optrecv0 = 2\nprint(f([1, 2]), f(None))\n",
+   "oracle_src": "def f(xs):\n    return None if xs is None else xs.index(__optrecv0)\n__optrecv0 = 2\nprint(f([1, 2]), f(None))\n",
+   "expected": "1 None\n"
+  },
+  {
+   "family": "x",
+   "old": "__x",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "safe",
+   "src": "def f(__x):\n    xs = [1, 2, 1, 3]\n    return xs.count(__x)\nprint(f(1))\n",
+   "expected": "2\n"
+  },
+  {
+   "family": "c",
+   "old": "__c",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "def f(__c):\n    s = 'ab'\n    return s.isascii(), __c\nprint(f('user'))\n",
+   "expected": "(True, 'user')\n"
+  },
+  {
+   "family": "o",
+   "old": "__o",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "def g():\n    pass\ndef f(__o):\n    return __o.__name__\nprint(f(g))\n",
+   "expected": "g\n"
+  },
+  {
+   "family": "def",
+   "old": "__def0_a",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "def f(a=[1]):\n    return a, __def0_a\n__def0_a = 'user'\nprint(f())\n",
+   "expected": "([1], 'user')\n"
+  },
+  {
+   "family": "ld",
+   "old": "__ld0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "y = [1]\ng = lambda a=y: (a, __ld0)\n__ld0 = 'user'\nprint(g())\n",
+   "expected": "([1], 'user')\n"
+  },
+  {
+   "family": "pykwrest",
+   "old": "__pykwrest",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(*, k=1):\n    return k, __pykwrest\n__pykwrest = 'user'\nprint(f(k=2))\n",
+   "expected": "(2, 'user')\n"
+  },
+  {
+   "family": "kwonly",
+   "old": "__kwonly1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def f(a, *, k=1):\n    return a, k, __kwonly1\n__kwonly1 = 'user'\nprint(f(0, k=2))\n",
+   "expected": "(0, 2, 'user')\n"
+  },
+  {
+   "family": "clsattr",
+   "old": "__clsattr0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def g():\n    return (1, 2)\n__clsattr0 = 'user'\nclass K:\n    a, b = g()\nprint(K.a, K.b, __clsattr0)\n",
+   "expected": "1 2 user\n"
+  },
+  {
+   "family": "cls_",
+   "old": "__cls_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__cls_0 = 'user'\nclass K:\n    x = 1\nprint(K.x, __cls_0)\n",
+   "expected": "1 user\n"
+  },
+  {
+   "family": "fn_",
+   "old": "__fn_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "def deco(f):\n    return f\n__fn_0 = 'user'\n@deco\ndef g():\n    return 2\nprint(g(), __fn_0)\n",
+   "expected": "2 user\n"
+  },
+  {
+   "family": "self",
+   "old": "__self",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "class _:\n    def __init__(self):\n        self.v = 1\n    def m(self):\n        def inner():\n            return self.v, __self\n        return inner()\n__self = 'user'\nprint(_().m())\n",
+   "expected": "(1, 'user')\n"
+  },
+  {
+   "family": "dec",
+   "old": "__dec1",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "def deco(tag):\n    def w(fn):\n        fn.tag = getattr(fn, 'tag', '') + tag\n        return fn\n    return w\ndef outer():\n    @deco('a')\n    @deco('b')\n    def g():\n        return 1\n    return g.tag, __dec1\n__dec1 = 'user'\nprint(outer())\n",
+   "expected": "('ba', 'user')\n"
+  },
+  {
+   "family": "mfn",
+   "old": "__mfn0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "__mfn0 = 'user'\nclass K:\n    def f(self):\n        return 1\n    def f(self):\n        return 2\nprint(K().f(), __mfn0)\n",
+   "expected": "2 user\n"
+  },
+  {
+   "family": "errors",
+   "old": "__errors",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "collides",
+   "src": "from dataclasses import dataclass\n__errors = 'user'\n@dataclass(collect_errors=True)\nclass U:\n    age: int\nprint(U(3).age, __errors)\n",
+   "oracle_src": "from dataclasses import dataclass\n__errors = 'user'\n@dataclass\nclass U:\n    age: int\nprint(U(3).age, __errors)\n",
+   "expected": "3 user\n"
+  },
+  {
+   "family": "dcargs",
+   "old": "__dcargs",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "safe",
+   "src": "from dataclasses import dataclass\n__dcargs = 'user'\n@dataclass\nclass U:\n    a: int\n    b: str = 'x'\nprint(U(1), U(3, b=__dcargs), __dcargs)\n",
+   "expected": "U(a=1, b='x') U(a=3, b='user') user\n"
+  },
+  {
+   "family": "dcret",
+   "old": "__dcret",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": false,
+   "pre_fix": "safe",
+   "src": "from dataclasses import dataclass\n__dcret = 'user'\n@dataclass\nclass U:\n    a: str\nprint(U(__dcret).a, __dcret)\n",
+   "expected": "user user\n"
+  },
+  {
+   "family": "pyModG_",
+   "old": "__pyModG_x",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "x = 'module'\ndef f():\n    x = 'local'\n    __pyModG_x = lambda: 'user'\n    class K:\n        y = x\n        x = 'cls'\n    return K.y, __pyModG_x()\nprint(f())\n",
+   "expected": "('module', 'user')\n"
+  },
+  {
+   "family": "k",
+   "old": "__k0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__k0 = 'user'\ndef f():\n    return 2.0, (1,), __k0\nprint(f(), f()[1] is (1,))\n",
+   "expected": "(2.0, (1,), 'user') True\n"
+  },
+  {
+   "family": "modname",
+   "old": "__modname",
+   "arms": [
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__modname = 'user'\ndef f():\n    return len(__name__) > 0, __modname\nprint(f())\n",
+   "expected": "(True, 'user')\n"
+  },
+  {
+   "family": "pyStar",
+   "old": "__pyStar0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "from math import *\n__pyStar0 = 'user'\nprint(__pyStar0, floor(2.5))\n",
+   "expected": "user 2\n"
+  },
+  {
+   "family": "pyimp_",
+   "old": "__pyimp_sqrt_0",
+   "arms": [
+    "run",
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "from math import sqrt\nsqrt = 5\nfrom math import sqrt\n__pyimp_sqrt_0 = 'user'\nprint(sqrt(4.0), __pyimp_sqrt_0)\n",
+   "expected": "2.0 user\n"
+  },
+  {
+   "family": "wasm_",
+   "old": "__wasm_abs",
+   "arms": [
+    "wasm"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "print(abs(-5))\n\n\ndef abs(x: int) -> int:\n    return x * 7\n\n\nprint(abs(-5))\n__wasm_abs = 'user'\nprint(__wasm_abs)\n",
+   "expected": "5\n-35\nuser\n"
+  },
+  {
+   "family": "pyMod_",
+   "old": "__pyMod_helper",
+   "arms": [
+    "bundle"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "from helper import val\n__pyMod_helper = 'user'\nprint(val, __pyMod_helper)\n",
+   "files": {
+    "helper.ps": "val = 'helper'\n"
+   },
+   "expected": "helper user\n"
+  },
+  {
+   "family": "pyModDefault",
+   "old": "__pyModDefault0",
+   "arms": [
+    "bundle"
+   ],
+   "reachable": true,
+   "pre_fix": "collides",
+   "src": "from helper import val\nprint(val)\n",
+   "files": {
+    "helper.ps": "val = 'helper'\n__default__ = val\n__pyModDefault0 = 'user'\n"
+   },
+   "expected": "helper\n"
+  },
+  {
+   "family": "importModule",
+   "old": "__importModule",
+   "arms": [
+    "compile"
+   ],
+   "reachable": true,
+   "pre_fix": "safe",
+   "src": "__importModule = 'user'\nm = await import_module('./hel' + 'per.js')\nprint(m.val, __importModule)\n",
+   "oracle_src": "__importModule = 'user'\nimport importlib\nm = importlib.import_module('hel' + 'per')\nprint(m.val, __importModule)\n",
+   "files": {
+    "helper.ps": "val = 'helper'\n"
+   },
+   "expected": "helper user\n"
+  }
+ ]
+}

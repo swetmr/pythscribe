@@ -1,0 +1,768 @@
+{
+ "jsc1_r3c_traceback_absent": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"True\",\"t\":\"builtins.bool\"},{\"r\":\"False\",\"t\":\"builtins.bool\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[True, False]",
+   "str": "[True, False]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"True\",\"t\":\"builtins.bool\"},{\"r\":\"False\",\"t\":\"builtins.bool\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[True, False]",
+   "str": "[True, False]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3d_afor_break": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3d_mro_coop_init": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"r\":\"'missing'\",\"t\":\"builtins.str\"},{\"e\":[{\"r\":\"'k'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'C'\",\"t\":\"builtins.str\"},{\"r\":\"'A'\",\"t\":\"builtins.str\"},{\"r\":\"'B'\",\"t\":\"builtins.str\"},{\"r\":\"'Exception'\",\"t\":\"builtins.str\"},{\"r\":\"'BaseException'\",\"t\":\"builtins.str\"},{\"r\":\"'object'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"},{\"r\":\"True\",\"t\":\"builtins.bool\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[1, 'missing', ('k',), ['C', 'A', 'B', 'Exception', 'BaseException', 'object'], True]",
+   "str": "[1, 'missing', ('k',), ['C', 'A', 'B', 'Exception', 'BaseException', 'object'], True]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"1\",\"t\":\"builtins.int\"},{\"r\":\"'missing'\",\"t\":\"builtins.str\"},{\"e\":[{\"r\":\"'k'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'C'\",\"t\":\"builtins.str\"},{\"r\":\"'A'\",\"t\":\"builtins.str\"},{\"r\":\"'B'\",\"t\":\"builtins.str\"},{\"r\":\"'Exception'\",\"t\":\"builtins.str\"},{\"r\":\"'BaseException'\",\"t\":\"builtins.str\"},{\"r\":\"'object'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"},{\"r\":\"True\",\"t\":\"builtins.bool\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[1, 'missing', ('k',), ['C', 'A', 'B', 'Exception', 'BaseException', 'object'], True]",
+   "str": "[1, 'missing', ('k',), ['C', 'A', 'B', 'Exception', 'BaseException', 'object'], True]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3e_await_non_awaitable": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"None\",\"t\":\"builtins.NoneType\"},{\"r\":\"3\",\"t\":\"builtins.int\"},{\"r\":\"None\",\"t\":\"builtins.NoneType\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[None, 3, None]",
+   "str": "[None, 3, None]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"None\",\"t\":\"builtins.NoneType\"},{\"r\":\"3\",\"t\":\"builtins.int\"},{\"r\":\"None\",\"t\":\"builtins.NoneType\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[None, 3, None]",
+   "str": "[None, 3, None]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_class_module_exc_instance": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"None\",\"t\":\"builtins.NoneType\"},{\"r\":\"None\",\"t\":\"builtins.NoneType\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[None, None]",
+   "str": "[None, None]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"None\",\"t\":\"builtins.NoneType\"},{\"r\":\"None\",\"t\":\"builtins.NoneType\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[None, None]",
+   "str": "[None, None]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_class_module_inherited": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'late'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['late']",
+   "str": "['late']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'late'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['late']",
+   "str": "['late']",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_handler": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_nested": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_none": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_own_handler": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_own_nested": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_async_own_none": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_handler": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"ValueError('o')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_nested": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('n')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_none": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', 'None'), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_own_handler": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"ValueError('o')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'ValueError'\",\"t\":\"builtins.str\"},{\"r\":\"'o'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "str": "[('b1', \"ValueError('o')\"), ('b1-ctx', \"ValueError('o')\"), ('b1-bare', 'ValueError', 'o'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"ValueError('o')\"), ('after-ctx', \"ValueError('o')\"), ('after-bare', 'ValueError', 'o')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_own_nested": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('n')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'KeyError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'n'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "str": "[('b1', \"KeyError('n')\"), ('b1-ctx', \"KeyError('n')\"), ('b1-bare', 'KeyError', \"'n'\"), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', \"KeyError('n')\"), ('after-ctx', \"KeyError('n')\"), ('after-bare', 'KeyError', \"'n'\")]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_gen_close_sync_own_none": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"e\":[{\"r\":\"'b1'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'b1-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"KeyError('own')\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'fin-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-ctx'\",\"t\":\"builtins.str\"},{\"r\":\"'None'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"},{\"e\":[{\"r\":\"'after-bare'\",\"t\":\"builtins.str\"},{\"r\":\"'RuntimeError'\",\"t\":\"builtins.str\"},{\"r\":\"'No active exception to reraise'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.tuple\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "str": "[('b1', 'None'), ('b1-ctx', 'None'), ('b1-bare', 'RuntimeError', 'No active exception to reraise'), ('fin', \"KeyError('own')\"), ('fin-ctx', 'None'), ('fin-bare', 'RuntimeError', 'No active exception to reraise'), ('after', 'None'), ('after-ctx', 'None'), ('after-bare', 'RuntimeError', 'No active exception to reraise')]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r3f_typeerror_js_names": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"'TypeError'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'TypeError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'ValueError'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"'TypeError'\", '0', 'TypeError', \"'ValueError'\"]",
+   "str": "[\"'TypeError'\", '0', 'TypeError', \"'ValueError'\"]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"'TypeError'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"'0'\",\"t\":\"builtins.str\"},{\"r\":\"'TypeError'\",\"t\":\"builtins.str\"},{\"r\":\"\\\"'ValueError'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"'TypeError'\", '0', 'TypeError', \"'ValueError'\"]",
+   "str": "[\"'TypeError'\", '0', 'TypeError', \"'ValueError'\"]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_alias_iadd_self": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"'ok'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"b'abcabc'\",\"t\":\"builtins.bytes\"},{\"r\":\"6\",\"t\":\"builtins.int\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"'ok'\", b'abcabc', 6]",
+   "str": "[\"'ok'\", b'abcabc', 6]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"'ok'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"b'abcabc'\",\"t\":\"builtins.bytes\"},{\"r\":\"6\",\"t\":\"builtins.int\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"'ok'\", b'abcabc', 6]",
+   "str": "[\"'ok'\", b'abcabc', 6]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_iter_pep479": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'MySI: '\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['MySI: ']",
+   "str": "['MySI: ']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'MySI: '\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['MySI: ']",
+   "str": "['MySI: ']",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_mod_dunder_explicit": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)'\",\"t\":\"builtins.str\"},{\"r\":\"'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)', 'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)']",
+   "str": "['NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)', 'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)'\",\"t\":\"builtins.str\"},{\"r\":\"'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)', 'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)']",
+   "str": "['NotImplementedError: bytes.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)', 'NotImplementedError: bytearray.__mod__ as a first-class value is not supported by PythScribe (call the operation it implements instead)']",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_mod_forms_ids": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'bytes'\",\"t\":\"builtins.str\"},{\"r\":\"'bytearray'\",\"t\":\"builtins.str\"},{\"r\":\"b'9+'\",\"t\":\"builtins.bytes\"},{\"r\":\"<opaque>\",\"t\":\"builtins.bytearray|name=bytearray\"},{\"r\":\"True\",\"t\":\"builtins.bool\"},{\"r\":\"'bytes'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['bytes', 'bytearray', b'9+', <opaque>, True, 'bytes']",
+   "str": "['bytes', 'bytearray', b'9+', <opaque>, True, 'bytes']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'bytes'\",\"t\":\"builtins.str\"},{\"r\":\"'bytearray'\",\"t\":\"builtins.str\"},{\"r\":\"b'9+'\",\"t\":\"builtins.bytes\"},{\"r\":\"<opaque>\",\"t\":\"builtins.bytearray|name=bytearray\"},{\"r\":\"True\",\"t\":\"builtins.bool\"},{\"r\":\"'bytes'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['bytes', 'bytearray', b'9+', <opaque>, True, 'bytes']",
+   "str": "['bytes', 'bytearray', b'9+', <opaque>, True, 'bytes']",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_new_capitalised_type_value": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'TypeError: T is not a constructor'\",\"t\":\"builtins.str\"},{\"r\":\"'TypeError: T is not a constructor'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['TypeError: T is not a constructor', 'TypeError: T is not a constructor']",
+   "str": "['TypeError: T is not a constructor', 'TypeError: T is not a constructor']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'TypeError: T is not a constructor'\",\"t\":\"builtins.str\"},{\"r\":\"'TypeError: T is not a constructor'\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['TypeError: T is not a constructor', 'TypeError: T is not a constructor']",
+   "str": "['TypeError: T is not a constructor', 'TypeError: T is not a constructor']",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_new_kw_typo": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"TypeError: bytes() got an unexpected keyword argument 'sourc'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"\\\"TypeError: bytearray() got an unexpected keyword argument 'sourc'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"TypeError: bytes() got an unexpected keyword argument 'sourc'\", \"TypeError: bytearray() got an unexpected keyword argument 'sourc'\"]",
+   "str": "[\"TypeError: bytes() got an unexpected keyword argument 'sourc'\", \"TypeError: bytearray() got an unexpected keyword argument 'sourc'\"]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"TypeError: bytes() got an unexpected keyword argument 'sourc'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"\\\"TypeError: bytearray() got an unexpected keyword argument 'sourc'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"TypeError: bytes() got an unexpected keyword argument 'sourc'\", \"TypeError: bytearray() got an unexpected keyword argument 'sourc'\"]",
+   "str": "[\"TypeError: bytes() got an unexpected keyword argument 'sourc'\", \"TypeError: bytearray() got an unexpected keyword argument 'sourc'\"]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4_new_lone_surrogate": {
+  "compile": {
+   "detail": "pyths compile rc=1: Error: Error: refusal:lone-surrogate-literal: the string literal holds the lone surrogate U+D800 (escape `\\ud800` at index 0 of its value); a str cannot hold a lone surrogate in compiled code, so this literal is refused",
+   "kind": "<program error>"
+  },
+  "run": {
+   "detail": "pyths run rc=1: Error: Error: refusal:lone-surrogate-literal: the string literal holds the lone surrogate U+D800 (escape `\\ud800` at index 0 of its value); a str cannot hold a lone surrogate in compiled code, so this literal is refused",
+   "kind": "<program error>"
+  }
+ },
+ "jsc1_r4_str_kw_typo": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"TypeError: str() got an unexpected keyword argument 'encodin'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"\\\"TypeError: str() got an unexpected keyword argument 'erors'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"TypeError: str() got an unexpected keyword argument 'encodin'\", \"TypeError: str() got an unexpected keyword argument 'erors'\"]",
+   "str": "[\"TypeError: str() got an unexpected keyword argument 'encodin'\", \"TypeError: str() got an unexpected keyword argument 'erors'\"]",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"\\\"TypeError: str() got an unexpected keyword argument 'encodin'\\\"\",\"t\":\"builtins.str\"},{\"r\":\"\\\"TypeError: str() got an unexpected keyword argument 'erors'\\\"\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "[\"TypeError: str() got an unexpected keyword argument 'encodin'\", \"TypeError: str() got an unexpected keyword argument 'erors'\"]",
+   "str": "[\"TypeError: str() got an unexpected keyword argument 'encodin'\", \"TypeError: str() got an unexpected keyword argument 'erors'\"]",
+   "type": "builtins.list"
+  }
+ },
+ "jsc1_r4c_pep479_gen_body": {
+  "compile": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'SISub: s'\",\"t\":\"builtins.str\"},{\"r\":\"'SISub: s'\",\"t\":\"builtins.str\"},{\"r\":\"'StopIteration: '\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['SISub: s', 'SISub: s', 'StopIteration: ']",
+   "str": "['SISub: s', 'SISub: s', 'StopIteration: ']",
+   "type": "builtins.list"
+  },
+  "run": {
+   "bits": null,
+   "deep": "{\"e\":[{\"r\":\"'SISub: s'\",\"t\":\"builtins.str\"},{\"r\":\"'SISub: s'\",\"t\":\"builtins.str\"},{\"r\":\"'StopIteration: '\",\"t\":\"builtins.str\"}],\"t\":\"builtins.list\"}",
+   "eq_self": "True",
+   "hash": "<unhashable>",
+   "is": [],
+   "kind": "value",
+   "missing": null,
+   "proc": "ok",
+   "repr": "['SISub: s', 'SISub: s', 'StopIteration: ']",
+   "str": "['SISub: s', 'SISub: s', 'StopIteration: ']",
+   "type": "builtins.list"
+  }
+ }
+}

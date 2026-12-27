@@ -194,17 +194,25 @@ def test_iso_add1_uint8_wrap(art):
 
 
 def test_iso_add1_int64(art):
-    a = np.array([0, 1, -1, 2 ** 40, 2 ** 63 - 1], dtype=np.int64)  # BigInt64Array path
+    # #493b Mb1a (OD5(a)): the int64 boundary is channel R on BOTH hosts (never NumPy's -2**63): the
+    # server raises `WasmRefused` (np64-wrap), the shim throws the same refusal; in range, both hosts are
+    # bit-identical to NumPy (the isomorphism).
+    from pythscribe.runtime import WasmRefused
+    a = np.array([0, 1, -1, 2 ** 40, 2 ** 62], dtype=np.int64)  # BigInt64Array path, in range
     pt = ["Array[int64]", "Array[int64]"]
     out_s = np.zeros_like(a)
     art["kernel"].call("add1_i64", pt, [a, out_s], read_back=[1], return_type="None")
     r = shim_call(SHIM, art["wasm"], "add1_i64", pt, [a, np.zeros_like(a)], readback=[1], return_type="None")
     out_b = _shim_readback_np(r["readback"][0], "int64", 1)
-    ref = a + np.int64(1)  # 2**63-1 -> -2**63 wrap
-    assert out_s[4] == -(2 ** 63) and out_b[4] == -(2 ** 63)
+    ref = a + np.int64(1)
     np.testing.assert_array_equal(out_s, ref)
     np.testing.assert_array_equal(out_b, ref)
     np.testing.assert_array_equal(out_s, out_b)
+    edge = np.array([2 ** 63 - 1], dtype=np.int64)
+    with pytest.raises(WasmRefused, match="np64-wrap"):
+        art["kernel"].call("add1_i64", pt, [edge, np.zeros_like(edge)], read_back=[1], return_type="None")
+    rb = shim_call(SHIM, art["wasm"], "add1_i64", pt, [edge, np.zeros_like(edge)], readback=[1], return_type="None")
+    assert not rb.get("ok") and "np64-wrap" in str(rb.get("error", "")), rb
 
 
 def test_iso_scale_float64(art):
@@ -242,11 +250,12 @@ def test_imut_wrong_2d_row_read_breaks_isomorphism(art, tmp_path):
     load-bearing (a silent-wrong-value RED, the strongest anti-vacuity form)."""
     mut = tmp_path / "list_buffer_mut.mjs"
     txt = SHIM.read_text(encoding="utf-8")
-    # unique to arrayToWasm's 2-D marshal-in: read row `r` -> read row 0 for all rows.
-    needle = "ptr + ARRAY_ELEM_OFFSET + r * ncols * d.esize, ncols).set(arr[r]);"
-    assert needle in txt, "the 2-D marshal-in row copy must be present to mutate"
-    mut.write_text(txt.replace(needle, "ptr + ARRAY_ELEM_OFFSET + r * ncols * d.esize, ncols).set(arr[0]);"),
-                   encoding="utf-8")
+    # unique to arrayToWasm's 2-D marshal-in (the ordinary path: rows on the JS heap, copied straight into the block):
+    # row `r` lands in row `r` of the block -> every row lands in row 0 (the last row's elements are broadcast-read by
+    # every row, the rest of the block keeps stale/zero data).
+    needle = "    __pyTASet(dest, row, r * ncols);"
+    assert txt.count(needle) == 1, "the 2-D marshal-in row copy must be present to mutate"
+    mut.write_text(txt.replace(needle, "    __pyTASet(dest, row, 0);"), encoding="utf-8")
 
     # a multi-row image with DISTINCT rows so a row-0 broadcast necessarily diverges
     rng = np.random.default_rng(4242)

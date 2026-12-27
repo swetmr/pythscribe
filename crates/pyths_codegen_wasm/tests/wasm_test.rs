@@ -8,7 +8,8 @@ fn compile_wasm(source: &str) -> Vec<u8> {
         "Expected WASM output, but got none. Rejected: {:?}",
         output.rejected_functions
     );
-    output.wasm
+    // #534: the CORE-MATH placeholders are spliced (the module a host instantiates is the FINAL one)
+    pyths_codegen_wasm::crm::finalize(&output.wasm).expect("splice")
 }
 
 fn validate_wasm(wasm: &[u8]) {
@@ -912,10 +913,22 @@ def fl(x: float) -> float:
 def ce(x: float) -> float:
     return math.ceil(x)
 ";
-    let wasm = compile_wasm(src);
+    // #493a M1 (W22, #516): CPython's `math.floor`/`math.ceil` return INTS, so `-> float` of one
+    // is D2-refused (CPython returns 3, not 3.0).
+    assert_fn_stays_js(src, "fl", "[A2 bind:HostReturn]");
+    assert_fn_stays_js(src, "ce", "[A2 bind:HostReturn]");
+    // #493a M3 (C.9): under `-> int` the exact int cell is admitted.
+    let wasm = compile_wasm(
+        "import math\ndef fl(x: float) -> int:\n    return math.floor(x)\n\
+         def ce(x: float) -> int:\n    return math.ceil(x)\n",
+    );
     validate_wasm(&wasm);
-    assert_eq!(call_f64_f64(&wasm, "fl", 3.7), 3.0);
-    assert_eq!(call_f64_f64(&wasm, "ce", 3.2), 4.0);
+    let (mut store, instance) = make_math_instance(&wasm);
+    let fl = instance.get_typed_func::<f64, i64>(&store, "fl").unwrap();
+    let ce = instance.get_typed_func::<f64, i64>(&store, "ce").unwrap();
+    assert_eq!(fl.call(&mut store, 2.5).unwrap(), 2);
+    assert_eq!(fl.call(&mut store, -2.5).unwrap(), -3);
+    assert_eq!(ce.call(&mut store, 2.5).unwrap(), 3);
 }
 
 #[test]
@@ -1022,7 +1035,8 @@ fn test_pow_operator_registers_pow_import() {
     let module =
         pyths_parser::parse("def p(b: float, e: float) -> float:\n    return b ** e\n").unwrap();
     let output = pyths_codegen_wasm::codegen_wasm(&module);
-    assert!(output.math_imports.contains("pow"));
+    // #534: a non-frozen `**` is the CORE-MATH routine (a placeholder, spliced later), never a host import
+    assert!(output.crm_routines.contains("pow") && !output.math_imports.contains("pow"));
     assert!(output.needs_pow_import());
 }
 
@@ -1031,9 +1045,10 @@ fn test_math_call_registers_import() {
     let src = "import math\ndef f(x: float) -> float:\n    return math.sqrt(x) + math.sin(x)\n";
     let module = pyths_parser::parse(src).unwrap();
     let output = pyths_codegen_wasm::codegen_wasm(&module);
-    assert!(output.math_imports.contains("sqrt"));
-    assert!(output.math_imports.contains("sin"));
-    assert!(!output.math_imports.contains("cos"));
+    // #534: sqrt is the native f64.sqrt; sin is the CORE-MATH routine; neither is a host import
+    assert!(output.math_imports.is_empty(), "{:?}", output.math_imports);
+    assert!(output.crm_routines.contains("sin") && !output.crm_routines.contains("sqrt"));
+    assert!(!output.crm_routines.contains("cos"));
 }
 
 // ============================
@@ -1507,6 +1522,29 @@ fn test_needs_errors_flag() {
 // Step 5: custom exception tests
 // ============================
 
+/// The kernel an earlier compiler wrote for a function that raises or handles a class of its module. The compiler no
+/// longer makes one (`[exc-user-class]`); such a kernel still loads, so its layout stays tested.
+fn codegen_earlier_kernel(
+    module: &pyths_syntax::ast::Module,
+) -> pyths_codegen_wasm::WasmCodegenOutput {
+    let now = pyths_codegen_wasm::codegen_wasm(module);
+    assert!(now.wasm.is_empty());
+    assert!(now
+        .rejected_functions
+        .iter()
+        .all(|(_, why)| why.starts_with("[exc-user-class]")));
+    pyths_codegen_wasm::codegen_wasm_from(
+        module,
+        pyths_hir::analyze_module_with_faults(
+            module,
+            pyths_hir::AdmissionFaults {
+                own_exc_unchecked: true,
+                ..Default::default()
+            },
+        ),
+    )
+}
+
 #[test]
 fn test_custom_exception_registered() {
     let src = "\
@@ -1519,7 +1557,7 @@ def find(x: int) -> int:
     return x
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let output = pyths_codegen_wasm::codegen_wasm(&module);
+    let output = codegen_earlier_kernel(&module);
     assert!(output.needs_errors);
     // Custom code starts at 100
     assert_eq!(output.custom_exceptions.get("NotFound"), Some(&100));
@@ -1538,7 +1576,7 @@ def f() -> int:
     raise NotFound
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let output = pyths_codegen_wasm::codegen_wasm(&module);
+    let output = codegen_earlier_kernel(&module);
     assert_eq!(output.custom_exceptions.get("NotFound"), Some(&100));
     assert_eq!(output.custom_exceptions.get("Forbidden"), Some(&101));
 }
@@ -1553,7 +1591,7 @@ def find(x: int) -> int:
     raise NotFound
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let wasm = pyths_codegen_wasm::codegen_wasm(&module).wasm;
+    let wasm = codegen_earlier_kernel(&module).wasm;
     assert!(!wasm.is_empty());
     let (mut store, instance) = make_instance(&wasm);
     let func = instance.get_typed_func::<i64, i64>(&store, "find").unwrap();
@@ -1576,7 +1614,7 @@ def f(x: int) -> int:
         return -1
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let wasm = pyths_codegen_wasm::codegen_wasm(&module).wasm;
+    let wasm = codegen_earlier_kernel(&module).wasm;
     let (mut store, instance) = make_instance(&wasm);
     let func = instance.get_typed_func::<i64, i64>(&store, "f").unwrap();
 
@@ -1607,7 +1645,7 @@ def f(x: int) -> int:
         return -1
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let wasm = pyths_codegen_wasm::codegen_wasm(&module).wasm;
+    let wasm = codegen_earlier_kernel(&module).wasm;
     let (mut store, instance) = make_instance(&wasm);
     let func = instance.get_typed_func::<i64, i64>(&store, "f").unwrap();
 
@@ -1629,7 +1667,7 @@ def find(x: int) -> int:
     raise NotFound(\"not in db\")
 ";
     let module = pyths_parser::parse(src).expect("parse");
-    let output = pyths_codegen_wasm::codegen_wasm(&module);
+    let output = codegen_earlier_kernel(&module);
     assert!(
         !output.wasm.is_empty(),
         "rejected: {:?}",
@@ -1832,10 +1870,13 @@ def get(i: int) -> int:
     assert_eq!(r, 20);
     assert_eq!(read_err_code(&mut store, &instance), 0);
 
-    // Out of bounds: returns sentinel 0 and sets err_code = 3 (IndexError).
+    // Out of bounds: returns sentinel 0 and sets the generated IndexError code (#565 `list_index`).
     let r = func.call(&mut store, 10).unwrap();
     assert_eq!(r, 0);
-    assert_eq!(read_err_code(&mut store, &instance), 3);
+    assert_eq!(
+        read_err_code(&mut store, &instance),
+        pyths_hir::GenRaise::ListIndex.code()
+    );
 }
 
 #[test]
@@ -2652,18 +2693,19 @@ fn cluster_a_right_operand_side_effect_runs_only_when_it_decides() {
         "def bump(xs: list[int]) -> int:\n\
          \x20   xs[0] = xs[0] + 1\n\
          \x20   return xs[0]\n\
-         def f(xs: list[int], flag: bool) -> int:\n\
+         def f(xs: list[int], flag: int) -> int:\n\
          \x20   return flag and bump(xs)\n\
-         def g(xs: list[int], flag: bool) -> int:\n\
+         def g(xs: list[int], flag: int) -> int:\n\
          \x20   return flag or bump(xs)\n",
     );
     validate_wasm(&wasm);
     let (mut store, instance) = make_math_instance(&wasm);
+    // #493a M1: a `bool` flag joined with an int is `Mixed` (refused); the flag is an int here.
     let f = instance
-        .get_typed_func::<(i32, i32), i64>(&store, "f")
+        .get_typed_func::<(i32, i64), i64>(&store, "f")
         .unwrap();
     let g = instance
-        .get_typed_func::<(i32, i32), i64>(&store, "g")
+        .get_typed_func::<(i32, i64), i64>(&store, "g")
         .unwrap();
     let p = write_i64_list(&mut store, &instance, &[0]);
     assert_eq!(f.call(&mut store, (p, 0)).unwrap(), 0); // flag False: bump NOT run
@@ -2748,20 +2790,19 @@ fn cluster_a_list_comparison_compares_contents_not_handles() {
 #[test]
 fn cluster_a_list_comparison_mixed_element_kinds_and_chain() {
     let wasm = compile_wasm(
-        "def m(a: list[int], b: list[float]) -> bool:\n    return a == b\n\
-         def mb(a: list[bool], b: list[int]) -> bool:\n    return a == b\n\
+        "def mb(a: list[bool], b: list[int]) -> bool:\n    return a == b\n\
          def ch(a: list[int], b: list[int], c: list[int]) -> bool:\n    return a == b == c\n",
     );
     validate_wasm(&wasm);
     let (mut store, instance) = make_math_instance(&wasm);
     let pa = write_i64_list(&mut store, &instance, &[1, 2]);
-    let pf = write_f64_list(&mut store, &instance, &[1.0, 2.0]);
-    let pf2 = write_f64_list(&mut store, &instance, &[1.0, 2.5]);
-    let m = instance
-        .get_typed_func::<(i32, i32), i32>(&store, "m")
-        .unwrap();
-    assert_eq!(m.call(&mut store, (pa, pf)).unwrap(), 1); // [1, 2] == [1.0, 2.0]
-    assert_eq!(m.call(&mut store, (pa, pf2)).unwrap(), 0);
+    // #493a M3 (C.3): a list[int] vs list[float] compare has no exact element lowering (the pair
+    // was compared in f64): Refuse; CPython's value comes from the fallback.
+    assert_fn_stays_js(
+        "def m(a: list[int], b: list[float]) -> bool:\n    return a == b\n",
+        "m",
+        "[A3 C.3]",
+    );
     let pb = write_i32_list(&mut store, &instance, &[1, 0]);
     let pi = write_i64_list(&mut store, &instance, &[1, 0]);
     let mb = instance
@@ -2841,12 +2882,21 @@ fn cluster_a_list_truthiness_is_a_length_test() {
 
 #[test]
 fn cluster_a_bool_coercion_is_a_truth_test_not_a_wrap() {
-    // `-> bool` of an int/float value is Python bool(): 2**32 is True (it
+    // #493a D2 (M1): `-> bool` of an int/float value is REFUSED (CPython returns the value
+    // itself: `b(2**32)` is 4294967296, `bf(0.5)` is 0.5 — #489), never truth-coerced.
+    for src in [
+        "def b(x: int) -> bool:\n    return x\n",
+        "def bf(x: float) -> bool:\n    return x\n",
+        "def ba(x: int, y: int) -> bool:\n    return x and y\n",
+    ] {
+        assert_stays_js(src, "[A2 bind:HostReturn]");
+    }
+    // The truthiness authority itself (a condition is Python bool()): 2**32 is True (it
     // wrapped to 0 before), NaN is True, -0.0 is False.
     let wasm = compile_wasm(
-        "def b(x: int) -> bool:\n    return x\n\
-         def bf(x: float) -> bool:\n    return x\n\
-         def ba(x: int, y: int) -> bool:\n    return x and y\n",
+        "def b(x: int) -> bool:\n    if x:\n        return True\n    return False\n\
+         def bf(x: float) -> bool:\n    if x:\n        return True\n    return False\n\
+         def ba(x: int, y: int) -> bool:\n    if x and y:\n        return True\n    return False\n",
     );
     validate_wasm(&wasm);
     let (mut store, instance) = make_math_instance(&wasm);
@@ -2892,7 +2942,7 @@ fn cluster_a_bool_coercion_only_at_the_return_boundary() {
     // i32 bool slot wraps `2**32` to 0): the only coercion site is the `-> bool` return.
     assert_stays_js(
         "def ann(v: int) -> int:\n    f: bool = v\n    return f\n",
-        "the local `f`",
+        "local `f`",
     );
     assert_stays_js(
         "def lit(v: int) -> int:\n    buf = [True, v]\n    return buf[1]\n",
@@ -2902,10 +2952,12 @@ fn cluster_a_bool_coercion_only_at_the_return_boundary() {
         "def lit2(v: float) -> int:\n    buf = [1, v]\n    return buf[1]\n",
         "a list-literal element slot",
     );
-    // A float literal list with an int element is exact (int into a float slot).
-    let wasm = compile_wasm("def lit3(v: int) -> float:\n    buf = [1.5, v]\n    return buf[1]\n");
-    validate_wasm(&wasm);
-    assert_eq!(call_i64_f64(&wasm, "lit3", 7), 7.0);
+    // #493a A2 (M1, W8): an int into a float-literal list is refused, never widened (CPython's
+    // `buf[1]` is the int 7; it returned 7.0 before M1).
+    assert_stays_js(
+        "def lit3(v: int) -> float:\n    buf = [1.5, v]\n    return buf[1]\n",
+        "a list-literal element slot",
+    );
 }
 
 #[test]
@@ -2946,13 +2998,25 @@ fn cluster_a_typed_admission_refuses_unrepresentable_logic_values() {
         "def f(xs: list[int], k: int) -> int:\n    return 1 if k else (xs and k)\n",
         "def f(n: int, k: int) -> int:\n    buf = [0] * n\n    return buf and k\n",
         "def f(n: int, k: int) -> int:\n    a = [0] * n\n    b = a\n    return k or b\n",
-        "def f(k: int) -> int:\n    return [[1, 2]][0] and k\n",
-        "def f(k: int) -> int:\n    a = [[1, 2]]\n    b = a[0]\n    return b and k\n",
+        // (a list-of-list built from a list PARAM: a nested list LITERAL is now
+        // refused earlier, at admission — fable r2 BLOCKER-1)
+        "def f(xs: list[int], k: int) -> int:\n    return [xs][0] and k\n",
+        "def f(xs: list[int], k: int) -> int:\n    a = [xs]\n    b = a[0]\n    return b and k\n",
         "def f(xs: list[int], k: int) -> int:\n    for b in [xs]:\n        return b and k\n    return 0\n",
         "def f(xs: list[int], k: int) -> int:\n    return abs(xs and k)\n",
         "def f(xs: list[int], k: int) -> bool:\n    return (xs and k) == 1\n",
     ] {
-        assert_stays_js(src, "no common WASM type");
+        // #493a M1: a list joined with a scalar is `Mixed` in the A2 lattice (refused outside a
+        // truth test); the container arm's own message may fire first.
+        let out = codegen_wasm(&pyths_parser::parse(src).expect("parse"));
+        assert!(out.wasm.is_empty(), "must be refused: {src}");
+        assert!(
+            out.rejected_functions.iter().any(|(_, r)| r.contains("no common WASM type")
+                || r.contains("[A2 Mixed]")
+                || r.contains("container-valued expression")),
+            "{src}: {:?}",
+            out.rejected_functions
+        );
     }
 }
 
@@ -3033,7 +3097,7 @@ fn cluster_a_typed_admission_sees_through_ifexpr_and_concat() {
         let out = codegen_wasm(&module);
         assert!(out.wasm.is_empty(), "must be refused: {src}");
         assert!(
-            out.rejected_functions.iter().any(|(_, r)| r.contains("container-valued expression") || r.contains("no common WASM type") || r.contains("container value under a scalar return type")),
+            out.rejected_functions.iter().any(|(_, r)| r.contains("container-valued expression") || r.contains("no common WASM type") || r.contains("container value under a scalar return type") || r.contains("[A2 Mixed]")),
             "{src}: {:?}",
             out.rejected_functions
         );
@@ -3092,16 +3156,23 @@ fn cluster_a_store_rule_covers_every_slot_type_and_return_none() {
         "def s(bs: list[bool], ys: list[int]) -> int:\n    bs[0] = ys\n    return 0\n",
         "list element slot",
     );
-    // An int into a list[float] slot is Python's own exact coercion: admitted and correct.
-    let wasm =
-        compile_wasm("def s(fs: list[float], v: int) -> float:\n    fs[0] = v\n    return fs[0]\n");
+    // #493a A2 (M1, B.6): an int into a list[float] slot is refused, never widened (CPython
+    // stores the int 7 and `fs[0]` returns 7; it returned 7.0 before M1).
+    assert_stays_js(
+        "def s(fs: list[float], v: int) -> float:\n    fs[0] = v\n    return fs[0]\n",
+        "list element slot",
+    );
+    // The exact store stays admitted and correct.
+    let wasm = compile_wasm(
+        "def s(fs: list[float], v: float) -> float:\n    fs[0] = v\n    return fs[0]\n",
+    );
     validate_wasm(&wasm);
     let (mut store, instance) = make_math_instance(&wasm);
     let p = write_f64_list(&mut store, &instance, &[1.5, 2.5]);
     let f = instance
-        .get_typed_func::<(i32, i64), f64>(&store, "s")
+        .get_typed_func::<(i32, f64), f64>(&store, "s")
         .unwrap();
-    assert_eq!(f.call(&mut store, (p, 7)).unwrap(), 7.0);
+    assert_eq!(f.call(&mut store, (p, 7.0)).unwrap(), 7.0);
     // opus r4/NEW-r4-3: `-> None` returning a value drops it -> refused.
     assert_stays_js(
         "def n(xs: list[int]) -> None:\n    return xs\n",
@@ -3113,12 +3184,85 @@ fn cluster_a_store_rule_covers_every_slot_type_and_return_none() {
     );
     let wasm = compile_wasm("def n(xs: list[int]) -> None:\n    xs[0] = 1\n    return\n");
     validate_wasm(&wasm);
-    // opus r4/NEW-r4-2: a raise argument that can itself raise -> refused; literal/name ok.
-    assert_stays_js("def r(ys: list[int], c: int) -> int:\n    if c:\n        raise ValueError(ys[100])\n    return 0\n", "`raise` whose argument");
-    let wasm = compile_wasm(
+    // opus r4/NEW-r4-2: a raise argument that can itself raise -> refused. #585 round 2 (sweep5b B2): the error
+    // channel carries the class and at most one str LITERAL, so every other argument form is refused `[raise-args]`
+    // (a name argument too: `raise ValueError(c)` would reach the host as `ValueError()`, CPython's is `ValueError(c)`).
+    assert_stays_js("def r(ys: list[int], c: int) -> int:\n    if c:\n        raise ValueError(ys[100])\n    return 0\n", "[raise-args]");
+    assert_stays_js(
         "def r(c: int) -> int:\n    if c:\n        raise ValueError(c)\n    return 0\n",
+        "[raise-args]",
+    );
+    let wasm = compile_wasm(
+        "def r(c: int) -> int:\n    if c:\n        raise ValueError(\"m\")\n    return 0\n",
     );
     validate_wasm(&wasm);
+}
+
+/// #585 round 11: a raise caught in its own function, with the caught object never read, takes main's path for main's
+/// argument forms (a literal or a name): the payload the error channel does not carry is dead there. Every place
+/// where the payload could be observed stays `[raise-args]`. The negative control is the refused half: drop the
+/// `payload_unread_raises` gate (admit every main form) and the `uncaught` / `as e` / re-raise rows turn RED.
+#[test]
+fn test_raise_args_caught_locally_takes_mains_path() {
+    let t = |raise: &str, handler: &str| {
+        format!(
+            "def f(key: int) -> int:\n    try:\n        if key < 0:\n            {raise}\n    {handler}\n        return -1\n    return key\n"
+        )
+    };
+    for (raise, handler) in [
+        ("raise KeyError(key)", "except KeyError:"),
+        ("raise ValueError(key, \"m\")", "except:"),
+        ("raise IndexError(key)", "except Exception:"),
+        (
+            "raise ZeroDivisionError(key)",
+            "except (ValueError, ZeroDivisionError):",
+        ),
+        ("raise RuntimeError(key)", "except RuntimeError:"),
+        ("raise RuntimeError(key, 2)", "except Exception:"),
+    ] {
+        let src = t(raise, handler);
+        let wasm = compile_wasm(&src);
+        validate_wasm(&wasm);
+        for (k, want) in [(-3, -1), (0, 0), (12, 12)] {
+            assert_eq!(call_i64_i64(&wasm, "f", k), want, "{src}");
+        }
+    }
+    // the payload can be observed (or the class is not taken): main's argument rule is not enough
+    // (`as e` and a bare re-raise are routed earlier, by the HIR admission, on main and here alike)
+    for (raise, handler, why) in [
+        (
+            "raise KeyError(key)",
+            "except KeyError as e:",
+            "binding is not supported",
+        ),
+        ("raise KeyError(key)", "except ValueError:", "[raise-args]"),
+        (
+            "raise KeyError(key + 1)",
+            "except KeyError:",
+            "[raise-args]",
+        ),
+        (
+            "raise KeyError(key)",
+            "except KeyError:\n        raise\n    except ValueError:",
+            "",
+        ),
+        (
+            "raise KeyError(key)",
+            "except KeyError:\n        raise ValueError(\"x\")\n    except ValueError:",
+            "[wasm-handler-raises]",
+        ),
+    ] {
+        assert_stays_js(&t(raise, handler), why);
+    }
+    // a raise in a handler is not inside that `try`'s body; a raise outside every `try` leaves the kernel
+    assert_stays_js(
+        "def f(key: int) -> int:\n    try:\n        if key < 0:\n            raise KeyError(\"m\")\n    except KeyError:\n        raise KeyError(key)\n    return key\n",
+        "[wasm-handler-raises]",
+    );
+    assert_stays_js(
+        "def f(key: int) -> int:\n    if key < 0:\n        raise KeyError(key)\n    return key\n",
+        "[raise-args]",
+    );
 }
 
 #[test]
@@ -3126,44 +3270,47 @@ fn cluster_a_slot_rule_covers_local_return_and_argument_slots() {
     // opus r5/NEW-r5-1: the LOCAL slot (annotated or first-assignment-typed).
     assert_stays_js(
         "def f(fs: list[float]) -> float:\n    x: int = fs[0]\n    return x + 0.5\n",
-        "the local `x`",
+        "local `x`",
     );
     assert_stays_js(
         "def f(xs: list[int], ys: list[int]) -> int:\n    x: int = ys\n    return x - x\n",
-        "the local `x`",
+        "local `x`",
     );
     assert_stays_js(
         "def f(fs: list[float]) -> float:\n    x: bool = fs[0]\n    return x + 0.5\n",
-        "the local `x`",
+        "local `x`",
     );
     assert_stays_js(
         "def f(v: int) -> int:\n    x: list[int] = v\n    return len(x)\n",
-        "the local `x`",
+        "local `x`",
     );
     assert_stays_js(
         "def f(fs: list[float]) -> float:\n    s = 0\n    s = fs[0]\n    return s\n",
-        "the local `s`",
+        "local `s`",
     );
     assert_stays_js(
         "def f(a: float) -> int:\n    x: int = a\n    return x\n",
-        "the local `x`",
+        "local `x`",
     );
     // opus r5/NEW-r5-2: the RETURN slot (float under -> int); int under -> float stays.
     assert_stays_js(
         "def f(a: float) -> int:\n    return a\n",
-        "float value under an `int` return type",
+        "[A2 bind:HostReturn]",
     );
     assert_stays_js(
         "def f(a: int, b: int) -> int:\n    return a / b\n",
-        "float value under an `int` return type",
+        "[A2 bind:HostReturn]",
     );
     assert_stays_js(
         "def f(fs: list[float]) -> int:\n    return fs[0]\n",
-        "float value under an `int` return type",
+        "[A2 bind:HostReturn]",
     );
-    let wasm = compile_wasm("def f(a: int) -> float:\n    return a\n");
-    validate_wasm(&wasm);
-    assert_eq!(call_i64_f64(&wasm, "f", 7), 7.0);
+    // #493a D2 (M1): an int under `-> float` is refused, never converted (CPython returns the
+    // int 7; W33) — it was admitted and returned 7.0 before M1.
+    assert_stays_js(
+        "def f(a: int) -> float:\n    return a\n",
+        "[A2 bind:HostReturn]",
+    );
     // Call-ARGUMENT slots: no conversion at a user call, so the static type must match
     // (the callee itself stays admitted; only the caller is refused, with the reason).
     let module = pyths_parser::parse(
@@ -3177,9 +3324,9 @@ fn cluster_a_slot_rule_covers_local_return_and_argument_slots() {
         out.rejected_functions
     );
     assert!(
-        out.rejected_functions
-            .iter()
-            .any(|(n, r)| n == "caller" && r.contains("passing a F64 value to parameter `n`")),
+        out.rejected_functions.iter().any(|(n, r)| n == "caller"
+            && r.contains("[A2 bind:Arg]")
+            && r.contains("parameter `n` of `callee`")),
         "{:?}",
         out.rejected_functions
     );
@@ -3208,4 +3355,39 @@ fn cluster_a_slot_rule_covers_local_return_and_argument_slots() {
         "{:?}",
         out.rejected_functions
     );
+}
+
+/// #377 (B8): the skip text for a refused return type states the REAL reason. A `str` return on the automatic
+/// path is refused because `str` returns need an explicit `@wasm` request -- the old text listed `str` among the
+/// admitted scalars ("not a WASM-fast-path scalar (int/float/bool/str/None)") while refusing it. Paired control:
+/// the old message fails both `str` assertions below; a `list` return keeps the general text.
+#[test]
+fn test_377_refused_return_skip_text_states_the_real_reason() {
+    fn reason(source: &str, name: &str) -> String {
+        let module = pyths_parser::parse(source).expect("Parse failed");
+        let output = codegen_wasm(&module);
+        output
+            .rejected_functions
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, r)| r.clone())
+            .unwrap_or_else(|| panic!("{name} not rejected: {:?}", output.rejected_functions))
+    }
+    let s = reason("def s(n: int) -> str:\n    return \"a\"\n", "s");
+    assert!(
+        s.contains(
+            "return type `str` is a WASM-fast-path return only under an explicit `@wasm` request"
+        ),
+        "{s}"
+    );
+    assert!(
+        !s.contains("int/float/bool/str/None"),
+        "self-contradicting text: {s}"
+    );
+    let l = reason("def mk(n: int) -> list[int]:\n    return [n]\n", "mk");
+    assert!(
+        l.contains("is not a WASM-fast-path scalar (int/float/bool/None;"),
+        "{l}"
+    );
+    assert!(!l.contains("int/float/bool/str/None"), "{l}");
 }

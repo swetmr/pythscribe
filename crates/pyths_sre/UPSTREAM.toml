@@ -1,0 +1,39 @@
+# UPSTREAM.toml -- the provenance pin of the sre port (spec 25-09-26-lib-regex, requirements 4.5a; gate V-S6).
+# Every ported file is vendored read-only under upstream/ (reference only, never compiled) and hashed here;
+# V-S6 re-hashes all of them and, for the five Lib/re files, the oracle interpreter's own copies.
+# `sha256` is the sha256 of the LF-normalised content (the tag's bytes, what python-build-standalone ships);
+# `sha256_crlf` (Lib/re only) is the python.org Windows installer's CRLF bytes, the values requirements 4.5a
+# records. V-S6 normalises CRLF -> LF before hashing, so either distribution of 3.14.7 is the same oracle.
+[upstream]
+project = "CPython"
+tag = "v3.14.7"
+build = "tags/v3.14.7:823f032"
+url = "https://github.com/python/cpython/tree/v3.14.7"
+# The id whose SPDX text matches the pinned LICENSE's stack: SPDX `Python-2.0.1` carries the "CNRI LICENSE AGREEMENT
+# FOR PYTHON 1.6.1" (handle 1895.22/1013, the federal-IP / Virginia governing-law clause), which is the CNRI layer of
+# the pinned LICENSE; SPDX `Python-2.0` carries the Python 1.6b1 agreement (handle 1895.22/1011, California law)
+# instead. (The PSF copyright years do not discriminate: neither SPDX text has the bare "2001".) Every notice uses
+# this one id.
+spdx = "Python-2.0.1"
+crate_license = "MIT AND Python-2.0.1"
+# sre.c header, read at the pinned tag: it carries the sentence "This version of the SRE library can be redistributed
+# under CNRI's Python 1.6 license.  For any other use, please contact Secret Labs AB (info@pythonware.com)."
+# requirements 4.5a escalated it to the user before R2; RESOLVED by the user decision of 2026-10-29 (reference-app
+# plan/v0.2.10_plan.md section 9, "sre.c licence: Covered by CPython's licence"): the port is covered by CPython's PSF
+# licence stack (crate licence `MIT AND Python-2.0.1`); NOTICE carries the full CPython LICENSE and the sre.c header's
+# Secret Labs / CNRI sentence verbatim; R2 is not held. V-S6 binds both to the vendored files.
+sre_c_secret_labs_sentence = true
+sre_c_secret_labs_status = "resolved"
+sre_c_secret_labs_decision = "user 2026-10-29, plan/v0.2.10_plan.md section 9: covered by CPython's PSF licence stack; NOTICE carries the full CPython LICENSE and the sre.c Secret Labs / CNRI sentence verbatim"
+
+[files]
+"__init__.py" = { path = "Lib/re/__init__.py", sha256 = "741a9de729ed8207bfa19db990f8826f1bf3661f33d0970a80c08cd1338ebc35", sha256_crlf = "5e285750c13fdf690a100379ec133d2038bb0f6c6e1b51206caf94e41288440b" }
+"_parser.py" = { path = "Lib/re/_parser.py", sha256 = "e57bd194a2d42398355ae7c1ccc2ddfb78421dd431eb81e3809dbe8ca9057dc4", sha256_crlf = "015f98b5d25dccd79209deecd4499648b37e8d4d6bde8dadc9a9e613cb7cc5bf" }
+"_compiler.py" = { path = "Lib/re/_compiler.py", sha256 = "d49f30cf9a1dbae33b200ed8befd9d0ce3ac612783a10ac35196536f98923e91", sha256_crlf = "2adaca25db0cfe86285f30b4575677b6fca46bada911c29e29801414c6148289" }
+"_constants.py" = { path = "Lib/re/_constants.py", sha256 = "42253b3181b81aad6c46392f44a0ab26dcfa31feea411296f43ba16616a1ab0b", sha256_crlf = "4e6db98c59fec998d4145747536b3447c01d36e6f6e6bed18eb32682d81b3cf2" }
+"_casefix.py" = { path = "Lib/re/_casefix.py", sha256 = "1b12d9136f23db6c3f6f26053fefc15ca964b886838c7b9c1fabf8d2efc1e5c8", sha256_crlf = "b0dee234e5f8096fc9c1b035ec52d0b1b50cc1f3aea20b360b8be902e53ac752" }
+"sre.c" = { path = "Modules/_sre/sre.c", sha256 = "6d847eb25d5c50e3b33dcb2e39accd9c73f619c2d211a34ed32bb93e9c7299a8" }
+"sre_lib.h" = { path = "Modules/_sre/sre_lib.h", sha256 = "76fd1821d57aa02bd02734f30206eee42008649143a443c1167a64239bca5bd3" }
+"sre_constants.h" = { path = "Modules/_sre/sre_constants.h", sha256 = "47ea6d1cf1929dda7f43b862c428cb2793f475d0f36a16b3e65099fa12bf1c4a" }
+"sre_targets.h" = { path = "Modules/_sre/sre_targets.h", sha256 = "16a4928f5924d0e29e1874812b8d88201b91624e51ba9b186108efcf88db76d1" }
+"LICENSE" = { path = "LICENSE", sha256 = "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231" }

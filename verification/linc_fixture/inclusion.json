@@ -1,0 +1,149 @@
+{
+ "_note": "FIXTURE for scripts/gen_linc_lean.py until the real file exists (schema: plans/LINC_LEAN_status.md). It holds every decision kind on every lane.",
+ "entries": [
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "math",
+   "callable": false,
+   "lanes": {
+    "js": [
+     "read"
+    ],
+    "py": [
+     "read"
+    ]
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "read",
+     "call"
+    ],
+    "wasm": [
+     "call"
+    ],
+    "py": [
+     "read",
+     "call"
+    ]
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "pi",
+   "callable": false,
+   "lanes": {
+    "js": [
+     "read",
+     "object"
+    ],
+    "py": [
+     "read"
+    ]
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "floor",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "read"
+    ]
+   }
+  },
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "re",
+   "callable": false,
+   "lanes": {
+    "js": [
+     "read"
+    ]
+   }
+  },
+  {
+   "axis": "A",
+   "owner": "re",
+   "name": "compile",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "read",
+     "call"
+    ]
+   },
+   "refused_domains": [
+    "bytes"
+   ]
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "len",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "read",
+     "call",
+     "object"
+    ]
+   }
+  },
+  {
+   "axis": "T",
+   "owner": "list",
+   "name": "append",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "read",
+     "call"
+    ]
+   }
+  },
+  {
+   "axis": "K",
+   "owner": "-",
+   "name": "object",
+   "callable": true,
+   "lanes": {
+    "js": [
+     "base",
+     "call"
+    ]
+   }
+  },
+  {
+   "axis": "D",
+   "owner": "-",
+   "name": "__init__",
+   "callable": false,
+   "lanes": {
+    "js": [
+     "define"
+    ]
+   }
+  },
+  {
+   "axis": "X",
+   "owner": "-",
+   "name": "for-in-dict-keys",
+   "callable": false,
+   "lanes": {
+    "js": [
+     "construct"
+    ]
+   }
+  }
+ ]
+}

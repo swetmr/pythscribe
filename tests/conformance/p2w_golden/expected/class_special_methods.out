@@ -1,0 +1,22 @@
+eq
+False
+eq
+True
+lt
+True
+gt
+False
+le
+True
+ge
+True
+setitem a=1
+setitem b=2
+getitem a
+1
+getitem b
+2
+delitem a
+getitem a
+None
+special_methods tests done

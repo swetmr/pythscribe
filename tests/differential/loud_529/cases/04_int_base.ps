@@ -1,0 +1,58 @@
+# #529 item 4: int(s, base) to the full CPython spec — 0b/0o/0x prefixes (any case)
+# for base 2/8/16 and base 0, `_` after a prefix and between digits, the base-0
+# leading-zero rule, Unicode decimal digits + non-ASCII whitespace (str only),
+# exact big values in every base, the 4300-digit limit, and CPython's messages.
+# The second half is a seeded GENERATED sweep (property-style differential).
+def show(s, b):
+    try:
+        print("ok ", ascii(s), b, int(s, b))
+    except ValueError as e:
+        print("err", ascii(s), b, type(e).__name__, ascii(str(e)))
+
+
+for s, b in [("0b101010", 2), ("0x1f", 16), ("0o17", 8), ("0b11", 0), ("0B11", 0), ("0X1F", 0),
+             ("0O17", 0), ("1_000", 0), (" -0x_ff ", 0), ("0x_ff", 16), ("0x__ff", 16), ("0x_", 16),
+             ("0x", 16), ("0x", 0), ("010", 0), ("00", 0), ("0_0", 0), ("0_1", 0), ("-0", 0),
+             ("+0x10", 0), ("- 1", 10), ("0b102", 0), ("0b2", 2), ("0x1f", 10), ("0b1", 16),
+             ("0b1", 11), ("0o7", 25), ("0x1", 34), ("z", 36), ("Z", 36), ("zz_zz", 36),
+             ("zzzzzzzzzzzzzzzzzzzz", 36), ("1" * 17, 10), ("9" * 30, 16), ("-0o777", 0),
+             ("0o8", 0), ("12", 3), ("21", 2), ("-00", 0), ("0 0", 10), ("\n\t12\r\n", 10),
+             ("0_x1", 0), ("0x1_", 16), ("", 10), ("  ", 10), ("_1", 10), ("1_", 10), ("1__0", 10),
+             ("+", 10), ("-", 0), ("0x-1", 16), ("1e3", 10), ("1.0", 10),
+             ("\u0661\u0662\u0663", 10), ("\uff11\uff12", 0), ("\u0661\u0662\u0663", 16),
+             ("\u00b2", 10), ("\x1c12", 10), ("\x8512\xa0", 10), ("\ufeff12", 10), ("12\u3000", 10),
+             ("\u0661_\u0662", 10), ("0\u0661", 0), ("\U0001d7d9\U0001d7ce", 10), ("x" * 250, 10),
+             ("1" * 4300, 10), ("1" * 4301, 7), ("1_" * 4300 + "1", 0), ("f" * 5000, 16)]:
+    if len(s) > 300 and b != 16:
+        try:
+            print("ok ", len(s), b, int(s, b) % 1000003)
+        except ValueError as e:
+            print("err", len(s), b, str(e)[:120])
+    elif len(s) > 300:
+        print("ok ", len(s), b, int(s, b) % 1000003)
+    else:
+        show(s, b)
+for v, b in [(b"0x1f", 16), (b"0b11", 0), (bytearray(b" 12 "), 10), (b"\xa012", 10), (b"1_0", 0)]:
+    try:
+        print("ok ", v, b, int(v, b))
+    except ValueError as e:
+        print("err", v, b, e)
+print(int("0x10", base=16), int("  7  "), int("-0b1", 0))
+
+# Seeded generated sweep: random sign/whitespace/prefix/underscore/digit strings.
+seed = 529
+def rnd(n):
+    global seed
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    return seed % n
+
+
+ALPHA = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFXOB_"
+for _ in range(400):
+    base = [0, 2, 8, 10, 16, 36, 3, 7][rnd(8)]
+    parts = [" " * rnd(2), ["", "+", "-"][rnd(3)], ["", "0x", "0o", "0b", "0X", "0", "00"][rnd(7)]]
+    parts.append("_" if rnd(6) == 0 else "")
+    parts.append("".join(ALPHA[rnd(len(ALPHA)) if rnd(3) == 0 else rnd(base if 2 <= base <= 36 else 10)]
+                         for _ in range(1 + rnd(25))))
+    parts.append(" " * rnd(2))
+    show("".join(parts), base)

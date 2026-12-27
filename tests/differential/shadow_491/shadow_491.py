@@ -56,6 +56,8 @@ PYTHS = Path(os.environ.get("PYTHS_BIN") or next(
     str(ROOT / "target" / "release" / _EXE),
 ))
 ORACLE = shlex.split(os.environ.get("PYTHS_ORACLE_PYTHON", "py -3.12"))
+sys.path.insert(0, str(ROOT / "tests" / "differential"))
+from oracle_python import oracle_env  # noqa: E402  (THE oracle env pin, #490s r5)
 RUNTIME_INDEX = (ROOT / "runtime" / "src" / "index.js").resolve()
 SCRATCH = Path(os.environ.get("SHADOW_491_SCRATCH") or (HERE / ".scratch"))
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -122,12 +124,15 @@ def rewire(path: Path) -> None:
         target = (RUNTIME_INDEX.parent / (m.group(1) + ".js")).resolve()
         return f'from "{target.as_uri()}"'
 
+    # #534 C6: the CR link prologue is a side-effect import (`import "pyths-runtime/crm/<f>";`);
+    # normalise it to the `from` form so the rewrite below resolves it like every other subpath
+    js = re.sub(r'^import "pyths-runtime/', 'import {} from "pyths-runtime/', js, flags=re.M)
     js = re.sub(r'from\s+["\']pyths-runtime/([\w/.-]+)["\']', sub, js)
     path.write_text(js, encoding="utf-8")
 
 
 def cpython_arm(case: Case) -> ArmResult:
-    r = run([*ORACLE, str(case.path)], cwd=str(ROOT))
+    r = run([*ORACLE, str(case.path)], cwd=str(ROOT), env=oracle_env())
     return ArmResult(r.stdout.replace("\r\n", "\n"), r.returncode, r.stderr)
 
 

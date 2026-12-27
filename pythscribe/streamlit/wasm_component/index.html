@@ -131,24 +131,25 @@
       const bytes = b64ToBytes(payload.wasm_b64);
       const kernel = await withTimeout(ffi.instantiate(bytes.buffer), RUN_TIMEOUT_MS);
       const rt = payload.return_type || "float";
-      const r = ffi.call(kernel, payload.fn, payload.param_types, payload.args, { returnType: rt });
+      // E1 r3: the arguments arrive as the typed wires of their DECLARED parameter types (the server's
+      // `_encode_args`); the shim's `decodeArgs` rebuilds the JS values (a non-canonical wire throws: caught
+      // below, the Python side runs the fallback on the arguments it kept).
+      const args = ffi.decodeArgs(payload.param_types, payload.args);
+      const r = ffi.call(kernel, payload.fn, payload.param_types, args, { returnType: rt });
       const raw = r.value;
-      if (typeof raw === "bigint") {
-        // an int result outside 2**53 crosses as BigInt, which JSON cannot carry: refuse loudly
-        throw new Error("BigInt result cannot cross the Streamlit return path (int kernels are not admitted in M0)");
-      }
-      if (typeof raw !== "number") {
-        // belt-and-braces for the return-type contract (dispatch already refuses ret != float):
-        // a non-number (undefined for `-> None`, Boolean for `-> bool`) must not become a silent
-        // Number()/nan on the browser path (review B3)
-        throw new Error(`kernel returned a non-float (${typeof raw}); M0 admits only float returns`);
-      }
-      const value = Number(raw);
+      // E1: the ONE encoder (the shim's `encodeReturn`) turns the return into the typed wire for the
+      // DECLARED type -- an int as a signed hex string (a BigInt past 2**53 stays exact), a bool as
+      // true/false, None as null, a float as its IEEE-754 bits -- and THROWS on a value that is not
+      // exactly that type (caught below: the Python side runs the fallback). The server rebuilds the
+      // value from `wire` with its own copy of the return type; `value` is display-only.
+      const wire = ffi.encodeReturn(rt, raw);
       if (!stillCurrent(payload)) return;  // a newer dispatch superseded this run (review B1)
       const exportPresent = Array.isArray(kernel.exportNames) && kernel.exportNames.includes(payload.fn);
       const result = {
-        value: Number.isFinite(value) ? value : null,
-        bits: f64bits(value),                 // authoritative: -0.0/inf/nan survive the JSON hop
+        value: ffi.displayReturn(raw),        // display only (JSON-exact or null; a lone surrogate -> U+FFFD)
+        bits: rt === "float" ? wire : null,   // the float's IEEE-754 bits (the float wire); null otherwise
+        wire,                                  // authoritative: the typed wire for the declared type
+        return_type: rt,
         path: "browser-wasm",
         python_calls: 0,                       // browser path never ran the Python body
         wasm_how: kernel.how,                  // "bytes" -- proves WebAssembly.compile(ArrayBuffer)

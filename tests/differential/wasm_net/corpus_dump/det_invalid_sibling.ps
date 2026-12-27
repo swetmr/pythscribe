@@ -1,0 +1,34 @@
+def keep_a(a: int) -> int:
+    return a + 1
+
+def keep_b(a: int) -> bool:
+    return a > 0
+
+def keep_c(xs: list[int]) -> int:
+    t = 0
+    for x in xs:
+        t += x
+    return t
+
+def keep_d(a: int) -> int:
+    assert a > 0
+    return a
+
+def keep_e(a: int) -> int:
+    if a < 0:
+        return -1
+    elif a == 0:
+        return 0
+    return 1
+
+def keep_f(a: int, b: int) -> int:
+    a += b
+    a //= 3
+    return a
+
+def try_index(xs: list[int], i: int) -> int:
+    try:
+        v = xs[i]
+    except IndexError:
+        v = -1
+    return v

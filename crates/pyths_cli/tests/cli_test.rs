@@ -730,6 +730,104 @@ fn test_compile_wasm_decorator_ineligible_is_hard_error() {
     let _ = std::fs::remove_dir_all(&tmp_dir);
 }
 
+/// The handler-raise refusals: one program per reason, with its key, the `except` line (counted with the `@wasm`
+/// line), the reason and CPython 3.14.7's output (the program without `@wasm`). The keys are the ones
+/// `docs/known-limitations.md` lists.
+const HANDLER_REFUSALS: [(&str, &str, &str, usize, &str, &str); 4] = [
+    (
+        "raises",
+        "def f(n: int) -> int:\n    try:\n        raise ValueError\n    except ValueError:\n        return n // 0\n\n\ntry:\n    f(3)\nexcept ZeroDivisionError as e:\n    print(type(e).__name__, type(e.__context__).__name__)\n",
+        "wasm-handler-raises",
+        5,
+        "a division by zero raises on this path",
+        "ZeroDivisionError ValueError",
+    ),
+    (
+        "unproven",
+        "def f(n: int, m: int) -> int:\n    acc = 0\n    try:\n        raise ValueError\n    except ValueError:\n        acc = n // m\n    return acc\n\n\nprint(f(7, 2))\ntry:\n    f(7, 0)\nexcept ZeroDivisionError as e:\n    print(type(e).__name__, type(e.__context__).__name__)\n",
+        "wasm-handler-unproven",
+        6,
+        "the analysis cannot exclude a division by zero",
+        "3\nZeroDivisionError ValueError",
+    ),
+    (
+        "bound",
+        "def f(n: int, m: int) -> int:\n    acc = 0\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(2048):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    return acc\n\nprint(f(10, 2094082), f(10, 2094082 * 3))\n",
+        "wasm-handler-analysis-bound",
+        7,
+        "exact-trip cap of 1024 trips",
+        "10 0",
+    ),
+    (
+        "budget",
+        "def f(n: int, m: int) -> int:\n    acc = 0\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    try:\n        if n != 12345:\n            raise ValueError\n    except ValueError:\n        if m >= 2094082:\n            t = 0\n            for k in range(1000):\n                acc = acc + n // m\n                m = m - t\n                t = t + 1\n    return acc\n\n\nprint(f(100000000, 2094082), f(10, 2094082 * 3))\n",
+        "wasm-handler-analysis-bound",
+        87,
+        "exact-trip work budget of 8192 trips is spent",
+        "51672 0",
+    ),
+];
+
+/// Explicit `@wasm`: each refusal is a compile error carrying its key, the function, the handler line and the reason.
+#[test]
+fn test_compile_wasm_handler_refusal_is_keyed() {
+    for (name, src, key, line, reason, _) in HANDLER_REFUSALS {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join(format!("{name}.ps"));
+        std::fs::write(&input, format!("@wasm\n{src}")).unwrap();
+        let out = pyths_bin().arg("compile").arg(&input).output().unwrap();
+        let diagnostic = String::from_utf8_lossy(&out.stderr);
+        assert!(!out.status.success(), "{name}: compiled");
+        let head = format!("[{key}] function `f`, handler at line {line}: ");
+        assert!(diagnostic.contains(&head), "{name}: {diagnostic}");
+        assert!(diagnostic.contains(reason), "{name}: {diagnostic}");
+    }
+}
+
+/// Automatic routing: the same programs without `@wasm` compile to JS only and print CPython's output (the
+/// raised exception keeps the handled one as its `__context__`).
+#[test]
+fn test_auto_routes_handler_refusal_to_js() {
+    for (name, src, _, _, _, cpython) in HANDLER_REFUSALS {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join(format!("{name}.ps"));
+        let js = dir.path().join(format!("{name}.js"));
+        std::fs::write(&input, src).unwrap();
+        let out = pyths_bin()
+            .arg("compile")
+            .arg(&input)
+            .arg("-o")
+            .arg(&js)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(js.is_file(), "{name}: no JS output");
+        assert!(
+            !js.with_extension("wasm").exists(),
+            "{name}: routed to WASM"
+        );
+        pyths_runtime::materialize_runtime_package(dir.path()).unwrap();
+        let run = std::process::Command::new("node")
+            .arg(&js)
+            .output()
+            .unwrap();
+        assert!(
+            run.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout).trim(),
+            cpython,
+            "{name}"
+        );
+    }
+}
+
 #[test]
 fn test_compile_wasm_decorator_conflicts_with_explicit_target_js() {
     // §4.7.3: flag = CONSTRAINT. @wasm + explicit --target js is a hard
@@ -798,10 +896,18 @@ fn test_compile_wasm_strict_per_reason_spots() {
 
     // (source, a substring the rejection reason must contain)
     let cases: &[(&str, &str)] = &[
-        // str parameter — signature-ineligible (numeric-kernel only).
+        // dict parameter — signature-ineligible (numeric-kernel / str only). A.4 A4-R: a `str`
+        // parameter is ADMITTED under an explicit `@wasm` (R-A4-70), so the signature case is a dict.
         (
-            "@wasm\ndef f(s: str) -> str:\n    return s\n",
+            "@wasm\ndef f(d: dict) -> int:\n    return 0\n",
             "numeric-kernel",
+        ),
+        // A.4 A4-R: a str form outside the A4-R subset (a str method) is a named admission refusal.
+        // RELPREP2: anchored on the CLOSED refusal tag, not the reason prose (A4-O O.5 reworded `.upper()`'s reason
+        // to name its MU3 arm; the refusal and its tag are unchanged).
+        (
+            "@wasm\ndef f(word: str) -> str:\n    return word.upper()\n",
+            "[A.4 str-form-not-admitted]",
         ),
         // non-scalar (list) return — #364 scalar-return restriction.
         ("@wasm\ndef f(n: int) -> list:\n    return [n]\n", "scalar"),
@@ -903,6 +1009,147 @@ fn test_compile_target_js_wasm() {
     let _ = std::fs::remove_file(&glue_file);
 }
 
+/// #493b Mb1a (NEW-H, requirements §6 / r8 S5): an ARRAY KERNEL the WASM admission refuses is a
+/// LOUD `NotImplementedError` stub on the js+wasm build (its JS typed-array body would run with
+/// non-NumPy element semantics = a silent wrong value), and the CLI warns by name; the admitted
+/// sibling is untouched. Paired arm: on `--target js` the JS body IS emitted (NEW-H's defect, kept
+/// by decision) and the same warning names it -- so the stub is the js+wasm/edge discipline, not a
+/// wholesale refusal of array kernels.
+#[test]
+fn test_refused_array_kernel_is_a_loud_stub_on_js_wasm_and_a_body_on_js() {
+    let tmp_dir = std::env::temp_dir().join("pyths_new_h_stub_test");
+    std::fs::create_dir_all(&tmp_dir).unwrap();
+    let ps = tmp_dir.join("kernels.ps");
+    // `k` is refused (`math.exp` on an element is `crm-pending` until #534 C4); `fine` is admitted.
+    std::fs::write(
+        &ps,
+        "import math\n\ndef k(a: Array[float64, 1]) -> float:\n    return math.exp(a[0])\n\n\
+         def fine(a: Array[float64, 1]) -> float:\n    return a[0] * 2.0\n",
+    )
+    .unwrap();
+    let js = tmp_dir.join("kernels.js");
+
+    let both = pyths_bin()
+        .args([
+            "compile",
+            ps.to_str().unwrap(),
+            "-o",
+            js.to_str().unwrap(),
+            "--target",
+            "js+wasm",
+        ])
+        .output()
+        .expect("Failed to run pyths");
+    assert!(
+        both.status.success(),
+        "js+wasm: {}",
+        String::from_utf8_lossy(&both.stderr)
+    );
+    let stderr = String::from_utf8_lossy(&both.stderr);
+    assert!(
+        stderr.contains("array kernel `k` is not compiled to WASM")
+            && stderr.contains("crm-pending")
+            && stderr.contains("NotImplementedError"),
+        "the js+wasm build must warn by name with the reason and the stub: {stderr}"
+    );
+    assert!(
+        !stderr.contains("array kernel `fine`"),
+        "the admitted kernel is not warned about: {stderr}"
+    );
+    let code = std::fs::read_to_string(&js).unwrap();
+    assert!(
+        code.contains("NotImplementedError")
+            && code.contains("array kernel `k` is not compiled to WASM"),
+        "the refused kernel's export is the loud stub: {code}"
+    );
+    // the body of `k` is the ONE `throw` (its reason text itself names `math.exp`, so the check
+    // is on the function body, not on the whole file)
+    let start = code.find("function k(").expect("k is exported");
+    let body = &code[start..];
+    let body = &body[..body.find("\n}").unwrap_or(body.len())];
+    assert!(
+        // (jsc1 R3: a `raise` statement goes through THE raise authority, `throw __pyRaise(new X(...))`)
+        body.contains("throw __pyRaise(new NotImplementedError(") && !body.contains("return "),
+        "the refused kernel's JS body must NOT be emitted on js+wasm: {body}"
+    );
+    assert!(
+        std::fs::read_to_string(tmp_dir.join("kernels.glue.js"))
+            .unwrap()
+            .contains("fine"),
+        "the admitted sibling is still routed to WASM"
+    );
+
+    let js_only = pyths_bin()
+        .args([
+            "compile",
+            ps.to_str().unwrap(),
+            "-o",
+            js.to_str().unwrap(),
+            "--target",
+            "js",
+        ])
+        .output()
+        .expect("Failed to run pyths");
+    assert!(
+        js_only.status.success(),
+        "js: {}",
+        String::from_utf8_lossy(&js_only.stderr)
+    );
+    let code = std::fs::read_to_string(&js).unwrap();
+    assert!(
+        code.contains(".exp(") && !code.contains("NotImplementedError"),
+        "on --target js the JS body runs (NEW-H's defect, kept by decision): {code}"
+    );
+    let stderr = String::from_utf8_lossy(&js_only.stderr);
+    assert!(
+        stderr.contains("array kernel `k` is not compiled to WASM") && stderr.contains("non-NumPy"),
+        "the js build names the demoted kernel and its JS semantics: {stderr}"
+    );
+
+    // The all-refused module (NO function admitted, no `.wasm` emitted): the refused array
+    // kernel is STILL the stub -- the array-kernel set is reported from the settled analysis,
+    // not from the emitted module (the hole the admission-delta scan found: `empty_output`).
+    let only = tmp_dir.join("only.ps");
+    std::fs::write(
+        &only,
+        "import math\n\ndef k(a: Array[float64, 1]) -> float:\n    return math.exp(a[0])\n",
+    )
+    .unwrap();
+    let js2 = tmp_dir.join("only.js");
+    let all_refused = pyths_bin()
+        .args([
+            "compile",
+            only.to_str().unwrap(),
+            "-o",
+            js2.to_str().unwrap(),
+            "--target",
+            "js+wasm",
+        ])
+        .output()
+        .expect("Failed to run pyths");
+    assert!(
+        all_refused.status.success(),
+        "js+wasm (all refused): {}",
+        String::from_utf8_lossy(&all_refused.stderr)
+    );
+    let code = std::fs::read_to_string(&js2).unwrap();
+    let start = code.find("function k(").expect("k is exported");
+    let body = &code[start..];
+    let body = &body[..body.find("\n}").unwrap_or(body.len())];
+    assert!(
+        // (jsc1 R3: a `raise` statement goes through THE raise authority, `throw __pyRaise(new X(...))`)
+        body.contains("throw __pyRaise(new NotImplementedError(") && !body.contains("return "),
+        "an all-refused module's array kernel must still be the stub: {body}"
+    );
+    assert!(
+        String::from_utf8_lossy(&all_refused.stderr)
+            .contains("array kernel `k` is not compiled to WASM"),
+        "the warning fires for the all-refused module too"
+    );
+
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+}
+
 #[test]
 fn test_compile_js_wasm_glue_content() {
     let fixture = fixtures_dir().join("wasm_numeric.ps");
@@ -972,9 +1219,19 @@ fn test_compile_js_wasm_js_reexports() {
     assert!(output.status.success(), "Should compile successfully");
 
     let js = std::fs::read_to_string(&js_file).expect("Should read JS file");
-    // JS should re-export from glue, not contain function bodies
-    assert!(js.contains("export {"), "JS has re-export: {}", js);
-    assert!(js.contains(".glue.js"), "JS re-exports from glue: {}", js);
+    // B1/B2: the JS module IMPORTS the glue's internal exact-repr `__pyx$<name>` entry and
+    // exports that local binding (`export { <name> }`, never `export { <name> } from glue`);
+    // it contains no function bodies for the WASM-routed defs.
+    assert!(
+        js.contains("export {"),
+        "JS exports the imported binding: {}",
+        js
+    );
+    assert!(
+        js.contains(".glue.js"),
+        "JS imports its WASM entries from the glue: {}",
+        js
+    );
 
     // Clean up
     let _ = std::fs::remove_file(&js_file);
@@ -2634,6 +2891,81 @@ fn test_compile_emit_cert_wasm_admission_accepted() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn test_compile_emit_cert_records_the_kernel_capability_certificate() {
+    // v0.2.10 §A.3 capability certificate (review A9): the WASM-admission
+    // certificate also records the module's import section, certified against
+    // the published pure-helper allowlist; an import-free kernel certifies EMPTY.
+    let dir = std::env::temp_dir().join("pyths_test_emit_cert_capability_a9");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let cases = [
+        // #534 / #493b Mb1a: NO kernel imports `math` (the frozen array arm that kept the host import
+        // is deleted); a math kernel's transcendentals are spliced in-module, so it certifies EMPTY.
+        (
+            "crmmath",
+            "import math
+
+def k(x: float) -> float:
+    return math.sqrt(x) + math.pow(x, 2.0)
+",
+            "import section empty",
+        ),
+        (
+            "nomath",
+            "def a(x: int) -> int:
+    return x + 1
+",
+            "import section empty",
+        ),
+    ];
+    for (stem, src, claim) in cases {
+        let ps = dir.join(format!("{stem}.ps"));
+        std::fs::write(&ps, src).unwrap();
+        let out = pyths_bin()
+            .args([
+                "compile",
+                ps.to_str().unwrap(),
+                "--target",
+                "js+wasm",
+                "--emit-cert",
+            ])
+            .output()
+            .expect("pyths compile failed to spawn");
+        assert!(
+            out.status.success(),
+            "{stem}: certified compile should succeed; stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let cert = std::fs::read_to_string(dir.join(format!("{stem}.js.wasm.cert.json")))
+            .expect("certificate written");
+        let v: serde_json::Value = serde_json::from_str(&cert).expect("certificate is JSON");
+        assert_eq!(v["pass"], "wasm-admission", "{cert}");
+        assert_eq!(v["capability"]["allowlist"], "pure-math-f64.v1", "{cert}");
+        assert!(
+            v["capability"]["certified"]
+                .as_str()
+                .unwrap()
+                .contains(claim),
+            "{stem}: {cert}"
+        );
+        let names: Vec<String> = v["capability"]["imports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| {
+                format!(
+                    "{}.{}",
+                    i["module"].as_str().unwrap(),
+                    i["name"].as_str().unwrap()
+                )
+            })
+            .collect();
+        assert_eq!(names, Vec::<String>::new(), "{stem}: {cert}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 // --- #129: inline runtime (pyths run) must carry pyFormatSpec/pyFormatDynamic ---
 
 #[test]
@@ -2908,7 +3240,7 @@ fn test_crossmodule_bare_import_super_grandparent_runs_under_node() {
         for f in ["LineChart.js", "AreaChart.js"] {
             let js = std::fs::read_to_string(dir.join(f)).unwrap();
             assert!(
-                js.contains("__pyClass("),
+                js.contains("__pyClassOpen(") && js.contains("__pyClassClose("),
                 "{} ({}) must emit __pyClass for its bare/relative-imported base: {}",
                 f,
                 tag,
@@ -3176,7 +3508,7 @@ fn test_bundle_relative_import_runs_under_node() {
     );
     let bundle = std::fs::read_to_string(dir.join("out.mjs")).unwrap();
     assert!(
-        bundle.contains("const __pyMod_helper = (() => {"),
+        bundle.contains("const $pyMod_helper = (() => {"),
         "inlined module must be namespace-wrapped:\n{bundle}"
     );
     assert!(
@@ -3241,7 +3573,7 @@ fn test_bundle_chain_star_namespace_and_stem_collision_runs_under_node() {
     );
     let bundle = std::fs::read_to_string(dir.join("out.mjs")).unwrap();
     assert!(
-        bundle.contains("const __pyMod_util") && bundle.contains("const __pyMod_sub_util"),
+        bundle.contains("const $pyMod_util") && bundle.contains("const $pyMod_sub_util"),
         "same-stem modules must get distinct namespace vars:\n{bundle}"
     );
     let (ok, so, se) = mf_node(&dir.join("out.mjs"));
@@ -3404,6 +3736,198 @@ fn test_bundle_missing_export_fails_loud() {
         !dir.join("bad.mjs").exists(),
         "no bundle artifact may be written on a failed export check"
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// #534 C6 review r1 B1: `pyths bundle` of a float `**` program ran on main and died on the C6 branch
+// with `ReferenceError: __crmLinked is not defined` -- the bundler dropped the link prologue
+// (`import "pyths-runtime/crm/pow";`) and the never-inline `crm_link` / `refused` imports. Root fix:
+// the bundler INLINES those package modules (from `runtime_package_files()`), once, before every unit.
+fn c6_bundle(dir: &std::path::Path, entry: &str) -> String {
+    let out = pyths_bin()
+        .env("PYTHS_NO_CACHE", "1")
+        .args([
+            "bundle",
+            dir.join(entry).to_str().unwrap(),
+            "-o",
+            dir.join("out.mjs").to_str().unwrap(),
+        ])
+        .output()
+        .expect("pyths bundle failed to spawn");
+    assert!(
+        out.status.success(),
+        "bundle must succeed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::read_to_string(dir.join("out.mjs")).unwrap()
+}
+
+/// The bundle without the inlined runtime section `pkg_path` (banner .. its closing `})();`).
+fn c6_drop_section(bundle: &str, pkg_path: &str) -> String {
+    let banner = format!("// --- pyths-runtime: {pkg_path} (inlined, #534 C6) ---");
+    let mut out = Vec::new();
+    let mut skipping = false;
+    let mut dropped = false;
+    for l in bundle.lines() {
+        if l == banner {
+            skipping = true;
+            dropped = true;
+            continue;
+        }
+        if skipping {
+            if l == "})();" {
+                skipping = false;
+            }
+            continue;
+        }
+        out.push(l);
+    }
+    assert!(dropped, "section {pkg_path} not in the bundle");
+    out.join("\n") + "\n"
+}
+
+const C6_POW_PS: &str = "x = 2.0\ny = 0.5\nprint(x ** y)\nprint(3 ** -6)\n";
+
+#[test]
+fn test_c6_bundle_float_pow_is_correctly_rounded_under_node() {
+    if !node_present() {
+        return;
+    }
+    let dir = mf_setup("c6_bundle_pow");
+    std::fs::write(dir.join("p.ps"), C6_POW_PS).unwrap();
+    let bundle = c6_bundle(&dir, "p.ps");
+    // the link table and the refusal class precede the routine module, which precedes all user code
+    let at = |needle: &str| {
+        bundle
+            .find(needle)
+            .unwrap_or_else(|| panic!("{needle} not in bundle"))
+    };
+    let refused = at("// --- pyths-runtime: src/refused.js");
+    let link = at("// --- pyths-runtime: src/crm_link.js");
+    let pow = at("// --- pyths-runtime: src/crm/pow.js");
+    let entry = at("// --- Entry ---");
+    assert!(
+        refused < pow && link < pow && pow < entry,
+        "W-C22 order broken"
+    );
+    assert_eq!(
+        bundle.matches("const __crmTable = new Map();").count(),
+        1,
+        "ONE link table per bundle"
+    );
+    let (ok, so, se) = mf_node(&dir.join("out.mjs"));
+    assert!(ok, "bundle must run: {se}");
+    assert_eq!(so.trim_end(), "1.4142135623730951\n0.0013717421124828531");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_c6_bundle_negative_controls_old_drop_and_missing_routine() {
+    if !node_present() {
+        return;
+    }
+    let dir = mf_setup("c6_bundle_nc");
+    std::fs::write(dir.join("p.ps"), C6_POW_PS).unwrap();
+    let bundle = c6_bundle(&dir, "p.ps");
+    // (a) the pre-fix bundler: every inlined runtime section AND every rewritten runtime import gone
+    // (what dropping the non-relative import lines produced) -> the reviewer's ReferenceError.
+    let mut old = bundle.clone();
+    for p in [
+        "src/refused.js",
+        "src/crm_link.js",
+        "src/crm/_load.js",
+        "src/crm/pow.js",
+    ] {
+        old = c6_drop_section(&old, p);
+    }
+    let old: String = old
+        .lines()
+        .filter(|l| !(l.starts_with("const {") && l.contains("= $pyMod_pyths_runtime_")))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    std::fs::write(dir.join("old.mjs"), &old).unwrap();
+    let (ok, _, se) = mf_node(&dir.join("old.mjs"));
+    assert!(
+        !ok && se.contains("ReferenceError: __crmLinked is not defined"),
+        "the old-drop mutant must reproduce B1: {se}"
+    );
+    // (b) a routine module omitted from the bundle: the spec's loud refusal, never a ReferenceError
+    // and never a host value.
+    let missing = c6_drop_section(&bundle, "src/crm/pow.js");
+    std::fs::write(dir.join("missing.mjs"), &missing).unwrap();
+    let (ok, so, se) = mf_node(&dir.join("missing.mjs"));
+    assert!(
+        !ok && se.contains("PythscribeRefused: crm-unlinked: pow")
+            && !se.contains("ReferenceError"),
+        "a missing routine must be crm-unlinked: {se}"
+    );
+    assert!(!so.contains("1.4142135623730951"), "no host value: {so}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_c6_bundle_two_modules_share_one_table_and_crm_free_bundle_inlines_nothing() {
+    if !node_present() {
+        return;
+    }
+    let dir = mf_setup("c6_bundle_two");
+    std::fs::write(dir.join("helper.ps"), "def root(x):\n    return x ** 0.5\n").unwrap();
+    std::fs::write(
+        dir.join("main.ps"),
+        "from .helper import root\nprint(root(2.0))\nprint(3 ** -6)\n",
+    )
+    .unwrap();
+    let bundle = c6_bundle(&dir, "main.ps");
+    assert_eq!(
+        bundle
+            .matches("// --- pyths-runtime: src/crm/pow.js")
+            .count(),
+        1
+    );
+    assert_eq!(bundle.matches("const __crmTable = new Map();").count(), 1);
+    let (ok, so, se) = mf_node(&dir.join("out.mjs"));
+    assert!(ok, "bundle must run: {se}");
+    assert_eq!(so.trim_end(), "1.4142135623730951\n0.0013717421124828531");
+    // a CRM-free program: no runtime section at all (the pre-C6 bundle shape, byte-identical to the
+    // pre-fix bundler -- review r1 evidence)
+    std::fs::write(dir.join("q.ps"), "x = 7\nprint(x + 2, 2 * 3)\n").unwrap();
+    let q = c6_bundle(&dir, "q.ps");
+    assert!(
+        !q.contains("pyths-runtime:") && !q.contains("$pyMod_pyths_runtime_"),
+        "{q}"
+    );
+    let (ok, so, se) = mf_node(&dir.join("out.mjs"));
+    assert!(ok && so.trim_end() == "9 6", "{so} {se}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// #534 C6 review r1, B1's sibling arm (impact enumeration of "a CLI path that runs the inline program"):
+// `pyths test` wrote the inline JS to a private temp dir with NO `pyths-runtime` package beside it, so a
+// test file with a float `**` (the C6 link prologue) died at ESM link time with ERR_MODULE_NOT_FOUND
+// (it ran on main). It now materializes the package as `pyths run` does.
+#[test]
+fn test_c6_pyths_test_runs_a_file_that_links_a_routine() {
+    if !node_present() {
+        return;
+    }
+    let dir = mf_setup("c6_pyths_test");
+    std::fs::write(
+        dir.join("test_pow.ps"),
+        "x = 3\nprint(\"VAL\", x ** -6)\nassert x ** -6 == 0.0013717421124828531\n",
+    )
+    .unwrap();
+    let out = pyths_bin()
+        .env("PYTHS_NO_CACHE", "1")
+        .args(["test", dir.join("test_pow.ps").to_str().unwrap(), "-v"])
+        .output()
+        .expect("pyths test failed to spawn");
+    let so = String::from_utf8_lossy(&out.stdout);
+    let se = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        out.status.success() && !se.contains("ERR_MODULE_NOT_FOUND"),
+        "pyths test must link the CR routine: {so} {se}"
+    );
+    assert!(so.contains("1 passed, 0 failed"), "{so}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -3592,8 +4116,10 @@ fn runtime_export_surface_covers_all_emittable_symbols() {
         .unwrap();
     let idx_url = file_url(&src_dir.join("index.js"));
     let core_url = file_url(&src_dir.join("core.js"));
+    // RELPREP2: the manifest AND the derived fast/keyword entry names (`helper$k`, `helper$v`, `helper$K`)
     let names = pyths_codegen_js::EMITTABLE_RUNTIME_SYMBOLS
         .iter()
+        .chain(pyths_codegen_js::method_table::entry_symbols().iter())
         .map(|n| format!("\"{}\"", n))
         .collect::<Vec<_>>()
         .join(",");
@@ -3941,11 +4467,11 @@ fn public3_unsupported_builtin_fails_compile_and_check() {
         "check names the builtin: {se}"
     );
 
-    // Control: shadowing `open` with a user def compiles AND checks clean.
+    // Control: shadowing `open` with a FUNCTION-scope def compiles AND checks clean.
     let ok_p = dir.join("shadows_open.ps");
     std::fs::write(
         &ok_p,
-        "def open(path):\n    return path\nprint(open(\"fine\"))\n",
+        "def g():\n    def open(path):\n        return path\n    return open(\"fine\")\nprint(g())\n",
     )
     .unwrap();
     let out = pyths_bin()
@@ -3954,8 +4480,25 @@ fn public3_unsupported_builtin_fails_compile_and_check() {
         .unwrap();
     assert!(
         out.status.success(),
-        "user-shadowed open must pass check: {}",
+        "function-scope shadowed open must pass check: {}",
         String::from_utf8_lossy(&out.stderr)
+    );
+    // sweep2c (#631, R3.2 F2): a MODULE-namespace binding of the refused builtin name is refused
+    // with the read refusal's key (CPython's module-level reads depend on the binding's run order).
+    let mod_p = dir.join("module_open.ps");
+    std::fs::write(
+        &mod_p,
+        "def open(path):\n    return path\nprint(open(\"fine\"))\n",
+    )
+    .unwrap();
+    let out = pyths_bin()
+        .args(["check", mod_p.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let se = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        !out.status.success() && se.contains("LINC:B:builtins.open"),
+        "module-level def open must be refused: {se}"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -4009,10 +4552,17 @@ fn test_run_wasm_reserved_word_export_coordination() {
     // The main module must import/re-export the SANITIZED names, matching the
     // glue's `export function default$` — never the bare reserved word.
     let main_js = std::fs::read_to_string(&js).unwrap();
+    // B1/B2: the module binds the glue's internal `__pyx$<name>` entry under the sanitized name and
+    // exports that local binding (the exact Python version), never the glue's public entry.
     assert!(
-        main_js.contains("import { default$, new$ }")
-            || main_js.contains("import { new$, default$ }"),
+        main_js.contains("import { __pyx$default$ as default$, __pyx$new$ as new$ }")
+            || main_js.contains("import { __pyx$new$ as new$, __pyx$default$ as default$ }"),
         "main module must import the sanitized glue exports:\n{main_js}"
+    );
+    assert!(
+        main_js.contains("export { default$, new$ };")
+            || main_js.contains("export { new$, default$ };"),
+        "main module must export its sanitized local (exact-entry) bindings:\n{main_js}"
     );
     assert!(
         !main_js.contains("import { default }") && !main_js.contains("import { default, "),
@@ -4133,5 +4683,263 @@ fn test_run_440_wasm_early_return_raise_is_caught() {
          got {stdout:?} stderr={stderr}"
     );
 
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// v0.2.10 §A.3 (A9) paired negative control for the UNCONDITIONAL capability check in
+/// `compile` (codex A9 review note 1, H4/T6): a plain `js+wasm` compile WITHOUT `--emit-cert`
+/// (the pip `@wasm` build path) must REJECT a module carrying a host import. The import is
+/// injected by the test-faults-only `PYTHS_TEST_INJECT_HOST_IMPORT` hook just before the check,
+/// so this test goes RED if that call site is removed or moved behind `--emit-cert`.
+/// Run: `cargo test --release -p pyths_cli --features test-faults --test cli_test capability_check_runs_without_emit_cert`
+#[cfg(feature = "test-faults")]
+#[test]
+fn capability_check_runs_without_emit_cert() {
+    let dir = std::env::temp_dir().join("pyths_test_capability_no_emit_cert_a9");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for (stem, src) in [
+        ("nomath", "def a(x: int) -> int:\n    return x + 1\n"),
+        (
+            "withmath",
+            "import math\n\ndef k(x: float) -> float:\n    return math.sqrt(x)\n",
+        ),
+    ] {
+        let ps = dir.join(format!("{stem}.ps"));
+        std::fs::write(&ps, src).unwrap();
+        let compile = |inject: bool| {
+            let mut c = pyths_bin();
+            c.args(["compile", ps.to_str().unwrap(), "--target", "js+wasm"]);
+            if inject {
+                c.env("PYTHS_TEST_INJECT_HOST_IMPORT", "1");
+            } else {
+                c.env_remove("PYTHS_TEST_INJECT_HOST_IMPORT");
+            }
+            c.output().expect("pyths compile failed to spawn")
+        };
+        let clean = compile(false);
+        assert!(
+            clean.status.success(),
+            "{stem}: clean compile must pass; stderr={}",
+            String::from_utf8_lossy(&clean.stderr)
+        );
+        let red = compile(true);
+        let err = String::from_utf8_lossy(&red.stderr);
+        assert!(
+            !red.status.success(),
+            "{stem}: a host import must be REJECTED without --emit-cert"
+        );
+        assert!(
+            err.contains("wasi_snapshot_preview1") && err.contains("fd_write"),
+            "{stem}: the violation must name the import; stderr={err}"
+        );
+        assert!(
+            err.contains("capability certificate REJECTED"),
+            "{stem}: stderr={err}"
+        );
+    }
+}
+
+// --- n623b: a def / class whose cell is declared ahead of its definition stays EXPORTED ---
+//
+// A module-level `@deco class C` / `@deco def g` whose decorator writes the name through `global`
+// has its binding declared at module entry, unbound (CPython: a globals entry `STORE_GLOBAL`
+// writes at any time; the definition stores last). The hoisted declaration carries the `export`
+// the inline one would have carried, so an importing module sees the final (decorated) value.
+// Node is the oracle; CPython prints `C 1 2`.
+#[test]
+fn test_n623b_hoisted_definition_cell_is_exported() {
+    let dir = std::env::temp_dir().join("pyths_test_n623b_hoisted_export");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("defs.ps"),
+        "def deco_c(obj):\n    global C\n    C = 42\n    return obj\n\n\
+         def deco_g(obj):\n    global g\n    g = 42\n    return obj\n\n\
+         @deco_c\nclass C:\n    pass\n\n@deco_g\ndef g():\n    return 1\n\n\
+         def touch():\n    global n\n    n = 42\n\n\
+         def nd(f):\n    touch()\n    return f\n\n@nd\ndef n():\n    return 2\n\n\
+         def later():\n    return n\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("main.ps"),
+        "from .defs import C, g, later\nprint(C.__name__, g(), later()())\n",
+    )
+    .unwrap();
+    for f in ["defs.ps", "main.ps"] {
+        let out = pyths_bin()
+            .env("PYTHS_NO_CACHE", "1")
+            .args(["compile", dir.join(f).to_str().unwrap()])
+            .output()
+            .expect("pyths compile failed to spawn");
+        assert!(
+            out.status.success(),
+            "compile {} must succeed: {}",
+            f,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let defs_js = std::fs::read_to_string(dir.join("defs.js")).unwrap();
+    for cell in ["export let C = __UNBOUND;", "export let g = __UNBOUND;"] {
+        assert!(defs_js.contains(cell), "missing `{cell}` in:\n{defs_js}");
+    }
+    std::fs::write(dir.join("package.json"), "{\"type\":\"module\"}\n").unwrap();
+    let runtime_index = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("runtime")
+        .join("src")
+        .join("index.js")
+        .canonicalize()
+        .unwrap();
+    let runtime_url = format!(
+        "file:///{}",
+        runtime_index
+            .to_string_lossy()
+            .trim_start_matches("\\\\?\\")
+            .replace('\\', "/")
+    );
+    for f in ["defs.js", "main.js"] {
+        let p = dir.join(f);
+        let src = std::fs::read_to_string(&p).unwrap();
+        let src = src
+            .replace("\"pyths-runtime\"", &format!("\"{}\"", runtime_url))
+            .replace("\"./defs\"", "\"./defs.js\"");
+        std::fs::write(&p, src).unwrap();
+    }
+    let node = std::process::Command::new("node")
+        .arg(dir.join("main.js"))
+        .output()
+        .expect("node failed to spawn");
+    let stdout = String::from_utf8_lossy(&node.stdout);
+    assert!(
+        node.status.success(),
+        "the importer must load: {}",
+        String::from_utf8_lossy(&node.stderr)
+    );
+    assert_eq!(stdout.replace("\r\n", "\n").trim_end(), "C 1 2");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// #444: `--emit-deps` records every declaration the compiler wrote, at its exact span (UTF-16 code units
+/// of the written file), and nothing that merely spells one; with sidecars, the glue's three loader sites.
+#[test]
+fn test_compile_emit_deps_records_exactly_the_written_declarations() {
+    let dir = std::env::temp_dir().join(format!("pyths_emit_deps_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("sib.ps"), "thing = 1\n").unwrap();
+    let src = dir.join("lbl.ps");
+    std::fs::write(
+        &src,
+        "from .sib import thing\nimport json\n\n\
+         def label() -> str:\n    return 'é😀 if (true) /export * from \"./x\"/.test(\"\"); import y from \"./z\";'\n\n\
+         def kern(a: int, b: int) -> int:\n    return a * b + 1\n",
+    )
+    .unwrap();
+    for target in ["auto", "js"] {
+        let out = dir.join(format!("{target}.js"));
+        let mut args = vec![
+            "compile",
+            src.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--emit-deps",
+            "--quiet",
+        ];
+        if target == "js" {
+            args.extend(["--target", "js"]);
+        }
+        let o = pyths_bin().args(&args).output().expect("run pyths");
+        assert!(
+            o.status.success(),
+            "{target}: {}",
+            String::from_utf8_lossy(&o.stderr)
+        );
+        let js = std::fs::read_to_string(&out).unwrap();
+        let rec: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(format!("{}.deps.json", out.display())).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(rec["format"], "pyths-deps/2");
+        // the record is bound to the bytes written: its digests equal Node's sha256 of each file (an oracle
+        // independent of the compiler's own SHA-256)
+        let node_sha = |p: &std::path::Path| -> String {
+            let o = std::process::Command::new("node")
+                .args([
+                    "-e",
+                    "process.stdout.write(require('crypto').createHash('sha256')\
+                     .update(require('fs').readFileSync(process.argv[1])).digest('hex'))",
+                ])
+                .arg(p)
+                .output()
+                .expect("node failed to spawn");
+            assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+            String::from_utf8(o.stdout).unwrap()
+        };
+        assert_eq!(rec["module"]["sha256"], node_sha(&out), "{target}");
+        if target == "auto" {
+            assert_eq!(rec["glue"]["sha256"], node_sha(&dir.join("auto.glue.js")));
+        }
+        let u16s: Vec<u16> = js.encode_utf16().collect();
+        let slice = |t: &[u16], d: &serde_json::Value| {
+            String::from_utf16(
+                &t[d["start"].as_u64().unwrap() as usize..d["end"].as_u64().unwrap() as usize],
+            )
+            .unwrap()
+        };
+        let decls = rec["module"]["declarations"].as_array().unwrap();
+        let mut specs: Vec<&str> = decls.iter().map(|d| d["spec"].as_str().unwrap()).collect();
+        for d in decls {
+            assert_eq!(
+                slice(&u16s, d),
+                d["literal"].as_str().unwrap(),
+                "{target}: {d}"
+            );
+        }
+        specs.sort();
+        assert!(specs.contains(&"./sib"), "{target}: {specs:?}");
+        assert!(
+            !specs.contains(&"./z") && !specs.contains(&"./x"),
+            "{target}: data is not a declaration: {specs:?}"
+        );
+        let glue_spec = format!("./{target}.glue.js");
+        assert_eq!(
+            specs.contains(&glue_spec.as_str()),
+            target == "auto",
+            "{target}: {specs:?}"
+        );
+        if target == "auto" {
+            let glue = std::fs::read_to_string(dir.join("auto.glue.js")).unwrap();
+            let g16: Vec<u16> = glue.encode_utf16().collect();
+            let g = &rec["glue"];
+            assert_eq!(g["file"], "auto.glue.js");
+            assert_eq!(
+                slice(&g16, &g["wasmUrl"]),
+                "new URL('./auto.wasm', import.meta.url)"
+            );
+            assert_eq!(
+                slice(&g16, &g["nodeRead"]),
+                "await readFile(fileURLToPath(url))"
+            );
+            let n: Vec<String> = g["nodeImports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|x| slice(&g16, x))
+                .collect();
+            assert_eq!(n, vec!["'node:fs/promises'", "'node:url'"]);
+        } else {
+            assert!(rec["glue"].is_null());
+        }
+    }
+    // refused where there is no file to describe
+    let o = pyths_bin()
+        .args(["compile", src.to_str().unwrap(), "--stdout", "--emit-deps"])
+        .output()
+        .unwrap();
+    assert!(!o.status.success());
+    assert!(String::from_utf8_lossy(&o.stderr).contains("--emit-deps"));
     let _ = std::fs::remove_dir_all(&dir);
 }

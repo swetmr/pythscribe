@@ -29,6 +29,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from .._proc import run_text
+
 __all__ = [
     "PINNED_NODE_MAJOR", "PYTHS_NODE_ENV", "NodeInfo", "ToolchainMissing",
     "find_node", "find_npm", "find_npx", "find_scaffolder", "SCAFFOLDER_DIRNAME",
@@ -116,7 +118,7 @@ def _search_path(name: str) -> Path | None:
 def _probe_node_version(exe: Path) -> tuple[int, str] | None:
     """`(major, "X.Y.Z")` or None (spawn/parse failure). Never raises."""
     try:
-        out = subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=False, timeout=30)
+        out = run_text([str(exe), "--version"], capture_output=True, check=False, timeout=30)
     except (OSError, subprocess.SubprocessError):
         return None
     if out.returncode != 0:

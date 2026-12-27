@@ -139,8 +139,34 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
     })?;
 
     let body = std::mem::take(&mut module.body);
+    // land2b (#588): per relative star, the names a read of this module may observe as the star's
+    // binding (scope- and position-resolved, `boundary.rs`)
+    let star_reads: HashMap<usize, HashSet<String>> = body
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| is_relative_star(s))
+        .map(|(i, _)| {
+            (
+                i,
+                pyths_codegen_js::boundary::star_observing_reads(&body, i),
+            )
+        })
+        .collect();
+    let importer_refs = names_referenced(&body);
+    // sweep2c: the module-level names each top-level unconditional import (not a star) binds, by position.
+    let top_imports: Vec<(usize, Vec<String>)> = body
+        .iter()
+        .enumerate()
+        .filter_map(|(i, s)| match &s.kind {
+            StmtKind::Import { names } => Some((i, names.iter().map(import_bound_name).collect())),
+            StmtKind::ImportFrom { names, .. } if !names.iter().any(|a| a.name == "*") => {
+                Some((i, names.iter().map(import_bound_name).collect()))
+            }
+            _ => None,
+        })
+        .collect();
     let mut new_body: Vec<Stmt> = Vec::with_capacity(body.len());
-    for stmt in body {
+    for (stmt_idx, stmt) in body.into_iter().enumerate() {
         // FIX 2 — `from . import X` disambiguation (submodule vs
         // package-index symbol), by filesystem probe.
         if is_dot_only_import(&stmt) {
@@ -221,6 +247,7 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
                     // "./pkg/name"`.
                     let local = a.alias.clone().unwrap_or_else(|| a.name.clone());
                     submodule_ns.push(ImportAlias {
+                        source_module: None,
                         name: format!("{}/{}", module.replace('.', "/"), a.name),
                         alias: Some(local),
                     });
@@ -275,7 +302,7 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
         })?;
 
         let mut visited: HashSet<PathBuf> = HashSet::new();
-        let publics = collect_star_visible(&target, &mut visited).map_err(|e| {
+        let mut publics = collect_star_visible(&target, &mut visited).map_err(|e| {
             format!(
                 "{}: cannot expand `{}`: {}",
                 source_path.display(),
@@ -284,6 +311,48 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
             )
         })?;
 
+        // sweep2c: a star name that a LATER top-level unconditional import of this module re-binds, and that
+        // this module never references otherwise (no Name, def / class, `global`, handler), is dead: CPython's
+        // `import_all_from` stores it and the import overwrites it before anything can read it
+        // (`Python/ceval.c:import_all_from`, then `IMPORT_NAME` + `STORE_NAME`). The expansion leaves it out,
+        // so the module's one ES binding is the import's (an ES module cannot bind one name twice).
+        if !pyths_codegen_js::test_faults::is_active("n588_dead_star_name_kept") {
+            let dead: HashSet<String> = top_imports
+                .iter()
+                .filter(|(i, _)| *i > stmt_idx)
+                .flat_map(|(_, ns)| ns.iter().cloned())
+                .filter(|n| !importer_refs.contains(n))
+                .collect();
+            publics.names.retain(|e| !dead.contains(&e.public));
+            publics.unsupported.retain(|n| !dead.contains(n));
+        }
+
+        // sweep2c (#588): a star name the static expansion cannot publish (an absolute import, a binder on
+        // some paths only, a deleted name) is refused when a read of THIS module may observe the star's
+        // binding of it: its value there would depend on a binding the expansion drops. A read that
+        // resolves to a parameter, a local, or a binding the module made after the star is unaffected.
+        if !pyths_codegen_js::test_faults::is_active("n588_uncertain_star_dropped") {
+            let observed = &star_reads[&stmt_idx];
+            if let Some(n) = publics
+                .unsupported
+                .iter()
+                .find(|n| observed.contains(n.as_str()))
+            {
+                return Err(format!(
+                    "{}: LINC:S:{}.{}: `{}` binds `{}` only on some paths, by an absolute import, or \
+                     deletes it, inside {}; CPython's star import copies it when the star runs, and the \
+                     compiled star cannot follow that, so a module that uses `{}` after the star is refused \
+                     at compile time (import it explicitly, or bind it on every path)",
+                    source_path.display(),
+                    py_form.trim_start_matches("from ").trim_end_matches(" import *"),
+                    n,
+                    py_form,
+                    n,
+                    target.display(),
+                    n
+                ));
+            }
+        }
         if !publics.unsupported.is_empty() {
             eprintln!(
                 "warning: `{}` ({}): the following star-visible names are bound by \
@@ -342,6 +411,7 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
                 group_order.push(key.clone());
             }
             groups.entry(key).or_default().push(ImportAlias {
+                source_module: None,
                 name: entry.original.clone(),
                 alias: if entry.original == entry.public {
                     None
@@ -365,6 +435,44 @@ pub fn normalize_relative_imports(module: &mut Module, source_path: &Path) -> Re
     }
     module.body = new_body;
     Ok(())
+}
+
+/// The module-level name an import alias binds (`import a.b` binds `a`).
+fn import_bound_name(a: &ImportAlias) -> String {
+    a.alias
+        .clone()
+        .unwrap_or_else(|| a.name.split('.').next().unwrap_or(&a.name).to_string())
+}
+
+/// Every identifier a module references other than by an import binding: a `Name` (load or store), a def /
+/// class name, a `global` / `nonlocal` declaration, a handler name, in any scope. A star name outside this set
+/// that a later import re-binds is never observed through the star.
+fn names_referenced(body: &[Stmt]) -> HashSet<String> {
+    fn go(body: &[Stmt], out: &mut HashSet<String>) {
+        pyths_syntax::walk::walk_stmts(body, &mut |s| {
+            pyths_syntax::walk::for_each_stmt_expr(s, &mut |e| {
+                pyths_syntax::walk::walk_expr(e, &mut |node| {
+                    if let ExprKind::Name(id) = &node.kind {
+                        out.insert(id.clone());
+                    }
+                })
+            });
+            match &s.kind {
+                StmtKind::ClassDef { name, body, .. } | StmtKind::FuncDef { name, body, .. } => {
+                    go(body, out);
+                    out.insert(name.clone());
+                }
+                StmtKind::Global(ns) | StmtKind::Nonlocal(ns) => out.extend(ns.iter().cloned()),
+                StmtKind::Try { handlers, .. } => {
+                    out.extend(handlers.iter().filter_map(|h| h.name.clone()))
+                }
+                _ => {}
+            }
+        });
+    }
+    let mut out = HashSet::new();
+    go(body, &mut out);
+    out
 }
 
 /// The extensionless JS specifier the emitter's relative-import convention
@@ -549,6 +657,158 @@ fn collect_target_names(e: &Expr, out: &mut Vec<String>) {
     }
 }
 
+/// How a name is bound on the paths of a module-level compound statement (#588).
+#[derive(Clone, Copy, Default)]
+struct BindFlags {
+    /// some path binds it by a RELATIVE import (the compiled module publishes every module-level
+    /// import binder of a local module, so the name is re-importable through this module)
+    rel_import: bool,
+    /// some path binds it by an ABSOLUTE import (not re-importable through this module)
+    abs_import: bool,
+}
+
+/// #588: the names bound on EVERY path through `body` that falls through, with how they are bound.
+/// `None` when the path never falls through (it ends in `raise`), so it constrains nothing.
+fn definite_binders(body: &[Stmt]) -> Option<Vec<(String, BindFlags)>> {
+    let mut out: Vec<(String, BindFlags)> = Vec::new();
+    let put = |out: &mut Vec<(String, BindFlags)>, n: String, f: BindFlags| {
+        if let Some(e) = out.iter_mut().find(|(m, _)| *m == n) {
+            e.1.rel_import |= f.rel_import;
+            e.1.abs_import |= f.abs_import;
+        } else {
+            out.push((n, f));
+        }
+    };
+    let plain = BindFlags::default();
+    for stmt in body {
+        match &stmt.kind {
+            StmtKind::FuncDef { name, .. } | StmtKind::ClassDef { name, .. } => {
+                put(&mut out, name.clone(), plain)
+            }
+            StmtKind::Assign { targets, .. } => {
+                let mut b = Vec::new();
+                for t in targets {
+                    collect_target_names(t, &mut b);
+                }
+                for n in b {
+                    put(&mut out, n, plain);
+                }
+            }
+            StmtKind::AnnAssign { target, .. } | StmtKind::AugAssign { target, .. } => {
+                let mut b = Vec::new();
+                collect_target_names(target, &mut b);
+                for n in b {
+                    put(&mut out, n, plain);
+                }
+            }
+            StmtKind::ImportFrom { names, level, .. } => {
+                let f = BindFlags {
+                    rel_import: *level > 0,
+                    abs_import: *level == 0,
+                };
+                for a in names.iter().filter(|a| a.name != "*") {
+                    put(
+                        &mut out,
+                        a.alias.clone().unwrap_or_else(|| a.name.clone()),
+                        f,
+                    );
+                }
+            }
+            StmtKind::Import { names } => {
+                let f = BindFlags {
+                    rel_import: false,
+                    abs_import: true,
+                };
+                for a in names {
+                    let n = a
+                        .alias
+                        .clone()
+                        .unwrap_or_else(|| a.name.split('.').next().unwrap_or(&a.name).into());
+                    put(&mut out, n, f);
+                }
+            }
+            StmtKind::Raise { .. } => return None,
+            StmtKind::Try { .. } | StmtKind::If { .. } => {
+                for (n, f) in compound_definite_binders(stmt) {
+                    put(&mut out, n, f);
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(out)
+}
+
+/// #588: the names one module-level `try` / `if` statement binds on EVERY path that falls through
+/// (`try` body + `else` and each handler, then `finally`; every `if` / `elif` / `else` branch).
+/// CPython's `import_all_from` reads the names in the module's `__dict__`; a name bound on every path
+/// is there whichever path ran (`try: from .m import X` / `except ImportError: X = None`). A name
+/// bound on some paths only is not statically star-visible and is left out, as before.
+fn compound_definite_binders(stmt: &Stmt) -> Vec<(String, BindFlags)> {
+    let mut paths: Vec<Option<Vec<(String, BindFlags)>>> = Vec::new();
+    let mut tail: Vec<(String, BindFlags)> = Vec::new();
+    match &stmt.kind {
+        StmtKind::Try {
+            body,
+            handlers,
+            else_body,
+            finally_body,
+        } => {
+            let mut main = body.clone();
+            if let Some(e) = else_body {
+                main.extend(e.iter().cloned());
+            }
+            paths.push(definite_binders(&main));
+            for h in handlers {
+                paths.push(definite_binders(&h.body));
+            }
+            if let Some(f) = finally_body {
+                tail = definite_binders(f).unwrap_or_default();
+            }
+        }
+        StmtKind::If {
+            body,
+            elif_clauses,
+            else_body: Some(else_body),
+            ..
+        } => {
+            paths.push(definite_binders(body));
+            for (_, b) in elif_clauses {
+                paths.push(definite_binders(b));
+            }
+            paths.push(definite_binders(else_body));
+        }
+        _ => return Vec::new(),
+    }
+    let live: Vec<Vec<(String, BindFlags)>> = paths.into_iter().flatten().collect();
+    let mut out: Vec<(String, BindFlags)> = Vec::new();
+    if let Some((first, rest)) = live.split_first() {
+        for (n, f) in first {
+            let mut acc = *f;
+            let everywhere = rest.iter().all(|p| match p.iter().find(|(m, _)| m == n) {
+                Some((_, g)) => {
+                    acc.rel_import |= g.rel_import;
+                    acc.abs_import |= g.abs_import;
+                    true
+                }
+                None => false,
+            });
+            if everywhere {
+                out.push((n.clone(), acc));
+            }
+        }
+    }
+    for (n, f) in tail {
+        if let Some(e) = out.iter_mut().find(|(m, _)| *m == n) {
+            e.1.rel_import |= f.rel_import;
+            e.1.abs_import |= f.abs_import;
+        } else {
+            out.push((n, f));
+        }
+    }
+    out
+}
+
 /// Parse a literal `__all__ = ["a", "b"]` list/tuple of string literals.
 fn parse_all_list(value: &Expr) -> Option<Vec<String>> {
     let elts = match &value.kind {
@@ -674,26 +934,21 @@ fn collect_star_visible(
                     bind(&mut names, &mut index, n.clone(), canonical.clone(), n);
                 }
             }
+            // A relative import STORES the imported object in this module's namespace
+            // (`ceval.c` IMPORT_FROM, then STORE_NAME), so the name is an attribute of THIS
+            // module, star-visible like any other binding, and the compiled module publishes it
+            // (the emitter exports every module-level import of a local module). It is
+            // re-imported through this module, never from the module it came from: CPython's
+            // `from m import *` reads `m.__dict__`, whose value is the one this module bound.
             StmtKind::ImportFrom {
                 module,
                 names: import_names,
                 level,
             } => {
-                if *level == 0 {
-                    // Absolute imports bind names we cannot re-route.
-                    for a in import_names {
-                        if a.name == "*" {
-                            continue;
-                        }
-                        let local = a.alias.as_deref().unwrap_or(&a.name);
-                        bind_unsupported(&mut names, &mut index, &mut unsupported, local);
-                    }
-                    continue;
-                }
-                if import_names.len() == 1 && import_names[0].name == "*" {
-                    // Chained relative star — recurse; the deeper module's
-                    // star-visible set flows through with its own defining
-                    // files (and its own __all__ filter already applied).
+                if *level > 0 && import_names.len() == 1 && import_names[0].name == "*" {
+                    // Chained relative star: this module's own compile expands it into named
+                    // imports that it then exports, so the deeper star-visible set is visible
+                    // here under the same names.
                     let deeper =
                         resolve_relative_module(&dir, *level, module).ok_or_else(|| {
                             format!(
@@ -708,9 +963,9 @@ fn collect_star_visible(
                         bind(
                             &mut names,
                             &mut index,
+                            s.public.clone(),
+                            canonical.clone(),
                             s.public,
-                            s.defining_file,
-                            s.original,
                         );
                     }
                     for u in sub.unsupported {
@@ -718,67 +973,28 @@ fn collect_star_visible(
                     }
                     continue;
                 }
-                if module.is_empty() {
-                    // `from . import X` — same FS disambiguation as the
-                    // normalize pass, with the SAME CPython precedence: a name
-                    // defined in the package `__init__` is a SYMBOL of the index
-                    // (a real named export → attributable) and WINS over a
-                    // same-named submodule; only a name NOT defined in the index
-                    // is a submodule namespace binding (compiled ESM does not
-                    // re-export those → unsupported).
+                if *level == 0 {
+                    // An import of an absolute (external or standard-library) module: the
+                    // compiled sibling does not publish it (the bundle linker does not link such
+                    // an import outside the entry), so it cannot be re-imported through the star.
                     for a in import_names {
-                        let local = a.alias.as_deref().unwrap_or(&a.name);
-                        let idx_file = resolve_relative_module(&dir, *level, "");
-                        let init_defines = idx_file
-                            .as_ref()
-                            .is_some_and(|f| top_level_binds(f).contains(&a.name));
-                        if init_defines {
-                            bind(
-                                &mut names,
-                                &mut index,
-                                local.to_string(),
-                                idx_file.expect("init_defines implies Some"),
-                                a.name.clone(),
-                            );
-                        } else if resolve_relative_module(&dir, *level, &a.name).is_some() {
-                            bind_unsupported(&mut names, &mut index, &mut unsupported, local);
-                        } else if let Some(idx_file) = idx_file {
-                            bind(
-                                &mut names,
-                                &mut index,
-                                local.to_string(),
-                                idx_file,
-                                a.name.clone(),
-                            );
-                        } else {
-                            bind_unsupported(&mut names, &mut index, &mut unsupported, local);
+                        if a.name == "*" {
+                            continue;
                         }
+                        let local = a.alias.as_deref().unwrap_or(&a.name);
+                        bind_unsupported(&mut names, &mut index, &mut unsupported, local);
                     }
                     continue;
                 }
-                // Named relative import — attribute each name to ITS
-                // defining module (the compiled sibling does not re-export
-                // imported bindings, so the expansion must import from the
-                // module that actually exports the symbol).
-                match resolve_relative_module(&dir, *level, module) {
-                    Some(target) => {
-                        for a in import_names {
-                            let local = a.alias.as_deref().unwrap_or(&a.name);
-                            bind(
-                                &mut names,
-                                &mut index,
-                                local.to_string(),
-                                target.clone(),
-                                a.name.clone(),
-                            );
-                        }
-                    }
-                    None => {
-                        for a in import_names {
-                            let local = a.alias.as_deref().unwrap_or(&a.name);
-                            bind_unsupported(&mut names, &mut index, &mut unsupported, local);
-                        }
-                    }
+                for a in import_names {
+                    let local = a.alias.as_deref().unwrap_or(&a.name);
+                    bind(
+                        &mut names,
+                        &mut index,
+                        local.to_string(),
+                        canonical.clone(),
+                        local.to_string(),
+                    );
                 }
             }
             StmtKind::Import {
@@ -793,10 +1009,49 @@ fn collect_star_visible(
                     bind_unsupported(&mut names, &mut index, &mut unsupported, &local);
                 }
             }
+            StmtKind::Try { .. } | StmtKind::If { .. } => {
+                // a name the compiled sibling publishes (a relative import binds it on some path)
+                // is re-imported through it; one an absolute import binds is not re-importable; a
+                // plain assignment inside a compound statement is not published by the emitter
+                // (backlog), so it stays out of the star set, as before
+                for (n, f) in compound_definite_binders(stmt) {
+                    if f.abs_import {
+                        bind_unsupported(&mut names, &mut index, &mut unsupported, &n);
+                    } else if f.rel_import {
+                        bind(&mut names, &mut index, n.clone(), canonical.clone(), n);
+                    }
+                }
+            }
             _ => {}
         }
     }
 
+    // sweep2c (#588): every name the module binds in its namespace on SOME path (any compound-statement
+    // depth, a `global` store in a def / class, a walrus, a loop / `with` / `match` / `except` target) that
+    // the static export list above does not publish, and every published name the module also deletes, is
+    // star-exported by CPython exactly when it is bound when the star runs (`ceval.c:import_all_from` reads
+    // the module `__dict__`). The static expansion cannot follow that: such a name joins the
+    // not-re-importable list (propagated through chained stars like an absolute import), and an importer
+    // that names it is refused (`normalize_relative_imports`).
+    if !pyths_codegen_js::test_faults::is_active("n588_uncertain_star_dropped") {
+        // only a deletion from the MODULE namespace (module-block `del`, `global` + `del`) can
+        // unbind a star name: THE census, scope-resolved (`boundary.rs`)
+        let deleted = pyths_codegen_js::boundary::module_namespace_deletions(&parsed.body);
+        let mut binders: Vec<String> =
+            pyths_codegen_js::boundary::module_namespace_binders(&parsed.body)
+                .into_iter()
+                .collect();
+        binders.sort();
+        for n in binders {
+            if n == "__all__" || unsupported.contains(&n) {
+                continue;
+            }
+            let published = index.get(&n).is_some_and(|&i| names[i].is_some());
+            if !published || deleted.contains(&n) {
+                bind_unsupported(&mut names, &mut index, &mut unsupported, &n);
+            }
+        }
+    }
     let flat: Vec<StarName> = names.into_iter().flatten().collect();
     if let Some(all) = all_list {
         // `__all__` is authoritative: exact set, in `__all__` order.
@@ -927,7 +1182,7 @@ mod tests {
     }
 
     #[test]
-    fn chained_star_attributes_to_defining_module() {
+    fn chained_star_reads_the_star_target_namespace() {
         let dir = scratch("chain");
         std::fs::write(dir.join("base.ps"), "Q = 7\n").unwrap();
         std::fs::write(dir.join("hub.ps"), "from .base import *\nH = 1\n").unwrap();
@@ -935,35 +1190,191 @@ mod tests {
         let m = expand(&dir, "main.ps").unwrap();
         let imports = import_stmts(&m);
         assert_eq!(imports[0], "sideeffect ./hub");
-        // Q must come from base (its defining module), H from hub.
-        assert!(
-            imports.contains(&"from .base import Q".to_string()),
-            "{imports:?}"
-        );
-        assert!(
-            imports.contains(&"from .hub import H".to_string()),
-            "{imports:?}"
-        );
+        // #588: CPython's `from .hub import *` reads hub.__dict__, where the
+        // chained star bound Q; Q is a hub attribute, so both come from hub.
+        assert_eq!(imports[1], "from .hub import Q, H", "{imports:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn named_relative_rebind_attributes_to_origin() {
+    fn named_relative_rebind_reads_the_star_target_namespace() {
         let dir = scratch("origin");
         std::fs::write(dir.join("base.ps"), "def q():\n    return 1\n").unwrap();
         std::fs::write(dir.join("impl.ps"), "from .base import q as r\nW = 2\n").unwrap();
         std::fs::write(dir.join("main.ps"), "from .impl import *\n").unwrap();
         let m = expand(&dir, "main.ps").unwrap();
         let imports = import_stmts(&m);
-        assert!(
-            imports.contains(&"from .base import q as r".to_string()),
-            "{imports:?}"
-        );
-        assert!(
-            imports.contains(&"from .impl import W".to_string()),
-            "{imports:?}"
-        );
+        // #588: `r` is an attribute of impl (CPython `_PyEval_ImportFrom`
+        // reads impl.__dict__), so the star routes it through impl.
+        assert_eq!(imports[1], "from .impl import r, W", "{imports:?}");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn definitely_bound_import_in_try_is_star_visible() {
+        // #588: CPython's star reads impl.__dict__; `V` is in it on both paths of the `try`, so it is
+        // star-visible and routed through impl (which publishes its import binders). `P` is bound on
+        // one path only (not statically visible); `J` comes from an absolute import (not
+        // re-importable through impl); `C` is a plain assignment the emitter does not publish yet.
+        let dir = scratch("trybind");
+        std::fs::write(dir.join("base.ps"), "V = 1\n").unwrap();
+        std::fs::write(
+            dir.join("impl.ps"),
+            "try:\n    from .base import V\nexcept ImportError:\n    V = None\nif V:\n    from .base import V as P\ntry:\n    import json as J\nexcept ImportError:\n    J = None\nif V:\n    C = 1\nelse:\n    C = 2\nW = 2\n",
+        )
+        .unwrap();
+        std::fs::write(dir.join("main.ps"), "from .impl import *\n").unwrap();
+        let m = expand(&dir, "main.ps").unwrap();
+        let imports = import_stmts(&m);
+        assert_eq!(imports[1], "from .impl import V, W", "{imports:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// sweep2c (#588): a star name bound on some paths only, by an absolute import, or deleted, is
+    /// refused (keyed `LINC:S`) in an importer that names it; an importer that never names it is
+    /// expanded as before.
+    const UNCERTAIN_TARGETS: &[(&str, &str)] = &[
+        ("if_no_else_import", "if True:\n    from .base import X\n"),
+        ("if_else_plain", "if V:\n    X = 1\nelse:\n    X = 2\n"),
+        (
+            "try_plain",
+            "try:\n    X = 1\nexcept ImportError:\n    pass\n",
+        ),
+        ("for_target", "for X in [1]:\n    pass\n"),
+        ("while_body", "while False:\n    X = 1\n"),
+        ("with_target", "with open('f') as X:\n    pass\n"),
+        ("match_capture", "match 1:\n    case X:\n        pass\n"),
+        ("walrus", "print((X := 1))\n"),
+        ("global_store", "def f():\n    global X\n    X = 1\n"),
+        ("deleted", "X = 1\ndel X\n"),
+        ("absolute_import", "from math import pi as X\n"),
+    ];
+
+    fn uncertain_case(tag: &str, target: &str, importer: &str) -> Result<Module, String> {
+        let dir = scratch(&format!("uncertain_{tag}"));
+        std::fs::write(dir.join("base.ps"), "X = 7\n").unwrap();
+        std::fs::write(dir.join("impl.ps"), format!("V = 1\n{target}")).unwrap();
+        std::fs::write(dir.join("main.ps"), importer).unwrap();
+        let r = expand(&dir, "main.ps");
+        let _ = std::fs::remove_dir_all(&dir);
+        r
+    }
+
+    #[test]
+    fn uncertain_star_name_is_refused_where_used() {
+        for (tag, target) in UNCERTAIN_TARGETS {
+            let err =
+                uncertain_case(tag, target, "from .impl import *\nprint(X)\n").expect_err(tag);
+            assert!(err.contains("LINC:S:.impl.X"), "{tag}: {err}");
+            // never named: the expansion is the certain set, unchanged
+            let m = uncertain_case(tag, target, "from .impl import *\nprint(V)\n")
+                .unwrap_or_else(|e| panic!("{tag}: {e}"));
+            let line = &import_stmts(&m)[1];
+            assert!(
+                line.starts_with("from .impl import V")
+                    && !line.split([' ', ',']).any(|w| w == "X"),
+                "{tag}: {line}"
+            );
+        }
+    }
+
+    // (run with `cargo test -p pyths_cli --features test-faults`: the fault switch exists only there)
+    #[cfg(feature = "test-faults")]
+    #[test]
+    fn control_n588_uncertain_star_dropped_is_red() {
+        pyths_codegen_js::test_faults::set_thread(Some("n588_uncertain_star_dropped"));
+        let admitted = UNCERTAIN_TARGETS
+            .iter()
+            .filter(|(tag, target)| {
+                uncertain_case(
+                    &format!("ctl_{tag}"),
+                    target,
+                    "from .impl import *\nprint(X)\n",
+                )
+                .is_ok()
+            })
+            .count();
+        pyths_codegen_js::test_faults::set_thread(None);
+        // the absolute import was already off the star set before this round (a warning only)
+        assert!(admitted >= UNCERTAIN_TARGETS.len() - 1, "{admitted}");
+    }
+
+    /// land2b: importer reads that resolve to the importer's own binding (CPython `symtable`), each
+    /// admitted; the twin that reads the star's binding, refused.
+    const OWN_BINDING_READS: &[(&str, &str)] = &[
+        (
+            "param",
+            "def twice(X):\n    return X * 2\nprint(twice(3))\n",
+        ),
+        ("local", "def f():\n    X = 3\n    return X\nprint(f())\n"),
+        (
+            "free",
+            "def g():\n    X = 3\n    def f():\n        return X\n    return f()\nprint(g())\n",
+        ),
+        ("comprehension", "print([X for X in [3]])\n"),
+        ("module_store_first", "X = 3\nprint(X)\n"),
+        (
+            "class_store_first",
+            "class K:\n    X = 3\n    r = X\nprint(K.r)\n",
+        ),
+        (
+            "global_store_first",
+            "def f():\n    global X\n    X = 3\n    return X\nprint(f())\n",
+        ),
+    ];
+    const STAR_READS: &[(&str, &str)] = &[
+        ("module", "print(X)\n"),
+        ("read_before_store", "print(X)\nX = 3\n"),
+        (
+            "class_read_before_store",
+            "class K:\n    r = X\n    X = 3\n",
+        ),
+        (
+            "method_skips_class",
+            "class K:\n    X = 3\n    def m(self):\n        return X\n",
+        ),
+        ("one_branch", "if V:\n    X = 3\nprint(X)\n"),
+    ];
+
+    #[test]
+    fn uncertain_star_read_resolved_by_scope() {
+        let target = "if V:\n    X = 1\n";
+        for (tag, body) in OWN_BINDING_READS {
+            let m = uncertain_case(
+                &format!("own_{tag}"),
+                target,
+                &format!("from .impl import *\n{body}"),
+            );
+            assert!(m.is_ok(), "{tag}: {:?}", m.err());
+        }
+        for (tag, body) in STAR_READS {
+            let err = uncertain_case(
+                &format!("star_{tag}"),
+                target,
+                &format!("from .impl import *\n{body}"),
+            )
+            .expect_err(tag);
+            assert!(err.contains("LINC:S:.impl.X"), "{tag}: {err}");
+        }
+    }
+
+    #[cfg(feature = "test-faults")]
+    #[test]
+    fn control_n588_star_read_scope_blind_is_red() {
+        pyths_codegen_js::test_faults::set_thread(Some("n588_star_read_scope_blind"));
+        let refused = OWN_BINDING_READS
+            .iter()
+            .filter(|(tag, body)| {
+                uncertain_case(
+                    &format!("ctl_own_{tag}"),
+                    "if V:\n    X = 1\n",
+                    &format!("from .impl import *\n{body}"),
+                )
+                .is_err()
+            })
+            .count();
+        pyths_codegen_js::test_faults::set_thread(None);
+        assert_eq!(refused, OWN_BINDING_READS.len());
     }
 
     #[test]
@@ -1242,5 +1653,136 @@ mod tests {
             "{imports:?}"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// sweep2c (#588): a star name that a LATER top-level import of the importer re-binds, and that the
+    /// importer never references otherwise, is dead under CPython (`import_all_from` stores it, the import
+    /// overwrites it before any read): the expansion leaves it out, definite or uncertain. A name the importer
+    /// does reference keeps the round-3 rules (published if definite, `LINC:S` if uncertain).
+    fn dead_star_case(target: &str, importer: &str) -> Result<Vec<String>, String> {
+        // one directory per call: the tests run in parallel
+        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = scratch(&format!("dead_star_{}_{n}", std::process::id()));
+        std::fs::write(dir.join("base.ps"), "X = 7\n").unwrap();
+        std::fs::write(dir.join("impl.ps"), format!("V = 1\n{target}")).unwrap();
+        std::fs::write(dir.join("main.ps"), importer).unwrap();
+        let r = expand(&dir, "main.ps").map(|m| import_stmts(&m));
+        let _ = std::fs::remove_dir_all(&dir);
+        r
+    }
+
+    fn publishes_x(imports: &[String]) -> bool {
+        imports.iter().any(|s| {
+            s.starts_with("from .")
+                && s.split(" import ")
+                    .nth(1)
+                    .is_some_and(|l| l.split(", ").any(|n| n == "X"))
+        })
+    }
+
+    const DEFINITE_X: &str = "if V:\n    from .base import X\nelse:\n    from .base import X\n";
+    const UNCERTAIN_X: &str = "if V:\n    from .base import X\n";
+
+    #[test]
+    fn star_name_rebound_by_a_later_import_is_not_published() {
+        for target in [DEFINITE_X, UNCERTAIN_X] {
+            let imports =
+                dead_star_case(target, "from .impl import *\nimport json as X\nprint(V)\n")
+                    .expect("a dead star name is neither published nor refused");
+            assert!(
+                !publishes_x(&imports),
+                "X is not published through the star: {imports:?}"
+            );
+        }
+        // Referenced (a read before the import): the round-3 rules hold.
+        let imports = dead_star_case(
+            DEFINITE_X,
+            "from .impl import *\nprint(X)\nimport json as X\n",
+        )
+        .unwrap();
+        assert!(publishes_x(&imports), "{imports:?}");
+        let e = dead_star_case(
+            UNCERTAIN_X,
+            "from .impl import *\nprint(X)\nimport json as X\n",
+        )
+        .unwrap_err();
+        assert!(e.contains("LINC:S:"), "{e}");
+        // An import BEFORE the star does not make the star's name dead (the star overwrites it).
+        let imports = dead_star_case(
+            DEFINITE_X,
+            "import json as X\nfrom .impl import *\nprint(V)\n",
+        )
+        .unwrap();
+        assert!(publishes_x(&imports), "{imports:?}");
+    }
+
+    /// A `del` of `X` in a scope other than the module namespace (`symtable.c:analyze_name`:
+    /// DELETE_FAST / DELETE_DEREF / a class's DELETE_NAME) leaves the module's `X` bound.
+    const LOCAL_DELETES: [&str; 6] = [
+        "def f():\n    X = 2\n    del X\n",
+        "def f():\n    def g():\n        X = 2\n        del X\n    return g\n",
+        "class C:\n    X = 2\n    del X\n",
+        "class C:\n    def m(self):\n        X = 2\n        del X\n",
+        "def f():\n    X = 2\n    def g():\n        nonlocal X\n        del X\n    return g\n",
+        "def f():\n    global Y\n    X = 2\n    del X\n",
+    ];
+    /// A `del` that resolves to the module namespace (module block, or `global X` in the deleting
+    /// def / class: DELETE_NAME / DELETE_GLOBAL).
+    const MODULE_DELETES: [&str; 4] = [
+        "del X\nX = 3\n",
+        "if V:\n    del X\n",
+        "def f():\n    global X\n    del X\n",
+        "class C:\n    global X\n    del X\n",
+    ];
+
+    #[test]
+    fn only_a_module_namespace_deletion_makes_a_star_name_uncertain() {
+        for d in LOCAL_DELETES {
+            let imports = dead_star_case(&format!("X = 3\n{d}"), "from .impl import *\nprint(X)\n")
+                .unwrap_or_else(|e| panic!("{d:?}: {e}"));
+            assert!(publishes_x(&imports), "{d:?}: {imports:?}");
+        }
+        for d in MODULE_DELETES {
+            let e = dead_star_case(&format!("X = 3\n{d}"), "from .impl import *\nprint(X)\n")
+                .expect_err(d);
+            assert!(e.contains("LINC:S:.impl.X"), "{d:?}: {e}");
+        }
+    }
+
+    #[cfg(feature = "test-faults")]
+    #[test]
+    fn control_n588_del_census_nested_is_red() {
+        pyths_codegen_js::test_faults::set_thread(Some("n588_del_census_nested"));
+        let refused: Vec<bool> = LOCAL_DELETES
+            .iter()
+            .map(|d| {
+                dead_star_case(&format!("X = 3\n{d}"), "from .impl import *\nprint(X)\n").is_err()
+            })
+            .collect();
+        pyths_codegen_js::test_faults::set_thread(None);
+        // every local deletion except the one of an unrelated `global Y` scope is the module's again
+        assert_eq!(refused, [true, true, true, true, true, true], "{refused:?}");
+    }
+
+    // (run with `cargo test -p pyths_cli --features test-faults`: the fault switch exists only there)
+    #[cfg(feature = "test-faults")]
+    #[test]
+    fn control_n588_dead_star_name_kept_is_red() {
+        pyths_codegen_js::test_faults::set_thread(Some("n588_dead_star_name_kept"));
+        let imports = dead_star_case(
+            DEFINITE_X,
+            "from .impl import *\nimport json as X\nprint(V)\n",
+        )
+        .unwrap();
+        let uncertain = dead_star_case(
+            UNCERTAIN_X,
+            "from .impl import *\nimport json as X\nprint(V)\n",
+        );
+        pyths_codegen_js::test_faults::set_thread(None);
+        assert!(publishes_x(&imports), "{imports:?}");
+        // land2b: the later import is a store, not a read of the star's `X`, so the uncertain name is
+        // admitted with or without the dead-name filter (the read census decides it)
+        assert!(uncertain.is_ok(), "{uncertain:?}");
     }
 }

@@ -204,12 +204,16 @@ def count_vowels(codes: list[int]) -> int:
 # threshold compares the channel SUM (0..765) against `thr`; the app passes `thr*3` for a
 # per-channel-mean slider. Sobel = |gx| + |gy| of the RED channel, clamped to 255, written to
 # all three channels; the 1-px border of `out` is left as the caller filled it (zeros).
+# #493b (D.8): every pixel load is `int(img[...])` -- CPython+NumPy reads a `numpy.uint8` element,
+# and uint8 arithmetic WRAPS (NEP 50: `np.uint8 + np.uint8` stays uint8), so the channel sum and the
+# Sobel gradient must be computed on Python ints (the NumPy references use int64). Bare `img[...]`
+# makes Sobel's `m = -m` slot two kinds (refused by A2, B.15) and makes the threshold sum wrap mod 256.
 @wasm
 def threshold_lum(img: Array[uint8, 2], out: Array[uint8, 2], h: int, w: int, thr: int) -> int:
     for y in range(h):
         for x in range(w):
             c = x * 3
-            s = img[y][c] + img[y][c + 1] + img[y][c + 2]
+            s = int(img[y][c]) + int(img[y][c + 1]) + int(img[y][c + 2])
             v = 0
             if s > thr:
                 v = 255
@@ -224,8 +228,8 @@ def sobel(img: Array[uint8, 2], out: Array[uint8, 2], h: int, w: int) -> int:
     for y in range(1, h - 1):
         for x in range(1, w - 1):
             c = x * 3
-            gx = img[y - 1][c + 3] + 2 * img[y][c + 3] + img[y + 1][c + 3] - img[y - 1][c - 3] - 2 * img[y][c - 3] - img[y + 1][c - 3]
-            gy = img[y + 1][c - 3] + 2 * img[y + 1][c] + img[y + 1][c + 3] - img[y - 1][c - 3] - 2 * img[y - 1][c] - img[y - 1][c + 3]
+            gx = int(img[y - 1][c + 3]) + 2 * int(img[y][c + 3]) + int(img[y + 1][c + 3]) - int(img[y - 1][c - 3]) - 2 * int(img[y][c - 3]) - int(img[y + 1][c - 3])
+            gy = int(img[y + 1][c - 3]) + 2 * int(img[y + 1][c]) + int(img[y + 1][c + 3]) - int(img[y - 1][c - 3]) - 2 * int(img[y - 1][c]) - int(img[y - 1][c + 3])
             m = gx
             if m < 0:
                 m = -m

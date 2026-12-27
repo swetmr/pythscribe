@@ -22,6 +22,9 @@ from pathlib import Path
 ALLOWED_TOP_LEVEL = {"pythscribe", "gradio_wasmfunction"}
 PACKAGE_SUBDIRS = ("_bin", "_runtime", "_web")
 BINARY_NAMES = ("pythscribe/_bin/pyths", "pythscribe/_bin/pyths.exe")
+# RELPREP2 R3: the TEST-build marker (pythscribe/runtime/status.py TEST_BUILD_MARKER): a wheel carrying it honours
+# PYTHSCRIBE_TEST_FAULT, so a release wheel with it is RED here
+TEST_MARKER = "pythscribe/_test_faults.marker"
 REQUIRED_FILES = ("pythscribe/LICENSE", "pythscribe/__init__.py", "pythscribe/_launcher.py", "pythscribe/build/__init__.py")
 
 
@@ -45,6 +48,9 @@ def verify_wheel(path: Path, *, require_binary: bool = True) -> list[str]:
         problems.append(f"{path.name}: expected exactly one bundled compiler at pythscribe/_bin/pyths[.exe], found {bins}")
     if not require_binary and bins:
         problems.append(f"{path.name}: a binary-less wheel must not carry a compiler, found {bins}")
+    if TEST_MARKER in names:
+        problems.append(f"{path.name}: carries the test-build marker {TEST_MARKER} (the package would honour "
+                        "PYTHSCRIBE_TEST_FAULT)")
     for req in REQUIRED_FILES:
         if req not in names:
             problems.append(f"{path.name}: missing {req}")

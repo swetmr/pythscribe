@@ -28,7 +28,19 @@ from pythscribe.runtime import wasmtime_available  # noqa: E402
 
 HARNESS = REPO / "benchmarks" / "livermore_server_row" / "run.py"
 
-sys.path.insert(0, str(HARNESS.parent))
+
+
+@pytest.fixture(autouse=True)
+def _harness_modules(monkeypatch):
+    """The harness's own `run` / `numpy_impls`, imported afresh: in one pytest process another file's `run` may already
+    be in `sys.modules`. The others' are put back afterwards."""
+    names = [f.stem for f in HARNESS.parent.glob("*.py")]
+    held = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    monkeypatch.syspath_prepend(str(HARNESS.parent))
+    yield
+    for n in names:
+        sys.modules.pop(n, None)
+    sys.modules.update(held)
 
 
 def test_h1_harness_quick_runs_green():

@@ -1,0 +1,13 @@
+{
+ "about": {
+  "class": "a caller hook (a later row's getter, or a call nested in it) writes into a 2-D row on the JS heap that was already read; the kernel sees the write (main's reading: the rows are copied after the last row's read)",
+  "closed-by": "e29d8: every 2-D row is copied into its block at its read (CPython evaluates a row once, when it is read), at no staging cost (the free heap at the block's offset); a later hook's write into a row already read is not seen: the rows of this class are CPython-right and no pin remains",
+  "gone-by": "v0.3",
+  "kind": "silent, main's reading (equal to main)",
+  "owner": "the owner (open contract question: copy each JS-heap row at its read, at the cost of staging every 2-D row, or accept main's reading)",
+  "remedy": "port (stage rows) or documented contract"
+ },
+ "order": {},
+ "overlap": {},
+ "walk": {}
+}

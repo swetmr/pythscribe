@@ -405,6 +405,12 @@ async function main() {
     const { seed, n } = parseArgs(process.argv.slice(2));
 
     if (!checkPythonAvailable()) {
+        // As tests/differential/run.mjs: under PYTHS_ORACLE_REQUIRED=1 an absent oracle is RED.
+        if (process.env.PYTHS_ORACLE_REQUIRED === "1") {
+            console.error("[S2] oracle CPython not runnable and PYTHS_ORACLE_REQUIRED=1 — the fuzzer did NOT run; "
+                + "refusing a vacuous pass");
+            process.exit(1);
+        }
         console.log("[S2] python not on PATH — skipping fuzzer");
         process.exit(0);
     }
@@ -472,6 +478,13 @@ async function main() {
             console.log(`  cpython:    ${JSON.stringify(f.py)}`);
             console.log(`  pythscribe: ${JSON.stringify(f.ps)}`);
         }
+    }
+    // The case count is the seed's contract: a run that compared fewer than n programs (CPython rejecting every
+    // candidate, the residual filter swallowing them, the regeneration guard tripping) checked less than it says.
+    if (pass + fail !== n) {
+        console.log(`[S2] CASE COUNT RED: compared ${pass + fail} of the ${n} requested programs `
+            + `(${skippedResidual} regenerated past the filter, ${guard} candidates drawn)`);
+        process.exit(1);
     }
     process.exit(fail === 0 ? 0 : 1);
 }

@@ -1,0 +1,1962 @@
+{
+ "generator": "tests/pythscribe/data_engine/engine_math_domain.py",
+ "python": "3.14.7",
+ "entries": [
+  {
+   "op": "math.sqrt",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.sqrt",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.sqrt",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.fabs",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.fabs",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.fabs",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.floor",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.floor",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.floor",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.ceil",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.ceil",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.ceil",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.trunc",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.trunc",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.trunc",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "math.isfinite",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "math.isfinite",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "math.isfinite",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "math.isinf",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "math.isinf",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "math.isinf",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [],
+   "raises": [
+    "TypeError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [],
+   "raises": [
+    "TypeError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [],
+   "raises": [
+    "TypeError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "round",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "its correctly rounded decimal result needs the number-to-text codec, not linked into an engine kernel"
+  },
+  {
+   "op": "math.exp",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.exp",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.exp",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log2",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log2",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log2",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log10",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log10",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.log10",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.sin",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.sin",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.sin",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.cos",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.cos",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.cos",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.tan",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.tan",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.tan",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.asin",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.asin",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.asin",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.acos",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.acos",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.acos",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan",
+   "classes": [
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan",
+   "classes": [
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan",
+   "classes": [
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.copysign",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.fmod",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython returns the host C library's `fmod` for a NaN operand, which differs between C libraries"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.atan2",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ValueError"
+   ],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.pow",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "math.hypot",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "CPython's algorithm needs a fused multiply-add, which is not linked into an engine kernel"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "bool",
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "bool",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "bool",
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "bool",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "min",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "bool",
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "int"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "bool",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "bool",
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "bool",
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "the result is one of the arguments, so its type follows the values (refused)"
+  },
+  {
+   "op": "max",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "bool"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "admit",
+   "result": "bool"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "float",
+    "float"
+   ],
+   "results": [
+    "complex",
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "float",
+   "row_refusal": "a negative base to a non-integral power is a complex number: that row is refused (complex-result)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "float",
+    "int"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "float"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "float",
+    "bool"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "int",
+    "float"
+   ],
+   "results": [
+    "complex",
+    "float"
+   ],
+   "raises": [
+    "OverflowError",
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "float",
+   "row_refusal": "a negative base to a non-integral power is a complex number: that row is refused (complex-result)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "int",
+    "int"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "admit",
+   "result": "int",
+   "row_refusal": "a negative exponent gives a float: that row is refused (output-int64-overflow)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "int",
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "bool",
+    "float"
+   ],
+   "results": [
+    "float"
+   ],
+   "raises": [
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "bool",
+    "int"
+   ],
+   "results": [
+    "float",
+    "int"
+   ],
+   "raises": [
+    "ZeroDivisionError"
+   ],
+   "numpy_dependent": true,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  },
+  {
+   "op": "**",
+   "classes": [
+    "bool",
+    "bool"
+   ],
+   "results": [
+    "int"
+   ],
+   "raises": [],
+   "numpy_dependent": false,
+   "decision": "refuse",
+   "reason": "a bool operand of a two-argument maths function or of `**` has no row (convert it: `int(b)`)"
+  }
+ ]
+}

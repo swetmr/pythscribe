@@ -1,0 +1,224 @@
+{
+ "dataset": "NYC TLC Yellow Taxi trip records",
+ "source": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+ "terms": "https://www.nyc.gov/home/terms-of-use.page",
+ "note": "sha256 and rows are written by `python data.py --pin` on a machine that reaches the TLC source; load_trips refuses a file whose entry is not pinned or does not match.",
+ "files": [
+  {
+   "month": "2021-01",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-01.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-02",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-02.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-03",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-03.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-04",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-04.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-05",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-05.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-06",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-06.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-07",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-07.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-08",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-08.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-09",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-09.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-10",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-10.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-11",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-11.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2021-12",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2021-12.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-01",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-01.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-02",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-02.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-03",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-03.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-04",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-04.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-05",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-05.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-06",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-06.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-07",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-07.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-08",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-08.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-09",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-09.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-10",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-10.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-11",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-11.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2022-12",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2022-12.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-01",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-01.parquet",
+   "sha256": "32df6f67578fa86c484a6b5ef23a5281992ff085521082340b0f9e5889e9a572",
+   "rows": 3066766
+  },
+  {
+   "month": "2023-02",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-02.parquet",
+   "sha256": "4809e6aaac64f05a62d16a25d55713be1537ad64fc261e895eaf2d2120fe750a",
+   "rows": 2913955
+  },
+  {
+   "month": "2023-03",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-03.parquet",
+   "sha256": "e7d44943111b007bf0e7084863511886e0db29f862f9a96239383a1f86c6c26e",
+   "rows": 3403766
+  },
+  {
+   "month": "2023-04",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-04.parquet",
+   "sha256": "95c01c53c865e06489179bdecce3a59603697a1557c4d5d183c20ae13a144dc6",
+   "rows": 3288250
+  },
+  {
+   "month": "2023-05",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-05.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-06",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-06.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-07",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-07.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-08",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-08.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-09",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-09.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-10",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-10.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-11",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-11.parquet",
+   "sha256": null,
+   "rows": null
+  },
+  {
+   "month": "2023-12",
+   "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-12.parquet",
+   "sha256": null,
+   "rows": null
+  }
+ ]
+}

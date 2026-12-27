@@ -7,11 +7,12 @@ counting the bytes it received; HTTP headers / TCP framing are not counted).
     python -m pythscribe.build examples/gradio-image-preprocess/kernels.py   # explicit build (committed)
     python examples/gradio-image-preprocess/app.py
 
-Positioning (plan §2): bandwidth + server CPU per request. Nothing here touches a model or a GPU.
-Without a built artifact the client panel still works: the original is uploaded and the SAME
-kernel runs in Python (path=python-fallback).
+Positioning: bandwidth + server CPU per request. Nothing here touches a model or a GPU.
+Without a built artifact the kernel is compiled on its first call and still runs in the tab. With no
+compiler, or with that turned off (PYTHSCRIBE_NO_JIT=1), the client panel still works: the original is
+uploaded and the SAME kernel runs in Python on the server (path=python-fallback).
 
-Trust boundary of every record (review r1/B5): top-level fields are SERVER-derived (what the
+Trust boundary of every record: top-level fields are SERVER-derived (what the
 server received, measured, decoded, ran, or timed); everything the browser reported about
 itself lives under `client` and is labelled as such. The one client field the server
 promotes is `path`, and only after the server has established it: 'browser-wasm' requires

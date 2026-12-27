@@ -102,6 +102,21 @@ class bdist_wheel(_bdist_wheel):
         bad = [w for w in wheels if not w.endswith(want)]
         if bad:
             raise SystemExit(f"setup.py: the wheel was not tagged {want}: {bad}")
+        for w in wheels:
+            verify_no_test_marker(w)
+
+
+TEST_MARKER = "pythscribe/_test_faults.marker"  # == pythscribe/runtime/status.py TEST_BUILD_MARKER (test-pinned)
+
+
+def verify_no_test_marker(path: str) -> None:
+    """RELPREP2 R3: a built wheel never carries the TEST-build marker (with it the package would honour
+    PYTHSCRIBE_TEST_FAULT, the pip twin of shipping a `--features test-faults` binary)."""
+    import zipfile
+
+    with zipfile.ZipFile(path) as z:
+        if TEST_MARKER in z.namelist():
+            raise SystemExit(f"setup.py: the wheel carries the test-build marker {TEST_MARKER} (MANIFEST.in exclude missing?)")
 
 
 def verify_sdist_tarball(path: str) -> None:
@@ -112,6 +127,8 @@ def verify_sdist_tarball(path: str) -> None:
     leaked = [m for m in members if "/pythscribe/_bin/" in m or m.endswith("/pythscribe/_bin")]
     if leaked:
         raise SystemExit(f"setup.py: the sdist must never carry the compiler binary (MANIFEST.in `prune pythscribe/_bin` missing?): {leaked}")
+    if any(m.endswith("/" + TEST_MARKER) for m in members):
+        raise SystemExit(f"setup.py: the sdist carries the test-build marker {TEST_MARKER} (MANIFEST.in exclude missing?)")
     if not any(m.endswith("/setup.py") for m in members):
         raise SystemExit("setup.py: the sdist lacks setup.py (the tag hook); a source install could not build")
 

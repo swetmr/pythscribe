@@ -1,0 +1,529 @@
+{
+ "mutants": [
+  {
+   "id": "gate_module_refuse_to_absent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (d === 0) return __lincRefuse(\"A\", mr[0], name);\n",
+   "replacement": "            if (d === 0) return __lincAbsent(obj, \"module:\" + mr[0], name);\n",
+   "reason": "__lincGate: a module complement name answers AttributeError instead of refusing"
+  },
+  {
+   "id": "gate_value_refuse_to_go",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (d === 0) return __lincRefuse(\"T\", owner, name);\n",
+   "replacement": "    if (d === 0) return __LINC_GO;\n",
+   "reason": "__lincGate: a builtin-value complement name falls through to the lookup arms"
+  },
+  {
+   "id": "gate_user_refuse_to_go",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            // CPython, so the read refuses before any `__getattr__`\n            return __lincRefuse(\"T\", row, name);\n",
+   "replacement": "            // CPython, so the read refuses before any `__getattr__`\n            return __LINC_GO;\n",
+   "reason": "__lincGate: a user-instance complement name is not refused"
+  },
+  {
+   "id": "gate_user_host_to_go",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return __lincAbsent(obj, isCls ? \"type:user\" : \"userinst\", name);\n",
+   "replacement": "            return __LINC_GO;\n",
+   "reason": "__lincGate: a JS host member of a compiled class / instance is reachable again"
+  },
+  {
+   "id": "gate_value_host_to_go",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__lincHasDict(owner) && __lincStored(obj, name)) return __LINC_GO;\n    return __lincAbsent(obj, owner, name);\n",
+   "replacement": "    if (__lincHasDict(owner) && __lincStored(obj, name)) return __LINC_GO;\n    return __LINC_GO;\n",
+   "reason": "__lincGate: a JS host member of a builtin value is reachable again"
+  },
+  {
+   "id": "gate_off",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const g = __lincGate(obj, name, strict);\n",
+   "replacement": "    const g = __LINC_GO;\n",
+   "reason": "pyBoundMethod: the gate is skipped"
+  },
+  {
+   "id": "owner_str_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        case \"string\": return \"str\";\n        case \"number\": return Number.isInteger(obj) ? \"int\" : \"float\";\n        case \"bigint\": return \"int\";\n        case \"boolean\": return \"bool\";\n        case \"function\": {\n            if (obj === pyType)",
+   "replacement": "        case \"string\": return null;\n        case \"number\": return Number.isInteger(obj) ? \"int\" : \"float\";\n        case \"bigint\": return \"int\";\n        case \"boolean\": return \"bool\";\n        case \"function\": {\n            if (obj === pyType)",
+   "reason": "__lincOwnerOf: a str is ungoverned"
+  },
+  {
+   "id": "owner_none_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (obj === null) return \"NoneType\";\n",
+   "replacement": "    if (obj === null) return null;\n",
+   "reason": "__lincOwnerOf: None is ungoverned"
+  },
+  {
+   "id": "owner_exc_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return typeof n === \"string\" && __lincHasRow(\"T\", n) ? n : null;\n    }\n    const proto",
+   "replacement": "        return null;\n    }\n    const proto",
+   "reason": "__lincOwnerOf: a builtin exception instance is ungoverned"
+  },
+  {
+   "id": "owner_stdlib_exc_skip",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (q !== undefined) return q;\n",
+   "replacement": "",
+   "reason": "__lincOwnerOf: a standard-library exception instance answers by its builtin base's row"
+  },
+  {
+   "id": "owner_stdlib_iter_as_generator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return lg === undefined ? \"generator\" : \"instance:\" + lg[1] + \".\" + lg[2];\n",
+   "replacement": "        return \"generator\";\n",
+   "reason": "__lincOwnerOf: a stdlib iterator instance answers as `generator`"
+  },
+  {
+   "id": "owner_table_callable_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return lo !== undefined && lo[3] !== \"type\" ? \"function\" : null;\n",
+   "replacement": "            return null;\n",
+   "reason": "__lincOwnerOf: a table callable without Python metadata is ungoverned (host members reachable)"
+  },
+  {
+   "id": "owner_module_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            o = \"module:\" + m;\n",
+   "replacement": "            return null;\n",
+   "reason": "__lincOwnerOf: a module object is ungoverned"
+  },
+  {
+   "id": "objtype_builtin_as_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        case \"builtin_function_or_method\": return __PyBuiltinFunction;\n",
+   "replacement": "        case \"builtin_function_or_method\": return __PyFunction;\n",
+   "reason": "__lincObjType: a builtin function's type is `function`"
+  },
+  {
+   "id": "objtype_class_as_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        case \"type\": return __PyTypeMeta;\n        default: return __lincRefuse(lo[0], lo[1], lo[2], \"type\");",
+   "replacement": "        case \"type\": return __PyFunction;\n        default: return __lincRefuse(lo[0], lo[1], lo[2], \"type\");",
+   "reason": "__lincObjType: a class's type is `function`"
+  },
+  {
+   "id": "objtype_default_no_refusal",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        default: return __lincRefuse(lo[0], lo[1], lo[2], \"type\");\n",
+   "replacement": "        default: return __PyFunction;\n",
+   "reason": "__lincObjType: a type the runtime lacks answers `function` instead of refusing"
+  },
+  {
+   "id": "pytype_no_table_arm",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    { const lo = __lincObjOf(v); if (lo !== undefined) return __lincObjType(lo); } // a callable or module object of the table\n",
+   "replacement": "",
+   "reason": "pyType (__pyFnType): the table callable arm is dropped"
+  },
+  {
+   "id": "pytype_module_is_dict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (v[Symbol.toStringTag] === \"Module\" && __lincModuleOf(v) !== undefined) return __PyModuleType;\n",
+   "replacement": "",
+   "reason": "pyType: a module object is a dict again"
+  },
+  {
+   "id": "pytype_stdlib_iter_is_generator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (lg !== undefined) return __lincRefuse(lg[0], lg[1], lg[2], \"type\");\n        return __pyTypeGeneratorObj;",
+   "replacement": "        return __pyTypeGeneratorObj;",
+   "reason": "pyType: a stdlib iterator instance is a `generator`"
+  },
+  {
+   "id": "pytype_property_is_dict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (P !== undefined) return P;\n",
+   "replacement": "",
+   "reason": "pyType: a property object is a dict again"
+  },
+  {
+   "id": "exc_chain_default",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return v !== undefined ? v : (name === \"__suppress_context__\" ? false : null);\n",
+   "replacement": "        return v !== undefined ? v : null;\n",
+   "reason": "__pyBoundMethodImpl: `__suppress_context__` defaults to None"
+  },
+  {
+   "id": "exc_chain_arm_narrowed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        && (name === \"__cause__\" || name === \"__context__\" || name === \"__suppress_context__\")) {\n",
+   "replacement": "        && (name === \"__cause__\" || name === \"__suppress_context__\")) {\n",
+   "reason": "__pyBoundMethodImpl: `__context__` is not an exception attribute"
+  },
+  {
+   "id": "name_of_table_callable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (lo !== undefined) return lo[5] !== null ? lo[5] : __lincRefuse(lo[0], lo[1], lo[2], \"name\");\n",
+   "replacement": "",
+   "reason": "__pyBoundMethodImpl: a builtin's `__name__` is the helper's JS name"
+  },
+  {
+   "id": "methcall_other_no_gate",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        __lincGate(recv, name); // the method-twin miss arm (a CPython name off the table refuses, #532)\n",
+   "replacement": "",
+   "reason": "__pyMethCall: the foreign-receiver miss arm does not consult the gate"
+  },
+  {
+   "id": "genbusy_passthrough",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return new ValueError(\"generator already executing\");\n",
+   "replacement": "        return e;\n",
+   "reason": "__pyGenBusy: the host TypeError passes through"
+  },
+  {
+   "id": "genbusy_message",
+   "file": "runtime/src/runtime.js",
+   "anchor": "new ValueError(\"generator already executing\")",
+   "replacement": "new ValueError(\"generator is already executing\")",
+   "reason": "__pyGenBusy: CPython's message"
+  },
+  {
+   "id": "genbusy_next_unwrapped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        try { r = nativeNext.call(this, v); } catch (e) { throw __pyGenBusy(e); }\n",
+   "replacement": "        r = nativeNext.call(this, v);\n",
+   "reason": "generator next/send: the re-entry error is the host's"
+  },
+  {
+   "id": "dir_module_tableonly",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (o !== null && o.startsWith(\"module:\")) return __lincRefuse(\"A\", o.slice(7), \"__dir__\");\n",
+   "replacement": "        if (o !== null && o.startsWith(\"module:\")) return Object.keys(x);\n",
+   "reason": "pyDir: a module answers the table's names"
+  },
+  {
+   "id": "vars_module_tableonly",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (o !== null && o.startsWith(\"module:\")) return __lincRefuse(\"A\", o.slice(7), \"__dict__\");\n",
+   "replacement": "        if (o !== null && o.startsWith(\"module:\")) return __pyNewDict();\n",
+   "reason": "pyVars: a module answers a table-only mapping"
+  },
+  {
+   "id": "bases_admit_all",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (o !== undefined && __lincDecide(\"K\", \"-\", o) !== 1) __lincRefuse(\"K\", \"-\", o);\n",
+   "replacement": "                if (o !== undefined && __lincDecide(\"K\", \"-\", o) === 0) __lincRefuse(\"K\", \"-\", o);\n",
+   "reason": "__lincCheckBases: only a listed refusal refuses (the K row lists none)"
+  },
+  {
+   "id": "bases_no_mro",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const chain = Array.isArray(b.__mro__) ? b.__mro__ : [b];\n        for (const c of chain) {\n            for (let k = c; typeof k === \"function\" && k !== Function.prototype; k = Object.getPrototypeOf(k)) {",
+   "replacement": "        const chain = [b];\n        for (const c of chain) {\n            for (let k = c; typeof k === \"function\" && k !== Function.prototype; k = null) {",
+   "reason": "__lincCheckBases: only the direct base is decided"
+  },
+  {
+   "id": "bases_before_resolve",
+   "file": "runtime/src/classes.js",
+   "anchor": "    __lincCheckBases(bases); // on the RESOLVED bases",
+   "replacement": "    __lincCheckBases(bases0); // on the RESOLVED bases",
+   "reason": "__pyClassOpen: the decision runs before `__mro_entries__`"
+  },
+  {
+   "id": "refusal_catchable",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        Object.setPrototypeOf(PythscribeRefused, BaseException);\n        Object.setPrototypeOf(PythscribeRefused.prototype, BaseException.prototype);\n",
+   "replacement": "        Object.setPrototypeOf(PythscribeRefused, Exception);\n        Object.setPrototypeOf(PythscribeRefused.prototype, Exception.prototype);\n",
+   "reason": "the refusal joins Exception"
+  },
+  {
+   "id": "repr_no_table_refusal",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (lo[4] === null) __lincRefuse(lo[0], lo[1], lo[2], \"repr\");\n            return lo[4];",
+   "replacement": "            if (lo[4] === null) return \"<function>\";\n            return lo[4];",
+   "reason": "pyRepr: an address-bearing repr answers a text instead of refusing"
+  },
+  {
+   "id": "repr_table_text",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (lo[4] === null) __lincRefuse(lo[0], lo[1], lo[2], \"repr\");\n            return lo[4];\n        }",
+   "replacement": "            if (lo[4] === null) __lincRefuse(lo[0], lo[1], lo[2], \"repr\");\n        }",
+   "reason": "pyRepr: a table callable reprs as a plain function"
+  },
+  {
+   "id": "repr_module_is_dict",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (lm !== undefined) __lincRefuse(\"A\", lm, \"__repr__\");\n",
+   "replacement": "",
+   "reason": "pyRepr: a module object reprs as a dict"
+  },
+  {
+   "id": "repr_stdlib_iter_is_generator",
+   "file": "runtime/src/operators.js",
+   "anchor": "                if (lg !== undefined) __lincRefuse(lg[0], lg[1], lg[2], \"repr\");\n",
+   "replacement": "",
+   "reason": "pyRepr: a stdlib iterator instance reprs as a generator"
+  },
+  {
+   "id": "str_kw_object_missing",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (!(0 in b)) return \"\";\n",
+   "replacement": "        if (!(0 in b)) return \"None\";\n",
+   "reason": "str(): `object` omitted is ''"
+  },
+  {
+   "id": "str_kw_plain",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (!hasEnc && !hasErr) return pyStr(b[0]);\n",
+   "replacement": "",
+   "reason": "str(object=x) without encoding / errors is str(x)"
+  },
+  {
+   "id": "str_kw_default_encoding",
+   "file": "runtime/src/operators.js",
+   "anchor": "return __pyBytesDecode(b[0], hasEnc ? b[1] : \"utf-8\", hasErr ? b[2] : \"strict\");",
+   "replacement": "return __pyBytesDecode(b[0], hasEnc ? b[1] : \"ascii\", hasErr ? b[2] : \"strict\");",
+   "reason": "str(b, errors=...) decodes as utf-8"
+  },
+  {
+   "id": "str_kw_default_errors",
+   "file": "runtime/src/operators.js",
+   "anchor": "return __pyBytesDecode(b[0], hasEnc ? b[1] : \"utf-8\", hasErr ? b[2] : \"strict\");",
+   "replacement": "return __pyBytesDecode(b[0], hasEnc ? b[1] : \"utf-8\", hasErr ? b[2] : \"ignore\");",
+   "reason": "str(b, encoding=...) decodes strictly"
+  },
+  {
+   "id": "str_kw_encoding_type",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (hasEnc && typeof b[1] !== \"string\") throw",
+   "replacement": "        if (false) throw",
+   "reason": "str(): a non-str encoding is CPython's TypeError"
+  },
+  {
+   "id": "str_kw_errors_type",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (hasErr && typeof b[2] !== \"string\") throw",
+   "replacement": "        if (false) throw",
+   "reason": "str(): a non-str errors is CPython's TypeError"
+  },
+  {
+   "id": "str_kw_decoding_str",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (__pyStrData(b[0]) !== undefined) throw new TypeError_(\"decoding str is not supported\");\n        if (!(b[0] instanceof Uint8Array))",
+   "replacement": "        if (!(b[0] instanceof Uint8Array))",
+   "reason": "str('a', encoding=...) is `decoding str is not supported`"
+  },
+  {
+   "id": "ssize_upper_bound",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (b > 9223372036854775807n || b < -9223372036854775808n) {\n",
+   "replacement": "    if (b > 9223372036854775808n || b < -9223372036854775808n) {\n",
+   "reason": "__pySsizeCount: 2**63 is outside Py_ssize_t"
+  },
+  {
+   "id": "ssize_lower_bound",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (b > 9223372036854775807n || b < -9223372036854775808n) {\n",
+   "replacement": "    if (b > 9223372036854775807n || b < -9223372036854775809n) {\n",
+   "reason": "__pySsizeCount: -2**63 - 1 is outside Py_ssize_t"
+  },
+  {
+   "id": "ssize_negative_unchecked",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (b > 9223372036854775807n || b < -9223372036854775808n) {\n",
+   "replacement": "    if (b > 9223372036854775807n) {\n",
+   "reason": "__pySsizeCount: a negative count outside Py_ssize_t is OverflowError, not ValueError"
+  },
+  {
+   "id": "bytes_no_ssize",
+   "file": "runtime/src/operators.js",
+   "anchor": "        __pySsizeCount(src);\n        if (src < 0) throw new ValueError(\"negative count\");\n        if ((typeof src",
+   "replacement": "        if (src < 0) throw new ValueError(\"negative count\");\n        if ((typeof src",
+   "reason": "bytes(n): the count goes through PyNumber_AsSsize_t first"
+  },
+  {
+   "id": "bytes_too_large_bound",
+   "file": "runtime/src/operators.js",
+   "anchor": "&& BigInt(src) > 9223372036854775807n - 33n) {",
+   "replacement": "&& BigInt(src) > 9223372036854775807n - 32n) {",
+   "reason": "bytes(n): the header bound"
+  },
+  {
+   "id": "bytes_memoryerror",
+   "file": "runtime/src/operators.js",
+   "anchor": "            return new PyBytes(Number(src));\n        } catch (e) {\n            if (e instanceof RangeError) throw new MemoryError();\n",
+   "replacement": "            return new PyBytes(Number(src));\n        } catch (e) {\n",
+   "reason": "bytes(n): an allocation the host refuses is MemoryError"
+  },
+  {
+   "id": "bytearray_no_ssize",
+   "file": "runtime/src/operators.js",
+   "anchor": "        __pySsizeCount(src);\n        if (src < 0) throw new ValueError(\"negative count\");\n        try {\n            return __newByteArray",
+   "replacement": "        if (src < 0) throw new ValueError(\"negative count\");\n        try {\n            return __newByteArray",
+   "reason": "bytearray(n): the count goes through PyNumber_AsSsize_t first"
+  },
+  {
+   "id": "bytearray_memoryerror",
+   "file": "runtime/src/operators.js",
+   "anchor": "            return __newByteArray(Number(src));\n        } catch (e) {\n            if (e instanceof RangeError) throw new MemoryError();\n",
+   "replacement": "            return __newByteArray(Number(src));\n        } catch (e) {\n",
+   "reason": "bytearray(n): an allocation the host refuses is MemoryError"
+  },
+  {
+   "id": "bytearray_message",
+   "file": "runtime/src/operators.js",
+   "anchor": "            throw new TypeError_(e.message.slice(0, -5) + \"bytearray\");\n",
+   "replacement": "            throw e;\n",
+   "reason": "bytearray(x): the TypeError names bytearray"
+  },
+  {
+   "id": "bytearray_negative",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (src < 0) throw new ValueError(\"negative count\");\n        try {\n            return __newByteArray",
+   "replacement": "        try {\n            return __newByteArray",
+   "reason": "bytearray(-1) is ValueError: negative count"
+  },
+  {
+   "id": "gate_instance_absent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (dc === undefined) throw new AttributeError(`'${owner.slice(9)}' object has no attribute '${name}'`);\n",
+   "replacement": "",
+   "reason": "__lincGate: a generator-only name on a stdlib iterator instance is ABSENT"
+  },
+  {
+   "id": "gate_instance_protocol",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__lincDecide(\"T\", \"generator\", name) === 1) return __LINC_GO;\n        return __lincRefuse(\"T\", owner, name);",
+   "replacement": "        return __lincRefuse(\"T\", owner, name);",
+   "reason": "__lincGate: a stdlib iterator instance answers `__next__` / `__iter__`"
+  },
+  {
+   "id": "gate_instance_refuse",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__lincDecide(\"T\", \"generator\", name) === 1) return __LINC_GO;\n        return __lincRefuse(\"T\", owner, name);",
+   "replacement": "        if (__lincDecide(\"T\", \"generator\", name) === 1) return __LINC_GO;\n        return __LINC_GO;",
+   "reason": "__lincGate: a class name the generator protocol lacks refuses"
+  },
+  {
+   "id": "none_read_not_refused",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (re === __PY_HOST_ATTR_ERRS[1][0] && __lincDecide(\"T\", \"NoneType\", r[1]) === 0) {\n",
+   "replacement": "        if (false) {\n",
+   "reason": "__pyExcNorm: a CPython name read on None in emitted code refuses"
+  },
+  {
+   "id": "host_error_args_empty",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __pyMarkTuple(m === undefined || m === \"\" ? [] : [m]);\n",
+   "replacement": "        return __pyMarkTuple([]);\n",
+   "reason": "args of a host-raised error is (message,)"
+  },
+  {
+   "id": "host_error_args_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return __pyMarkTuple(m === undefined || m === \"\" ? [] : [m]);\n",
+   "replacement": "        return __pyMarkTuple([m]);\n",
+   "reason": "args of a host error without a message is ()"
+  },
+  {
+   "id": "js_class_is_function",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return d !== undefined && d.writable === false;\n",
+   "replacement": "    return false;\n",
+   "reason": "__lincIsJsClass: a class a shim builds at run time is not a Python function"
+  },
+  {
+   "id": "all_raw_iteration",
+   "file": "runtime/src/types.js",
+   "anchor": "export function pyAll(iterable) {\n    // CPython builtin_all: PyObject_GetIter of the argument (a dict iterates its keys) -- THE iteration authority\n    for (const item of pyForIter(iterable)) {",
+   "replacement": "export function pyAll(iterable) {\n    // CPython builtin_all: PyObject_GetIter of the argument (a dict iterates its keys) -- THE iteration authority\n    for (const item of iterable) {",
+   "reason": "all(): the argument iterates through the iteration authority"
+  },
+  {
+   "id": "any_raw_iteration",
+   "file": "runtime/src/types.js",
+   "anchor": "export function pyAny(iterable) {\n    // CPython builtin_any: PyObject_GetIter of the argument (a dict iterates its keys) -- THE iteration authority\n    for (const item of pyForIter(iterable)) {",
+   "replacement": "export function pyAny(iterable) {\n    // CPython builtin_any: PyObject_GetIter of the argument (a dict iterates its keys) -- THE iteration authority\n    for (const item of iterable) {",
+   "reason": "any(): the argument iterates through the iteration authority"
+  },
+  {
+   "id": "all_inverted",
+   "file": "runtime/src/types.js",
+   "anchor": "        if (!pyBool(item)) return false;\n    }\n    return true;",
+   "replacement": "        if (!pyBool(item)) return false;\n    }\n    return false;",
+   "reason": "all(): an all-true iterable is True"
+  },
+  {
+   "id": "any_inverted",
+   "file": "runtime/src/types.js",
+   "anchor": "        if (pyBool(item)) return true;\n    }\n    return false;",
+   "replacement": "        if (pyBool(item)) return true;\n    }\n    return true;",
+   "reason": "any(): an all-false iterable is False"
+  },
+  {
+   "id": "module_no_row_admits",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const d = mr[1] === null ? 0 : mr[1][name];\n",
+   "replacement": "            const d = mr[1] === null ? 1 : mr[1][name];\n",
+   "reason": "__lincGate: a module with no row admits everything (fail open)"
+  },
+  {
+   "id": "user_class_stamp_inherited",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (st !== undefined && st === Object.getPrototypeOf(obj) && __LINC_HAS.call(obj, name)\n",
+   "replacement": "        if (st !== undefined && __LINC_HAS.call(obj, name)\n",
+   "reason": "pyBoundMethod: the hot path takes a class whose BASE carries the stamp"
+  },
+  {
+   "id": "hot_path_constructor",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            && name !== \"constructor\" && (name.charCodeAt(0) !== 95",
+   "replacement": "            && (name.charCodeAt(0) !== 95",
+   "reason": "pyBoundMethod: the hot path answers the host `constructor`"
+  },
+  {
+   "id": "hot_path_runtime_slot",
+   "file": "runtime/src/runtime.js",
+   "anchor": "(name.charCodeAt(0) !== 95 || !name.startsWith(\"__py\"))) {\n                return __pyBoundMethodImpl(obj, name, strict);",
+   "replacement": "true) {\n                return __pyBoundMethodImpl(obj, name, strict);",
+   "reason": "pyBoundMethod: the hot path answers a runtime slot (`__py*`) of an instance"
+  },
+  {
+   "id": "decide_refused_as_absent",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        if (src[1] !== \"\") for (const n of src[1].split(\" \")) r[n] = 0;\n",
+   "replacement": "",
+   "reason": "__lincRow: a complement name is ABSENT"
+  },
+  {
+   "id": "obj_conflict_keeps_first",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "    if (old[4] !== row[1]) old[4] = null;\n",
+   "replacement": "",
+   "reason": "__lincRegisterObj: one function behind two CPython objects keeps the first repr"
+  },
+  {
+   "id": "gen_class_unregistered",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "        && Object.getPrototypeOf(fn) === Object.getPrototypeOf(function* () {})) __LINC_GENS.set(fn.prototype, [axis, owner, name]);\n",
+   "replacement": "        && false) __LINC_GENS.set(fn.prototype, [axis, owner, name]);\n",
+   "reason": "__lincRegisterObj: a generator-backed class is not registered"
+  },
+  {
+   "id": "refuse_key_domain",
+   "file": "runtime/src/linc_table.js",
+   "anchor": "(domain === undefined ? \"\" : \"#\" + domain);",
+   "replacement": "\"\";",
+   "reason": "__lincRefuse: the key carries its domain"
+  },
+  {
+   "id": "re_bytes_catchable_compile",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "        throw refusal !== undefined ? refusal : _bytesRefusal();",
+   "replacement": "        throw refusal !== undefined ? refusal : new NotImplementedError(BYTES_REFUSAL);",
+   "reason": "re: a bytes pattern raises NotImplementedError (catchable)"
+  },
+  {
+   "id": "re_bytes_catchable_subject",
+   "file": "runtime/src/stdlib/re.js",
+   "anchor": "    if (_isBytesLike(string)) throw _bytesRefusal();\n    const s = __pyUnbox(string);",
+   "replacement": "    if (_isBytesLike(string)) throw new NotImplementedError(BYTES_REFUSAL);\n    const s = __pyUnbox(string);",
+   "reason": "re: a bytes subject raises NotImplementedError (catchable)"
+  }
+ ]
+}

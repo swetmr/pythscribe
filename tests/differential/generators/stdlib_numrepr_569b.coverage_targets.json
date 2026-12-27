@@ -1,0 +1,22 @@
+{"targets": [
+ {"script": "runtime/src/stdlib/datetime.js", "function": "timedelta"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "_tdAccum"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "_tdIntOfDouble"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "_cRound"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "_bigFloorDivmod"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "_setUs"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "total_seconds"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "get days"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "get seconds"},
+ {"script": "runtime/src/stdlib/datetime.js", "function": "get microseconds"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "_count"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "__sub__"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "__add__"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "update"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "total"},
+ {"script": "runtime/src/stdlib/collections.js", "function": "subtract"},
+ {"script": "runtime/src/stdlib/itertools.js", "function": "count"},
+ {"script": "runtime/src/stdlib/itertools.js", "function": "accumulate"},
+ {"script": "runtime/src/stdlib/fractions.js", "function": "get numerator"},
+ {"script": "runtime/src/stdlib/fractions.js", "function": "get denominator"}
+]}

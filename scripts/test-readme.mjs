@@ -303,6 +303,16 @@ rmSync(ws, { recursive: true, force: true });
 
 console.log("──────────────────────────────────────────");
 console.log(`pass: ${results.pass}  fail: ${results.fail}  excluded: ${results.excluded}  skipped: ${results.skip}`);
+// #518 (GTT3): a FLOOR on the number of blocks/steps actually judged (pass + fail). Skips are by policy (language,
+// bash allowlist), so a doc edit that turns executable blocks into skipped ones -- or empties the docs -- used to
+// stay GREEN on fewer checks. Raise the floor when docs gain blocks; lower it only with a deliberate doc removal
+// (the paired control: tests/pythscribe/test_gtt3_waiver_pairings.py).
+const MIN_JUDGED = 100;
+const judged = results.pass + results.fail;
+if (judged < MIN_JUDGED) {
+    console.log(`JUDGED-COUNT RED: ${judged} blocks/steps judged, floor MIN_JUDGED=${MIN_JUDGED}`);
+    process.exit(1);
+}
 if (failures.length) {
     console.log("\nFailures:");
     for (const f of failures) console.log(`  - ${f}`);

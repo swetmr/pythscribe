@@ -1,0 +1,767 @@
+[
+ {
+  "id": "ao584_sub_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_sub_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_sub_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)] = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_sub_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)] = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_sub_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')] = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_sub_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')] = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_sub_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_sub_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_sub_func_raise_i_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')] = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_sub_module_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[boom('i')] = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_sub_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)] = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_attr_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_attr_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_attr_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_attr_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_attr_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_attr_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_attr_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_attr_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('lo', 1):note('hi', 3)] = note('v', [8, 9, 9])\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('lo', 1):note('hi', 3)] = note('v', [8, 9, 9])\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('lo', 1):note('hi', 3)] = note('v', [8, 9, 9])\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('lo', 1):note('hi', 3)] = note('v', [8, 9, 9])\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_func_raise_lo",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('lo'):note('hi', 3)] = note('v', [8, 9, 9])\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_module_raise_lo",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('lo'):note('hi', 3)] = note('v', [8, 9, 9])\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_func_raise_hi",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('lo', 1):boom('hi')] = note('v', [8, 9, 9])\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_module_raise_hi",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('lo', 1):boom('hi')] = note('v', [8, 9, 9])\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('lo', 1):note('hi', 3)] = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_slice_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('lo', 1):note('hi', 3)] = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_module_raise_hi_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('lo', 1):boom('hi')] = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_module_raise_lo_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('lo'):note('hi', 3)] = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_slice_module_raise_a_lo",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[boom('lo'):note('hi', 3)] = note('v', [8, 9, 9])\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] += note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_sub_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] += note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)] += note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_sub_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)] += note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')] += note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_sub_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')] += note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] += boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_sub_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] += boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)] += boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_sub_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)] += boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_attr_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p += note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_attr_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p += note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_attr_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p += note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_attr_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p += note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_attr_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p += boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_aug_attr_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p += boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_attr_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p += boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_aug_attr_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p += boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)]: int = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)]: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)]: int = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)]: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')]: int = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')]: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)]: int = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)]: int = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)]: int = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_module_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[boom('i')]: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p: int = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_attr_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p: int = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_attr_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p: int = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p: int = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_attr_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p: int = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p: int = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)]: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)]: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)]: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)]: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')]: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')]: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_func_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[boom('i')]: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_sub_novalue_module_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[boom('i')]: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_novalue_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_attr_novalue_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', o).p: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_ann_attr_novalue_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a').p: int\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_ann_attr_novalue_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a').p: int\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = note('a', xs)[note('i', 1)] = note('v', 40)\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_name_sub_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    y = note('a', xs)[note('i', 1)] = note('v', 40)\n    log.append(y)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = boom('a')[note('i', 1)] = note('v', 40)\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_name_sub_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    y = boom('a')[note('i', 1)] = note('v', 40)\n    log.append(y)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = note('a', xs)[boom('i')] = note('v', 40)\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_name_sub_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    y = note('a', xs)[boom('i')] = note('v', 40)\n    log.append(y)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = note('a', xs)[note('i', 1)] = boom('v')\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_name_sub_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    y = note('a', xs)[note('i', 1)] = boom('v')\n    log.append(y)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = boom('a')[note('i', 1)] = boom('v')\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_name_sub_func_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        y = boom('a')[boom('i')] = note('v', 40)\n        log.append(y)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = note('b', o2).q = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] = note('b', o2).q = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)] = note('b', o2).q = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)] = note('b', o2).q = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')] = note('b', o2).q = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')] = note('b', o2).q = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_b",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = boom('b').q = note('v', 40)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_raise_b",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] = boom('b').q = note('v', 40)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = note('b', o2).q = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)] = note('b', o2).q = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_b_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)] = boom('b').q = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_func_raise_i_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')] = note('b', o2).q = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_chain_sub_attr_module_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)] = note('b', o2).q = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)], note('b', o2).q = note('v', (41, 42))\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)], note('b', o2).q = note('v', (41, 42))\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)], note('b', o2).q = note('v', (41, 42))\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    boom('a')[note('i', 1)], note('b', o2).q = note('v', (41, 42))\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[boom('i')], note('b', o2).q = note('v', (41, 42))\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')], note('b', o2).q = note('v', (41, 42))\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_raise_b",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)], boom('b').q = note('v', (41, 42))\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_b",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)], boom('b').q = note('v', (41, 42))\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', xs)[note('i', 1)], note('b', o2).q = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)], note('b', o2).q = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_b_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[note('i', 1)], boom('b').q = boom('v')\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_module_raise_b_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    note('a', xs)[boom('i')], boom('b').q = note('v', (41, 42))\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_unpack_sub_attr_func_raise_a_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        boom('a')[note('i', 1)], note('b', o2).q = boom('v')\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_star_unpack_func_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        first, *mid, note('a', xs)[note('i', 1)] = note('v', (1, 2, 3, 4))\n        log.append(first)\n        log.append(mid)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_star_unpack_module_ok",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, note('a', xs)[note('i', 1)] = note('v', (1, 2, 3, 4))\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_func_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        first, *mid, boom('a')[note('i', 1)] = note('v', (1, 2, 3, 4))\n        log.append(first)\n        log.append(mid)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_star_unpack_module_raise_a",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, boom('a')[note('i', 1)] = note('v', (1, 2, 3, 4))\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_func_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        first, *mid, note('a', xs)[boom('i')] = note('v', (1, 2, 3, 4))\n        log.append(first)\n        log.append(mid)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_star_unpack_module_raise_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, note('a', xs)[boom('i')] = note('v', (1, 2, 3, 4))\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_func_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        first, *mid, note('a', xs)[note('i', 1)] = boom('v')\n        log.append(first)\n        log.append(mid)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "ao584_star_unpack_module_raise_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, note('a', xs)[note('i', 1)] = boom('v')\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_module_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, boom('a')[boom('i')] = note('v', (1, 2, 3, 4))\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_module_raise_i_v",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ntry:\n    first, *mid, note('a', xs)[boom('i')] = boom('v')\n    log.append(first)\n    log.append(mid)\nexcept ValueError as e:\n    log.append('VE:' + str(e))",
+  "expr": "[log, xs, ys, o.p, o.q, o2.p, o2.q]"
+ },
+ {
+  "id": "ao584_star_unpack_func_raise_a_i",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        first, *mid, boom('a')[boom('i')] = note('v', (1, 2, 3, 4))\n        log.append(first)\n        log.append(mid)\n    except ValueError as e:\n        log.append('VE:' + str(e))\n    return [log, xs, ys, o.p, o.q, o2.p, o2.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_global_rebind_index",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\nk = 0\ndef bump():\n    global k\n    k = 2\n    return 99\ndef run():\n    xs[k] = bump()\n    return [xs, k]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_global_rebind_recv",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef swap():\n    global xs\n    xs = [7, 7, 7, 7]\n    return 5\ndef run():\n    old = xs\n    xs[0] = swap()\n    return [old, xs]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_walrus_index",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    i = 0\n    xs[i] = (i := 3)\n    return [xs, i]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_chain_unpack_rebind",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    v = [5]\n    [v] = c = v\n    return [v, c]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_chain_call_rebind",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\nw = 1\ndef rb():\n    global w\n    w = 9\n    return 0\ndef run():\n    xs[rb()] = c = w\n    return [xs, c, w]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_unpack_alias_swap",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    zs = [1, 2]\n    zs[1], zs[0] = zs\n    return zs",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_unpack_alias_star",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    zs = [1, 2, 3]\n    zs[2], *m, zs[0] = zs\n    return [zs, m]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_unpack_dict_keys",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    zs = [0, 0]\n    zs[0], zs[1] = {'x': 1, 'y': 2}\n    return zs",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_unpack_generator",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g():\n    log.append('g1')\n    yield 1\n    log.append('g2')\n    yield 2\ndef run():\n    zs = [0, 0]\n    zs[note('i0', 0)], zs[note('i1', 1)] = g()\n    return [log, zs]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_inert_literal",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    xs[note('i', 0)] = 5\n    return [log, xs]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_inert_name_target_call",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    v = 6\n    xs[note('i', 0)] = v\n    return [log, xs]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_inert_hot_loop",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    out = [0] * 5\n    for i in range(5):\n        out[i] = i * i\n    return out",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_attr_recv_call_raise",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    try:\n        note('a', o).p = boom('v')\n    except ValueError:\n        pass\n    return [log, o.p]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_exc_init_chain",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\nclass E(Exception):\n    def __init__(self, m):\n        super().__init__(m)\n        self.a = self.b = m\ndef run():\n    e = E('z')\n    return [e.a, e.b]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_star_mid_tuple_is_list",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    t = (1, 2, 3, 4)\n    a, *m, b = t\n    *n, c = t\n    return [m, n]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_chain_setter_rebind",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\nv = 1\nclass P:\n    def __init__(self):\n        self._x = 0\n    @property\n    def x(self):\n        return self._x\n    @x.setter\n    def x(self, val):\n        global v\n        v = 99\n        self._x = val\ndef run():\n    global v\n    v = 1\n    p = P()\n    zs = [0]\n    p.x = zs[0] = v\n    return [p._x, zs[0], v]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_chain_setitem_rebind",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\nv = 1\nclass D:\n    def __init__(self):\n        self.k = 0\n    def __setitem__(self, key, val):\n        global v\n        v = 99\n        self.k = val\ndef run():\n    global v\n    v = 1\n    d = D()\n    zs = [0]\n    d['k'] = zs[0] = v\n    return [d.k, zs[0], v]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_lambda_default_order",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g():\n    log.append('g')\n    return 1\ndef run():\n    xs[note('i', 0)] = lambda x=g(): x\n    return [log, xs[0]()]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_lambda_nodefault_inert",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    xs[note('i', 0)] = lambda y: y + 1\n    return [log, xs[0](1)]",
+  "expr": "run()"
+ },
+ {
+  "id": "fx_bytearray_slice_raise",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    ba = bytearray(b'abcd')\n    try:\n        note('a', ba)[note('lo', 0):note('hi', 2)] = boom('v')\n    except ValueError:\n        pass\n    return [log, bytes(ba)]",
+  "expr": "run()"
+ },
+ {
+  "id": "red577_names_mid_raise",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g():\n    log.append('g1')\n    yield 1\n    log.append('g2')\n    raise ValueError('mid')\ndef run():\n    a = 'old'\n    b = 'old'\n    try:\n        a, b = g()\n    except ValueError:\n        pass\n    return [a, b]",
+  "expr": "run()"
+ },
+ {
+  "id": "red577_star_last_mid_raise",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g():\n    log.append('g1')\n    yield 1\n    log.append('g2')\n    raise ValueError('mid')\ndef run():\n    a = 'old'\n    rest = 'old'\n    try:\n        a, *rest = g()\n    except ValueError:\n        pass\n    return [a, rest]",
+  "expr": "run()"
+ },
+ {
+  "id": "red577_attrs_mid_raise",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g():\n    log.append('g1')\n    yield 1\n    log.append('g2')\n    raise ValueError('mid')\ndef run():\n    try:\n        o.p, o.q = g()\n    except ValueError:\n        pass\n    return [o.p, o.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "red577_attrs_interleave",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef g2():\n    log.append('g1')\n    yield 1\n    log.append('g2')\n    yield 2\ndef run():\n    note('a', o).p, note('b', o).q = g2()\n    return [log, o.p, o.q]",
+  "expr": "run()"
+ },
+ {
+  "id": "red593_star_last_dict_item",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    d = {}\n    d[1], *rest = (1, 2, 3)\n    return [d[1], rest]",
+  "expr": "run()"
+ },
+ {
+  "id": "red593_star_last_slice",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    zs = [0, 0, 0]\n    zs[0], *zs[1:] = (1, 2, 3)\n    return zs",
+  "expr": "run()"
+ },
+ {
+  "id": "red594_slice_augassign",
+  "_setup": "log = []\ndef note(tag, v):\n    log.append(tag)\n    return v\ndef boom(tag):\n    log.append(tag)\n    raise ValueError(tag)\nclass O:\n    def __init__(self):\n        self.p = 10\n        self.q = 20\nclass CM:\n    def __enter__(self):\n        log.append('enter')\n        return 7\n    def __exit__(self, a, b, c):\n        log.append('exit')\n        return False\nxs = [0, 1, 2, 3]\nys = [5, 6]\no = O()\no2 = O()\ndef run():\n    zs = [1, 2, 3]\n    zs[0:2] += [9]\n    return zs",
+  "expr": "run()"
+ }
+]

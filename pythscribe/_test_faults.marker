@@ -1,0 +1,5 @@
+This file marks a TEST build of the pythscribe pip package (RELPREP2 R3; the pip twin of the Rust `test-faults`
+cargo feature). Only when it is present next to pythscribe/__init__.py does the package honour the
+PYTHSCRIBE_TEST_FAULT mutation switch (pythscribe/runtime/status.py `test_faults_enabled`). A source checkout and
+its editable install carry it; a release wheel and the sdist never do: MANIFEST.in excludes it, setup.py refuses a
+wheel or sdist that contains it, and scripts/verify_wheel_clean.py (the release gate) is RED on it.

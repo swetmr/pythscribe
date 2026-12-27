@@ -1,5 +1,6 @@
 from pyths.react import component, use_state, use_effect, use_callback, use_memo
 from pyths.asyncio import gather, sleep
+from pyths.asyncio import ensure_future
 from dataclasses import dataclass, Field
 
 
@@ -443,7 +444,7 @@ def CustomerList(on_open, on_create):
         set_total(result.total)
         set_loading(False)
 
-    use_effect(lambda: load(), [filter_state, page])
+    use_effect(lambda: ensure_future(load()), [filter_state, page])
 
     total_pages = max(1, (total + page_size - 1) // page_size)
 
@@ -515,7 +516,7 @@ def CustomerDetail(customer_id, on_back, on_edit, on_delete):
         set_activities(a)
         set_loading(False)
 
-    use_effect(lambda: load(), [customer_id])
+    use_effect(lambda: ensure_future(load()), [customer_id])
 
     if loading or customer is None:
         return div(style={"padding": "32px", "text_align": "center"})("Loading...")
@@ -587,7 +588,7 @@ def CustomerForm(customer_id, on_back, on_saved):
             set_monthly_value(c.monthly_value)
             set_notes(c.notes)
 
-    use_effect(lambda: load(), [customer_id])
+    use_effect(lambda: ensure_future(load()), [customer_id])
 
     async def save():
         draft = CustomerDraft(
@@ -607,7 +608,7 @@ def CustomerForm(customer_id, on_back, on_saved):
         Toolbar()(
             Button(label="â† Back", on_click=on_back, kind="default"),
             span(style={"flex": 1})(""),
-            Button(label="Save" if not saving else "Saving...", on_click=lambda: save(), kind="primary"),
+            Button(label="Save" if not saving else "Saving...", on_click=lambda: ensure_future(save()), kind="primary"),
         ),
         Card()(
             h2(style={"margin": "0 0 16px 0"})("New Customer" if is_create else "Edit Customer"),
@@ -678,7 +679,7 @@ def App():
             customer_id=cid,
             on_back=lambda: navigate_to("list", None),
             on_edit=lambda c: navigate_to("edit", c),
-            on_delete=lambda c: delete_customer(c),
+            on_delete=lambda c: ensure_future(delete_customer(c)),
         )
     elif name == "create":
         body = CustomerForm(

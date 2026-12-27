@@ -57,6 +57,8 @@ EXE = ".exe" if sys.platform == "win32" else ""
 PYTHS = os.environ.get("PYTHS_BIN", os.path.join(ROOT, "target", "release", f"pyths{EXE}"))
 RAW = os.path.join(ROOT, "examples", "cloudflare-bench", "gen_eval", "raw", "baseline-001")
 TMPDIR = os.path.join(ROOT, "examples", "constrained-decoding")
+EXPECTED_GRADEABLE = 485      # every gradeable completion of baseline-001 (ps + psc)
+EXPECTED_MUTATIONS = 1584     # the Tier-1b mutations over them
 
 CODE_BLOCK = re.compile(r"```[a-zA-Z0-9_]*\n(.*?)```", re.DOTALL)
 
@@ -325,13 +327,26 @@ def main():
     # ---- verdict ---------------------------------------------------------- #
     accept_ok = len(all_false) == 0
     reject_ok = mut_rej == mut_total
+    # The corpus SIZE is pinned (#518): an empty or shrunk corpus used to report a sound acceptor over nothing.
+    # Update the pins ONLY with a deliberate corpus change (the paired control:
+    # tests/pythscribe/test_gtt3_waiver_pairings.py). A --limit run is a smoke, never the gate verdict.
+    count_ok = True
+    if args.limit is None:
+        shape = {"gradeable": tot_g, "accepted completions": len(accepted), "mutations": mut_total}
+        pins = {"gradeable": EXPECTED_GRADEABLE, "accepted completions": EXPECTED_GRADEABLE, "mutations": EXPECTED_MUTATIONS}
+        bad = [f"{k} {shape[k]} != pinned {pins[k]}" for k in pins if shape[k] != pins[k]]
+        if bad:
+            count_ok = False
+            print(f"\nCORPUS COUNT RED: {'; '.join(bad)} -- update EXPECTED_* only with a deliberate corpus change")
+    else:
+        print(f"\n(LIMITED to {args.limit}: a smoke run, not the gate verdict)")
     print("\n=== VERDICT ===")
     print(f"  no false rejects of valid code : {accept_ok}  "
           f"(gradeable accept {tot_a}/{tot_g}; {len(all_corrob)} rejects corroborated as invalid)")
     print(f"  rejects 100% of malformed muts : {reject_ok}  ({mut_rej}/{mut_total})")
     print("  => grammar/pyths.lark is a SOUND ACCEPTOR (no valid program rejected, "
           "no malformed program accepted)"
-          if accept_ok and reject_ok else
+          if accept_ok and reject_ok and count_ok else
           "  => acceptor NOT sound on this corpus — see FALSE REJECT / LEAK lines")
 
     if args.json:
@@ -355,7 +370,7 @@ def main():
             }, f, indent=2)
         print(f"\nwrote {args.json}")
 
-    sys.exit(0 if (accept_ok and reject_ok) else 1)
+    sys.exit(0 if (accept_ok and reject_ok and count_ok) else 1)
 
 
 if __name__ == "__main__":

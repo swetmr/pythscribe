@@ -173,8 +173,9 @@ def test_496_siblings_js_equal_cpython(jsrun):
 # --------------------------------------------------------------------------- handler-class coverage
 BARE_SRC = "def zbare(a: int, b: int) -> int:\n    try:\n        return a // b\n    except:\n        return -1\n"
 EXC_SRC = "def zexc(a: int, b: int) -> int:\n    try:\n        return a // b\n    except Exception:\n        return -1\n"
-# `except OverflowError` is not a WASM-admitted handler type at all, so this shape is ALREADY refused
-# from WASM (at the handler-name check) — the OverflowError sibling is sound without a #496 change.
+# `except OverflowError` was not a WASM-admitted handler type until #493a M3b (849ed999); it is admitted now and
+# sound (an int `//` raises no OverflowError in CPython; the WASM i64 overflow is the out-of-band `__ovf` channel),
+# pinned below by a SPOT on the shipped module (C7 B7).
 OVF_SRC = "def zovf(a: int, b: int) -> int:\n    try:\n        return a // b\n    except OverflowError:\n        return -1\n"
 
 
@@ -183,10 +184,179 @@ def test_496_bare_and_exception_handlers_not_wasm_admitted(tmp_path):
     assert not _wasm_admits(EXC_SRC, tmp_path, "zexc")    # except Exception catches it
 
 
-def test_496_overflowerror_handler_already_refused(tmp_path):
-    """OverflowError sibling: `except OverflowError` is not WASM-admitted (not a built-in the WASM
-    path handles), so a division under it is already refused — sound (routes to JS), no #496 hole."""
-    assert not _wasm_admits(OVF_SRC, tmp_path, "zovf")
+def _zovf_ref(a: int, b: int) -> int:
+    try:
+        return a // b
+    except OverflowError:
+        return -1
+
+
+# The documented outcome of each `zovf(a, b)` row on the pip server path (`ServerKernel.call`, no fallback), from the
+# spec, never from what the module happens to do (C7-fix r2, Codex r1 B1):
+#   * b == 0: CPython raises ZeroDivisionError, which `except OverflowError` does not catch. WASM: channel E, the
+#     emitted zero-divisor check sets `__err_code` to its generated code (#565 `int_divmod_zero`, 32) and the ladder
+#     raises the builtin ZeroDivisionError('division by zero') carrying that `.wasm_err_code` (spec 23-09-26 requirements.md (ii): "the call raises the same exception class as the
+#     reference (channel E)").
+#   * (a, b) == (-2**63, -1): CPython RETURNS 9223372036854775808 (= 2**63, outside i64). The CONTRACT is channel O,
+#     spec 23-09-26-lib-493a-scalar-numeric-repr/requirements.md row C.15 ("i64 overflow of Int ... loud
+#     `OverflowError` (pip) / exact twin (glue)"; its SPOT: "`i64Min // -1` -> channel O (CPython `2**63`)"), with
+#     the pip shape fixed by the same file's "pip's channel-O `OverflowError` carries `.wasm_channel == "O"`" and the
+#     `__ovf` value 1 (`status.channel_o_exception`: an i64 overflow). A channel-E OverflowError (code 9) would be
+#     CAUGHT by the kernel's own handler (silent -1), which is exactly the hole this row closes.
+#   * every other i64 row: CPython's exact value, of type int.
+I64_MIN, I64_MAX = -(2 ** 63), 2 ** 63 - 1
+ZOVF_EDGE = (0, 1, -1, 2, -2, 3, 7, -7, 2 ** 31, 2 ** 53, 2 ** 53 + 1, 2 ** 62, I64_MAX, I64_MAX - 1, I64_MIN,
+             I64_MIN + 1)
+
+
+def _zovf_expected(a: int, b: int) -> tuple[str, object]:
+    """('ok', CPython's value) | ('zerodiv', None) | ('channel-O', None): the documented outcome (see above)."""
+    try:
+        v = _zovf_ref(a, b)
+    except ZeroDivisionError:
+        return "zerodiv", None
+    if not (I64_MIN <= v <= I64_MAX):
+        assert (a, b) == (I64_MIN, -1) and v == 9223372036854775808  # the only i64 x i64 `//` outside i64
+        return "channel-O", None
+    return "ok", v
+
+
+def _server_outcome(wasm: Path, fn: str, args: list) -> tuple[str, object]:
+    """('ok', value) or ('raise', the exception OBJECT): the class, message and channel attributes stay checkable."""
+    try:
+        return "ok", ServerKernel.from_wasm(wasm, name=fn).call(fn, ["int", "int"], args, return_type="int").value
+    except Exception as e:  # noqa: BLE001 - the exception object is the observable, checked by _check_zovf
+        return "raise", e
+
+
+def _check_zovf(a: int, b: int, got: tuple[str, object]) -> None:
+    """Exactly the documented outcome: anything else (another class, a WasmTrap, a channel-E OverflowError, the
+    handler's -1, a bool or a float for an int) fails."""
+    kind, want = _zovf_expected(a, b)
+    tag, obj = got
+    if kind == "ok":
+        assert tag == "ok" and type(obj) is int and obj == want, (a, b, got, want)
+    elif kind == "zerodiv":
+        assert tag == "raise" and type(obj) is ZeroDivisionError, (a, b, got)
+        # #565: the emitted zero-divisor check is a GENERATED raise: its own code (`int_divmod_zero`, the table's) and
+        # CPython's args (`l_divmod`'s "division by zero")
+        from pythscribe.runtime.generated_raises import GENERATED_RAISES
+        code = 32
+        assert GENERATED_RAISES[code] == ("ZeroDivisionError", ("division by zero",))
+        assert getattr(obj, "wasm_err_code", None) == code, (a, b, got, vars(obj))
+        assert obj.args == ("division by zero",), (a, b, obj.args)
+        assert not hasattr(obj, "wasm_channel"), (a, b, got)
+    else:
+        assert tag == "raise" and type(obj) is OverflowError, (a, b, got)
+        assert getattr(obj, "wasm_channel", None) == "O" and getattr(obj, "wasm_ovf", None) == 1, (a, b, vars(obj))
+        assert not hasattr(obj, "wasm_err_code"), ("a channel-E OverflowError, which the handler catches", a, b)
+        assert str(obj).startswith("zovf: i64 overflow inside the WASM kernel"), (a, b, str(obj))
+
+
+# --- the paired controls: length-preserving mutants of the SHIPPED module's bytes (no rebuild, no product lever)
+_I64_CONST_MIN = bytes([0x42]) + bytes([0x80] * 9) + bytes([0x7F])     # i64.const -9223372036854775808
+_I64_CONST_ZERO_PADDED = bytes([0x42]) + bytes([0x80] * 9) + bytes([0x00])  # i64.const 0, same length
+
+
+def _leb_u32(buf: bytes, i: int) -> tuple[int, int]:
+    v = shift = 0
+    while True:
+        b = buf[i]
+        i += 1
+        v |= (b & 0x7F) << shift
+        shift += 7
+        if b < 0x80:
+            return v, i
+
+
+def _global_export_index(wasm: bytes, name: str) -> int:
+    """The global index a module exports under `name` (a minimal reader of the export section, id 7)."""
+    i = 8
+    while i < len(wasm):
+        sid = wasm[i]
+        size, j = _leb_u32(wasm, i + 1)
+        if sid == 7:
+            n, k = _leb_u32(wasm, j)
+            for _ in range(n):
+                ln, k = _leb_u32(wasm, k)
+                nm = wasm[k:k + ln].decode()
+                kind = wasm[k + ln]
+                idx, k = _leb_u32(wasm, k + ln + 1)
+                if nm == name and kind == 3:
+                    return idx
+        i = j + size
+    raise AssertionError(f"no exported global {name}")
+
+
+def _mutate_zovf(wasm: Path, mutant: str) -> Path:
+    """`guard_removed`: the `i64Min // -1` guard compares against 0 instead of i64Min, so `i64.div_s` traps
+    (INTEGER_OVERFLOW). `ovf_as_value_error` / `ovf_as_channel_e_overflow`: the guard sets `__err_code` (1 =
+    ValueError / 9 = OverflowError, channel E) instead of `__ovf`. Each must turn `_check_zovf` RED on the row."""
+    buf = bytearray(wasm.read_bytes())
+    ovf, err = _global_export_index(bytes(buf), "__ovf"), _global_export_index(bytes(buf), "__err_code")
+    assert ovf < 0x80 and err < 0x80
+    if mutant == "guard_removed":
+        assert buf.count(_I64_CONST_MIN) == 1, "the emitted guard's i64Min literal is not unique: re-aim the mutant"
+        at = buf.find(_I64_CONST_MIN)
+        buf[at:at + len(_I64_CONST_MIN)] = _I64_CONST_ZERO_PADDED
+    else:
+        code = {"ovf_as_value_error": 1, "ovf_as_channel_e_overflow": 9}[mutant]
+        setter = bytes([0x41, 0x01, 0x24, ovf])                       # i32.const 1; global.set __ovf
+        assert buf.count(setter) == 1, "the guard's `__ovf = 1` store is not unique: re-aim the mutant"
+        at = buf.find(setter)
+        buf[at:at + 4] = bytes([0x41, code, 0x24, err])               # i32.const code; global.set __err_code
+    out = wasm.with_name(f"zovf_{mutant}.wasm")
+    out.write_bytes(bytes(buf))
+    return out
+
+
+def test_496_overflowerror_handler_admitted_and_sound(tmp_path):
+    """OverflowError sibling (C7 B7). Until #493a M3b `except OverflowError` was not WASM-admitted; since 849ed999 the
+    WASM path handles OverflowError handlers, so `try: a // b / except OverflowError` IS admitted. It is SOUND, which
+    this SPOT + generated grid pins on the shipped module (wasmtime) against CPython 3.14.7: every i64 x i64 row of the
+    edge catalogue (16 x 16 = 256 rows) has exactly its documented outcome (`_zovf_expected`): CPython's int, the
+    channel-E ZeroDivisionError the handler does not catch, or, at `-2**63 // -1`, the channel-O OverflowError
+    (requirements.md C.15), never the handler's -1."""
+    assert _wasm_admits(OVF_SRC, tmp_path, "zovf")
+    gate(wasmtime_available(), "wasmtime-py needed to run the admitted WASM kernel")
+    wasm = tmp_path / "zovf.wasm"
+    rows = [(a, b) for a in ZOVF_EDGE for b in ZOVF_EDGE]
+    kinds: dict = {}
+    for a, b in rows:
+        _check_zovf(a, b, _server_outcome(wasm, "zovf", [a, b]))
+        kind = _zovf_expected(a, b)[0]
+        kinds[kind] = kinds.get(kind, 0) + 1
+    assert kinds == {"ok": 239, "zerodiv": 16, "channel-O": 1}, kinds  # the grid reaches all three outcomes
+
+
+@pytest.mark.parametrize("mutant", ["guard_removed", "ovf_as_value_error", "ovf_as_channel_e_overflow"])
+def test_496_overflowerror_control_mutated_module_is_red(tmp_path, mutant):
+    """PAIRED CONTROLS of the soundness SPOT (Codex r1 B1): the r1 predicate accepted any non-ZeroDivisionError
+    raise. On a mutated module the `-2**63 // -1` row ends in a WasmTrap (guard removed), a ValueError, or a channel-E
+    OverflowError (`__err_code` 9, no `.wasm_channel`: the class a kernel-side `raise OverflowError` uses, which the
+    r1 predicate could not tell from channel O); `_check_zovf` must reject each, while the other rows of the same
+    module still pass."""
+    assert _wasm_admits(OVF_SRC, tmp_path, "zovf")
+    gate(wasmtime_available(), "wasmtime-py needed to run the admitted WASM kernel")
+    bad = _mutate_zovf(tmp_path / "zovf.wasm", mutant)
+    got = _server_outcome(bad, "zovf", [I64_MIN, -1])
+    expected_escape = {
+        "guard_removed": lambda g: g[0] == "raise" and type(g[1]).__name__ == "WasmTrap" and "INTEGER_OVERFLOW" in str(g[1]),
+        "ovf_as_value_error": lambda g: g[0] == "raise" and type(g[1]) is ValueError,
+        "ovf_as_channel_e_overflow": lambda g: g[0] == "raise" and type(g[1]) is OverflowError
+        and getattr(g[1], "wasm_err_code", None) == 9,
+    }[mutant]
+    assert expected_escape(got), (mutant, got)  # the mutant really produces the escape it models
+    with pytest.raises(AssertionError):
+        _check_zovf(I64_MIN, -1, got)
+    for a, b in [(7, 2), (-7, 2), (I64_MAX, -1), (I64_MIN + 1, -1)]:  # the mutant is local to the guard
+        _check_zovf(a, b, _server_outcome(bad, "zovf", [a, b]))
+
+
+def test_496_overflowerror_js_glue_equals_cpython(jsrun):
+    """The same shape on the JS path (exact ints): CPython's value, the ZeroDivisionError propagating."""
+    assert jsrun(OVF_SRC, "zovf", "zovf", [7, 2]) == _zovf_ref(7, 2)
+    assert jsrun(OVF_SRC, "zovf", "zovf", [-7, 2]) == _zovf_ref(-7, 2)
 
 
 # --------------------------------------------------------------------------- B2: `**` zero-to-negative

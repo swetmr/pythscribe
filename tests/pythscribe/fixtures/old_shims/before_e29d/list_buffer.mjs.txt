@@ -1,0 +1,1347 @@
+// pythscribe list-buffer FFI shim (v0.2.5 M1).
+//
+// A `@wasm` kernel may only RETURN a scalar (M0 / compiler admission #364), and the compiler's
+// generated glue copies `list` parameters INTO linear memory but never back out -- so a
+// kernel that fills an `out: list[int]` in place (ordinary Python semantics, exactly what the
+// CPython fallback does) hands nothing to JS through the glue. This shim is the honest
+// channel: it instantiates the kernel's own `.wasm`, lays list parameters out in linear
+// memory in the compiler's OWN list layout, calls the WASM export directly, and reads the
+// `out` lists back from memory. Nothing is computed here; the resize is the WASM export.
+//
+// DECLARED BINDING (plan §7 -- three representations that must agree): the layout below
+// mirrors `__list_to_wasm` / `__list_from_wasm` in the generated glue
+//     ptr -> [len:i32][cap:i32][elements...]   i64 for list[int], f64 for list[float]
+//     ints cross as i64 (BigInt), floats as f64, bools as i32
+// `tests/pythscribe/test_image_kernel.py::test_layout_binding_glue_matches_shim` pins the
+// glue's marshaller text so a compiler-side layout change goes RED here instead of
+// silently corrupting buffers.
+//
+// There is NO JS twin on this path. The glue re-runs a call on an arbitrary-precision JS
+// twin when the WASM path overflows or traps; this shim REFUSES instead (throws), so the
+// caller always knows which path executed (the dual-track-masking guard).
+//
+// Integer boundary (plan §7 watch item, review r1/B1+B2): ints cross as EXACT i64 or not at
+// all -- a JS Number must be a safe integer, a BigInt must fit i64, and an i64 list is read
+// back exactly (Int32Array when every element fits int32, else Numbers/BigInts). Nothing here
+// rounds or wraps silently.
+//
+// Write-back set (spine 2.7a §1.9): the MODULE is the authority. `instantiate` parses the
+// `exports` table of the `pyths.abi` section it already reads into `kernel.rows`; `call` writes
+// back W = rows[fn].mutates UNION opts.readBack on every row, and the caller's `readBack` on a table-less
+// (v0.2.9) module. On a TABLED module a missing row or a malformed `mutates` THROWS before the invoke.
+// HOST ASYMMETRY (by design; TRUST.md): this shim has no admission surface, so a caller `readBack`
+// that DROPS a row index is UNIONED here, while the pip runtime REFUSES it (`read-back-mismatch`);
+// both give W >= the row.
+
+export const LAYOUT_VERSION = "pyths-0.2.4-list-v1";
+export const HEADER_BYTES = 8;
+export const ELEM_BYTES = { "list[int]": 8, "list[float]": 8, "list[bool]": 4 };
+export const SCALAR_PARAMS = new Set(["int", "float", "bool", "str"]);
+// E1: a `list[int|float|bool]` RETURN is a pointer to the compiler's list record (the param layout:
+// `[len:i32][cap:i32][elements]`), read EXACTLY by `readListReturn` before the arena reset. The compiler's
+// `@wasm` admission does not lower a list return yet, so no artifact carries one today. The admitted set
+// (`SCALAR_RETURNS`, the name kept from M0) includes them.
+export const LIST_RETURNS = new Set(["list[int]", "list[float]", "list[bool]"]);
+export const SCALAR_RETURNS = new Set(["int", "float", "bool", "None", "str", "str | None", ...LIST_RETURNS]);
+// A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-13): the str layout label (the in-kernel view header + the
+// `[u32 len][UTF-8 bytes]` scalar record, D-A3), mirrors `abi.rs::STR_LAYOUT_VERSION` and
+// `pythscribe/runtime/abi.py::STR_LAYOUT_VERSION`; REQUIRED in a module whose `exports` rows take or
+// return a `str` (`checkStrLayout`), absent from every other module.
+export const STR_LAYOUT_VERSION = "pyths-0.2.10-str-v1";
+const STR_RETURNS = new Set(["str", "str | None"]);
+
+// v0.2.5 callback path (B3): the compiler emits an exported `__err_code` global (only when a body
+// uses `raise`/`assert`/`try` -- `needs_errors`) that a raising kernel SETS while returning a
+// SENTINEL value. On the js+wasm glue path `bridge.rs::__check_err` reads it after every call and
+// THROWS; on THIS shim path there is no glue, so `call()` checks+resets it beside `__ovf` and
+// throws too (else a raising kernel returns its sentinel silently -- the silent-wrong-value class).
+// `__ERROR_NAMES` mirrors the glue's map (bridge.rs __ERROR_NAMES): codes 1-9 are the fixed builtins;
+// codes >= 100 are per-module CUSTOM exception names that live only in the glue's table (the shim
+// cannot see them) -> the shim throws a generic `Exception` carrying `.code = <n>`.
+export const ERROR_NAMES = {
+  1: "ValueError", 2: "TypeError", 3: "IndexError", 4: "KeyError",
+  5: "ZeroDivisionError", 6: "AssertionError", 7: "RuntimeError",
+  8: "Exception", 9: "OverflowError", 10: "AttributeError",
+};
+
+// The callback path treats a non-finite SCALAR result (NaN, +/-inf) as an ERROR STATE, never a
+// rendered value (S-r2-1): every HOST_MATH import is JS `Math.*`, so `math.sqrt(-1)->NaN`,
+// `math.log(0)->-inf`, `math.exp(1000)->inf` and raw `f64.div` `1.0/0.0->inf` where CPython
+// raises. A `-> int` result outside +/-2**53 crosses as a BigInt (`fromI64`) -- a LEGITIMATE
+// large int, NOT an error -- so `Number.isFinite(1n)` (false) must not misclassify it.
+export function isRenderableScalar(r) {
+  return typeof r === "bigint" || Number.isFinite(r);
+}
+
+// `wasm_url` is root-absolute (`/gradio_api/file=...`); resolve it against Gradio's configured app
+// root (`window.gradio_config.root`) so a sub-path mount / proxy prefix works wherever Gradio's own
+// file route does. Exported HERE (one copy, under the shim byte-identity gate) so the Gradio load
+// hook (`browser.py`) and the callback island share ONE resolver -- never a second inlined copy.
+// A relative root (never emitted by Gradio today) or a non-root-absolute URL falls back to the raw
+// path, never a hard error.
+export function resolveUrl(u) {
+  const cfg = typeof window !== "undefined" ? window.gradio_config : null;
+  const root = cfg && typeof cfg.root === "string" && cfg.root ? cfg.root : null;
+  if (!root || !u.startsWith("/")) return u;
+  try { return new URL(u.replace(/^\/+/, ""), root.endsWith("/") ? root : root + "/").href; } catch (e) { return u; }
+}
+
+// ---------------------------------------------------------------------------------------------
+// v0.2.5 M2c: TYPED-ARRAY marshalling (the browser leg of the numeric `Array[dtype, ndim]` ABI).
+//
+// A `@wasm` kernel may take fixed-width numeric arrays (`Array[dtype]` / `Array[dtype, 2]`).
+// The SAME 16-byte ×8 header + row-major element layout the compiler already emits on the
+// js+wasm glue path (`crates/pyths_codegen_wasm/src/bridge.rs::emit_array_helpers`) and on the
+// server (`pythscribe/runtime/array_buffer.py`) is used here, so a typed array marshalled by
+// this shim in the browser is byte-identical to one the server/glue crosses:
+//
+//     ptr -> [dtype tag:i32 @0][ndim:i32 @4][shape0:i32 @8][shape1:i32 @12][elements @16 ...]
+//
+//   dtype tag: int32=0 int64=1 float32=2 float64=3 uint8=4  (== array_buffer.DTYPE_TAG /
+//              bridge.rs __ARR_DTYPES; the wire codes are single-sourced, DECLARED here to match)
+//   ndim=1: `arr` is a flat TypedArray; ndim=2: `arr` is an Array of `nrows` TypedArray rows,
+//           all of the compiled-for dtype and equal length `ncols` (rectangular / C-contiguous).
+//   element region at ptr+16 is 8-aligned (the ×8 header + an 8-aligned base), MANDATORY:
+//   a JS Float64Array/BigInt64Array view over WASM memory THROWS on a non-width-aligned offset.
+//
+// int64 crosses as BigInt64Array (its elements are BigInt), the four others as their Number
+// TypedArray. This is "buffer, not elements": one bulk `.set()` per row each way, never per-item.
+//
+// TOTAL runtime check (requirements B1): the JS buffer MUST be a TypedArray whose constructor
+// and BYTES_PER_ELEMENT match the compiled-for dtype (and, for 2-D, a rectangular Array of such
+// rows). A mismatch is REFUSED (throws) — this shim has NO JS twin (its docstring above), so it
+// refuses loudly rather than silently reading at the wrong width/stride. `ARRAY_LAYOUT_VERSION`
+// is the array header's own version (the list header keeps `LAYOUT_VERSION`), bumped when the
+// array layout changes; it must equal `array_buffer.ARRAY_LAYOUT_VERSION`.
+export const ARRAY_LAYOUT_VERSION = "pyths-0.2.5-array-v2";
+export const ARRAY_HEADER_BYTES = 16;
+export const ARRAY_ELEM_OFFSET = 16;
+export const ARR_DTYPES = {
+  int32:   { ctor: Int32Array,    esize: 4, tag: 0 },
+  int64:   { ctor: BigInt64Array, esize: 8, tag: 1 },
+  float32: { ctor: Float32Array,  esize: 4, tag: 2 },
+  float64: { ctor: Float64Array,  esize: 8, tag: 3 },
+  uint8:   { ctor: Uint8Array,    esize: 1, tag: 4 },
+};
+
+// `Array[dtype]` / `Array[dtype, 1|2]` -> {dtype, ndim}, else null (mirrors
+// pythscribe.runtime.array_param_spec and the ffi grammar in pythscribe/ffi/__init__.py).
+const _ARRAY_ANN = /^\s*Array\[\s*([A-Za-z0-9_]+)\s*(?:,\s*([0-9]+)\s*)?\]\s*$/;
+export function arrayParamSpec(t) {
+  const m = _ARRAY_ANN.exec(t || "");
+  if (!m) return null;
+  const dtype = m[1];
+  if (!Object.prototype.hasOwnProperty.call(ARR_DTYPES, dtype)) return null;
+  const ndim = m[2] === undefined ? 1 : parseInt(m[2], 10);
+  if (ndim !== 1 && ndim !== 2) return null; // ndim>2 never admitted (refuse, never misread)
+  return { dtype, ndim };
+}
+
+// W1 r4 (#580; Codex r3 B2, observable ordering): the plain-Array `list[float]` element loop, in MAIN's order. Main's
+// `Float64Array.set` reads slot i and converts it (a float box's `valueOf()` runs there) before it reads slot i+1, so
+// a conversion's side effect on a later slot is seen by that slot's read. This loop keeps that order exactly: slot i
+// is read ONCE, checked, and stored (a plain Number: no user-visible conversion, so nothing to order) before slot
+// i+1 is read. The first slot that is not a plain Number hands over to `__pyF64ListSlow` with the value already read
+// (never read again), and the slow path converts it before it reads the next slot. Round 3 read a whole 32-slot
+// block before converting any box in it, so a `valueOf()` that wrote a later slot of the same block was lost
+// (32 elements: 2.0 where main and CPython's float-subclass analogue give 1.6502739940140694). The body stays
+// unrolled 32 slots per step (bound `a.length`, read here; the caller has checked it equals the allocated length and
+// re-checks it after): measured as fast as round 3's block read (plans/W1_evidence.md, round 4).
+// Returns `n`, or `~k` for the first slot the host rule refuses.
+function __pyF64ListIn(v, a) {
+  const n = a.length;
+  let k = 0, x;
+  for (; k + 32 <= n; k += 32) {
+    x = a[k]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k, x); v[k] = x;
+    x = a[k + 1]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 1, x); v[k + 1] = x;
+    x = a[k + 2]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 2, x); v[k + 2] = x;
+    x = a[k + 3]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 3, x); v[k + 3] = x;
+    x = a[k + 4]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 4, x); v[k + 4] = x;
+    x = a[k + 5]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 5, x); v[k + 5] = x;
+    x = a[k + 6]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 6, x); v[k + 6] = x;
+    x = a[k + 7]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 7, x); v[k + 7] = x;
+    x = a[k + 8]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 8, x); v[k + 8] = x;
+    x = a[k + 9]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 9, x); v[k + 9] = x;
+    x = a[k + 10]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 10, x); v[k + 10] = x;
+    x = a[k + 11]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 11, x); v[k + 11] = x;
+    x = a[k + 12]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 12, x); v[k + 12] = x;
+    x = a[k + 13]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 13, x); v[k + 13] = x;
+    x = a[k + 14]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 14, x); v[k + 14] = x;
+    x = a[k + 15]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 15, x); v[k + 15] = x;
+    x = a[k + 16]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 16, x); v[k + 16] = x;
+    x = a[k + 17]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 17, x); v[k + 17] = x;
+    x = a[k + 18]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 18, x); v[k + 18] = x;
+    x = a[k + 19]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 19, x); v[k + 19] = x;
+    x = a[k + 20]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 20, x); v[k + 20] = x;
+    x = a[k + 21]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 21, x); v[k + 21] = x;
+    x = a[k + 22]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 22, x); v[k + 22] = x;
+    x = a[k + 23]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 23, x); v[k + 23] = x;
+    x = a[k + 24]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 24, x); v[k + 24] = x;
+    x = a[k + 25]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 25, x); v[k + 25] = x;
+    x = a[k + 26]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 26, x); v[k + 26] = x;
+    x = a[k + 27]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 27, x); v[k + 27] = x;
+    x = a[k + 28]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 28, x); v[k + 28] = x;
+    x = a[k + 29]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 29, x); v[k + 29] = x;
+    x = a[k + 30]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 30, x); v[k + 30] = x;
+    x = a[k + 31]; if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k + 31, x); v[k + 31] = x;
+  }
+  for (; k < n; k++) {
+    x = a[k];
+    if (typeof x !== "number") return __pyF64ListSlow(v, a, n, k, x);
+    v[k] = x;
+  }
+  return n;
+}
+
+// The slow path of `__pyF64ListIn`, entered at slot k with `x`, the value the fast path read there (used, never read
+// again). Element by element, as main: admit slot k (a Number crosses bit-exactly; the runtime's own float box by its
+// [[NumberData]], `__pyF64Box`), THEN read slot k+1. A refused slot stops the walk: no slot past it is read, and the
+// refused value is left in `__pyF64Refused` for the caller's message (its kind, named without a hook).
+function __pyF64ListSlow(v, a, n, k, x) {
+  for (;;) {
+    if (typeof x === "number") v[k] = x;
+    else {
+      const f = __pyF64Box(x);
+      if (f === undefined) { __pyF64Refused = x; return ~k; }
+      v[k] = f;
+    }
+    if (++k >= n) return n;
+    x = a[k];
+  }
+}
+let __pyF64Refused;
+
+// W1 r9 (Codex r8 B1; REVIEW.md "Coverage policy"; docs/known-limitations.md D18): THE admission of a plain-Array
+// `list[float]` element that is not a primitive Number, decided and read WITHOUT calling any user hook. A JS object
+// carrying conversion hooks has no CPython counterpart in a `list[float]` (a Python list[float] holds floats), so it is
+// refused loudly; the boundary never converts it. W1 r10 (Codex r9 B1, plans/RCA_W1.md section 9): the admission is
+// TRUSTED, never structural. r9 walked the element's prototype chain (`getPrototypeOf`, own-property and descriptor
+// reads), and on a Proxy prototype every step of that walk is a user trap. Now it is exactly ONE test: the runtime
+// REGISTERED the object's class (`__pyFloatBoxHas`: W1 r11, a registered class checker's private-brand membership,
+// installed by the box's own class at construction: no trap, no property read). No `instanceof`, no prototype walk, no property or descriptor read
+// before admission. The admitted box's value is its [[NumberData]] (`thisNumberValue`, captured at load: no trap, no
+// property; CPython's `PyFloat_AsDouble` reads a float's stored double, a float subclass's too, without calling
+// `__float__`), whatever hooks the box carries (a branded object that is not a Number is refused). Returns the f64,
+// or undefined (refused).
+// <pyths-float-box-registry:begin>
+// THE float-box checker registry (W1 r11, plans/RCA_W1.md section 10; ONE helper, byte-identical at every site: both
+// runtime copies' operators.js, the glue bridge.rs emits, the three list_buffer.mjs copies). A float box class declares
+// its brand IN the class (`#pyFloatBrand;`, a private field without an initializer: no superclass, no constructor, no
+// call; the per-box cost is the brand's install) and registers its checker ONCE per class, at load: `static
+// __pyIsBox(o) { return #pyFloatBrand in o; }`. A boundary admits a non-primitive as a float only if a registered
+// checker says so (`__pyFloatBoxHas`): `#x in o` runs no trap and reads no property (a Proxy, a Number whose prototype
+// is a Proxy, a Number re-prototyped onto a box prototype: all false). A checker is accepted only if its source (read
+// by the intrinsic Function.prototype.toString, which runs no trap) is exactly a private-brand test of its own
+// parameter, so a registered checker can run no user code (a look-alike, a bound function, a Proxy: ignored). The
+// registry is ONE function `reg` (a function argument registers a checker, an object is tested), shared by separately
+// bundled modules through one own DATA property of globalThis (read by descriptor: no getter runs), created
+// non-writable / non-configurable by the first module to load and accepted only if it is a function with source text
+// (never a Proxy or a bound function: tested by toString, no trap); otherwise a module-private registry (other modules'
+// boxes then refused loudly). Trust boundary: code that runs BEFORE the first pythscribe module loads is the embedder
+// (it can already replace the intrinsics every boundary captures at load).
+const __pyFloatBoxRegistry = (() => {
+    const key = Symbol.for("pythscribe.float-box-checkers/2");
+    const call = Function.prototype.call, own = call.bind(Object.prototype.hasOwnProperty);
+    const src = call.bind(Function.prototype.toString), exec = call.bind(RegExp.prototype.exec);
+    const shape = /^(?:static\s+)?[\w$]+\s*\(\s*([\w$]+)\s*\)\s*\{\s*return\s*#[\w$]+\s+in\s+([\w$]+)\s*;?\s*\}$/;
+    const native = /\{\s*\[native code\]\s*\}$/;
+    const make = () => {
+        const checks = [];
+        return function reg(x) {
+            if (typeof x !== "function") {
+                for (let i = 0; i < checks.length; i++) if (checks[i](x) === true) return true;
+                return false;
+            }
+            const m = exec(shape, src(x));
+            if (m === null || m[1] !== m[2]) return false;
+            for (let i = 0; i < checks.length; i++) if (checks[i] === x) return true;
+            checks[checks.length] = x;
+            return true;
+        };
+    };
+    const d = Object.getOwnPropertyDescriptor(globalThis, key);
+    if (d !== undefined) {
+        const r = own(d, "value") ? d.value : undefined;
+        return typeof r === "function" && exec(native, src(r)) === null ? r : make();
+    }
+    const reg = make();
+    try { Object.defineProperty(globalThis, key, { value: reg }); } catch (e) { /* a non-extensible global */ }
+    return reg;
+})();
+const __pyFloatBoxHas = (o) => typeof o === "object" && o !== null && __pyFloatBoxRegistry(o) === true;
+// <pyths-float-box-registry:end>
+const __pyNumData = Function.prototype.call.bind(Number.prototype.valueOf);
+function __pyF64Box(x) {
+  if (!__pyFloatBoxHas(x)) return undefined;
+  // W1 r11: a registered checker attests its class's brand, not that the class is a Number subclass; a branded non-Number
+  // has no [[NumberData]] (`thisNumberValue` throws: no trap, no property) and is refused
+  try { return __pyNumData(x); } catch (e) { return undefined; }
+}
+
+// W1 r9: the KIND of a refused value, named without a hook (`typeof`, and the Number-object test), for the refusal
+// messages of the list[float] elements and the Array arguments (B2: never `x.constructor.name`, a hookable read).
+function __pyKind(x) {
+  if (x === null) return "null";
+  const t = typeof x;
+  if (t !== "object") return t === "undefined" ? "undefined" : "a " + t;
+  if (__pyF64Box(x) !== undefined) return "the runtime's float box";
+  try { __pyNumData(x); return "a Number object (not the runtime's float box)"; } catch (e) { return "an object"; }
+}
+
+// One admitted-dtype TypedArray row check (shared by 1-D and each 2-D row): the exact
+// compiled-for constructor + element width. A plain Array, a wrong-dtype TypedArray, or a
+// DataView is refused. Matches bridge.rs __arrRowOk / the server check_array_buffer.
+function arrRowOk(row, d) {
+  return ArrayBuffer.isView(row) && row.constructor === d.ctor && row.BYTES_PER_ELEMENT === d.esize;
+}
+
+/** The TOTAL runtime check + bulk copy IN. Returns the 8-aligned `ptr`. Mirrors
+ * bridge.rs::__array_to_wasm byte-for-byte. */
+function arrayToWasm(ex, arr, dtype, ndim, where) {
+  const d = ARR_DTYPES[dtype];
+  let nrows, ncols, n;
+  if (ndim === 1) {
+    // W1 r9 (Codex r8 B2): a value that is no buffer at all is CPython's KIND, a TypeError (`first_a_float64(None)`:
+    // "'NoneType' object is not subscriptable"), with this pinned message (the boundary cannot know the kernel body's
+    // CPython message); a buffer of the wrong dtype/width keeps the boundary-fault refusal
+    if (!ArrayBuffer.isView(arr)) throw new TypeError(`pythscribe ffi: ${where}: Array[${dtype}] expects a ${d.ctor.name} buffer; got ${__pyKind(arr)}, which is not a buffer — refused, never read`);
+    if (!arrRowOk(arr, d)) {
+      throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}] expects a ${d.ctor.name} buffer (dtype/width match); got ${arr.constructor && arr.constructor.name} — refused (never read at the wrong width)`);
+    }
+    nrows = arr.length; ncols = 0; n = arr.length;
+  } else {
+    if (!Array.isArray(arr)) throw new TypeError(`pythscribe ffi: ${where}: Array[${dtype}, 2] expects an array of ${d.ctor.name} rows; got ${__pyKind(arr)}, which is not an array — refused, never read`);
+    nrows = arr.length;
+    ncols = 0;
+    for (let r = 0; r < nrows; r++) {
+      if (!arrRowOk(arr[r], d)) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}, 2] row ${r} must be a ${d.ctor.name} buffer (dtype/width match) — refused`);
+      if (r === 0) ncols = arr[0].length;
+      if (arr[r].length !== ncols) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: Array[${dtype}, 2] is ragged (row ${r} length ${arr[r].length} != ${ncols}); only C-contiguous rectangular 2-D arrays cross — refused`);
+    }
+    n = nrows * ncols;
+  }
+  // header + elements through THE aligned-allocation rule (`__pyAlloc8`, W1): an 8-aligned base (a
+  // TypedArray view throws on a non-width-aligned byte offset; the ×8 header keeps ptr+16 8-aligned).
+  const ptr = __pyAlloc8(ex, ARRAY_HEADER_BYTES + n * d.esize);
+  const view = new DataView(ex.memory.buffer); // AFTER __alloc (which may grow + detach memory)
+  view.setInt32(ptr, d.tag, true);
+  view.setInt32(ptr + 4, ndim, true);
+  view.setInt32(ptr + 8, nrows, true);
+  view.setInt32(ptr + 12, ncols, true);
+  if (ndim === 1) {
+    new d.ctor(ex.memory.buffer, ptr + ARRAY_ELEM_OFFSET, n).set(arr);
+  } else {
+    for (let r = 0; r < nrows; r++) new d.ctor(ex.memory.buffer, ptr + ARRAY_ELEM_OFFSET + r * ncols * d.esize, ncols).set(arr[r]);
+  }
+  return ptr;
+}
+
+/** Self-checking bulk copy OUT: re-parse + validate the header against the compiled-for
+ * (tag, ndim, shape) before trusting the element region, then bulk-copy into the caller's
+ * TypedArray(s) in place. Mirrors bridge.rs::__array_write_back / array_buffer.read_back +
+ * unpack_array_into (a drifted/corrupted header is a genuine corruption -> loud throw). */
+function arrayWriteBack(ex, arr, ptr, dtype, ndim, where) {
+  const d = ARR_DTYPES[dtype];
+  const view = new DataView(ex.memory.buffer);
+  const tag = view.getInt32(ptr, true);
+  const hdrNdim = view.getInt32(ptr + 4, true);
+  const nrows = view.getInt32(ptr + 8, true);
+  const ncols = view.getInt32(ptr + 12, true);
+  if (tag !== d.tag) throw new Error(`pythscribe ffi: ${where}: array write-back dtype tag ${tag} != expected ${d.tag} (${dtype}); a wrong-width read would corrupt values — refused`);
+  if (hdrNdim !== ndim) throw new Error(`pythscribe ffi: ${where}: array write-back ndim ${hdrNdim} != expected ${ndim} — refused`);
+  if (ndim === 1) {
+    if (nrows !== arr.length) throw new Error(`pythscribe ffi: ${where}: array out-parameter length changed (${arr.length} -> ${nrows}); a fixed-capacity buffer cannot reflect a length-changing mutation — refused`);
+    arr.set(new d.ctor(ex.memory.buffer, ptr + ARRAY_ELEM_OFFSET, nrows));
+  } else {
+    if (nrows !== arr.length) throw new Error(`pythscribe ffi: ${where}: 2-D array out-parameter row count changed (${arr.length} -> ${nrows}) — refused`);
+    for (let r = 0; r < nrows; r++) {
+      if (arr[r].length !== ncols) throw new Error(`pythscribe ffi: ${where}: 2-D array out-parameter row ${r} length changed (${arr[r].length} -> ${ncols}) — refused`);
+      arr[r].set(new d.ctor(ex.memory.buffer, ptr + ARRAY_ELEM_OFFSET + r * ncols * d.esize, ncols));
+    }
+  }
+}
+
+const SAFE_MAX = 9007199254740991n;
+const SAFE_MIN = -9007199254740991n;
+
+function isNode() {
+  return typeof globalThis.process !== "undefined" && globalThis.process.versions != null
+    && typeof globalThis.process.versions.node === "string";
+}
+
+/** The host functions a kernel may import: EXACTLY the codegen's `math.*` list
+ * (crates/pyths_codegen_wasm/src/bridge.rs::math_import_js), name -> implementation. Never
+ * `Math[name]`: `math.fabs` is `Math.abs`, and a name lookup would refuse a legal kernel
+ * (opus m1.5 r2/NEW-3). The server twin is pythscribe/runtime/_jsmath.py::HOST_MATH;
+ * tests/pythscribe/test_runtime.py::test_r5_host_imports_match_codegen pins all three. */
+export const HOST_MATH = {
+  pow: Math.pow, sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos,
+  atan: Math.atan, atan2: Math.atan2, log: Math.log, log2: Math.log2, log10: Math.log10, exp: Math.exp,
+  ceil: Math.ceil, floor: Math.floor, fabs: Math.abs,
+};
+
+// ---------------------------------------------------------------------------------------------
+// v0.2.5 M2.1 (spec 13-09-26 §5.6): the WASM ABI loud-fail contract, tab side. Every module the
+// pyths compiler emits carries a `pyths.abi` custom section `{abi, list_layout, array_layout,
+// compiler, history}` (single source: crates/pyths_codegen_wasm/src/abi.rs) and the exported
+// immutable global `__pyths_abi`. `checkAbi(module)` reads the section via
+// `WebAssembly.Module.customSections` and compares the major AND BOTH layout strings -- each
+// field independently, none informational -- against this shim's DECLARED MIRRORS
+// (`SUPPORTED_ABI_MAJOR` here; `LAYOUT_VERSION` / `ARRAY_LAYOUT_VERSION` above, which K7 pins
+// byte-identical to the server runtime). A module built by a compiler with a different layout
+// is refused LOUDLY before instantiation (a thrown Error naming the field and both sides), never
+// marshalled at the wrong width. The server twin is pythscribe/runtime/abi.py::check_module; the
+// Rust<->Python<->JS labels are bound by tests/pythscribe/test_abi_binding.py.
+export const ABI_SECTION_NAME = "pyths.abi";
+export const SUPPORTED_ABI_MAJOR = 1;
+
+export function readAbiSection(module) {
+  const secs = WebAssembly.Module.customSections(module, ABI_SECTION_NAME);
+  if (secs.length !== 1) {
+    throw new Error(`pythscribe ffi: WASM ABI check failed: expected exactly one \`${ABI_SECTION_NAME}\` custom section, found ${secs.length} (this .wasm was not emitted by a pyths compiler this runtime can load; rebuild the artifact with \`pyths build --force\`)`);
+  }
+  let got;
+  try { got = JSON.parse(new TextDecoder().decode(new Uint8Array(secs[0]))); }
+  catch (e) { throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section is not valid JSON (${e.message})`); }
+  if (!got || typeof got !== "object") throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section is not a JSON object`);
+  for (const f of ["abi", "list_layout", "array_layout"]) {
+    if (!(f in got)) throw new Error(`pythscribe ffi: WASM ABI check failed: \`${ABI_SECTION_NAME}\` section lacks the \`${f}\` field`);
+  }
+  return got;
+}
+
+function abiMismatch(field, got, want) {
+  const e = new Error(`pythscribe ffi: WASM ABI mismatch on \`${field}\`: module=${JSON.stringify(got)} runtime=${JSON.stringify(want)} -- rebuild the artifact with the matching pyths compiler (a mismatched layout would be read at the wrong width; refused, never silently)`);
+  e.name = "AbiMismatchError";
+  e.field = field;
+  return e;
+}
+
+/** Layer 1, tab side: throws unless the module's section agrees on major + both layouts.
+ * THREE explicit comparisons (not a deep-equal) so each field has its own absent-comparison
+ * mutant and its own patched-module control (validation §G-ABI-1 / §G-ABI-3 (v)(vi)). */
+export function checkAbi(module) {
+  const got = readAbiSection(module);
+  if (got.abi !== SUPPORTED_ABI_MAJOR) throw abiMismatch("abi", got.abi, SUPPORTED_ABI_MAJOR);
+  if (got.list_layout !== LAYOUT_VERSION) throw abiMismatch("list_layout", got.list_layout, LAYOUT_VERSION);
+  if (got.array_layout !== ARRAY_LAYOUT_VERSION) throw abiMismatch("array_layout", got.array_layout, ARRAY_LAYOUT_VERSION);
+  return got;
+}
+
+function buildImports(module) {
+  const imports = {};
+  for (const imp of WebAssembly.Module.imports(module)) {
+    if (imp.module === "math" && imp.kind === "function" && Object.prototype.hasOwnProperty.call(HOST_MATH, imp.name)) {
+      (imports.math ??= {})[imp.name] = HOST_MATH[imp.name];
+      continue;
+    }
+    throw new Error(`pythscribe ffi: unsupported WASM import ${imp.module}.${imp.name} (${imp.kind})`);
+  }
+  return imports;
+}
+
+/** Instantiate a kernel's `.wasm`. `source`: a URL string (browser: streaming fetch; Node: file
+ * path / file URL), an ArrayBuffer/Uint8Array of bytes, or a compiled WebAssembly.Module. */
+export async function instantiate(source) {
+  let module;
+  let how;
+  if (source instanceof WebAssembly.Module) {
+    module = source;
+    how = "module";
+  } else if (source instanceof ArrayBuffer || ArrayBuffer.isView(source)) {
+    module = await WebAssembly.compile(source);
+    how = "bytes";
+  } else if (typeof source === "string") {
+    if (isNode()) {
+      const { readFile } = await import("node:fs/promises");
+      const { fileURLToPath } = await import("node:url");
+      const p = source.startsWith("file:") ? fileURLToPath(source) : source;
+      module = await WebAssembly.compile(await readFile(p));
+      how = "node-file";
+    } else if (typeof WebAssembly.compileStreaming === "function") {
+      module = await WebAssembly.compileStreaming(fetch(source));
+      how = "streaming";
+    } else {
+      module = await WebAssembly.compile(await fetch(source).then((r) => r.arrayBuffer()));
+      how = "fetch-bytes";
+    }
+  } else {
+    throw new TypeError("pythscribe ffi: instantiate() wants a URL/path, bytes, or a WebAssembly.Module");
+  }
+  const abi = checkAbi(module); // M2.1: BEFORE instantiation -- a mismatched module never runs
+  const rows = exportsRows(abi); // spine 2.7a: the module's lane truth, from the SAME section
+  checkStrLayout(abi, rows); // A.4 R-A4-13: before instantiation, field by field
+  const instance = await WebAssembly.instantiate(module, buildImports(module));
+  const exportNames = WebAssembly.Module.exports(module).map((e) => e.name);
+  return { module, instance, exports: instance.exports, exportNames, how, abi, rows };
+}
+
+/** A.4 R-A4-13: `str_layout` is REQUIRED iff a row takes or returns a `str`, and must be this shim's
+ * label; a module carrying it with no str row is refused too (the pip twin is `abi.check_str_layout`). */
+export function checkStrLayout(abi, rows) {
+  const stringy = rows ? Object.keys(rows).filter((n) => (rows[n].params || []).includes("str") || STR_RETURNS.has(rows[n].returns)) : [];
+  if (stringy.length) {
+    if (abi.str_layout !== STR_LAYOUT_VERSION) throw abiMismatch("str_layout", abi.str_layout, STR_LAYOUT_VERSION);
+  } else if (Object.prototype.hasOwnProperty.call(abi, "str_layout")) {
+    throw abiMismatch("str_layout", abi.str_layout, null);
+  }
+}
+
+/** Spine 2.7a: the `exports` table of a parsed `pyths.abi` section, keyed by export name (a
+ * null-prototype object), or null for a table-less (v0.2.9) module. A non-array table throws. */
+export function exportsRows(abi) {
+  if (!Object.prototype.hasOwnProperty.call(abi, "exports")) return null;
+  if (!Array.isArray(abi.exports)) throw new Error("pythscribe ffi: `pyths.abi` `exports` is not an array; refused");
+  const rows = Object.create(null);
+  for (const r of abi.exports) {
+    if (!r || typeof r !== "object" || typeof r.name !== "string") throw new Error("pythscribe ffi: `pyths.abi` `exports` carries a row without a name; refused");
+    if (r.name in rows) throw new Error(`pythscribe ffi: \`pyths.abi\` \`exports\` carries two rows for ${r.name}; refused`);
+    rows[r.name] = r;
+  }
+  return rows;
+}
+
+// <shimWriteBack:begin>
+/** Spine 2.7a §1.9: THE write-back set of one shim call, and the row's `frozen` column (#493b Mb1a, TO-B6:
+ * a constant `false`; a row or caller claiming otherwise is refused). Tabled module: W = rows[fn].mutates
+ * UNION opts.readBack on every row; a missing row / malformed `mutates` / a `frozen` that is not `false` /
+ * an `opts.frozen` that disagrees with the row throws. Table-less: opts.readBack. */
+export function effectiveReadBack(kernel, fn, paramTypes, opts) {
+  const caller = opts.readBack ?? [];
+  if (kernel.rows === undefined) throw new Error(`pythscribe ffi: ${fn}: kernel has no \`rows\` (instantiate it through this shim)`);
+  if (kernel.rows === null) return { readBack: new Set(caller), frozen: opts.frozen };
+  const row = kernel.rows[fn];
+  if (!row) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` table has no row for this export; refused (a tabled module never falls back to the caller's readBack)`);
+  const m = row.mutates;
+  const bad = !Array.isArray(m) || m.some((x, k) => !Number.isInteger(x) || x < 0 || x >= paramTypes.length || (k > 0 && x <= m[k - 1]));
+  if (bad) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` row has a malformed \`mutates\` (${JSON.stringify(m)}); refused`);
+  if (row.frozen !== false) throw new Error(`pythscribe ffi: ${fn}: the module's \`exports\` row has \`frozen\` = ${JSON.stringify(row.frozen)}; only \`false\` exists after #493b (TO-B6); refused`);
+  if (opts.frozen !== undefined && opts.frozen !== row.frozen) {
+    throw new Error(`pythscribe ffi: ${fn}: frozen-bit-mismatch: opts.frozen=${opts.frozen} but the module's exports row says ${row.frozen}; refused`);
+  }
+  return { readBack: new Set([...m, ...caller]), frozen: row.frozen };
+}
+// <shimWriteBack:end>
+
+const I64_MAX = 9223372036854775807n;
+const I64_MIN = -9223372036854775808n;
+
+// <settleCall:begin>
+// THE one settle order for every JS host of a @wasm call (spec 23-09-26 R-A3-7, #521): the npm
+// js+wasm glue (bridge.rs include_str!s this file), the three list_buffer.mjs shims (synced verbatim
+// by scripts/sync_settle_call.py) and the built Gradio chunk (a minify-free Vite rebuild). Do not
+// edit a copy: edit crates/pyths_codegen_wasm/src/settle_call.js and re-run the sync script.
+//
+// A marshaller signals a boundary fault ONLY by throwing this class (the i64 guards, the non-finite
+// pre-check, the array dtype/ragged/ndim checks, the shims' toI64). It IS a RangeError, so the
+// declared `throw-range` refusal keeps its class and name.
+class PythsBoundaryFault extends RangeError {
+  constructor(message) {
+    super(message);
+    this.name = "RangeError";
+  }
+}
+
+// #625: the `__ovf` cause-4 outcome (OVF_HEAP_EXHAUSTED: a heap allocation the kernel's 32-bit linear memory
+// cannot hold, or a refused memory.grow). CPython's outcome is `MemoryError()` with an empty message, so that is
+// its name and message; `.wasmOvf` / `.detail` carry the cause like `__pyOvfError`'s objects. It is a boundary
+// fault so that a host-side refusal (nothing has run yet) takes step 0's twin re-run like any other.
+class PythsHeapExhausted extends PythsBoundaryFault {
+  constructor() {
+    super("");
+    this.name = "MemoryError";
+    this.wasmOvf = 4;
+    this.detail = __OVF_CAUSES[4].detail;
+  }
+}
+
+// W1 (#509/#504, plans/PLAN_W1.md Root A): THE aligned-allocation rule of every JS host that lays a typed
+// buffer into linear memory (the glue's list/array marshallers, the shims' list arm and arrayToWasm). Align
+// the bump pointer up to 8, then request the size rounded up to 8: `__alloc` returns the old (now aligned)
+// bump pointer, so a Float64Array/BigInt64Array view over the element block never lands on a misaligned
+// offset (it THROWS there), whatever the module's heap base or the previous allocation left. The caller's
+// arena reset (`__heap_ptr = sp`) reclaims the padding with the call. The pip twin is `_Instance._alloc8`.
+function __pyAlloc8(ex, size) {
+  ex.__heap_ptr.value = (ex.__heap_ptr.value + 7) & ~7;
+  return __pyAllocRaw(ex, size, true);
+}
+
+// #625: THE checked host-side `__alloc` call of every JS host. A size outside [0, 2**32 - 8] (the module's
+// HEAP_LIMIT) never crosses: `ToInt32` would wrap it into a short request; it is `PythsHeapExhausted`, a boundary
+// fault (nothing has run, so settleCall's step 0 re-runs the exact twin where there is one) whose name and message
+// are CPython's `MemoryError()`. `round8` rounds an admitted size up to a multiple of 8 (HEAP_LIMIT is one, so the
+// rounded size stays admitted). A request the module cannot hold traps with `__ovf = 4` (OVF_HEAP_EXHAUSTED); the
+// trap is classified by settleCall's step 0, the one reader of the status record. The pointer is returned
+// UNSIGNED (`>>> 0`): a view over an allocation above 2 GiB needs the real offset.
+function __pyAllocRaw(ex, size, round8) {
+  if (!(size >= 0 && size <= 4294967288)) throw new PythsHeapExhausted();
+  if (round8) size += (8 - (size % 8)) % 8;
+  return ex.__alloc(size) >>> 0;
+}
+
+// W1 (#580): THE JS-host float rule of every JS host (the glue's public-entry classifier `__gIsFloat` is this
+// function; the shims check every `float` argument and every plain-Array `list[float]` element with it). USER
+// DECISION (locked 2026-10-09, the #569 "host values are floats" rule): JS has no int/float distinction, so
+// the DECLARED parameter type is all a JS caller can say -- a JS Number of ANY value (integer-valued,
+// non-integer, NaN, +-Infinity, -0) IS a Python float there, and so is a float box (`__pyfloat__ === true`).
+// A boolean, a BigInt, a string, null/undefined, a Number wrapper or any other object is NOT: it reroutes to
+// the exact JS twin, or is refused loudly where there is none. A function declaration (hoisted), so the
+// glue's classifier constants defined above this block may reference it.
+function __pyHostIsFloat(x) {
+  return typeof x === "number" || (x != null && x.__pyfloat__ === true);
+}
+
+// #493a channel R (C.19/C.21/E.14): a kernel that will not compute a value CPython returns sets the
+// exported `__refuse` i32 global to a reason code, then traps (`unreachable`). THE reason table:
+// append-only (an id is never renumbered, reused or renamed), pinned BY VALUE against
+// crates/pyths_codegen_wasm/src/abi.rs REFUSAL_REASONS and pythscribe/runtime/status.py
+// REFUSAL_REASONS (tests/pythscribe/test_server_err_code_508.py, NC20).
+const __REFUSAL_REASONS = { 1: "complex-result", 2: "output-int64-overflow", 3: "output-unrepresentable", 4: "uint64-out-of-range", 5: "na-operation", 6: "int-truediv-inexact", 7: "np-int-zero-div", 8: "np64-wrap", 9: "np-f64-zero-div", 10: "f32-zero-div", 11: "np64-pow-overflow", 12: "np64-shift-wrap", 13: "np-unsafe-store", 14: "agree-refuse" };
+
+// W1 (#596): THE `__ovf` (channel O) cause table of the twinless JS hosts, keyed by the value the kernel set.
+// Pinned BY VALUE against crates/pyths_codegen_wasm/src/abi.rs (OVF_LIST_REPEAT, OVF_INT_TRUEDIV) and
+// pythscribe/runtime/status.py (tests/pythscribe/test_w1_ovf_596.py). Every host tests `__ovf` by truthiness,
+// so a twin-bearing host re-runs the twin on ANY value (unchanged); a twinless host names the cause:
+//   1  an i64 overflow: CPython returns the exact int (the JS target has the arbitrary-precision arm)
+//   2  a list-repeat count past the kernel's 32-bit heap: CPython's exception type and message text for
+//      `[x] * n` it cannot allocate, `MemoryError` with an empty message; `.detail` names the cause
+//   3  an Int/Int `/` whose operands are not both exact doubles: CPython returns the rounded quotient
+//   4  a heap allocation the kernel cannot hold (its 32-bit bump pointer would pass 2**32 - 8, or memory.grow
+//      was refused): CPython's `MemoryError` with an empty message. Set just BEFORE a trap, so step 0 (a host-side
+//      allocation while marshalling) and step 2 (the call) read it, never step 3.
+// Any other value is an OverflowError naming the code, never another cause's text.
+const __OVF_CAUSES = {
+  1: { name: "OverflowError", text: "integer result exceeds the i64 range of the WASM fast path; refused, nothing written back (compile with --target js for arbitrary precision)" },
+  2: { name: "MemoryError", text: "", detail: "list repeat count out of range for the WASM fast path: the repeated list cannot be held in the kernel's 32-bit heap; refused, nothing written back (compile with --target js to run it on the JS runtime)" },
+  3: { name: "OverflowError", text: "int true division `a / b` with an operand that is not an exact double (|x| > 2**53) needs the arbitrary-precision quotient; refused, nothing written back (compile with --target js for the correctly rounded quotient)" },
+  4: { name: "MemoryError", text: "", detail: "a heap allocation of the WASM fast path cannot be held in the kernel's 32-bit linear memory (or memory.grow was refused); refused before anything was written, nothing written back (compile with --target js to run it on the JS runtime)" },
+};
+function __pyOvfError(code) {
+  if (code === 4) return new PythsHeapExhausted();
+  const c = __OVF_CAUSES[code];
+  const o = new Error(c ? c.text : "the @wasm kernel set the overflow flag with an unknown cause code " + code + "; refused, nothing written back");
+  o.name = c ? c.name : "OverflowError";
+  o.wasmOvf = code;
+  if (c && c.detail) o.detail = c.detail;
+  return o;
+}
+
+// settleCall(ex, marshal, callFn, writeBack, fallback)
+//   ex        the instance exports (the status record: __ovf, __err_code, __err_msg, __refuse)
+//   marshal   () -> args   (may throw PythsBoundaryFault; nothing has run yet)
+//   callFn    (args) -> raw (the wasm export itself)
+//   writeBack () -> void    (copies list/array params back into the caller's objects)
+//   fallback  () -> value   (the exact JS twin; given ONLY on a host that has one)
+// Order: (entry) presence-guarded stale clear -> (0) marshal -> (1) call -> (2) trap (a channel-R
+// refusal FIRST: `__refuse` set -> PythscribeRefused, never the twin) ->
+// (3) __ovf -> (4) write back, THEN raise a Python-level status. Steps (3)-(4) sit outside every
+// try/catch: a Python raise is recognised ONLY from the status record, never by classifying a JS
+// exception, so it can never be re-run on the twin over lists already written back.
+function settleCall(ex, marshal, callFn, writeBack, fallback) {
+  if (ex.__ovf) ex.__ovf.value = 0;
+  if (ex.__err_code) ex.__err_code.value = 0;
+  if (ex.__err_msg) ex.__err_msg.value = 0;
+  if (ex.__refuse) ex.__refuse.value = 0;
+  let args;
+  // <step0:begin>
+  try {
+    args = marshal();
+  } catch (e0) {
+    // #625: the module refused an allocation the marshaller asked for (its trap carries cause 4; the entry clear
+    // zeroed `__ovf`, so nothing else sets it here): the same boundary fault as a size refused before the crossing
+    let e = e0;
+    if (!(e0 instanceof PythsBoundaryFault) && ex.__ovf && ex.__ovf.value === 4) { ex.__ovf.value = 0; e = new PythsHeapExhausted(); }
+    if (e instanceof PythsBoundaryFault && fallback) return fallback(); throw e;
+  }
+  // <step0:end>
+  let raw;
+  try {
+    raw = callFn(args);
+  } catch (e) {
+    if (e instanceof WebAssembly.RuntimeError) {
+      if (ex.__refuse && ex.__refuse.value) {
+        // channel R: read the reason, clear __refuse / __err_code / __ovf (S9: a stale flag must never
+        // misclassify the next call), throw the loud refusal. NEVER the twin.
+        const code = ex.__refuse.value;
+        ex.__refuse.value = 0;
+        if (ex.__err_code) ex.__err_code.value = 0;
+        if (ex.__ovf) ex.__ovf.value = 0;
+        const reason = __REFUSAL_REASONS[code] || "unknown-reason-" + code;
+        const rf = new Error("the @wasm kernel refused to compute this value (" + reason + ", refusal code " + code + "): CPython returns a value the WASM lowering cannot represent exactly; refused, never rerouted to the JS twin (#493a channel R)");
+        rf.name = "PythscribeRefused";
+        rf.refuseCode = code;
+        rf.refuseReason = reason;
+        throw rf;
+      }
+      // #625: an allocation the kernel cannot hold (cause 4, set just before its trap): cleared like every other
+      // status (a stale flag never misclassifies the next call), then CPython's MemoryError where there is no twin
+      const heapExhausted = ex.__ovf && ex.__ovf.value === 4;
+      if (heapExhausted) ex.__ovf.value = 0;
+      if (fallback) return fallback();
+      if (heapExhausted) throw new PythsHeapExhausted();
+      const r = new Error("the @wasm kernel trapped (" + e.message + "); refused, nothing written back (no JS re-run on this path)");
+      r.name = "WasmTrap";
+      r.cause = e;
+      throw r;
+    }
+    throw e;
+  }
+  if (ex.__ovf && ex.__ovf.value) {
+    const ovf = ex.__ovf.value;
+    ex.__ovf.value = 0;
+    if (fallback) return fallback();
+    throw __pyOvfError(ovf);
+  }
+  const status = ex.__err_code ? ex.__err_code.value : 0;
+  writeBack();
+  if (status !== 0) __check_err(ex);
+  return raw;
+}
+// <settleCall:end>
+
+// <pyths-str-codec:begin>
+// A.4 (spec 22-10-26-lib-a4-string-subset, R-A4-10..R-A4-12): THE one JS str codec of every WASM host:
+// the npm js+wasm glue and its edge loaders (bridge.rs include_str!s this file into a module with a str
+// in an export signature), the three list_buffer.mjs shims (synced verbatim by
+// scripts/sync_settle_call.py) and the built Gradio chunk (the same block). Do not edit a copy: edit
+// crates/pyths_codegen_wasm/src/str_codec.js and re-run the sync script.
+// STRICT both ways (D-A3: a str crosses as `[u32 len][UTF-8 bytes]`, `0` = None): a lone surrogate is a
+// boundary fault naming the argument (a bare TextEncoder would substitute U+FFFD); a return record that
+// is not valid UTF-8 is a WasmInternalError (a fatal decoder, never U+FFFD); a leading U+FEFF is KEPT
+// (ignoreBOM: true -- a default TextDecoder strips one).
+const __pyStrEncoder = new TextEncoder();
+const __pyStrDecoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+function __pyStrWellFormed(s) {
+  if (typeof s.isWellFormed === "function") return s.isWellFormed();
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const d = s.charCodeAt(i + 1);
+      if (!(d >= 0xdc00 && d <= 0xdfff)) return false;
+      i++;
+    } else if (c >= 0xdc00 && c <= 0xdfff) {
+      return false;
+    }
+  }
+  return true;
+}
+function __pyStrInternal(msg) {
+  const e = new Error("pythscribe: " + msg);
+  e.name = "WasmInternalError";
+  return e;
+}
+function __pyStrToRecord(ex, s, where) {
+  if (typeof s !== "string") throw new PythsBoundaryFault("TypeError: " + where + " is not a str");
+  if (!__pyStrWellFormed(s)) throw new PythsBoundaryFault("ValueError: " + where + " holds a lone surrogate, which is not encodable as UTF-8; refused at the WASM boundary (R-A4-10)");
+  const bytes = __pyStrEncoder.encode(s);
+  const p = ex.__alloc(bytes.length + 4);
+  new DataView(ex.memory.buffer).setUint32(p, bytes.length, true);
+  new Uint8Array(ex.memory.buffer).set(bytes, p + 4);
+  return p;
+}
+function __pyStrFromRecord(ex, p, optional) {
+  if (p === 0) {
+    if (optional) return null;
+    throw __pyStrInternal("the `str` return record is null (a `str` kernel never returns None)");
+  }
+  const buf = ex.memory.buffer;
+  if (p < 0 || p + 4 > buf.byteLength) throw __pyStrInternal("the str return record " + p + " is outside linear memory");
+  const n = new DataView(buf).getUint32(p, true);
+  if (p + 4 + n > buf.byteLength) throw __pyStrInternal("the str return record " + p + " (+" + n + " B) is outside linear memory");
+  try {
+    return __pyStrDecoder.decode(new Uint8Array(buf, p + 4, n));
+  } catch (e) {
+    throw __pyStrInternal("the kernel returned bytes that are not valid UTF-8; a strict decode never substitutes U+FFFD (R-A4-11)");
+  }
+}
+// <pyths-str-codec:end>
+
+/** The shim's #508 status decoder, called by settleCall step (4) (AFTER the write-back) when the
+ * kernel set `__err_code`: a plain Error named from the pinned code table (codes >= 100 are
+ * per-module custom names the shim cannot map -> "Exception" + `.code`), carrying the kernel's
+ * pooled `raise X("msg")` literal exactly as the npm glue's `__check_err` does (`Name: msg`), read
+ * bounded from linear memory (`__err_msg` -> `[len:i32][utf-8]`; any inconsistency -> no message). */
+function __check_err(ex) {
+  const code = ex.__err_code.value;
+  ex.__err_code.value = 0;
+  let msg = null;
+  if (ex.__err_msg) {
+    const mp = ex.__err_msg.value;
+    ex.__err_msg.value = 0;
+    const buf = ex.memory ? ex.memory.buffer : null;
+    if (buf && mp > 0 && mp + 4 <= buf.byteLength) {
+      const n = new DataView(buf).getInt32(mp, true);
+      if (n >= 0 && mp + 4 + n <= buf.byteLength) msg = new TextDecoder().decode(new Uint8Array(buf, mp + 4, n));
+    }
+  }
+  const name = ERROR_NAMES[code] || "Exception";
+  const head = name === "Exception" ? `${name} (custom exception, code ${code})` : name;
+  const e = new Error(msg !== null ? `${head}: ${msg}` : head);
+  e.name = name;
+  e.code = code;
+  throw e;
+}
+
+/** Exact i64 ingress or a loud refusal -- never a silent round/wrap (review r1/B2):
+ * a Number must be a SAFE integer (|v| <= 2**53-1; anything larger has already lost
+ * precision before it reached us), a BigInt must lie within signed i64. A range refusal is a
+ * `PythsBoundaryFault` (a RangeError): settleCall step (0) re-throws it (no twin on this path). */
+function toI64(v, where) {
+  if (typeof v === "bigint") {
+    if (v > I64_MAX || v < I64_MIN) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: ${v}n is outside the i64 range`);
+    return v;
+  }
+  if (typeof v === "number") {
+    if (!Number.isSafeInteger(v)) throw new PythsBoundaryFault(`pythscribe ffi: ${where}: ${v} is not a safe integer (|v| <= 2**53-1); pass a BigInt for larger ints`);
+    return BigInt(v);
+  }
+  if (typeof v === "boolean") return v ? 1n : 0n;
+  throw new TypeError(`pythscribe ffi: ${where}: expected an int, got ${typeof v}`);
+}
+
+function fromI64(v) {
+  return v >= SAFE_MIN && v <= SAFE_MAX ? Number(v) : v;
+}
+
+/** Read an i64 list back EXACTLY (review r1/B1): Int32Array when every element fits int32
+ * (the image fast path), otherwise a plain Array of Numbers (safe range) / BigInts. */
+function readI64List(buffer, byteOffset, n) {
+  const words = new Int32Array(buffer, byteOffset, n * 2);
+  let fits = true;
+  for (let k = 0, j = 0; k < n; k++, j += 2) {
+    if (words[j + 1] !== (words[j] >> 31)) { fits = false; break; } // hi word must be lo's sign extension
+  }
+  if (fits) {
+    const out = new Int32Array(n);
+    for (let k = 0, j = 0; k < n; k++, j += 2) out[k] = words[j];
+    return out;
+  }
+  const big = new BigInt64Array(buffer, byteOffset, n);
+  const out = new Array(n);
+  for (let k = 0; k < n; k++) out[k] = fromI64(big[k]);
+  return out;
+}
+
+/** #521 (R-A3-7): mirror a read-back list INTO the caller's own list, in place, so the caller sees
+ * the kernel's mutation exactly as CPython's aliasing shows it -- also when the kernel then raised
+ * (settleCall writes back THEN raises). Exact only: a plain Array takes every value (Number/BigInt,
+ * a real boolean for list[bool]); a TypedArray is written only when its element type holds the
+ * values exactly (the read-back in `outs` stays the authoritative exact result otherwise). */
+function writeListInPlace(a, vals, t) {
+  const n = vals.length;
+  if (Array.isArray(a)) {
+    if (t === "list[bool]") for (let k = 0; k < n; k++) a[k] = vals[k] !== 0;
+    else for (let k = 0; k < n; k++) a[k] = vals[k];
+    return;
+  }
+  if (a instanceof BigInt64Array) {
+    for (let k = 0; k < n; k++) a[k] = BigInt(vals[k]);
+    return;
+  }
+  if (a instanceof Float64Array || (a instanceof Int32Array && vals instanceof Int32Array)) a.set(vals);
+}
+
+// G3 C9: the ONE argument-aliasing scan (bridge.rs ALIAS_SCAN_JS, byte-identical).
+const __gOverlap = (a, b) => a === b || (ArrayBuffer.isView(a) && ArrayBuffer.isView(b) && a.buffer === b.buffer && a.byteOffset < b.byteOffset + b.byteLength && b.byteOffset < a.byteOffset + a.byteLength);
+const __gAliased = (xs) => { for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) if (__gOverlap(xs[i], xs[j])) return true; return false; };
+
+// nanprop r6 (Opus r5 BLOCKER 1): THE argument record. A NaN argument never passes through a JS number ARRAY: V8
+// keeps an all-number array in a double backing store and, once the code writing it tiers up, canonicalizes a NaN
+// stored there (`fff8000000000000` arrives as `7ff8000000000000`: the sign and the payload are lost; witnessed on
+// `new Array(n)` at call 10). The record is an OBJECT with one named field per argument, `{ n, a0, a1, ... }` (the npm
+// glue's `__a` record, bridge.rs), whose fields keep the f64 bits, and the export is called with the fields read
+// inline (`callRecord`), never spread from an array. `call` takes the caller's arguments as an Array or as such a
+// record; `decodeArgs` returns a record (a float wire carries NaN bits), and a frontend calls a glue export on it
+// with `callRecord` too.
+export function isArgRecord(x) {
+  return x !== null && typeof x === "object" && !Array.isArray(x) && !ArrayBuffer.isView(x) && Number.isInteger(x.n) && x.n >= 0;
+}
+
+/** `f(r.a0, ..., r.a{n-1})`, every argument read from its record field at the call. Up to 16 arguments the call is
+ * spelled out; past 16, `f` is bound one argument at a time (a bound function's arguments are tagged values, so the
+ * bits survive) and called with none. */
+export function callRecord(f, r) {
+  if (!isArgRecord(r)) throw new TypeError("pythscribe ffi: callRecord: expected an argument record { n, a0, a1, ... }");
+  switch (r.n) {
+    case 0: return f();
+    case 1: return f(r.a0);
+    case 2: return f(r.a0, r.a1);
+    case 3: return f(r.a0, r.a1, r.a2);
+    case 4: return f(r.a0, r.a1, r.a2, r.a3);
+    case 5: return f(r.a0, r.a1, r.a2, r.a3, r.a4);
+    case 6: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5);
+    case 7: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6);
+    case 8: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7);
+    case 9: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8);
+    case 10: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9);
+    case 11: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10);
+    case 12: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11);
+    case 13: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12);
+    case 14: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13);
+    case 15: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13, r.a14);
+    case 16: return f(r.a0, r.a1, r.a2, r.a3, r.a4, r.a5, r.a6, r.a7, r.a8, r.a9, r.a10, r.a11, r.a12, r.a13, r.a14, r.a15);
+    default: {
+      let g = f;
+      for (let i = 0; i < r.n; i++) g = g.bind(undefined, r["a" + i]);
+      return g();
+    }
+  }
+}
+
+/** nanprop r7: THE argument record of `call`, read ONCE from the caller's arguments (an Array, or an argument record
+ * `{ n, a0, ... }` such as `decodeArgs` returns): `n` and each slot are read exactly once, into a fresh OBJECT record
+ * (never a JS number Array, which loses NaN bits; never re-read from the caller). The count is checked against the
+ * kernel's arity BEFORE any slot is read (a record claiming n = 1e9 is refused, never walked). */
+function snapshotArgs(argsIn, fn, want) {
+  const isArr = Array.isArray(argsIn);
+  const n = isArr ? argsIn.length
+    : argsIn !== null && typeof argsIn === "object" && !ArrayBuffer.isView(argsIn) ? argsIn.n : undefined;
+  if (!isArr && (!Number.isInteger(n) || n < 0)) throw new TypeError(`pythscribe ffi: ${fn}: the arguments must be an Array or an argument record { n, a0, a1, ... }`);
+  if (n !== want) throw new Error(`pythscribe ffi: ${fn} takes ${want} params, got ${n} args`);
+  const rec = { n };
+  if (isArr) for (let i = 0; i < n; i++) rec["a" + i] = argsIn[i];
+  else for (let i = 0; i < n; i++) rec["a" + i] = argsIn["a" + i];
+  return rec;
+}
+
+/** Call `fn` on an instantiated kernel.
+ *   paramTypes: the kernel's annotations in order, e.g. ["list[int]","int","int","int","list[int]"]
+ *               or, for M2c typed arrays, ["Array[uint8, 2]","int","int","int","Array[uint8, 2]"]
+ *   args:       matching JS values -- int: number|bigint, float: number, bool: boolean,
+ *               list[int]: Int32Array | BigInt64Array | number[]; list[float]: Float64Array | number[];
+ *               Array[dtype]: the dtype's TypedArray (uint8->Uint8Array, int32->Int32Array,
+ *               int64->BigInt64Array, float32->Float32Array, float64->Float64Array);
+ *               Array[dtype, 2]: an Array of `nrows` such TypedArray rows (rectangular)
+ *   opts.readBack: indices of list/array params to read back from memory after the call (the `out`
+ *               buffers), UNIONED with the module's `exports` row (spine 2.7a; omitted = the row);
+ *               a read-back list is also mirrored into the caller's list in place, and an
+ *               array out-param is written back into the SAME TypedArray(s) in place
+ *   opts.returnType: "int" | "float" | "bool" | "None" | "str" | "str | None" (default "int"; A.4: a str
+ *               return is read STRICTLY from its `[u32 len][bytes]` record, `0` = None)
+ *   opts.frozen: the `frozen` column of the module's `exports` row -- a constant `false` since #493b
+ *               Mb1a deleted the frozen arm (TO-B6); anything else is refused. Every export's scalars
+ *               and list elements must be EXACTLY their repr (A4/E.8): a `bool` param takes a JS
+ *               boolean, an `int` param a number|bigint (never a boolean), a `float` param and a
+ *               plain-Array `list[float]` element any number or the runtime's own float box (W1 r9:
+ *               `__pyF64Box`, no user hook called; #580), a list[bool] element a boolean, a list[int] element
+ *               never a boolean -- else a loud TypeError (no twin on this path). The E.16 range
+ *               refusal (`toI64`) applies to every export.
+ * Returns { value, outs: {index: TypedArray}, heapBytes }. The status is settled by the ONE
+ * `settleCall` (R-A3-7): a trap or an i64 overflow is refused with nothing written back; a
+ * Python-level raise writes the read-back lists back THEN throws -- never a JS re-run. */
+export function call(kernel, fn, paramTypes, argsIn, opts = {}) {
+  const ex = kernel.exports;
+  const f = ex[fn];
+  if (typeof f !== "function") throw new Error(`pythscribe ffi: wasm exports no function named ${fn}`);
+  // nanprop r7 (Codex r6 B1, on W1 r2's read-once snapshot): THE argument record. Each caller-supplied slot is read
+  // exactly ONCE, here (`snapshotArgs`), into an OBJECT record `{ n, a0, a1, ... }` whose fields keep the f64 bits
+  // (never a JS number Array: V8 canonicalizes a NaN stored in a double backing store once the code tiers up).
+  // Every later use -- the aliasing scan, allocation, the element write, the scalar marshal, the write-back, the
+  // in-place mirror, `outs` -- reads ONLY the record (`arg(i)`), so a getter / Proxy slot runs once and cannot hand
+  // the allocator one list and the writer or write-back another. The list objects themselves are shared, so a
+  // read-back still mirrors into the caller's list in place; each list's length at allocation (`lens`) is the one
+  // the element writer must see (a moved length is refused).
+  const args = snapshotArgs(argsIn, fn, paramTypes.length);
+  const nArgs = args.n;
+  const arg = (i) => args["a" + i];
+  const lanes = effectiveReadBack(kernel, fn, paramTypes, opts);
+  const readBack = lanes.readBack;
+  const listIdx = [];
+  const arraySpecs = new Map(); // i -> {dtype, ndim} (M2c typed arrays)
+  for (let i = 0; i < paramTypes.length; i++) {
+    const t = paramTypes[i];
+    if (t in ELEM_BYTES) { listIdx.push(i); continue; }
+    const spec = arrayParamSpec(t);
+    if (spec) { arraySpecs.set(i, spec); continue; }
+    if (!SCALAR_PARAMS.has(t)) throw new Error(`pythscribe ffi: unsupported param type ${t} (param ${i} of ${fn})`);
+  }
+  for (const i of readBack) if (!(paramTypes[i] in ELEM_BYTES) && !arraySpecs.has(i)) throw new Error(`pythscribe ffi: readBack index ${i} is not a list or array param`);
+  // A.4 codex r1 B2: the return kind is checked BEFORE the invoke; an unknown kind is refused, never undefined
+  const rt = opts.returnType ?? "int";
+  if (!SCALAR_RETURNS.has(rt)) throw new Error(`pythscribe ffi: ${fn}: unsupported return type ${rt} (the shim returns ${[...SCALAR_RETURNS].join(", ")}); refused, never decoded as undefined`);
+  // #493b Mb1a (TO-B6): the `frozen` column is a constant `false`; anything else is refused, never re-routed
+  const frozen = lanes.frozen ?? false;
+  if (frozen !== false) {
+    throw new Error(`pythscribe ffi: ${fn}: the descriptor's frozen bit is ${JSON.stringify(frozen)}; only \`false\` exists after #493b (TO-B6); refused`);
+  }
+  // G3 C9: two list params bound to ONE caller object (or overlapping views of one buffer) are one
+  // object in CPython; marshalled apart they would diverge silently. Refused loudly (no twin on this
+  // path). `__gAliased` is the glue's text verbatim (bridge.rs ALIAS_SCAN_JS).
+  if (listIdx.length > 1 && __gAliased(listIdx.map((i) => arg(i)))) {
+    throw new TypeError(`pythscribe ffi: ${fn}: list arguments alias one object (one object in CPython, two independent buffers on the WASM fast path; refused, never marshalled apart; G3 C9)`);
+  }
+  const exactOr = (ok, i, what, k) => {
+    if (!ok) throw new TypeError(`pythscribe ffi: ${fn} param ${i}${k === undefined ? "" : `[${k}]`}: expected exactly ${what} (a repr mismatch is refused, never coerced; #493a A4)`);
+  };
+  const hasStr = paramTypes.includes("str");
+  if ((listIdx.length || arraySpecs.size || hasStr) && (typeof ex.__alloc !== "function" || !ex.__heap_ptr)) {
+    throw new Error(`pythscribe ffi: ${fn} has list/array/str params but the wasm exports no __alloc/__heap_ptr`);
+  }
+  const sp = ex.__heap_ptr ? ex.__heap_ptr.value : 0;
+  const ptrs = new Map();
+  const lens = new Map();
+  const outs = {};
+  // (0) marshal: nothing runs until every list/array/scalar crossed (a refusal here is a
+  // PythsBoundaryFault that settleCall re-throws: no fallback on this path)
+  const marshal = () => {
+    // 1. allocate EVERY list first: __alloc may grow memory, which detaches earlier views
+    for (const i of listIdx) {
+      const n = arg(i).length;
+      lens.set(i, n);
+      // the typed-array views below need 8-byte alignment of the element block, and the
+      // compiler's bump allocator does NOT align (an odd-length list[bool] leaves the heap at
+      // 4 mod 8; a v0.2.9 module's heap base follows an odd-length string pool, #509): THE
+      // aligned-allocation rule `__pyAlloc8` (W1) aligns the bump pointer, then rounds the request;
+      // the assert is the paired invariant
+      const p = __pyAlloc8(ex, HEADER_BYTES + n * ELEM_BYTES[paramTypes[i]]);
+      if ((p + HEADER_BYTES) % 8 !== 0) throw new Error(`pythscribe ffi: list ${i} of ${fn} landed at unaligned offset ${p}; the allocator layout changed`);
+      ptrs.set(i, p);
+    }
+    // 2. write headers + elements
+    for (const i of listIdx) {
+      const p = ptrs.get(i);
+      const a = arg(i);
+      // the length the allocation used is authoritative: read again here (the JIT then bounds-checks the element
+      // loop against `a.length`, main's speed) and REFUSED if it moved (an accessor element of an earlier list
+      // that resized this one): never written past, never truncated silently
+      const n = a.length;
+      if (n !== lens.get(i)) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${lens.get(i)} -> ${n}); refused, never written past its buffer`);
+      const dv = new DataView(ex.memory.buffer);
+      dv.setInt32(p, n, true);
+      dv.setInt32(p + 4, n, true);
+      const t = paramTypes[i];
+      if (t === "list[int]") {
+        if (a instanceof Int32Array) {
+          const v = new Int32Array(ex.memory.buffer, p + HEADER_BYTES, n * 2); // (lo, hi) pairs, no BigInt
+          for (let k = 0, j = 0; k < n; k++, j += 2) { const x = a[k]; v[j] = x; v[j + 1] = x >> 31; } // hi = sign extension
+        } else if (a instanceof BigInt64Array) {
+          new BigInt64Array(ex.memory.buffer, p + HEADER_BYTES, n).set(a);
+        } else {
+          // W1 r2: each element is read ONCE (`x`): the check and the marshalled value see the same value
+          const v = new BigInt64Array(ex.memory.buffer, p + HEADER_BYTES, n);
+          for (let k = 0; k < n; k++) {
+            const x = a[k];
+            exactOr(typeof x !== "boolean", i, "an int (number|bigint)", k);
+            v[k] = toI64(x, `${fn} param ${i}[${k}]`);
+          }
+        }
+      } else if (t === "list[float]") {
+        if (a instanceof Float64Array || a instanceof Float32Array) {
+          new Float64Array(ex.memory.buffer, p + HEADER_BYTES, n).set(a); // exact by construction
+        } else {
+          // #580 (W1): every element is checked with THE JS-host float rule (r9: hook-free, `__pyF64Box`; the glue's
+          // `__gIsFloat`): a Number of any value or a float box crosses bit-exactly; a boolean / string /
+          // BigInt / null / any other object is a loud TypeError (no twin on this path), never the
+          // `Float64Array.set` coercion (true -> 1, "x" -> NaN, null -> 0) that computed a silent wrong value.
+          // W1 r2 (Codex r1 B1/B2): each element is read ONCE (`x`), so the check and the marshalled value are
+          // the same value (an accessor element cannot pass the check with one value and cross with another),
+          // and the Number fast path (the rule's first disjunct, inline) stores it without a second lookup.
+          // W1 r9 (Codex r8 B1): a non-Number element is admitted only as the runtime's own float box, and NO user hook
+          // of the element is called, to admit it or to refuse it (`__pyF64Box`; the coverage policy)
+          const r = __pyF64ListIn(new Float64Array(ex.memory.buffer, p + HEADER_BYTES, n), a);
+          const bad = __pyF64Refused;
+          __pyF64Refused = undefined;
+          if (a.length !== n) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${n} -> ${a.length}); refused, never written past its buffer`);
+          if (r < 0) throw new TypeError(`pythscribe ffi: ${fn} param ${i}[${~r}]: expected exactly a float (a number or a float box), got ${__pyKind(bad)} (a repr mismatch is refused, never coerced, and none of its hooks is called; #493a A4, #580)`);
+        }
+      } else {
+        const v = new Int32Array(ex.memory.buffer, p + HEADER_BYTES, n);
+        for (let k = 0; k < n; k++) {
+          const x = a[k]; // W1 r2: read ONCE
+          exactOr(typeof x === "boolean", i, "a bool", k);
+          v[k] = x ? 1 : 0;
+        }
+      }
+      // W1 r4 (the sweep's length axis): an element read that resized THIS list (an accessor that appends) is refused
+      // on every lane, as the list[float] walk already was: the kernel would see n elements of a longer list
+      if (a.length !== n) throw new TypeError(`pythscribe ffi: ${fn} param ${i}: the list's length changed while it was marshalled (${n} -> ${a.length}); refused, never written past its buffer`);
+    }
+    // 2b. M2c typed arrays: each marshals through the TOTAL runtime check + ×8-header
+    // bulk copy in (arrayToWasm allocs + writes with a fresh post-alloc DataView; list
+    // element DATA already written above survives any memory.grow here). A wrong-dtype /
+    // ragged / wrong-ndim buffer is a PythsBoundaryFault HERE (loud refusal -- no JS twin).
+    for (const [i, spec] of arraySpecs) {
+      ptrs.set(i, arrayToWasm(ex, arg(i), spec.dtype, spec.ndim, `${fn} param ${i}`));
+    }
+    // 3. scalars, into THE argument record (nanprop r6: an object, `callRecord`; never a JS number array)
+    const callArgs = { n: nArgs };
+    for (let i = 0; i < nArgs; i++) {
+      const t = paramTypes[i];
+      if (t in ELEM_BYTES || arraySpecs.has(i)) { callArgs["a" + i] = ptrs.get(i); continue; }
+      const x = arg(i); // THE record field (nanprop r7: read from the record, never from the caller again)
+      if (t === "int") {
+        exactOr(typeof x !== "boolean", i, "an int (number|bigint)");
+        callArgs["a" + i] = toI64(x, `${fn} param ${i}`);
+      } else if (t === "float") {
+        // W1 r3 (Codex r2 B2): a scalar `float` is a JS Number, as on main. A float BOX is refused: `ident(f) is f`
+        // holds in CPython, and the shim can only return a fresh Number (the kernel's f64), so accepting the box
+        // lost its identity silently. Main refused it with this text; so does head.
+        exactOr(typeof x === "number", i, "a float (a number)");
+        callArgs["a" + i] = x;
+      } else if (t === "str") {
+        // A.4 R-A4-10: the STRICT codec (a lone surrogate is a boundary fault naming the param), a fresh
+        // `[u32 len][UTF-8 bytes]` record the export wrapper finishes (D-A3)
+        callArgs["a" + i] = __pyStrToRecord(ex, x, `${fn} param ${i}`);
+      } else {
+        exactOr(typeof x === "boolean", i, "a bool");
+        callArgs["a" + i] = x ? 1 : 0;
+      }
+    }
+    return callArgs;
+  };
+  // (4) write back: read the out-buffers BEFORE the heap is released, mirroring each read-back
+  // list into the caller's list and each array out-param into its TypedArray, in place
+  const writeBack = () => {
+    // #573: the ONE list-header check, BEFORE any caller list is touched: the header length the
+    // module left must still be the length the caller passed. A length-changing escape (an in-place
+    // `append` bumps the header and stores PAST the caller's capacity == length buffer, into memory
+    // the caller does not own) is REFUSED as `writeback-length-drift` -- never resized, never
+    // truncated (the old read of `args[i].length` elements kept the OLD length silently). Twin of
+    // the pip `WritebackLengthDrift` and of arrayWriteBack's header re-validation.
+    for (const i of readBack) {
+      if (arraySpecs.get(i)) continue;
+      const n = arg(i).length;
+      const hdrN = new DataView(ex.memory.buffer).getInt32(ptrs.get(i), true);
+      if (hdrN !== n) {
+        const e = new Error(`pythscribe ffi: ${fn}: writeback-length-drift: list param ${i} was passed with ${n} element(s) but the module's list header now says ${hdrN} (a length-changing escape, e.g. an in-place append); refused, nothing written back`);
+        e.finding = "writeback-length-drift";
+        throw e;
+      }
+    }
+    for (const i of readBack) {
+      const p = ptrs.get(i);
+      const spec = arraySpecs.get(i);
+      if (spec) {
+        // typed-array out-parameter: self-checking bulk copy back INTO the caller's
+        // TypedArray(s) in place (arrayWriteBack validates the header first). `outs[i]`
+        // is the caller's own array (mutated), the out-buffer contract.
+        arrayWriteBack(ex, arg(i), p, spec.dtype, spec.ndim, `${fn} param ${i}`);
+        outs[i] = arg(i);
+        continue;
+      }
+      const n = arg(i).length;
+      const t = paramTypes[i];
+      if (t === "list[int]") {
+        outs[i] = readI64List(ex.memory.buffer, p + HEADER_BYTES, n);
+      } else if (t === "list[float]") {
+        outs[i] = new Float64Array(ex.memory.buffer, p + HEADER_BYTES, n).slice();
+      } else {
+        outs[i] = new Int32Array(ex.memory.buffer, p + HEADER_BYTES, n).slice();
+      }
+      writeListInPlace(arg(i), outs[i], t);
+    }
+  };
+  try {
+    const raw = settleCall(ex, marshal, (a) => callRecord(f, a), writeBack);
+    let value;
+    if (rt === "int") value = typeof raw === "bigint" ? fromI64(raw) : raw;
+    else if (rt === "float") value = Number(raw);
+    else if (rt === "bool") value = Boolean(raw);
+    else if (STR_RETURNS.has(rt)) value = __pyStrFromRecord(ex, raw, rt === "str | None"); // A.4 R-A4-11, before the reset
+    else if (LIST_RETURNS.has(rt)) value = readListReturn(ex, raw, rt, fn); // E1, before the reset
+    else if (rt === "None") value = undefined;
+    else throw new Error(`pythscribe ffi: ${fn}: the return decode has no arm for ${rt}; refused`);
+    return { value, outs, heapBytes: ex.memory.buffer.byteLength };
+  } finally {
+    // the arena reset only: the status record is cleared by settleCall's (entry) step alone
+    if (ex.__heap_ptr) ex.__heap_ptr.value = sp;
+  }
+}
+
+/** E1: read a `list[int|float|bool]` RETURN record EXACTLY into a fresh plain Array: `list[int]`
+ * elements as Numbers (safe range) or BigInts (`fromI64`, never rounded), `list[float]` as Numbers,
+ * `list[bool]` as real booleans (an i32 slot other than 0/1 is refused, never coerced). A pointer that
+ * is not a record inside linear memory is refused. */
+function readListReturn(ex, ptr, rt, fn) {
+  const buf = ex.memory.buffer;
+  if (typeof ptr !== "number" || !Number.isInteger(ptr) || ptr <= 0 || ptr + HEADER_BYTES > buf.byteLength) {
+    throw new Error(`pythscribe ffi: ${fn}: the ${rt} return ${String(ptr)} is not a list record in linear memory; refused`);
+  }
+  const dv = new DataView(buf);
+  const n = dv.getInt32(ptr, true);
+  const w = ELEM_BYTES[rt];
+  const base = ptr + HEADER_BYTES;
+  if (n < 0 || base + n * w > buf.byteLength) {
+    throw new Error(`pythscribe ffi: ${fn}: the ${rt} return record claims ${n} element(s) past the end of linear memory; refused`);
+  }
+  const out = new Array(n);
+  if (rt === "list[int]") for (let k = 0; k < n; k++) out[k] = fromI64(dv.getBigInt64(base + k * 8, true));
+  else if (rt === "list[float]") for (let k = 0; k < n; k++) out[k] = dv.getFloat64(base + k * 8, true);
+  else {
+    for (let k = 0; k < n; k++) {
+      const x = dv.getInt32(base + k * 4, true);
+      if (x !== 0 && x !== 1) throw new Error(`pythscribe ffi: ${fn}: list[bool] return element [${k}] is ${x}, not 0/1; refused`);
+      out[k] = x === 1;
+    }
+  }
+  return out;
+}
+
+// E1: the ONE JS encoder of a crossed return value into the adapters' typed wire (its Python twin is
+// `pythscribe.gradio._encode_return`; the server decodes with `_decode_return` for the DECLARED type):
+//   float -> 16 hex chars (IEEE-754, little-endian; the form `float_bits` emits), int -> a signed hex string
+//   `0x1f` / `-0x1f` / `0x0` (E1 r3 / B2: exact at any size, no `sys.int_max_str_digits` on the server's
+//   `int(w, 16)`; a BigInt past 2**53 stays exact), bool -> true/false, str -> `strWire` (the string when it is
+//   well-formed, else an Array of its code points: E1 r2 / B2, a lone surrogate is not valid UTF-8 and
+//   Gradio's orjson refuses it), None -> null, `X | None` -> null or X's wire, `list[X]` -> an Array of X's wire.
+// A value that is not EXACTLY the declared type THROWS (the adapter then runs the Python fallback):
+// a Number for `-> int` must be a safe integer, a `-> bool` must be a real boolean (never 0/1), a
+// `-> None` must be undefined/null. The glue's `__PyFloatW` (a Number subclass boxing an
+// integer-valued float) is unboxed first.
+export const RETURN_WIRE_TYPES = new Set(["float", "int", "bool", "str", "None", "str | None", "int | None",
+  "float | None", "bool | None", "list[int]", "list[float]", "list[bool]"]);
+
+/** The `int` wire (twin of `pythscribe.gradio._encode_scalar`'s `hex(v)`): `0x<lower-case hex>`, `-0x...` below 0. */
+function intWire(b) {
+  return b < 0n ? "-0x" + (-b).toString(16) : "0x" + b.toString(16);
+}
+
+function f64Hex(x) {
+  const dv = new DataView(new ArrayBuffer(8));
+  dv.setFloat64(0, x, true);
+  let s = "";
+  for (let i = 0; i < 8; i++) s += dv.getUint8(i).toString(16).padStart(2, "0");
+  return s;
+}
+
+/** The `str` wire (twin of `pythscribe.gradio._str_wire`; CANONICAL, so a str has exactly one wire): the
+ * string itself when it is well-formed UTF-16, else the Array of its code points (`Array.from` walks a
+ * string by code point: a surrogate PAIR is one non-BMP code point, a LONE surrogate is its own entry). */
+export function strWire(s) {
+  return __pyStrWellFormed(s) ? s : Array.from(s, (c) => c.codePointAt(0));
+}
+
+/** The DISPLAY-only `value` a frontend publishes beside the wire (never read back: the server decodes the
+ * wire): JSON-exact or null -- a bigint, undefined and a non-finite number become null, and a lone
+ * surrogate becomes U+FFFD, so the display value is valid UTF-8 for every framework's serializer. */
+export function displayReturn(raw) {
+  if (Array.isArray(raw) || (ArrayBuffer.isView(raw) && !(raw instanceof DataView))) return Array.from(raw, displayReturn);
+  const x = raw instanceof Number ? raw.valueOf() : raw;
+  if (typeof x === "bigint" || x === undefined || (typeof x === "number" && !Number.isFinite(x))) return null;
+  if (typeof x === "string" && !__pyStrWellFormed(x)) {
+    return typeof x.toWellFormed === "function"
+      ? x.toWellFormed()
+      : x.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD");
+  }
+  return x;
+}
+
+function encodeScalar(t, raw, where) {
+  const x = raw instanceof Number ? raw.valueOf() : raw;
+  const bad = (what) => new TypeError(`pythscribe ffi: ${where}: expected ${what}, got ${typeof x === "bigint" ? x + "n" : JSON.stringify(x) ?? String(x)} (${typeof x}); refused, never converted`);
+  if (t === "float") { if (typeof x !== "number") throw bad("a float (a number)"); return f64Hex(x); }
+  if (t === "int") {
+    if (typeof x !== "bigint" && (typeof x !== "number" || !Number.isSafeInteger(x))) throw bad("an int (a safe-integer number or a bigint)");
+    return intWire(BigInt(x));
+  }
+  if (t === "bool") { if (typeof x !== "boolean") throw bad("a bool (a boolean)"); return x; }
+  if (t === "str") { if (typeof x !== "string") throw bad("a str (a string)"); return strWire(x); }
+  throw new TypeError(`pythscribe ffi: ${where}: no wire encoding for ${t}`);
+}
+
+export function encodeReturn(rt, raw) {
+  if (!RETURN_WIRE_TYPES.has(rt)) throw new TypeError(`pythscribe ffi: encodeReturn: ${rt} is not a crossed return type (${[...RETURN_WIRE_TYPES].join(", ")})`);
+  if (rt === "None") {
+    if (raw !== undefined && raw !== null) throw new TypeError(`pythscribe ffi: return: expected None (undefined/null), got ${typeof raw}; refused`);
+    return null;
+  }
+  if (rt.endsWith(" | None")) return raw === undefined || raw === null ? null : encodeScalar(rt.slice(0, -7), raw, "return");
+  if (rt.startsWith("list[")) {
+    if (!Array.isArray(raw) && !(ArrayBuffer.isView(raw) && !(raw instanceof DataView))) throw new TypeError(`pythscribe ffi: return: expected ${rt} (an array), got ${typeof raw}; refused`);
+    const t = rt.slice(5, -1);
+    return Array.from(raw, (x, k) => encodeScalar(t, x, `return[${k}]`));
+  }
+  return encodeScalar(rt, raw, "return");
+}
+
+// E1 r3 (SHOULD-FIX + B2): the ARGUMENT side of the same codec. The server sends each argument as the typed wire
+// of its DECLARED parameter type (`pythscribe.gradio._encode_args`, via the same `_encode_scalar` the returns
+// use); `decodeArgs` rebuilds the JS value the kernel takes: an `int` as a Number (a BigInt past 2**53), a
+// `float` from its IEEE-754 bits (-0.0 exact), a `bool` as a boolean, a `str` from its canonical wire (a code-point
+// array may hold a lone surrogate: the str codec then refuses it at the WASM boundary, R-A4-10), a `list[int]` /
+// `list[float]` element by element. A wire that is not canonical for its type THROWS (the adapter then reports
+// the error and the server runs the Python fallback on the arguments it kept): never a coerced argument.
+const INT_WIRE = /^(?:0x(?:0|[1-9a-f][0-9a-f]*)|-0x[1-9a-f][0-9a-f]*)$/;
+const F64_WIRE = /^[0-9a-f]{16}$/;
+
+function argError(where, what, w) {
+  return new TypeError(`pythscribe ffi: ${where}: ${what}, got ${JSON.stringify(w) ?? String(w)}; refused`);
+}
+
+function decodeScalarArg(t, w, where) {
+  if (t === "int") {
+    if (typeof w !== "string" || !INT_WIRE.test(w)) throw argError(where, "an int wire is a canonical signed hex string (0x...)", w);
+    const b = w[0] === "-" ? -BigInt(w.slice(1)) : BigInt(w);
+    return b >= SAFE_MIN && b <= SAFE_MAX ? Number(b) : b;
+  }
+  if (t === "float") {
+    if (typeof w !== "string" || !F64_WIRE.test(w)) throw argError(where, "a float wire is 16 lower-case hex chars", w);
+    const dv = new DataView(new ArrayBuffer(8));
+    for (let i = 0; i < 8; i++) dv.setUint8(i, parseInt(w.slice(2 * i, 2 * i + 2), 16));
+    return dv.getFloat64(0, true);
+  }
+  if (t === "bool") {
+    if (w !== true && w !== false) throw argError(where, "a bool wire is true/false", w);
+    return w;
+  }
+  if (t === "str") return strFromWire(w, where);
+  throw argError(where, `no argument wire for the parameter type ${t}`, w);
+}
+
+/** Inverse of `strWire` (twin of `pythscribe.gradio._str_from_wire`): a well-formed string, or the code-point array
+ * of a string holding a lone surrogate. A non-canonical wire (a string with a lone surrogate, or a code-point array
+ * of a well-formed string) throws. */
+export function strFromWire(w, where = "str wire") {
+  if (typeof w === "string") {
+    if (!__pyStrWellFormed(w)) throw argError(where, "a str wire string holds a lone surrogate (not canonical)", "<ill-formed>");
+    return w;
+  }
+  if (!Array.isArray(w) || w.some((c) => !Number.isInteger(c) || c < 0 || c > 0x10ffff)) throw argError(where, "a str wire is a string or a code-point array", w);
+  let s = "";
+  for (const c of w) s += String.fromCodePoint(c);
+  if (__pyStrWellFormed(s)) throw argError(where, "a str code-point wire holds no lone surrogate (not canonical)", w);
+  return s;
+}
+
+/** nanprop r7 (Codex r6 B2): THE argument-wire ABI table: every parameter type `decodeArgs` accepts, with the element
+ * type of a list (null for a scalar). `decodeArgs` dispatches on THIS table and refuses any other type; the generated
+ * shim sweep (`tests/pythscribe/data_engine/nanprop_sweep.py`) reads the same table from the shipped host to build its
+ * parameter-type axis, so an accepted type without a generated arm fails the sweep. */
+export const ARG_WIRE_TYPES = Object.freeze({
+  "int": null,
+  "float": null,
+  "bool": null,
+  "str": null,
+  "list[int]": "int",
+  "list[float]": "float",
+});
+
+export function decodeArgs(paramTypes, wires) {
+  if (!Array.isArray(paramTypes) || !Array.isArray(wires) || paramTypes.length !== wires.length) {
+    throw new TypeError(`pythscribe ffi: decodeArgs: ${JSON.stringify(paramTypes)} does not match ${Array.isArray(wires) ? wires.length : typeof wires} argument wire(s); refused`);
+  }
+  // nanprop r6: an ARGUMENT RECORD (`isArgRecord`), never a JS number array: a float wire carries NaN bits, which
+  // an all-number array loses once V8 tiers up. Call a glue export with `callRecord(f, rec)`; `call` takes it as is.
+  const rec = { n: wires.length };
+  for (let i = 0; i < wires.length; i++) {
+    const t = paramTypes[i];
+    const w = wires[i];
+    const where = `argument ${i} (${t})`;
+    if (!Object.prototype.hasOwnProperty.call(ARG_WIRE_TYPES, t)) throw argError(where, `no argument wire for the parameter type ${t}`, w);
+    const el = ARG_WIRE_TYPES[t];
+    if (el === null) {
+      rec["a" + i] = decodeScalarArg(t, w, where);
+    } else {
+      if (!Array.isArray(w)) throw argError(where, "a list wire is an array", w);
+      if (el === "float") {
+        // the elements land in a Float64Array (a typed-array store keeps the f64 bits; a JS number array does not)
+        const xs = new Float64Array(w.length);
+        for (let k = 0; k < w.length; k++) xs[k] = decodeScalarArg("float", w[k], `${where}[${k}]`);
+        rec["a" + i] = xs;
+      } else {
+        rec["a" + i] = w.map((x, k) => decodeScalarArg(el, x, `${where}[${k}]`));
+      }
+    }
+  }
+  return rec;
+}

@@ -1,0 +1,268 @@
+[
+ {
+  "id": "nz_neg_int_var",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-x)"
+ },
+ {
+  "id": "nz_neg_bool_var",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-b)"
+ },
+ {
+  "id": "nz_neg_lit0",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-0)"
+ },
+ {
+  "id": "nz_neg_false_lit",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-False)"
+ },
+ {
+  "id": "nz_mul_lit",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(0 * -5)"
+ },
+ {
+  "id": "nz_mul_var",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(x * -5)"
+ },
+ {
+  "id": "nz_mul_bool",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-1 * False)"
+ },
+ {
+  "id": "nz_floordiv",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(x // -5)"
+ },
+ {
+  "id": "nz_mod",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(-5 % 5)"
+ },
+ {
+  "id": "nz_divmod_q",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(divmod(x, -5)[0])"
+ },
+ {
+  "id": "nz_divmod_r",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(divmod(-5, 5)[1])"
+ },
+ {
+  "id": "nz_pow",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(x ** 3)"
+ },
+ {
+  "id": "nz_pow_builtin",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(pow(x, 3))"
+ },
+ {
+  "id": "nz_abs_neg",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(abs(-x))"
+ },
+ {
+  "id": "nz_int_negzero",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(int(-0.0))"
+ },
+ {
+  "id": "nz_int_neg_half",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(int(-0.5))"
+ },
+ {
+  "id": "nz_round_negzero",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(round(-0.0))"
+ },
+ {
+  "id": "nz_round_neg_small",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(round(-0.4))"
+ },
+ {
+  "id": "nz_ceil",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(math.ceil(-0.5))"
+ },
+ {
+  "id": "nz_trunc",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(math.trunc(-0.5))"
+ },
+ {
+  "id": "nz_floor_negzero",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "_r(math.floor(-0.0))"
+ },
+ {
+  "id": "nz_assign_neg",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "(lambda y: _r(y))(-x)"
+ },
+ {
+  "id": "nz_neg_plus_negzero_float",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "repr((0 * -5) + (-0.0))"
+ },
+ {
+  "id": "nz_float_negzero_kept_mul",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "repr(-0.0 * 2.5)"
+ },
+ {
+  "id": "nz_float_negzero_kept_neg",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "repr(-(0.0))"
+ },
+ {
+  "id": "nz_int_div_float",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))",
+  "expr": "repr((x * -1) // -1.0)",
+  "_note": "#493a M2 r4 B1 (T13 reproducers, with nz_int_div_float_neg / nz_int_div_float_fn): the leaked int -0 (#569) reached M2's CPython-exact float `//` and flipped the signed zero (M2 +0.0, CPython/main -0.0). pyFloorDiv now hands an unboxed zero dividend to __floatFloorDiv as +0 (CPython's int 0 has no sign); int -0 itself is NOT normalised. RED on 927185c2, GREEN after; paired control: dropping the `a === 0` guard turns these three rows RED."
+ },
+ {
+  "id": "nz_int_div_float_neg",
+  "_setup": "x = 0\ndef _r(v):\n    return repr(float(v))",
+  "expr": "repr((-x) // 1.0)"
+ },
+ {
+  "id": "nz_int_div_float_fn",
+  "_setup": "x = 0\ndef g(a: float) -> float:\n    return a // 2.0",
+  "expr": "repr(g(-x))"
+ },
+ {
+  "id": "nz_f64_neg_elem",
+  "_note": "#493a M2 round 2 (review of 28ca9bd2): a host float read UNBOXED from a Float64Array reaches the generic pyNeg/pyAdd/pyMul with no fctx (the codegen cannot prove the element type); its -0.0 must keep its sign. On the JS side `Float64Array.of` is the host array; on CPython the NameError fallback is a float list. T13: RED on ba5c35fe (+0.0), GREEN after the R1 identity fix. Same kernels in tools/frozen_gate/generated_kernels.json.",
+  "_setup": "try:\n    a = Float64Array.of(0.0, -0.0, 1.0)\nexcept NameError:\n    a = [0.0, -0.0, 1.0]\ndef _r(v):\n    return repr(float(v))\ndef _neg(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = -a[i]\n    return out\ndef _add(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] + a[i]\n    return out\ndef _mul2(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] * 2\n    return out\n",
+  "expr": "_r(_neg(a)[0])",
+  "_xfail": "n569a (OPEN CONTRACT QUESTION, plans/RCA_569a.md section 6): `-a[0]` with `a = Float64Array.of(0.0, ...)` read UNBOXED is the int 0 under the #451 contract (docs/known-limitations.md D1, 'Residual boundary': an integer-valued Number from JS interop is an int), so float() of its negation is 0.0; CPython's list-of-floats twin gives -0.0. main eef782e gave -0.0 only because its int -0 leaked (every int producer is canonical since n569a). Remedy if the owner wants CPython's float here: box host float typed-array reads (#569 W1). Owner: the owner's contract decision; by v0.2.11."
+ },
+ {
+  "id": "nz_f64_add_elem",
+  "_note": "#493a M2 round 2 (review of 28ca9bd2): a host float read UNBOXED from a Float64Array reaches the generic pyNeg/pyAdd/pyMul with no fctx (the codegen cannot prove the element type); its -0.0 must keep its sign. On the JS side `Float64Array.of` is the host array; on CPython the NameError fallback is a float list. T13: RED on ba5c35fe (+0.0), GREEN after the R1 identity fix. Same kernels in tools/frozen_gate/generated_kernels.json.",
+  "_setup": "try:\n    a = Float64Array.of(0.0, -0.0, 1.0)\nexcept NameError:\n    a = [0.0, -0.0, 1.0]\ndef _r(v):\n    return repr(float(v))\ndef _neg(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = -a[i]\n    return out\ndef _add(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] + a[i]\n    return out\ndef _mul2(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] * 2\n    return out\n",
+  "expr": "_r(_add(a)[1])"
+ },
+ {
+  "id": "nz_f64_mul2_elem",
+  "_note": "#493a M2 round 2 (review of 28ca9bd2): a host float read UNBOXED from a Float64Array reaches the generic pyNeg/pyAdd/pyMul with no fctx (the codegen cannot prove the element type); its -0.0 must keep its sign. On the JS side `Float64Array.of` is the host array; on CPython the NameError fallback is a float list. T13: RED on ba5c35fe (+0.0), GREEN after the R1 identity fix. Same kernels in tools/frozen_gate/generated_kernels.json.",
+  "_setup": "try:\n    a = Float64Array.of(0.0, -0.0, 1.0)\nexcept NameError:\n    a = [0.0, -0.0, 1.0]\ndef _r(v):\n    return repr(float(v))\ndef _neg(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = -a[i]\n    return out\ndef _add(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] + a[i]\n    return out\ndef _mul2(a):\n    out = [0.0, 0.0, 0.0]\n    for i in range(len(a)):\n        out[i] = a[i] * 2\n    return out\n",
+  "expr": "_r(_mul2(a)[1])"
+ },
+ {
+  "id": "nz_neg_annot_float",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. b01a5705: 0.0.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "_r(fneg(0.0))"
+ },
+ {
+  "id": "nz_neg_annot_nan",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. b01a5705: 0.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(fneg(float(\"nan\")))"
+ },
+ {
+  "id": "nz_neg_global_rebind",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. b01a5705: 0.0.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "_r(-G)"
+ },
+ {
+  "id": "nz_neg_nan_global",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. b01a5705: 0.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(-K)"
+ },
+ {
+  "id": "nz_neg_loop_rebind",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. (control: already GREEN on b01a5705 — the loop rebind drops the Num kind).",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(_loop())"
+ },
+ {
+  "id": "nz_neg_wasm_twin",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. The OD1(a) exact-JS twin `c = a; -c`, entered precisely when an int-annotated arg is NOT an int. b01a5705: 0.0.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "_r(_h(0.0, 1))"
+ },
+ {
+  "id": "nz_neg_ifexpr",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(_ifz([1, 2]))"
+ },
+ {
+  "id": "nz_mul_len_dict",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. The mul-arm audit witness: `int_bound` derives `len(a)` from the `list` annotation and emits `a.length * 2`.",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(_mlen({\"k\": 1}))",
+  "_xfail": "R3 #569 (M2 r3, review of b01a5705): `len(a) * 2` with `a: list` receiving a dict emits `a.length * 2` -> NaN on main (the `.length` fast path trusts the annotation — pre-existing, base-identical); the r2 wrap turned that NaN into a silent 0 (b01a5705: 0). CPython 2. Pinned as the mul-arm removal witness."
+ },
+ {
+  "id": "nz_mul_len_str",
+  "_note": "#493a M2 r3 (review of b01a5705, #569): the reviewer's shapes where an `int` annotation / a module Num name / a bounded `len()` is NOT a sound int proof. Each must match CPython on main's bare form; the r2 `|| 0` arm gave the wrong value named in the row. T13: RED on b01a5705, GREEN after the arm removal. Control: `len(a) * 2` on a str argument is 6 everywhere (`.length` is defined).",
+  "_setup": "import math\nx = 0\nb = False\ndef _r(v):\n    return repr(float(v))\ndef fneg(x: int):\n    return -x\nG = 0\nK = 0\ndef _rb_g():\n    global G\n    G = 0.0\ndef _rb_k():\n    global K\n    K = float(\"nan\")\ndef _ifz(a):\n    z = 0.0 if len(a) > 1 else 0\n    return -z\ndef _loop():\n    r = None\n    for i in range(1):\n        i = 0.0\n        r = -i\n    return r\ndef _h(a: int, b: int) -> int:\n    c = a\n    return -c\ndef _mlen(a: list):\n    return len(a) * 2\n_rb_g()\n_rb_k()",
+  "expr": "repr(_mlen(\"abc\"))"
+ },
+ {
+  "id": "nz_w_dneg_lit0",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(--0))",
+  "_note": "#569 PAIRED CONTROL (M2 r4, user decision 2026-10-09): the double-negation witnesses the Opus r3 review found. CPython and main 98df95a7 agree (main's accidental double flip of the JS int -0 is RIGHT here); M2 r3's single-site normalisation (literal `|| 0`, pyNeg bool arm, `__pyI` in int/round/ceil/floor/trunc) made each of these -0.0 (atan2: -3.14159). They are GREEN now because every normalisation is gone; any future int -0 fix (#569) must keep them GREEN, so a partial re-normalisation goes RED here."
+ },
+ {
+  "id": "nz_w_dneg_false",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-(-False)))"
+ },
+ {
+  "id": "nz_w_neg_int_neg_half",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-int(-0.5)))"
+ },
+ {
+  "id": "nz_w_neg_int_negzero",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-int(-0.0)))"
+ },
+ {
+  "id": "nz_w_neg_floor_negzero",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-math.floor(-0.0)))"
+ },
+ {
+  "id": "nz_w_neg_ceil_neg_half",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-math.ceil(-0.5)))"
+ },
+ {
+  "id": "nz_w_neg_trunc_neg_half",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-math.trunc(-0.5)))"
+ },
+ {
+  "id": "nz_w_neg_round_negzero",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(-round(-0.0)))"
+ },
+ {
+  "id": "nz_w_assign_dneg",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(float(z))"
+ },
+ {
+  "id": "nz_w_atan2_neg_int",
+  "_setup": "import math\ny = -0\nz = -y",
+  "expr": "repr(math.atan2(-int(-0.3), -1))"
+ }
+]

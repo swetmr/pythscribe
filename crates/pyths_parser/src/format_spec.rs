@@ -86,6 +86,13 @@ pub enum FormatType {
 /// caller falls back to passing the value through unformatted (matches
 /// pre-existing behavior).
 pub fn parse(s: &str) -> Option<FormatSpec> {
+    // R-U-L6 (A.4-U requirements 3.9): this parser is an ASCII ACCELERATOR. CPython reads width / precision as
+    // runs of Unicode DECIMALS (an Arabic-Indic `10` pads to 10), which only the runtime grammar (`parseFormatSpec`,
+    // THE authority) models; any spec holding a cp >= 0x80 returns None, so it lowers to the runtime path instead
+    // of a compile-time ASCII-only reading.
+    if !s.is_ascii() {
+        return None;
+    }
     let chars: Vec<char> = s.chars().collect();
     let mut i = 0;
     let mut spec = FormatSpec::default();
@@ -281,7 +288,8 @@ pub fn lower(spec: &FormatSpec, raw: &str, expr: Expr, span: Span) -> Expr {
     // a single runtime helper `pyFormatSpec(value, opts)` so the JS
     // remains compact. The opts object encodes the spec.
     let opts = build_opts_object(spec, raw, span);
-    let helper = ident_expr("pyFormatSpec", span);
+    // #jsrt: a synthesised helper reference (`$rt:pyFormatSpec`), not a user name.
+    let helper = ident_expr(&pyths_syntax::ast::runtime_ref("pyFormatSpec"), span);
     Expr {
         kind: ExprKind::Call {
             func: Box::new(helper),

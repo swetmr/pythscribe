@@ -1,0 +1,16 @@
+# #493a M2 marshalling microbench kernels (benchmarks/m2_marshal). Each kernel does O(1) work so the
+# timed call is dominated by the list boundary: `__list_to_wasm` (marshal IN + the exact-repr guard)
+# and `__list_write_back` (#484 symmetric write-back, every list param).
+
+def rf(xs: list[float]) -> float:
+    return xs[0]
+
+def ri(xs: list[int]) -> int:
+    return xs[0]
+
+def rb(xs: list[bool]) -> bool:
+    return xs[0]
+
+def wf(xs: list[float]) -> None:
+    for i in range(len(xs)):
+        xs[i] = xs[i] + 1.0

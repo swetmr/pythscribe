@@ -13,18 +13,46 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 from pathlib import Path
 from typing import Any, Sequence
 
+from .._proc import run_text
 from ..artifacts import ArtifactInfo
 from ..decorators import WasmBinding, binding_of
 
 SHIM = Path(__file__).with_name("list_buffer.mjs")
 _RUNNER = Path(__file__).with_name("_node_runner.mjs")
 
-SUPPORTED_PARAM_TYPES = ("int", "float", "bool", "list[int]", "list[float]")
-SUPPORTED_RETURN_TYPES = ("int", "float", "bool", "None")
+# A.4 A4-R (spec 22-10-26-lib-a4-string-subset, D-A3): a `str` param and a `str` / `str | None` return cross as
+# `[u32 len][UTF-8 bytes]` (`0` = None) through the strict codec of list_buffer.mjs / runtime `_scalar_in`.
+SUPPORTED_PARAM_TYPES = ("int", "float", "bool", "list[int]", "list[float]", "str")
+SUPPORTED_RETURN_TYPES = ("int", "float", "bool", "None", "str", "str | None")
+# E1 (owner 2026-11-03): a `list[int|float|bool]` RETURN is a pointer to the compiler's own list record
+# (`[len:i32][cap:i32][elements]`, the same layout as a list param), decoded by list_buffer.mjs::call. The
+# compiler's `@wasm` admission does not lower a list return yet (`is_scalar_wasm_return`), so no artifact
+# carries one today; the shim decodes it exactly the day one does.
+# NOT in SUPPORTED_RETURN_TYPES: that tuple is also the SERVER path's grammar (`decorators._server_capability`),
+# whose runtime has no list-return decoder; only the browser adapters admit these (`signature_of(returns=...)`).
+LIST_RETURN_TYPES = ("list[int]", "list[float]", "list[bool]")
+# An `Optional[X]` return of a non-str scalar has no WASM layout at all (the compiler refuses it); the adapters
+# admit it on the Python fallback (the one canonical spelling is `X | None`, as for `str | None`).
+OPTIONAL_SCALAR_RETURN_TYPES = ("int | None", "float | None", "bool | None")
+
+_OPTIONAL_FORMS = ("Optional[{t}]", "typing.Optional[{t}]", "{t} | None", "None | {t}", "{t}|None", "None|{t}")
+_RETURN_SPELLINGS = {
+    **{form.format(t=t): f"{t} | None" for t in ("int", "float", "bool") for form in _OPTIONAL_FORMS},
+    **{f"{w}[{t}]": f"list[{t}]" for t in ("int", "float", "bool") for w in ("List", "typing.List")},
+}
+
+
+def canonical_return_spelling(ret: Any) -> Any:
+    """The ONE canonical spelling of a return descriptor: the str forms through
+    `runtime.normalize_return_type` (A.4), then `Optional[int]` / `None | int` -> `int | None` and
+    `List[int]` -> `list[int]` (E1). Any other descriptor is returned unchanged."""
+    from ..runtime import normalize_return_type
+
+    ret = normalize_return_type(ret)
+    return _RETURN_SPELLINGS.get(ret, ret) if isinstance(ret, str) else ret
 
 # v0.2.5 M2c: the FFI grammar also admits fixed-width numeric arrays `Array[dtype]` /
 # `Array[dtype, 1|2]` (marshalled by list_buffer.mjs's typed-array path). The annotation
@@ -45,9 +73,11 @@ class FfiError(RuntimeError):
     pass
 
 
-def signature_of(fn_or_binding: Any) -> tuple[list[str], str]:
+def signature_of(fn_or_binding: Any, *, returns: Sequence[str] | None = None) -> tuple[list[str], str]:
     """(param annotation texts, return annotation text) of a @wasm kernel, from its
-    statically-read source; refuses anything outside the shim's grammar."""
+    statically-read source; refuses anything outside the shim's grammar. `returns` replaces the
+    admitted RETURN grammar (the adapters' crossed-return authority passes its own, E1); the
+    parameter grammar is always the shim's."""
     b: WasmBinding = fn_or_binding if isinstance(fn_or_binding, WasmBinding) else binding_of(fn_or_binding)
     if b.params is None or b.return_type is None:
         raise FfiError(f"`{b.name}`: signature unavailable (unreadable source)")
@@ -59,13 +89,24 @@ def signature_of(fn_or_binding: Any) -> tuple[list[str], str]:
             f"`{b.name}`: the list-buffer FFI calls kernels by position with every argument supplied; "
             f"keyword-only / *args / **kwargs parameters are refused (signature: {', '.join(f'{n}: {a}' for n, a in b.params)})"
         )
-    params = [ann for _, ann in b.params]
-    for name, ann in b.params:
+    # spine 2.7a §1.4/§1.8: the descriptors are the MODULE's -- a tabled artifact's `exports` row carries the
+    # canonical spellings (`List[int]` -> `list[int]`, `Array[float64]` -> `Array[float64, 1]`); a table-less
+    # (v0.2.9) artifact, or none bound, keeps the statically-read annotation text
+    row = b.row if getattr(b, "tabled", None) else None
+    if row is not None:
+        if len(row["params"]) != len(b.params):
+            raise FfiError(f"`{b.name}`: the module's exports row has {len(row['params'])} params but the source signature has {len(b.params)}")
+        params, ret = list(row["params"]), row["returns"]
+    else:
+        params, ret = [ann for _, ann in b.params], b.return_type
+    ret = canonical_return_spelling(ret)  # the ONE return-spelling normaliser (A.4 str forms + E1)
+    for (name, _), ann in zip(b.params, params):
         if not is_supported_param(ann):
             raise FfiError(f"`{b.name}`: parameter `{name}: {ann}` is outside the list-buffer FFI grammar {SUPPORTED_PARAM_TYPES} + Array[dtype, 1|2] (dtypes {ARRAY_DTYPES})")
-    if b.return_type not in SUPPORTED_RETURN_TYPES:
-        raise FfiError(f"`{b.name}`: return type `{b.return_type}` is outside the FFI grammar {SUPPORTED_RETURN_TYPES}")
-    return params, b.return_type
+    grammar = tuple(returns) if returns is not None else SUPPORTED_RETURN_TYPES
+    if ret not in grammar:
+        raise FfiError(f"`{b.name}`: return type `{ret}` is outside the FFI grammar {grammar}")
+    return params, ret
 
 
 _JS_SAFE_INT = 2**53 - 1
@@ -131,11 +172,10 @@ def run_kernel(
             "install Node (https://nodejs.org) or put it on PATH to use this verify arm."
         )
     req = {"fn": fn, "param_types": list(param_types), "return_type": return_type, "calls": list(calls)}
-    proc = subprocess.run(
+    proc = run_text(
         [node, str(_RUNNER), str(wasm_path)],
         input=json.dumps(req),
         capture_output=True,
-        text=True,
         check=False,
     )
     if proc.returncode != 0:

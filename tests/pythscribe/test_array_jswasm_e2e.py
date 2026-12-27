@@ -137,7 +137,7 @@ def _readback_int(out, dtype):
 def test_n1_add1_int32(artifact):
     a = np.array([0, 1, -1, 5, 100, -100, 2 ** 20, -(2 ** 20)], dtype=np.int32)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_i32", [a, out], readback=[1])
+    r = run(artifact.host_entry, "add1_i32", [a, out], readback=[1])
     assert r["ok"], r
     got = _readback_int(r["readback"][0], "int32")
     np.testing.assert_array_equal(got, a + np.int32(1))
@@ -146,7 +146,7 @@ def test_n1_add1_int32(artifact):
 def test_n1_scale_int32(artifact):
     a = np.array([0, 1, -3, 7, 11, -50], dtype=np.int32)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "scale_i32", [a, out, 3], readback=[1])
+    r = run(artifact.host_entry, "scale_i32", [a, out, 3], readback=[1])
     got = _readback_int(r["readback"][0], "int32")
     np.testing.assert_array_equal(got, a * np.int32(3))
 
@@ -154,7 +154,7 @@ def test_n1_scale_int32(artifact):
 def test_n1_scale_float64(artifact):
     a = np.array([0.0, 1.5, -2.25, 3.125, 1e10, -7.0], dtype=np.float64)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "scale_f64", [a, out, 2.5], readback=[1])
+    r = run(artifact.host_entry, "scale_f64", [a, out, 2.5], readback=[1])
     got = np.array(r["readback"][0], dtype=np.float64)
     np.testing.assert_array_equal(got, a * 2.5)  # f64 single-op elementwise is IEEE-exact
 
@@ -162,7 +162,7 @@ def test_n1_scale_float64(artifact):
 def test_n1_add1_int64(artifact):
     a = np.array([0, 1, -1, 5, 2 ** 40, -(2 ** 40)], dtype=np.int64)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_i64", [a, out], readback=[1])
+    r = run(artifact.host_entry, "add1_i64", [a, out], readback=[1])
     got = _readback_int(r["readback"][0], "int64")
     np.testing.assert_array_equal(got, a + np.int64(1))
 
@@ -172,7 +172,7 @@ def test_n1_pbt_int32_add1(artifact, n):
     rng = np.random.default_rng(n + 7)
     a = rng.integers(-(2 ** 30), 2 ** 30, size=n, dtype=np.int32)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_i32", [a, out], readback=[1])
+    r = run(artifact.host_entry, "add1_i32", [a, out], readback=[1])
     got = _readback_int(r["readback"][0], "int32")
     np.testing.assert_array_equal(got, a + np.int32(1))
 
@@ -182,7 +182,7 @@ def test_n1_pbt_int32_add1(artifact, n):
 def test_n2_wrap_boundary_int32(artifact):
     a = np.array([2 ** 31 - 1, 2 ** 31 - 2, -(2 ** 31)], dtype=np.int32)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_i32", [a, out], readback=[1])
+    r = run(artifact.host_entry, "add1_i32", [a, out], readback=[1])
     got = _readback_int(r["readback"][0], "int32")
     assert got[0] == -(2 ** 31), f"int32 2**31-1 +1 must WRAP to -2**31, got {got[0]}"
     np.testing.assert_array_equal(got, a + np.int32(1))
@@ -191,7 +191,7 @@ def test_n2_wrap_boundary_int32(artifact):
 def test_n2_wrap_boundary_int32_mul(artifact):
     a = np.array([2 ** 31 - 1], dtype=np.int32)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "scale_i32", [a, out, 2], readback=[1])
+    r = run(artifact.host_entry, "scale_i32", [a, out, 2], readback=[1])
     got = _readback_int(r["readback"][0], "int32")
     with np.errstate(over="ignore"):
         ref = np.int32(2 ** 31 - 1) * np.int32(2)
@@ -199,12 +199,16 @@ def test_n2_wrap_boundary_int32_mul(artifact):
 
 
 def test_n2_wrap_boundary_int64(artifact):
+    # #493b Mb1a (OD5(a), channel R): the int64 boundary REFUSES (`np64-wrap`) on the glue path too --
+    # never NumPy's silent -2**63, never a widened value, and never the JS twin (an array kernel has
+    # none); the in-range twin call on the same kernel is exact (paired control).
     a = np.array([2 ** 63 - 1, 0, -5], dtype=np.int64)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_i64", [a, out], readback=[1])
-    got = _readback_int(r["readback"][0], "int64")
-    assert got[0] == -(2 ** 63), f"int64 2**63-1 +1 must WRAP to -2**63, got {got[0]}"
-    np.testing.assert_array_equal(got, a + np.int64(1))
+    r = run(artifact.host_entry, "add1_i64", [a, out], readback=[1])
+    assert not r.get("ok") and "np64-wrap" in r["error"], r
+    b = np.array([2 ** 62, 0, -5], dtype=np.int64)
+    r = run(artifact.host_entry, "add1_i64", [b, np.zeros_like(b)], readback=[1])
+    np.testing.assert_array_equal(_readback_int(r["readback"][0], "int64"), b + np.int64(1))
 
 
 # ---- N6: uint8 wrap AND the WASM-path marker (anti dual-track-masking) ---------------------
@@ -216,23 +220,22 @@ def test_n6_wrap_boundary_uint8_is_wasm_path(artifact):
     # twin): the dual-track-masking marker for this chunk.
     a = np.array([255, 254, 0, 200], dtype=np.uint8)
     out = np.zeros_like(a)
-    r = run(artifact.entry, "add1_u8", [a, out], readback=[1])
+    r = run(artifact.host_entry, "add1_u8", [a, out], readback=[1])
     assert r["ok"], r
     got = np.array(r["readback"][0], dtype=np.uint8)
     assert got[0] == 0, f"uint8 255+1 must WRAP to 0 on the WASM path, got {got[0]}"
     np.testing.assert_array_equal(got, a + np.uint8(1))
 
-    # PIN THE MARKER PREMISE: force the twin path (a wrong-dtype buffer fails the
-    # total check -> RangeError -> reroute to __jsfb.add1_u8), and confirm the
-    # twin THROWS on the Uint8Array out-param (the runtime treats it as immutable
-    # `bytes`). This verifies the marker's discriminating power: because the twin
-    # cannot fill a uint8 out-buffer, the happy-path success above could ONLY have
-    # come from the WASM path, not a silent twin fallback.
-    wrong = np.array([1, 2, 3, 4], dtype=np.int32)  # wrong dtype -> refused -> twin
-    twin = run(artifact.entry, "add1_u8", [wrong, np.zeros(4, dtype=np.uint8)], readback=[1])
-    assert not twin.get("ok"), f"the uint8 twin must THROW on a Uint8Array out-param: {twin}"
-    assert "item assignment" in twin["error"] or "bytes" in twin["error"], (
-        f"the twin failure must be the immutable-bytes throw (marker premise): {twin['error']}"
+    # PIN THE MARKER PREMISE. #493b Mb1a: an ARRAY kernel's glue has NO twin at all (requirements §2
+    # "Channel O and array kernels"), so a wrong-dtype buffer that fails the total check is the loud
+    # RangeError, nothing runs and nothing is written -- the happy-path success above could ONLY have
+    # come from the WASM path (there is no fallback that could have produced it).
+    wrong = np.array([1, 2, 3, 4], dtype=np.int32)  # wrong dtype -> refused, no twin
+    out_w = np.zeros(4, dtype=np.uint8)
+    refused = run(artifact.host_entry, "add1_u8", [wrong, out_w], readback=[1])
+    assert not refused.get("ok"), f"a wrong-dtype buffer must be REFUSED loudly: {refused}"
+    assert "RangeError" in refused["error"] and "item assignment" not in refused["error"], (
+        f"the refusal is the total check's RangeError, never a twin run: {refused['error']}"
     )
 
 
@@ -244,7 +247,7 @@ def test_f32_multiop_within_tolerance(artifact):
     b = rng.standard_normal(64).astype(np.float32)
     out = np.zeros_like(a)
     k = 1.25
-    r = run(artifact.entry, "madd_f32", [a, b, out, k], readback=[2])
+    r = run(artifact.host_entry, "madd_f32", [a, b, out, k], readback=[2])
     got = np.array(r["readback"][0], dtype=np.float32)
     ref = (a * np.float32(k) + b)
     np.testing.assert_allclose(got, ref, rtol=1e-6, atol=1e-6)
@@ -254,7 +257,7 @@ def test_f32_multiop_within_tolerance(artifact):
 
 def test_scalar_return_sum_int64(artifact):
     a = np.array([1, 2, 3, 4, 5, -10], dtype=np.int64)
-    r = run(artifact.entry, "total_i64", [a], readback=[])
+    r = run(artifact.host_entry, "total_i64", [a], readback=[])
     assert int(r["ret"]) == int(a.sum())
 
 
@@ -287,7 +290,8 @@ def test_n4_no_writeback_mutant_leaves_out_unchanged(artifact, tmp_path):
     shutil.copytree(artifact.dir, mut)
     glue_p = mut / "k.glue.js"
     glue = glue_p.read_text(encoding="utf-8")
-    mutated = re.sub(r"^\s*__array_write_back\(out, __wb_arg_\d+, .*?\);\n", "", glue, flags=re.M)
+    # the glue's call-argument record is an object (`__a.a1`); the older array spelling is kept.
+    mutated = re.sub(r"^\s*__array_write_back\(out, __a(?:\[\d+\]|\.a\d+), .*?\);\n", "", glue, flags=re.M)
     assert mutated != glue, "the write-back call must be present to remove"
     glue_p.write_text(mutated, encoding="utf-8")
     a = np.array([10, 20, 30], dtype=np.int32)
@@ -307,12 +311,15 @@ def test_n5_dtype_mismatch_reroutes_not_silent_misread(artifact, tmp_path):
     # the f32 values are coerced to int32 (ToInt32 TRUNCATES) before the kernel —
     # a DIFFERENT, silently-wrong value. NON-integer inputs discriminate the two:
     # the twin keeps the fraction, the mutant truncates it.
+    # #493b Mb1a: an ARRAY kernel's glue never reroutes to the JS twin, so the refusal IS the loud
+    # RangeError (nothing runs, nothing is written) -- the positive arm below pins that; the mutant
+    # arm (the check stripped) still SUCCEEDS with the truncated values, the silent misread the check
+    # prevents.
     a = np.array([1.5, 2.5, 3.5], dtype=np.float32)
-    out = np.zeros(3, dtype=np.float32)  # f32 out too (the twin writes floats)
-    real = run(artifact.entry, "add1_i32", [a, out], readback=[1])
-    assert real["ok"], real
-    real_out = np.array(real["readback"][0], dtype=np.float32)
-    np.testing.assert_array_equal(real_out, np.array([2.5, 3.5, 4.5], np.float32))  # twin (float) value
+    out = np.zeros(3, dtype=np.float32)
+    real = run(artifact.host_entry, "add1_i32", [a, out], readback=[1])
+    assert not real.get("ok") and "RangeError" in real["error"], real
+    real_out = np.array([2.5, 3.5, 4.5], np.float32)  # what a float twin WOULD have computed (never produced here)
 
     # Mutant: delete the total runtime check (constructor/width guard).
     mut = tmp_path / "mut5"
@@ -342,7 +349,7 @@ def test_n5_dtype_mismatch_reroutes_not_silent_misread(artifact, tmp_path):
     bad_out = np.array(bad["readback"][0], dtype=np.float32)
     assert not np.array_equal(bad_out, real_out), (
         f"removing the total check must SILENTLY change the result (misread) — got {bad_out.tolist()} "
-        f"vs correct rerouted {real_out.tolist()}; the check is load-bearing"
+        f"vs the float value {real_out.tolist()} a faithful run would need; the check is load-bearing"
     )
     # concretely: 1.5 -> 1 (int32 truncation) then +1 -> 2 (vs the twin's 2.5).
     np.testing.assert_array_equal(bad_out, np.array([2.0, 3.0, 4.0], np.float32))

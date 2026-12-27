@@ -1,0 +1,46 @@
+{
+ "mutants": [
+  {
+   "id": "id_ctor_any_subclass_target",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (new.target === Decimal && _isDec(value) && Object.getPrototypeOf(value) === Decimal.prototype) return value;",
+   "replacement": "        if (_isDec(value) && Object.getPrototypeOf(value) === Decimal.prototype) return value;",
+   "reason": "the exact-type test of the class dropped (M(d) would return d)"
+  },
+  {
+   "id": "id_ctor_inexact_value",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (new.target === Decimal && _isDec(value) && Object.getPrototypeOf(value) === Decimal.prototype) return value;",
+   "replacement": "        if (new.target === Decimal && _isDec(value)) return value;",
+   "reason": "the exact-type test of the argument dropped (Decimal(m) would return the subclass instance m)"
+  },
+  {
+   "id": "id_ctor_skipped",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (new.target === Decimal && _isDec(value) && Object.getPrototypeOf(value) === Decimal.prototype) return value;",
+   "replacement": "",
+   "reason": "the identity branch skipped (a new object, the pre-fix behaviour)"
+  },
+  {
+   "id": "id_from_number_skipped",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (o.k === \"dec\" && this === Decimal && Object.getPrototypeOf(n) === Decimal.prototype) return n;",
+   "replacement": "",
+   "reason": "from_number's identity branch skipped"
+  },
+  {
+   "id": "id_from_number_any_class",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (o.k === \"dec\" && this === Decimal && Object.getPrototypeOf(n) === Decimal.prototype) return n;",
+   "replacement": "        if (o.k === \"dec\" && Object.getPrototypeOf(n) === Decimal.prototype) return n;",
+   "reason": "from_number's class test dropped (M.from_number(d) would return d)"
+  },
+  {
+   "id": "id_from_number_inexact_arg",
+   "file": "runtime/src/stdlib/decimal.js",
+   "anchor": "        if (o.k === \"dec\" && this === Decimal && Object.getPrototypeOf(n) === Decimal.prototype) return n;",
+   "replacement": "        if (o.k === \"dec\" && this === Decimal) return n;",
+   "reason": "from_number's argument exactness dropped (Decimal.from_number(m) would return m)"
+  }
+ ]
+}

@@ -38,9 +38,10 @@ def wasm_url(fn: Callable[..., Any]) -> str | None:
     """The served URL of the kernel's .wasm (registers the artifact dir as static); None
     when there is no usable artifact."""
     b = binding_of(fn)
-    if b.artifact is None:
+    art = b.lowered_artifact()  # G-A1: the ONE gate of a lane that runs the lowered bytes
+    if art is None:
         return None
-    return _static_file_url(b.artifact.wasm)
+    return _static_file_url(art.wasm)
 
 
 def dispatch_image(

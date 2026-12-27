@@ -47,6 +47,20 @@ __all__ = [
     "parse_version",
     "version_in_range",
     "compiler_version_problem",
+    "ROW_FIELDS",
+    "exports_rows",
+    "exports_table",
+    "descriptor_valtype",
+    "return_valtypes",
+    "ARROW_LAYOUT_VERSION",
+    "ARROW_HISTORY",
+    "parse_batch_lane",
+    "parse_row_field",
+    "row_field_spelling",
+    "check_arrow_layout",
+    "STR_LAYOUT_VERSION",
+    "STR_HISTORY",
+    "check_str_layout",
 ]
 
 ABI_SECTION_NAME = "pyths.abi"
@@ -429,6 +443,25 @@ def check_abi_global_export(wasm_bytes: bytes, *, name: str = "<wasm>", major: i
     return value
 
 
+class _DuplicateKey(ValueError):
+    def __init__(self, key: str):
+        super().__init__(key)
+        self.key = key
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """`object_pairs_hook`: the parser's COMPLETE view of one JSON object (every pair, in order); a repeated key is
+    refused (the JS readers' scanner `__pyJsonDupKey` is its twin)."""
+    from .status import _fault
+
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out and _fault() != "abi_dup_keys_ignored":  # (control: the round-1 lossy parse)
+            raise _DuplicateKey(k)
+        out[k] = v
+    return out
+
+
 def read_abi_section(wasm_bytes: bytes) -> dict[str, Any]:
     """The parsed `pyths.abi` contract. Raises AbiMismatchError(field='section') when the module
     carries no such section, more than one (ambiguous -- a forged append), a non-JSON payload, or
@@ -447,7 +480,13 @@ def read_abi_section(wasm_bytes: bytes) -> dict[str, Any]:
             field="section", expected=1, actual=len(secs),
         )
     try:
-        got = json.loads(secs[0].decode("utf-8"))
+        # #585 round 2: duplicate-key detection on EVERY object of the section, before any field is read --
+        # `json.loads` keeps the LAST value of a repeated key (`Lib/json/decoder.py:JSONObject` builds a dict from
+        # the pairs), so a validator after it would judge an object the parser already rewrote
+        got = json.loads(secs[0].decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
+    except _DuplicateKey as e:
+        raise AbiMismatchError(f"`{ABI_SECTION_NAME}` section repeats the key {e.key!r} in one object (ambiguous; "
+                               "refused before any field is read)", field="section", actual=e.key) from None
     except (UnicodeDecodeError, ValueError) as e:
         raise AbiMismatchError(f"`{ABI_SECTION_NAME}` section is not valid JSON ({e})", field="section") from e
     if not isinstance(got, dict):
@@ -500,6 +539,372 @@ def check_module(wasm_bytes: bytes, *, name: str = "<wasm>") -> dict[str, Any]:
     # / wrong-value global fails LOUD here (never silently misreads at a foreign layout).
     check_abi_global_export(wasm_bytes, name=name, major=want["abi"])
     return got
+
+
+# ------------------------------------------------- the batch layout field (spine M3.2, `plans/PLAN_spine_M3.md` §1.2)
+# The `pyths-0.2.10-arrow-batch-v1` label (mirrors `abi.rs::ARROW_LAYOUT_VERSION` and `data/layout.py`, bound by
+# tests/pythscribe/data_engine/test_m3_abi.py) and its OWN ledger (`abi.rs::ARROW_HISTORY`; `ABI_HISTORY` untouched).
+ARROW_LAYOUT_VERSION = "pyths-0.2.10-arrow-batch-v1"
+ARROW_HISTORY = ((1, "pyths-0.2.10-arrow-batch-v1"),)
+BATCH_PREFIX = "__pyths_batch_"
+
+
+def check_arrow_layout(section: dict[str, Any], export_names, *, name: str = "<wasm>") -> None:
+    """`arrow_layout` is REQUIRED iff the module exports a `__pyths_batch_*` entry (additive: a 0.2.9 / scalar
+    module without it still loads). A batch module missing or mismatching it, or a non-batch module carrying
+    it, is refused `AbiMismatchError(field="arrow_layout")` before any call. Not in `CONTRACT_FIELDS`."""
+    batch = sorted(n for n in export_names if n.startswith(BATCH_PREFIX))
+    got = section.get("arrow_layout")
+    if batch:
+        if got != ARROW_LAYOUT_VERSION:
+            raise AbiMismatchError(
+                f"{name}: the module exports batch entr{'ies' if len(batch) > 1 else 'y'} {batch} but its "
+                f"`{ABI_SECTION_NAME}` `arrow_layout` is {got!r}, not this runtime's {ARROW_LAYOUT_VERSION!r} -- a batch "
+                "would be read at the wrong layout; refused (never silently)",
+                field="arrow_layout", expected=ARROW_LAYOUT_VERSION, actual=got)
+    elif "arrow_layout" in section:
+        raise AbiMismatchError(f"{name}: `{ABI_SECTION_NAME}` declares `arrow_layout` {got!r} but the module exports no "
+                               "`__pyths_batch_*` entry (the field is required iff one exists); refused",
+                               field="arrow_layout", expected=None, actual=got)
+
+
+# ------------------------------------------------- the str layout field (A.4, spec 22-10-26-lib-a4-string-subset, R-A4-13)
+# The `pyths-0.2.10-str-v1` label (the 16-byte in-kernel view header + the `[u32 len][bytes]` scalar record, D-A3;
+# mirrors `abi.rs::STR_LAYOUT_VERSION`) and its OWN ledger (`abi.rs::STR_HISTORY`; `ABI_HISTORY` untouched, the
+# `arrow_layout` precedent: a major bump would change every numeric module's bytes, R-A4-55).
+STR_LAYOUT_VERSION = "pyths-0.2.10-str-v1"
+STR_HISTORY = ((1, "pyths-0.2.10-str-v1"),)
+_STR_RETURNS = ("str", "str | None")
+
+
+def _row_has_str(row: dict) -> bool:
+    if row.get("kind") == "batch":
+        # A.4 A4-E (R-A4-13): a batch row that reads or returns a `utf8` LANE (`str`, `str | None`, `str | nan`,
+        # `str | NA`; a K2 field `row[<key>]: <str lane>`) -- the `abi.rs::ExportRow::has_str` twin
+        def is_str(p: Any) -> bool:
+            f = parse_row_field(p)
+            lane = f[1] if f is not None else parse_batch_lane(p)
+            return lane is not None and lane[0] == "str"
+
+        return any(is_str(p) for p in row.get("params", ())) or is_str(row.get("returns"))
+    return any(p == "str" for p in row.get("params", ())) or row.get("returns") in _STR_RETURNS
+
+
+def check_str_layout(section: dict[str, Any], rows, *, name: str = "<wasm>") -> None:
+    """`str_layout` is REQUIRED iff an export row has a `str` param or a `str` / `str | None` return (a numeric
+    module never carries it: identical emission). A str module missing or mismatching it, or a module carrying it
+    with no str row, is refused `AbiMismatchError(field="str_layout")` before any call. Not in `CONTRACT_FIELDS`."""
+    from . import status as _status
+
+    if _status._fault() == "str_layout_skip":
+        return  # mutant (V-A4-5 host-skips-str-field, pip)
+    stringy = sorted(r["name"] for r in (rows or ()) if isinstance(r, dict) and _row_has_str(r))
+    got = section.get("str_layout")
+    if stringy:
+        if got != STR_LAYOUT_VERSION:
+            raise AbiMismatchError(
+                f"{name}: the export(s) {stringy} take or return a `str` but the module's `{ABI_SECTION_NAME}` "
+                f"`str_layout` is {got!r}, not this runtime's {STR_LAYOUT_VERSION!r} -- a str would be read at the wrong "
+                "layout; refused (never silently)", field="str_layout", expected=STR_LAYOUT_VERSION, actual=got)
+    elif "str_layout" in section:
+        raise AbiMismatchError(f"{name}: `{ABI_SECTION_NAME}` declares `str_layout` {got!r} but no export takes or "
+                               "returns a `str` (the field is required iff one does); refused",
+                               field="str_layout", expected=None, actual=got)
+
+
+_BATCH_SCALARS = ("int", "float", "bool", "str")
+
+
+def parse_batch_lane(s: Any) -> tuple[str, str] | None:
+    """The ONE Python parser of a batch lane spelling (`abi.rs` twin: `engine::Lane::parse`): `T`, `T | None`,
+    `T | NA` with T int / float / bool / str, and `str | nan` (A.4 A4-E: a str lane whose missing object is the
+    float nan) -> (T, "" | "None" | "NA" | "nan"); anything else -> None."""
+    if not isinstance(s, str):
+        return None
+    parts = [x.strip() for x in s.split("|")]
+    if parts[0] not in _BATCH_SCALARS or len(parts) > 2:
+        return None
+    if len(parts) == 2 and not (parts[1] in ("None", "NA") or (parts[1] == "nan" and parts[0] == "str")):
+        return None
+    return parts[0], (parts[1] if len(parts) == 2 else "")
+
+
+def parse_row_field(s: Any) -> tuple[Any, tuple[str, str]] | None:
+    """The ONE Python parser of a K2 row-field spelling (`abi.rs` twin: `engine::Field::parse`, spine M4):
+    `row[<key>]: <lane>` with the key a JSON string or a decimal int, in CANONICAL spelling (the module re-spells
+    what the host asked for, and the two are compared) -> (key, lane); anything else -> None."""
+    import json
+
+    if not isinstance(s, str) or not s.startswith("row["):
+        return None
+    try:
+        key, end = json.JSONDecoder().raw_decode(s, 4)
+    except ValueError:
+        return None
+    if type(key) not in (str, int) or not s.startswith("]: ", end):
+        return None
+    lane = parse_batch_lane(s[end + 3:])
+    if lane is None or row_field_spelling(key, lane) != s:
+        return None
+    return key, lane
+
+
+def row_field_spelling(key: Any, lane: tuple[str, str] | str) -> str:
+    """`row[<key>]: <lane>` in the canonical spelling `parse_row_field` / `engine::Field::spelling` agree on (the key
+    through `json.dumps(ensure_ascii=False)`, the same bytes `abi.rs::json_string` writes)."""
+    import json
+
+    text = lane if isinstance(lane, str) else (lane[0] + (f" | {lane[1]}" if lane[1] else ""))
+    return f"row[{json.dumps(key, ensure_ascii=False)}]: {text}"
+
+
+def batch_row_problem(row: dict) -> str | None:
+    """The rule of a `kind: batch` row (M3 replaced 2.7a's fail-closed arm; M4 adds K2): an entry named
+    `__pyths_batch_*`; K1: the column lane (any slot) then plain constants; K2: the projected fields
+    `row[<key>]: <lane>` (any slot, distinct keys) then plain constants; a return lane with at most a `None` slot,
+    nothing written back (R-A2-12), never frozen (IC-4)."""
+    if not row["name"].startswith(BATCH_PREFIX):
+        return f"a `kind: batch` row is named `{row['name']}`, not `{BATCH_PREFIX}*`"
+    if row["kernel"] not in ("K1", "K2"):
+        return f"`kernel` {row['kernel']!r} is not a batch kernel kind (K1, K2)"
+    params = list(row["params"])
+    if row["kernel"] == "K2":
+        nf = 0
+        while nf < len(params) and params[nf].startswith("row["):
+            nf += 1
+        fields = [parse_row_field(x) for x in params[:nf]]
+        consts = [parse_batch_lane(x) for x in params[nf:]]
+        if any(x is None for x in fields) or len({repr(k) + type(k).__name__ for k, _ in fields}) != nf \
+                or any(x is None or x[1] for x in consts):
+            return (f"`params` {row['params']} is not a K2 batch signature (the fields `row[<key>]: <lane>`, distinct "
+                    "keys, then plain constants)")
+    else:
+        lanes = [parse_batch_lane(x) for x in params]
+        if not lanes or any(x is None for x in lanes) or any(x[1] for x in lanes[1:]):
+            return f"`params` {row['params']} is not a K1 batch signature (the column lane, then plain constants)"
+    ret = parse_batch_lane(row["returns"])
+    if ret is None or ret[1] in ("NA", "nan"):
+        return f"`returns` {row['returns']!r} is not a K1 return lane"
+    if row["mutates"] or row["mutates_reason"] is not None or row["frozen"]:
+        return "a batch entry writes nothing back and is never frozen"
+    return None
+
+
+# ----------------------------------------------------------- the `exports` table (spine 2.7a §1.5/§1.8)
+# The compiler writes ONE row per compiled function export into the section the manifest's sha256 covers
+# (`crates/pyths_codegen_wasm/src/abi.rs::ExportRow`); every host derives its lane facts -- the write-back set,
+# the descriptors -- from that row, never from a caller's model. `exports_rows` is the ONE
+# Python reader: pure, no wasmtime, shape + the §1.3 invariants + the constant-`false` `frozen` column (TO-B6), refused
+# `AbiMismatchError(field="exports")` BEFORE any call. A section without `exports` is a pre-2.7a (v0.2.9)
+# module: `None` (the caller keeps the v0.2.9 contract), unless it carries a field only a tabled module may.
+ROW_FIELDS = ("name", "kind", "kernel", "params", "returns", "mutates", "mutates_reason", "frozen", "numrepr")
+ROW_KINDS = frozenset({"scalar", "batch"})
+ROW_KERNELS = frozenset({"K1", "K2"})
+# a table-less module carrying one of these is refused: they exist only beside a table (M3/M4 fields)
+_TABLED_ONLY_FIELDS = ("arrow_layout", "str_layout")
+
+
+def _row_problem(i: int, row: Any, seen: set) -> str | None:
+    if not isinstance(row, dict):
+        return f"row {i} is not a JSON object"
+    if set(row) != set(ROW_FIELDS):
+        return f"row {i} has fields {sorted(row)}, expected exactly {list(ROW_FIELDS)}"
+    name = row["name"]
+    if not isinstance(name, str) or not name:
+        return f"row {i}: `name` must be a non-empty string, got {name!r}"
+    if name in seen:
+        return f"row {i}: duplicate row for export `{name}`"
+    seen.add(name)
+    if row["kind"] not in ROW_KINDS:
+        return f"row `{name}`: unknown `kind` {row['kind']!r}"
+    if row["kernel"] not in ROW_KERNELS:
+        return f"row `{name}`: unknown `kernel` {row['kernel']!r}"
+    params = row["params"]
+    if not isinstance(params, list) or not all(isinstance(p, str) and p for p in params):
+        return f"row `{name}`: `params` must be a list of descriptor strings, got {params!r}"
+    if not isinstance(row["returns"], str) or not row["returns"]:
+        return f"row `{name}`: `returns` must be a descriptor string, got {row['returns']!r}"
+    mutates = row["mutates"]
+    if not isinstance(mutates, list) or not all(type(m) is int for m in mutates):
+        return f"row `{name}`: `mutates` must be a list of ints, got {mutates!r}"
+    if any(b <= a for a, b in zip(mutates, mutates[1:])):
+        return f"row `{name}`: `mutates` {mutates} is not sorted strictly ascending"
+    reason = row["mutates_reason"]
+    if reason is not None and not isinstance(reason, str):
+        return f"row `{name}`: `mutates_reason` must be a string or null, got {reason!r}"
+    if not isinstance(row["frozen"], bool):
+        return f"row `{name}`: `frozen` must be a bool, got {row['frozen']!r}"
+    # §1.3, by SPELLING: the row's own list/Array indices bound `mutates`; a reasoned (escaping) row is
+    # conservative = every one of them. A narrowed-but-reasoned row is an EDITED section, never trusted.
+    tracked = [k for k, p in enumerate(params) if p.startswith(("list[", "Array["))]
+    if not set(mutates) <= set(tracked):
+        return f"row `{name}`: `mutates` {mutates} names a non-list/Array param (list/Array indices: {tracked})"
+    if reason is not None and mutates != tracked:
+        return (f"row `{name}`: `mutates_reason` is set ({reason!r}) but `mutates` {mutates} is not every "
+                f"list/Array param {tracked} (an escaping row is conservative)")
+    # #493b Mb1a (TO-B6 / NC-B56, G-B1): the `frozen` column is a constant `False`; a row claiming otherwise is
+    # refused (the "row without `numrepr`" half is deferred to #493a M4, Q-1 = b)
+    from . import frozen_bit_problem  # lazy: `pythscribe.runtime` imports this module
+
+    fp = frozen_bit_problem(params, row["frozen"])
+    if fp is not None:
+        return f"row `{name}`: {fp}"
+    return None
+
+
+def exports_rows(section: dict[str, Any]) -> list[dict] | None:
+    """The validated `exports` rows of a parsed `pyths.abi` section, or None for a table-less (v0.2.9)
+    module. Raises AbiMismatchError(field="exports") naming the first violation."""
+    if "exports" not in section:
+        for f in _TABLED_ONLY_FIELDS:
+            if f in section:
+                raise AbiMismatchError(f"`{ABI_SECTION_NAME}` carries `{f}` but no `exports` table (a table-less "
+                                       "module may not declare a tabled-only field); refused", field="exports", actual=f)
+        return None
+    rows = section["exports"]
+    if not isinstance(rows, list):
+        raise AbiMismatchError(f"`{ABI_SECTION_NAME}` `exports` is not a list", field="exports", actual=type(rows).__name__)
+    seen: set = set()
+    for i, row in enumerate(rows):
+        problem = _row_problem(i, row, seen)
+        if problem is not None:
+            raise AbiMismatchError(f"`{ABI_SECTION_NAME}` `exports`: {problem}; refused before any call", field="exports",
+                                   actual=row if isinstance(row, dict) else None)
+    return rows
+
+
+def exports_table(section: dict[str, Any]) -> dict[str, dict] | None:
+    """`exports_rows` keyed by export name (None = table-less)."""
+    rows = exports_rows(section)
+    return None if rows is None else {r["name"]: r for r in rows}
+
+
+def exceptions_rows(section: dict[str, Any], live: set[int] | None = None) -> dict[int, tuple[str, tuple[str, ...]]]:
+    """#585: the module's custom exception classes, `{code: (name, mro_names)}`, from the section's `exceptions`
+    field (written by `crates/pyths_codegen_wasm/src/abi.rs::exception_rows`; ABSENT = none). Validated as a whole
+    before any call: present means a non-empty list (`null` is refused, as by every JS reader); codes >= 100 and
+    unique, `mro[0] == name`, names unique. A row is ITSELF (identity by structure, never a name lookup): its parent
+    is the OTHER row whose whole MRO is this row's `mro[1:]`, else the builtin the status decode knows
+    (`status.ERROR_TYPES`) whose CPython `__mro__` names are `mro[1:]`
+    (`Objects/typeobject.c:mro_implementation`, single base). A row whose MRO equals a builtin's own `__mro__`
+    names is refused: names alone cannot tell it from that builtin. A violation is
+    `AbiMismatchError(field="exceptions")`: a malformed table is refused, never decoded."""
+    from . import status as _status
+
+    if "exceptions" not in section:
+        return {}
+    raw = section["exceptions"]
+
+    def bad(why: str, actual: Any = None) -> AbiMismatchError:
+        return AbiMismatchError(f"`{ABI_SECTION_NAME}` `exceptions`: {why}; refused before any call", field="exceptions",
+                                actual=actual)
+
+    if not isinstance(raw, list) or not raw:
+        raise bad("not a non-empty list", type(raw).__name__)
+    out: dict[int, tuple[str, tuple[str, ...]]] = {}
+    names: set[str] = set()
+    for i, row in enumerate(raw):
+        if not isinstance(row, dict) or set(row) not in ({"code", "name", "mro"}, {"code", "name", "mro", "live"}):
+            raise bad(f"row {i} is not exactly {{code, name, mro[, live]}}", row if isinstance(row, dict) else None)
+        if "live" in row and row["live"] is not True:
+            raise bad(f"row {i}: live {row['live']!r} is not true (a closed row carries no `live` key)", row["live"])
+        code, name, mro = row["code"], row["name"], row["mro"]
+        if type(code) is float and code.is_integer():
+            code = int(code)  # JSON has one number type: `100.0` IS 100 (as every JS reader parses it)
+        if type(code) is not int or code < 100 or code in out:
+            raise bad(f"row {i}: code {code!r} is not a fresh int >= 100", code)
+        if not isinstance(name, str) or not name.isidentifier() or name in names:
+            raise bad(f"row {i}: name {name!r} is not a fresh identifier", name)
+        if not isinstance(mro, list) or len(mro) < 2 or not all(isinstance(n, str) for n in mro) or mro[0] != name:
+            raise bad(f"row {i}: mro {mro!r} does not start with its own name", mro)
+        out[code] = (name, tuple(mro))
+        names.add(name)
+        if "live" in row and live is not None:
+            live.add(code)
+    builtin_mro = {n: tuple(c.__name__ for c in t.__mro__) for n, t in _status.ERROR_TYPES.items()}
+    row_mros = {mro for _n, mro in out.values()}
+    if _status._fault() == "abi_exc_parent_by_name":  # control: the round-1 reader (a parent found by NAME)
+        by_name = {n: m for n, m in out.values()}
+        for code, (name, mro) in out.items():
+            base = by_name.get(mro[1]) or builtin_mro.get(mro[1])
+            if base != mro[1:]:
+                raise bad(f"`{name}`'s mro {list(mro)} disagrees with its base `{mro[1]}`", list(mro))
+        return out
+    for code, (name, mro) in out.items():
+        if builtin_mro.get(name) == mro:
+            raise bad(f"`{name}`'s mro {list(mro)} is a builtin's own (ambiguous identity)", list(mro))
+        tail = mro[1:]
+        if tail in row_mros or builtin_mro.get(tail[0]) == tail:
+            continue
+        raise bad(f"`{name}`'s mro {list(mro)} is neither another row's nor a known builtin's CPython __mro__",
+                  list(mro))
+    return out
+
+
+def exception_uses(section: dict[str, Any], rows: dict[int, tuple[str, tuple[str, ...]]],
+                   exports: dict[str, dict] | None) -> dict[str, tuple[int, ...]]:
+    """#585 round 6 (R6-4), round 7 (R7-1): `{export: (code, ...)}` from the section's `exception_uses` field (written
+    by `crates/pyths_codegen_wasm/src/abi.rs::with_exception_uses`; ABSENT = none): for an export whose reachable code
+    names a user class in a raise or a handler, those codes. The bound pip host reads the module's note region
+    (`__exc_notes`) after a call of exactly these exports, and checks the rows the run logged. Validated as a whole: a non-empty object, each key an export of the
+    `exports` table, each value a non-empty strictly increasing list of codes the `exceptions` rows carry. A violation
+    is `AbiMismatchError(field="exception_uses")`."""
+    if "exception_uses" not in section:
+        return {}
+    raw = section["exception_uses"]
+
+    def bad(why: str, actual: Any = None) -> AbiMismatchError:
+        return AbiMismatchError(f"`{ABI_SECTION_NAME}` `exception_uses`: {why}; refused before any call",
+                                field="exception_uses", actual=actual)
+
+    if not isinstance(raw, dict) or not raw:
+        raise bad("not a non-empty object", type(raw).__name__)
+    names = set(exports) if exports is not None else set()
+    out: dict[str, tuple[int, ...]] = {}
+    for k, v in raw.items():
+        if k not in names:
+            raise bad(f"{k!r} is not an export of the module", k)
+        if not isinstance(v, list) or not v:
+            raise bad(f"{k!r}: not a non-empty list of codes", v)
+        codes = []
+        for c in v:
+            if type(c) is float and c.is_integer():
+                c = int(c)
+            if type(c) is not int or c not in rows or (codes and c <= codes[-1]):
+                raise bad(f"{k!r}: {c!r} is not an increasing code of the `exceptions` rows", v)
+            codes.append(c)
+        out[k] = tuple(codes)
+    return out
+
+
+# The ONE descriptor -> WASM valtype map (a copy of `crates/pyths_codegen_wasm/src/types.rs::to_wasm_type` /
+# `return_to_wasm`, bound per descriptor to the compiled `FuncType` by
+# tests/pythscribe/test_spine_2_7a_readers.py, validation V-GW-3 (ii) "valtype-map binding legs"). Every pointer
+# lane (list, Array, str, ...) is an i32. None = a spelling this map does not know (the export's call is refused
+# as an unsupported descriptor; construction never refuses on a spelling, plan §1.5).
+_SCALAR_VALTYPE = {"int": "i64", "float": "f64", "bool": "i32", "str": "i32"}
+_POINTER_PREFIXES = ("list[", "Array[", "set[", "dict[", "tuple[")
+
+
+def descriptor_valtype(t: str) -> str | None:
+    from . import status as _status
+
+    if _status._fault() == "valtype_map_unbound" and t == "bool":
+        return "i64"  # spine 2.7a mutant (n): the map edited away from the codegen
+    if t in _SCALAR_VALTYPE:
+        return _SCALAR_VALTYPE[t]
+    if t.startswith(_POINTER_PREFIXES):
+        return "i32"
+    return None
+
+
+def return_valtypes(t: str) -> list[str] | None:
+    if t == "None":
+        return []
+    if t == "str | None":
+        return ["i32"]  # A.4 R-A4-7: the address 0 or a fresh record (a return-only descriptor)
+    v = descriptor_valtype(t)
+    return None if v is None else [v]
 
 
 def module_problem(wasm_bytes: bytes, *, name: str = "<wasm>") -> str | None:

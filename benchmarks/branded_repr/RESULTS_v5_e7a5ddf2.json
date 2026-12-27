@@ -1,0 +1,1511 @@
+{
+ "rows": [
+  {
+   "cell": "create.copy",
+   "main_ms": 32.41,
+   "cand_ms": 52.5,
+   "ratio": 1.62,
+   "aa": 1.455,
+   "red": true
+  },
+  {
+   "cell": "create.deepcopy",
+   "main_ms": 121.07,
+   "cand_ms": 147.71,
+   "ratio": 1.22,
+   "aa": 1.039,
+   "red": true
+  },
+  {
+   "cell": "create.dict_comp",
+   "main_ms": 279.91,
+   "cand_ms": 232.62,
+   "ratio": 0.831,
+   "aa": 0.897,
+   "red": false
+  },
+  {
+   "cell": "create.dict_literal",
+   "main_ms": 21.12,
+   "cand_ms": 20.45,
+   "ratio": 0.968,
+   "aa": 0.902,
+   "red": false
+  },
+  {
+   "cell": "create.json_loads",
+   "main_ms": 279.09,
+   "cand_ms": 265.05,
+   "ratio": 0.95,
+   "aa": 0.881,
+   "red": false
+  },
+  {
+   "cell": "dict.clear",
+   "main_ms": 167.14,
+   "cand_ms": 205.64,
+   "ratio": 1.23,
+   "aa": 1.32,
+   "red": false
+  },
+  {
+   "cell": "dict.copy",
+   "main_ms": 24.45,
+   "cand_ms": 37.15,
+   "ratio": 1.519,
+   "aa": 1.113,
+   "red": true
+  },
+  {
+   "cell": "dict.get",
+   "main_ms": 32.85,
+   "cand_ms": 27.77,
+   "ratio": 0.846,
+   "aa": 1.034,
+   "red": false
+  },
+  {
+   "cell": "dict.items",
+   "main_ms": 370.53,
+   "cand_ms": 379.65,
+   "ratio": 1.025,
+   "aa": 1.046,
+   "red": false
+  },
+  {
+   "cell": "dict.keys",
+   "main_ms": 61.72,
+   "cand_ms": 73.45,
+   "ratio": 1.19,
+   "aa": 1.013,
+   "red": true
+  },
+  {
+   "cell": "dict.pop",
+   "main_ms": 104.31,
+   "cand_ms": 82.2,
+   "ratio": 0.788,
+   "aa": 0.947,
+   "red": false
+  },
+  {
+   "cell": "dict.popitem",
+   "main_ms": 411.6,
+   "cand_ms": 429.11,
+   "ratio": 1.043,
+   "aa": 0.976,
+   "red": false
+  },
+  {
+   "cell": "dict.setdefault",
+   "main_ms": 33.25,
+   "cand_ms": 25.71,
+   "ratio": 0.773,
+   "aa": 1.289,
+   "red": false
+  },
+  {
+   "cell": "dict.update",
+   "main_ms": 139.51,
+   "cand_ms": 108.8,
+   "ratio": 0.78,
+   "aa": 0.758,
+   "red": false
+  },
+  {
+   "cell": "dict.values",
+   "main_ms": 74.02,
+   "cand_ms": 99.03,
+   "ratio": 1.338,
+   "aa": 1.0,
+   "red": true
+  },
+  {
+   "cell": "frozenset.copy",
+   "main_ms": 187.66,
+   "cand_ms": 23.79,
+   "ratio": 0.127,
+   "aa": 1.021,
+   "red": false
+  },
+  {
+   "cell": "frozenset.difference",
+   "main_ms": 343.99,
+   "cand_ms": 313.6,
+   "ratio": 0.912,
+   "aa": 0.896,
+   "red": false
+  },
+  {
+   "cell": "frozenset.intersection",
+   "main_ms": 279.79,
+   "cand_ms": 192.93,
+   "ratio": 0.69,
+   "aa": 0.929,
+   "red": false
+  },
+  {
+   "cell": "frozenset.isdisjoint",
+   "main_ms": 230.0,
+   "cand_ms": 220.29,
+   "ratio": 0.958,
+   "aa": 0.894,
+   "red": false
+  },
+  {
+   "cell": "frozenset.issubset",
+   "main_ms": 199.04,
+   "cand_ms": 231.15,
+   "ratio": 1.161,
+   "aa": 1.174,
+   "red": false
+  },
+  {
+   "cell": "frozenset.issuperset",
+   "main_ms": 115.6,
+   "cand_ms": 135.84,
+   "ratio": 1.175,
+   "aa": 1.046,
+   "red": true
+  },
+  {
+   "cell": "frozenset.symmetric_difference",
+   "main_ms": 386.59,
+   "cand_ms": 345.9,
+   "ratio": 0.895,
+   "aa": 1.136,
+   "red": false
+  },
+  {
+   "cell": "frozenset.union",
+   "main_ms": 347.62,
+   "cand_ms": 292.73,
+   "ratio": 0.842,
+   "aa": 0.942,
+   "red": false
+  },
+  {
+   "cell": "interop.append",
+   "main_ms": 44.63,
+   "cand_ms": 35.82,
+   "ratio": 0.802,
+   "aa": 1.187,
+   "red": false
+  },
+  {
+   "cell": "interop.get",
+   "main_ms": 40.8,
+   "cand_ms": 48.38,
+   "ratio": 1.186,
+   "aa": 0.854,
+   "red": false
+  },
+  {
+   "cell": "interop.keys",
+   "main_ms": 106.23,
+   "cand_ms": 135.14,
+   "ratio": 1.272,
+   "aa": 0.818,
+   "red": false
+  },
+  {
+   "cell": "interop.sort",
+   "main_ms": 33.52,
+   "cand_ms": 39.31,
+   "ratio": 1.173,
+   "aa": 0.861,
+   "red": false
+  },
+  {
+   "cell": "interop.values",
+   "main_ms": 85.26,
+   "cand_ms": 186.83,
+   "ratio": 2.191,
+   "aa": 1.335,
+   "red": true
+  },
+  {
+   "cell": "jsonobj.clear",
+   "main_ms": 181.19,
+   "cand_ms": 202.36,
+   "ratio": 1.117,
+   "aa": 1.175,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.copy",
+   "main_ms": 23.18,
+   "cand_ms": 31.75,
+   "ratio": 1.37,
+   "aa": 1.244,
+   "red": true
+  },
+  {
+   "cell": "jsonobj.get",
+   "main_ms": 30.35,
+   "cand_ms": 27.34,
+   "ratio": 0.901,
+   "aa": 1.031,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.items",
+   "main_ms": 455.93,
+   "cand_ms": 351.36,
+   "ratio": 0.771,
+   "aa": 0.889,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.keys",
+   "main_ms": 64.25,
+   "cand_ms": 70.52,
+   "ratio": 1.098,
+   "aa": 1.022,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.pop",
+   "main_ms": 96.53,
+   "cand_ms": 97.0,
+   "ratio": 1.005,
+   "aa": 0.832,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.popitem",
+   "main_ms": 372.65,
+   "cand_ms": 459.72,
+   "ratio": 1.234,
+   "aa": 1.004,
+   "red": true
+  },
+  {
+   "cell": "jsonobj.setdefault",
+   "main_ms": 38.04,
+   "cand_ms": 28.93,
+   "ratio": 0.76,
+   "aa": 0.892,
+   "red": false
+  },
+  {
+   "cell": "jsonobj.update",
+   "main_ms": 94.36,
+   "cand_ms": 126.59,
+   "ratio": 1.342,
+   "aa": 0.802,
+   "red": true
+  },
+  {
+   "cell": "jsonobj.values",
+   "main_ms": 82.59,
+   "cand_ms": 94.25,
+   "ratio": 1.141,
+   "aa": 0.996,
+   "red": true
+  },
+  {
+   "cell": "kw.sort_key",
+   "main_ms": 303.25,
+   "cand_ms": 198.01,
+   "ratio": 0.653,
+   "aa": 1.031,
+   "red": false
+  },
+  {
+   "cell": "kw.split_maxsplit",
+   "main_ms": 340.88,
+   "cand_ms": 72.56,
+   "ratio": 0.213,
+   "aa": 1.152,
+   "red": false
+  },
+  {
+   "cell": "list.append",
+   "main_ms": 58.61,
+   "cand_ms": 34.59,
+   "ratio": 0.59,
+   "aa": 0.767,
+   "red": false
+  },
+  {
+   "cell": "list.clear",
+   "main_ms": 40.35,
+   "cand_ms": 45.4,
+   "ratio": 1.125,
+   "aa": 1.477,
+   "red": false
+  },
+  {
+   "cell": "list.copy",
+   "main_ms": 18.06,
+   "cand_ms": 23.75,
+   "ratio": 1.315,
+   "aa": 1.314,
+   "red": false
+  },
+  {
+   "cell": "list.count",
+   "main_ms": 40.42,
+   "cand_ms": 48.02,
+   "ratio": 1.188,
+   "aa": 1.33,
+   "red": false
+  },
+  {
+   "cell": "list.extend",
+   "main_ms": 66.75,
+   "cand_ms": 42.95,
+   "ratio": 0.643,
+   "aa": 0.881,
+   "red": false
+  },
+  {
+   "cell": "list.index",
+   "main_ms": 41.64,
+   "cand_ms": 30.09,
+   "ratio": 0.723,
+   "aa": 0.991,
+   "red": false
+  },
+  {
+   "cell": "list.insert",
+   "main_ms": 71.44,
+   "cand_ms": 51.91,
+   "ratio": 0.727,
+   "aa": 0.864,
+   "red": false
+  },
+  {
+   "cell": "list.pop",
+   "main_ms": 44.63,
+   "cand_ms": 38.85,
+   "ratio": 0.871,
+   "aa": 0.931,
+   "red": false
+  },
+  {
+   "cell": "list.remove",
+   "main_ms": 37.96,
+   "cand_ms": 61.26,
+   "ratio": 1.614,
+   "aa": 0.999,
+   "red": true
+  },
+  {
+   "cell": "list.reverse",
+   "main_ms": 28.63,
+   "cand_ms": 15.91,
+   "ratio": 0.556,
+   "aa": 0.589,
+   "red": false
+  },
+  {
+   "cell": "list.sort",
+   "main_ms": 198.6,
+   "cand_ms": 139.93,
+   "ratio": 0.705,
+   "aa": 0.708,
+   "red": false
+  },
+  {
+   "cell": "pydict.clear",
+   "main_ms": 65.85,
+   "cand_ms": 66.51,
+   "ratio": 1.01,
+   "aa": 1.034,
+   "red": false
+  },
+  {
+   "cell": "pydict.copy",
+   "main_ms": 143.31,
+   "cand_ms": 150.66,
+   "ratio": 1.051,
+   "aa": 1.142,
+   "red": false
+  },
+  {
+   "cell": "pydict.get",
+   "main_ms": 34.36,
+   "cand_ms": 41.53,
+   "ratio": 1.209,
+   "aa": 1.233,
+   "red": false
+  },
+  {
+   "cell": "pydict.items",
+   "main_ms": 548.53,
+   "cand_ms": 468.16,
+   "ratio": 0.853,
+   "aa": 0.851,
+   "red": false
+  },
+  {
+   "cell": "pydict.keys",
+   "main_ms": 139.14,
+   "cand_ms": 132.28,
+   "ratio": 0.951,
+   "aa": 0.948,
+   "red": false
+  },
+  {
+   "cell": "pydict.pop",
+   "main_ms": 108.9,
+   "cand_ms": 76.49,
+   "ratio": 0.702,
+   "aa": 0.955,
+   "red": false
+  },
+  {
+   "cell": "pydict.popitem",
+   "main_ms": 306.68,
+   "cand_ms": 340.04,
+   "ratio": 1.109,
+   "aa": 1.101,
+   "red": false
+  },
+  {
+   "cell": "pydict.setdefault",
+   "main_ms": 49.38,
+   "cand_ms": 29.03,
+   "ratio": 0.588,
+   "aa": 0.832,
+   "red": false
+  },
+  {
+   "cell": "pydict.update",
+   "main_ms": 164.01,
+   "cand_ms": 192.98,
+   "ratio": 1.177,
+   "aa": 0.835,
+   "red": false
+  },
+  {
+   "cell": "pydict.values",
+   "main_ms": 29.67,
+   "cand_ms": 55.02,
+   "ratio": 1.855,
+   "aa": 1.143,
+   "red": true
+  },
+  {
+   "cell": "set.add",
+   "main_ms": 35.83,
+   "cand_ms": 26.98,
+   "ratio": 0.753,
+   "aa": 0.93,
+   "red": false
+  },
+  {
+   "cell": "set.clear",
+   "main_ms": 47.6,
+   "cand_ms": 46.16,
+   "ratio": 0.97,
+   "aa": 1.345,
+   "red": false
+  },
+  {
+   "cell": "set.copy",
+   "main_ms": 166.86,
+   "cand_ms": 178.09,
+   "ratio": 1.067,
+   "aa": 1.144,
+   "red": false
+  },
+  {
+   "cell": "set.difference",
+   "main_ms": 279.99,
+   "cand_ms": 297.1,
+   "ratio": 1.061,
+   "aa": 1.109,
+   "red": false
+  },
+  {
+   "cell": "set.difference_update",
+   "main_ms": 148.62,
+   "cand_ms": 187.14,
+   "ratio": 1.259,
+   "aa": 0.844,
+   "red": true
+  },
+  {
+   "cell": "set.discard",
+   "main_ms": 28.31,
+   "cand_ms": 23.7,
+   "ratio": 0.837,
+   "aa": 0.917,
+   "red": false
+  },
+  {
+   "cell": "set.intersection",
+   "main_ms": 268.23,
+   "cand_ms": 188.46,
+   "ratio": 0.703,
+   "aa": 1.043,
+   "red": false
+  },
+  {
+   "cell": "set.intersection_update",
+   "main_ms": 424.73,
+   "cand_ms": 326.07,
+   "ratio": 0.768,
+   "aa": 1.026,
+   "red": false
+  },
+  {
+   "cell": "set.isdisjoint",
+   "main_ms": 232.0,
+   "cand_ms": 223.3,
+   "ratio": 0.962,
+   "aa": 0.831,
+   "red": false
+  },
+  {
+   "cell": "set.issubset",
+   "main_ms": 221.99,
+   "cand_ms": 221.99,
+   "ratio": 1.0,
+   "aa": 1.181,
+   "red": false
+  },
+  {
+   "cell": "set.issuperset",
+   "main_ms": 114.69,
+   "cand_ms": 133.62,
+   "ratio": 1.165,
+   "aa": 1.161,
+   "red": false
+  },
+  {
+   "cell": "set.pop",
+   "main_ms": 133.49,
+   "cand_ms": 121.34,
+   "ratio": 0.909,
+   "aa": 1.001,
+   "red": false
+  },
+  {
+   "cell": "set.remove",
+   "main_ms": 71.38,
+   "cand_ms": 56.63,
+   "ratio": 0.793,
+   "aa": 0.976,
+   "red": false
+  },
+  {
+   "cell": "set.symmetric_difference",
+   "main_ms": 392.73,
+   "cand_ms": 371.09,
+   "ratio": 0.945,
+   "aa": 1.229,
+   "red": false
+  },
+  {
+   "cell": "set.symmetric_difference_update",
+   "main_ms": 601.79,
+   "cand_ms": 580.45,
+   "ratio": 0.965,
+   "aa": 0.975,
+   "red": false
+  },
+  {
+   "cell": "set.union",
+   "main_ms": 290.47,
+   "cand_ms": 290.77,
+   "ratio": 1.001,
+   "aa": 1.134,
+   "red": false
+  },
+  {
+   "cell": "set.update",
+   "main_ms": 177.65,
+   "cand_ms": 177.28,
+   "ratio": 0.998,
+   "aa": 0.793,
+   "red": false
+  },
+  {
+   "cell": "str.capitalize",
+   "main_ms": 171.56,
+   "cand_ms": 122.51,
+   "ratio": 0.714,
+   "aa": 0.906,
+   "red": false
+  },
+  {
+   "cell": "str.casefold",
+   "main_ms": 70.18,
+   "cand_ms": 67.49,
+   "ratio": 0.962,
+   "aa": 1.157,
+   "red": false
+  },
+  {
+   "cell": "str.center",
+   "main_ms": 62.67,
+   "cand_ms": 66.0,
+   "ratio": 1.053,
+   "aa": 1.065,
+   "red": false
+  },
+  {
+   "cell": "str.count",
+   "main_ms": 44.92,
+   "cand_ms": 49.87,
+   "ratio": 1.11,
+   "aa": 1.334,
+   "red": false
+  },
+  {
+   "cell": "str.encode",
+   "main_ms": 416.47,
+   "cand_ms": 334.38,
+   "ratio": 0.803,
+   "aa": 0.797,
+   "red": false
+  },
+  {
+   "cell": "str.endswith",
+   "main_ms": 141.59,
+   "cand_ms": 128.82,
+   "ratio": 0.91,
+   "aa": 0.863,
+   "red": false
+  },
+  {
+   "cell": "str.expandtabs",
+   "main_ms": 61.13,
+   "cand_ms": 50.23,
+   "ratio": 0.822,
+   "aa": 0.947,
+   "red": false
+  },
+  {
+   "cell": "str.find",
+   "main_ms": 59.87,
+   "cand_ms": 45.14,
+   "ratio": 0.754,
+   "aa": 0.789,
+   "red": false
+  },
+  {
+   "cell": "str.format",
+   "main_ms": 54.5,
+   "cand_ms": 44.23,
+   "ratio": 0.812,
+   "aa": 0.728,
+   "red": false
+  },
+  {
+   "cell": "str.index",
+   "main_ms": 39.86,
+   "cand_ms": 35.03,
+   "ratio": 0.879,
+   "aa": 1.04,
+   "red": false
+  },
+  {
+   "cell": "str.isalnum",
+   "main_ms": 102.93,
+   "cand_ms": 73.41,
+   "ratio": 0.713,
+   "aa": 0.781,
+   "red": false
+  },
+  {
+   "cell": "str.isalpha",
+   "main_ms": 29.02,
+   "cand_ms": 28.73,
+   "ratio": 0.99,
+   "aa": 1.038,
+   "red": false
+  },
+  {
+   "cell": "str.isascii",
+   "main_ms": 33.67,
+   "cand_ms": 32.36,
+   "ratio": 0.961,
+   "aa": 1.007,
+   "red": false
+  },
+  {
+   "cell": "str.isdecimal",
+   "main_ms": 24.12,
+   "cand_ms": 19.5,
+   "ratio": 0.808,
+   "aa": 0.955,
+   "red": false
+  },
+  {
+   "cell": "str.isdigit",
+   "main_ms": 25.02,
+   "cand_ms": 20.62,
+   "ratio": 0.824,
+   "aa": 0.783,
+   "red": false
+  },
+  {
+   "cell": "str.isidentifier",
+   "main_ms": 26.01,
+   "cand_ms": 33.45,
+   "ratio": 1.286,
+   "aa": 0.982,
+   "red": true
+  },
+  {
+   "cell": "str.islower",
+   "main_ms": 32.21,
+   "cand_ms": 36.28,
+   "ratio": 1.127,
+   "aa": 0.993,
+   "red": true
+  },
+  {
+   "cell": "str.isnumeric",
+   "main_ms": 19.4,
+   "cand_ms": 22.94,
+   "ratio": 1.182,
+   "aa": 1.002,
+   "red": true
+  },
+  {
+   "cell": "str.isprintable",
+   "main_ms": 64.63,
+   "cand_ms": 61.14,
+   "ratio": 0.946,
+   "aa": 1.079,
+   "red": false
+  },
+  {
+   "cell": "str.isspace",
+   "main_ms": 132.42,
+   "cand_ms": 133.9,
+   "ratio": 1.011,
+   "aa": 1.181,
+   "red": false
+  },
+  {
+   "cell": "str.istitle",
+   "main_ms": 45.98,
+   "cand_ms": 34.15,
+   "ratio": 0.743,
+   "aa": 0.755,
+   "red": false
+  },
+  {
+   "cell": "str.isupper",
+   "main_ms": 23.68,
+   "cand_ms": 23.59,
+   "ratio": 0.996,
+   "aa": 1.142,
+   "red": false
+  },
+  {
+   "cell": "str.join",
+   "main_ms": 80.21,
+   "cand_ms": 65.19,
+   "ratio": 0.813,
+   "aa": 0.845,
+   "red": false
+  },
+  {
+   "cell": "str.ljust",
+   "main_ms": 65.75,
+   "cand_ms": 53.45,
+   "ratio": 0.813,
+   "aa": 0.882,
+   "red": false
+  },
+  {
+   "cell": "str.lower",
+   "main_ms": 24.35,
+   "cand_ms": 16.94,
+   "ratio": 0.696,
+   "aa": 0.712,
+   "red": false
+  },
+  {
+   "cell": "str.lstrip",
+   "main_ms": 115.72,
+   "cand_ms": 95.24,
+   "ratio": 0.823,
+   "aa": 0.928,
+   "red": false
+  },
+  {
+   "cell": "str.partition",
+   "main_ms": 182.63,
+   "cand_ms": 171.12,
+   "ratio": 0.937,
+   "aa": 1.014,
+   "red": false
+  },
+  {
+   "cell": "str.removeprefix",
+   "main_ms": 21.0,
+   "cand_ms": 21.23,
+   "ratio": 1.011,
+   "aa": 0.964,
+   "red": false
+  },
+  {
+   "cell": "str.removesuffix",
+   "main_ms": 20.8,
+   "cand_ms": 21.88,
+   "ratio": 1.052,
+   "aa": 1.175,
+   "red": false
+  },
+  {
+   "cell": "str.replace",
+   "main_ms": 84.2,
+   "cand_ms": 77.47,
+   "ratio": 0.92,
+   "aa": 1.103,
+   "red": false
+  },
+  {
+   "cell": "str.rfind",
+   "main_ms": 41.75,
+   "cand_ms": 39.72,
+   "ratio": 0.951,
+   "aa": 0.994,
+   "red": false
+  },
+  {
+   "cell": "str.rindex",
+   "main_ms": 45.89,
+   "cand_ms": 38.45,
+   "ratio": 0.838,
+   "aa": 0.984,
+   "red": false
+  },
+  {
+   "cell": "str.rjust",
+   "main_ms": 56.95,
+   "cand_ms": 45.15,
+   "ratio": 0.793,
+   "aa": 0.754,
+   "red": false
+  },
+  {
+   "cell": "str.rpartition",
+   "main_ms": 220.99,
+   "cand_ms": 150.55,
+   "ratio": 0.681,
+   "aa": 0.746,
+   "red": false
+  },
+  {
+   "cell": "str.rsplit",
+   "main_ms": 53.55,
+   "cand_ms": 43.81,
+   "ratio": 0.818,
+   "aa": 0.937,
+   "red": false
+  },
+  {
+   "cell": "str.rstrip",
+   "main_ms": 123.49,
+   "cand_ms": 103.29,
+   "ratio": 0.836,
+   "aa": 0.811,
+   "red": false
+  },
+  {
+   "cell": "str.split",
+   "main_ms": 52.07,
+   "cand_ms": 38.55,
+   "ratio": 0.74,
+   "aa": 0.922,
+   "red": false
+  },
+  {
+   "cell": "str.splitlines",
+   "main_ms": 41.6,
+   "cand_ms": 41.86,
+   "ratio": 1.006,
+   "aa": 1.092,
+   "red": false
+  },
+  {
+   "cell": "str.startswith",
+   "main_ms": 159.4,
+   "cand_ms": 129.78,
+   "ratio": 0.814,
+   "aa": 0.921,
+   "red": false
+  },
+  {
+   "cell": "str.strip",
+   "main_ms": 215.3,
+   "cand_ms": 173.27,
+   "ratio": 0.805,
+   "aa": 0.811,
+   "red": false
+  },
+  {
+   "cell": "str.swapcase",
+   "main_ms": 152.65,
+   "cand_ms": 179.06,
+   "ratio": 1.173,
+   "aa": 1.163,
+   "red": false
+  },
+  {
+   "cell": "str.title",
+   "main_ms": 122.36,
+   "cand_ms": 151.8,
+   "ratio": 1.241,
+   "aa": 1.025,
+   "red": true
+  },
+  {
+   "cell": "str.translate",
+   "main_ms": 306.91,
+   "cand_ms": 214.24,
+   "ratio": 0.698,
+   "aa": 0.659,
+   "red": false
+  },
+  {
+   "cell": "str.upper",
+   "main_ms": 36.56,
+   "cand_ms": 35.14,
+   "ratio": 0.961,
+   "aa": 0.867,
+   "red": false
+  },
+  {
+   "cell": "str.zfill",
+   "main_ms": 54.07,
+   "cand_ms": 79.79,
+   "ratio": 1.476,
+   "aa": 0.868,
+   "red": true
+  },
+  {
+   "cell": "tuple.count",
+   "main_ms": 37.11,
+   "cand_ms": 50.63,
+   "ratio": 1.364,
+   "aa": 1.193,
+   "red": true
+  },
+  {
+   "cell": "tuple.index",
+   "main_ms": 38.49,
+   "cand_ms": 34.41,
+   "ratio": 0.894,
+   "aa": 0.996,
+   "red": false
+  },
+  {
+   "cell": "user.add",
+   "main_ms": 163.24,
+   "cand_ms": 142.86,
+   "ratio": 0.875,
+   "aa": 0.894,
+   "red": false
+  },
+  {
+   "cell": "user.append",
+   "main_ms": 183.58,
+   "cand_ms": 145.41,
+   "ratio": 0.792,
+   "aa": 1.034,
+   "red": false
+  },
+  {
+   "cell": "user.capitalize",
+   "main_ms": 162.68,
+   "cand_ms": 153.96,
+   "ratio": 0.946,
+   "aa": 1.172,
+   "red": false
+  },
+  {
+   "cell": "user.casefold",
+   "main_ms": 177.32,
+   "cand_ms": 158.89,
+   "ratio": 0.896,
+   "aa": 1.212,
+   "red": false
+  },
+  {
+   "cell": "user.center",
+   "main_ms": 150.22,
+   "cand_ms": 162.28,
+   "ratio": 1.08,
+   "aa": 1.3,
+   "red": false
+  },
+  {
+   "cell": "user.clear",
+   "main_ms": 157.16,
+   "cand_ms": 180.44,
+   "ratio": 1.148,
+   "aa": 1.217,
+   "red": false
+  },
+  {
+   "cell": "user.copy",
+   "main_ms": 160.08,
+   "cand_ms": 211.93,
+   "ratio": 1.324,
+   "aa": 1.032,
+   "red": true
+  },
+  {
+   "cell": "user.count",
+   "main_ms": 149.93,
+   "cand_ms": 180.03,
+   "ratio": 1.201,
+   "aa": 1.467,
+   "red": false
+  },
+  {
+   "cell": "user.discard",
+   "main_ms": 199.02,
+   "cand_ms": 178.77,
+   "ratio": 0.898,
+   "aa": 0.969,
+   "red": false
+  },
+  {
+   "cell": "user.encode",
+   "main_ms": 242.55,
+   "cand_ms": 166.55,
+   "ratio": 0.687,
+   "aa": 0.885,
+   "red": false
+  },
+  {
+   "cell": "user.endswith",
+   "main_ms": 294.85,
+   "cand_ms": 187.29,
+   "ratio": 0.635,
+   "aa": 0.666,
+   "red": false
+  },
+  {
+   "cell": "user.expandtabs",
+   "main_ms": 215.29,
+   "cand_ms": 217.07,
+   "ratio": 1.008,
+   "aa": 0.836,
+   "red": false
+  },
+  {
+   "cell": "user.extend",
+   "main_ms": 204.41,
+   "cand_ms": 196.09,
+   "ratio": 0.959,
+   "aa": 0.963,
+   "red": false
+  },
+  {
+   "cell": "user.find",
+   "main_ms": 216.89,
+   "cand_ms": 202.68,
+   "ratio": 0.934,
+   "aa": 0.879,
+   "red": false
+  },
+  {
+   "cell": "user.format",
+   "main_ms": 209.71,
+   "cand_ms": 196.88,
+   "ratio": 0.939,
+   "aa": 0.825,
+   "red": false
+  },
+  {
+   "cell": "user.format_map",
+   "main_ms": 205.37,
+   "cand_ms": 179.89,
+   "ratio": 0.876,
+   "aa": 0.971,
+   "red": false
+  },
+  {
+   "cell": "user.get",
+   "main_ms": 173.15,
+   "cand_ms": 193.25,
+   "ratio": 1.116,
+   "aa": 0.988,
+   "red": true
+  },
+  {
+   "cell": "user.index",
+   "main_ms": 197.42,
+   "cand_ms": 182.08,
+   "ratio": 0.922,
+   "aa": 0.957,
+   "red": false
+  },
+  {
+   "cell": "user.insert",
+   "main_ms": 181.23,
+   "cand_ms": 172.02,
+   "ratio": 0.949,
+   "aa": 1.144,
+   "red": false
+  },
+  {
+   "cell": "user.isalnum",
+   "main_ms": 200.84,
+   "cand_ms": 168.12,
+   "ratio": 0.837,
+   "aa": 1.01,
+   "red": false
+  },
+  {
+   "cell": "user.isalpha",
+   "main_ms": 165.54,
+   "cand_ms": 165.04,
+   "ratio": 0.997,
+   "aa": 0.971,
+   "red": false
+  },
+  {
+   "cell": "user.isascii",
+   "main_ms": 156.11,
+   "cand_ms": 157.95,
+   "ratio": 1.012,
+   "aa": 1.057,
+   "red": false
+  },
+  {
+   "cell": "user.isdecimal",
+   "main_ms": 172.39,
+   "cand_ms": 180.36,
+   "ratio": 1.046,
+   "aa": 0.948,
+   "red": false
+  },
+  {
+   "cell": "user.isdigit",
+   "main_ms": 211.3,
+   "cand_ms": 186.19,
+   "ratio": 0.881,
+   "aa": 0.865,
+   "red": false
+  },
+  {
+   "cell": "user.isidentifier",
+   "main_ms": 168.81,
+   "cand_ms": 214.14,
+   "ratio": 1.268,
+   "aa": 1.05,
+   "red": true
+  },
+  {
+   "cell": "user.islower",
+   "main_ms": 160.87,
+   "cand_ms": 142.28,
+   "ratio": 0.884,
+   "aa": 1.144,
+   "red": false
+  },
+  {
+   "cell": "user.isnumeric",
+   "main_ms": 159.66,
+   "cand_ms": 186.29,
+   "ratio": 1.167,
+   "aa": 1.116,
+   "red": false
+  },
+  {
+   "cell": "user.isprintable",
+   "main_ms": 148.23,
+   "cand_ms": 171.18,
+   "ratio": 1.155,
+   "aa": 1.025,
+   "red": true
+  },
+  {
+   "cell": "user.isspace",
+   "main_ms": 148.07,
+   "cand_ms": 157.04,
+   "ratio": 1.061,
+   "aa": 1.179,
+   "red": false
+  },
+  {
+   "cell": "user.istitle",
+   "main_ms": 166.25,
+   "cand_ms": 188.39,
+   "ratio": 1.133,
+   "aa": 1.014,
+   "red": true
+  },
+  {
+   "cell": "user.isupper",
+   "main_ms": 171.27,
+   "cand_ms": 164.93,
+   "ratio": 0.963,
+   "aa": 1.073,
+   "red": false
+  },
+  {
+   "cell": "user.items",
+   "main_ms": 221.37,
+   "cand_ms": 205.43,
+   "ratio": 0.928,
+   "aa": 0.78,
+   "red": false
+  },
+  {
+   "cell": "user.join",
+   "main_ms": 220.52,
+   "cand_ms": 162.94,
+   "ratio": 0.739,
+   "aa": 0.786,
+   "red": false
+  },
+  {
+   "cell": "user.ljust",
+   "main_ms": 201.49,
+   "cand_ms": 181.28,
+   "ratio": 0.9,
+   "aa": 0.989,
+   "red": false
+  },
+  {
+   "cell": "user.lstrip",
+   "main_ms": 218.74,
+   "cand_ms": 165.52,
+   "ratio": 0.757,
+   "aa": 0.905,
+   "red": false
+  },
+  {
+   "cell": "user.partition",
+   "main_ms": 201.39,
+   "cand_ms": 164.71,
+   "ratio": 0.818,
+   "aa": 0.965,
+   "red": false
+  },
+  {
+   "cell": "user.pop",
+   "main_ms": 233.02,
+   "cand_ms": 200.43,
+   "ratio": 0.86,
+   "aa": 0.775,
+   "red": false
+  },
+  {
+   "cell": "user.popitem",
+   "main_ms": 195.74,
+   "cand_ms": 201.26,
+   "ratio": 1.028,
+   "aa": 0.924,
+   "red": false
+  },
+  {
+   "cell": "user.remove",
+   "main_ms": 172.73,
+   "cand_ms": 190.81,
+   "ratio": 1.105,
+   "aa": 1.03,
+   "red": false
+  },
+  {
+   "cell": "user.removeprefix",
+   "main_ms": 172.77,
+   "cand_ms": 189.61,
+   "ratio": 1.097,
+   "aa": 1.002,
+   "red": false
+  },
+  {
+   "cell": "user.removesuffix",
+   "main_ms": 188.57,
+   "cand_ms": 154.19,
+   "ratio": 0.818,
+   "aa": 0.936,
+   "red": false
+  },
+  {
+   "cell": "user.replace",
+   "main_ms": 177.67,
+   "cand_ms": 156.13,
+   "ratio": 0.879,
+   "aa": 1.047,
+   "red": false
+  },
+  {
+   "cell": "user.reverse",
+   "main_ms": 150.15,
+   "cand_ms": 147.04,
+   "ratio": 0.979,
+   "aa": 0.816,
+   "red": false
+  },
+  {
+   "cell": "user.rfind",
+   "main_ms": 204.87,
+   "cand_ms": 138.75,
+   "ratio": 0.677,
+   "aa": 0.87,
+   "red": false
+  },
+  {
+   "cell": "user.rindex",
+   "main_ms": 201.64,
+   "cand_ms": 191.09,
+   "ratio": 0.948,
+   "aa": 0.942,
+   "red": false
+  },
+  {
+   "cell": "user.rjust",
+   "main_ms": 256.16,
+   "cand_ms": 170.36,
+   "ratio": 0.665,
+   "aa": 0.772,
+   "red": false
+  },
+  {
+   "cell": "user.rpartition",
+   "main_ms": 222.09,
+   "cand_ms": 171.25,
+   "ratio": 0.771,
+   "aa": 0.746,
+   "red": false
+  },
+  {
+   "cell": "user.rsplit",
+   "main_ms": 214.67,
+   "cand_ms": 158.15,
+   "ratio": 0.737,
+   "aa": 0.913,
+   "red": false
+  },
+  {
+   "cell": "user.rstrip",
+   "main_ms": 223.03,
+   "cand_ms": 177.89,
+   "ratio": 0.798,
+   "aa": 0.761,
+   "red": false
+  },
+  {
+   "cell": "user.setdefault",
+   "main_ms": 257.01,
+   "cand_ms": 175.14,
+   "ratio": 0.681,
+   "aa": 0.886,
+   "red": false
+  },
+  {
+   "cell": "user.sort",
+   "main_ms": 157.68,
+   "cand_ms": 160.61,
+   "ratio": 1.019,
+   "aa": 0.909,
+   "red": false
+  },
+  {
+   "cell": "user.split",
+   "main_ms": 225.18,
+   "cand_ms": 181.65,
+   "ratio": 0.807,
+   "aa": 0.822,
+   "red": false
+  },
+  {
+   "cell": "user.splitlines",
+   "main_ms": 204.78,
+   "cand_ms": 178.37,
+   "ratio": 0.871,
+   "aa": 0.835,
+   "red": false
+  },
+  {
+   "cell": "user.startswith",
+   "main_ms": 225.65,
+   "cand_ms": 209.77,
+   "ratio": 0.93,
+   "aa": 0.813,
+   "red": false
+  },
+  {
+   "cell": "user.strip",
+   "main_ms": 206.95,
+   "cand_ms": 195.22,
+   "ratio": 0.943,
+   "aa": 0.943,
+   "red": false
+  },
+  {
+   "cell": "user.swapcase",
+   "main_ms": 174.68,
+   "cand_ms": 198.66,
+   "ratio": 1.137,
+   "aa": 1.259,
+   "red": false
+  },
+  {
+   "cell": "user.title",
+   "main_ms": 178.78,
+   "cand_ms": 219.2,
+   "ratio": 1.226,
+   "aa": 0.928,
+   "red": true
+  },
+  {
+   "cell": "user.translate",
+   "main_ms": 261.69,
+   "cand_ms": 237.68,
+   "ratio": 0.908,
+   "aa": 0.901,
+   "red": false
+  },
+  {
+   "cell": "user.update",
+   "main_ms": 229.96,
+   "cand_ms": 196.26,
+   "ratio": 0.853,
+   "aa": 0.972,
+   "red": false
+  },
+  {
+   "cell": "user.zfill",
+   "main_ms": 209.02,
+   "cand_ms": 203.18,
+   "ratio": 0.972,
+   "aa": 0.868,
+   "red": false
+  }
+ ],
+ "aa_band": 0.4770000000000001,
+ "worst": {
+  "cell": "interop.values",
+  "main_ms": 85.26,
+  "cand_ms": 186.83,
+  "ratio": 2.191,
+  "aa": 1.335,
+  "red": true
+ },
+ "rounds": 5,
+ "threshold": 1.1,
+ "excluded": [
+  "user.difference",
+  "user.difference_update",
+  "user.intersection",
+  "user.intersection_update",
+  "user.isdisjoint",
+  "user.issubset",
+  "user.issuperset",
+  "user.keys",
+  "user.lower",
+  "user.symmetric_difference",
+  "user.symmetric_difference_update",
+  "user.union",
+  "user.upper",
+  "user.values"
+ ]
+}

@@ -1,0 +1,475 @@
+ok  '0b101010' 2 42
+ok  '0x1f' 16 31
+ok  '0o17' 8 15
+ok  '0b11' 0 3
+ok  '0B11' 0 3
+ok  '0X1F' 0 31
+ok  '0O17' 0 15
+ok  '1_000' 0 1000
+ok  ' -0x_ff ' 0 -255
+ok  '0x_ff' 16 255
+err '0x__ff' 16 ValueError "invalid literal for int() with base 16: '0x__ff'"
+err '0x_' 16 ValueError "invalid literal for int() with base 16: '0x_'"
+err '0x' 16 ValueError "invalid literal for int() with base 16: '0x'"
+err '0x' 0 ValueError "invalid literal for int() with base 0: '0x'"
+err '010' 0 ValueError "invalid literal for int() with base 0: '010'"
+ok  '00' 0 0
+ok  '0_0' 0 0
+err '0_1' 0 ValueError "invalid literal for int() with base 0: '0_1'"
+ok  '-0' 0 0
+ok  '+0x10' 0 16
+err '- 1' 10 ValueError "invalid literal for int() with base 10: '- 1'"
+err '0b102' 0 ValueError "invalid literal for int() with base 0: '0b102'"
+err '0b2' 2 ValueError "invalid literal for int() with base 2: '0b2'"
+err '0x1f' 10 ValueError "invalid literal for int() with base 10: '0x1f'"
+ok  '0b1' 16 177
+err '0b1' 11 ValueError "invalid literal for int() with base 11: '0b1'"
+ok  '0o7' 25 607
+ok  '0x1' 34 1123
+ok  'z' 36 35
+ok  'Z' 36 35
+ok  'zz_zz' 36 1679615
+ok  'zzzzzzzzzzzzzzzzzzzz' 36 13367494538843734067838845976575
+ok  '11111111111111111' 10 11111111111111111
+ok  '999999999999999999999999999999' 16 797536797470949523742284236168206745
+ok  '-0o777' 0 -511
+err '0o8' 0 ValueError "invalid literal for int() with base 0: '0o8'"
+ok  '12' 3 5
+err '21' 2 ValueError "invalid literal for int() with base 2: '21'"
+ok  '-00' 0 0
+err '0 0' 10 ValueError "invalid literal for int() with base 10: '0 0'"
+ok  '\n\t12\r\n' 10 12
+err '0_x1' 0 ValueError "invalid literal for int() with base 0: '0_x1'"
+err '0x1_' 16 ValueError "invalid literal for int() with base 16: '0x1_'"
+err '' 10 ValueError "invalid literal for int() with base 10: ''"
+err '  ' 10 ValueError "invalid literal for int() with base 10: '  '"
+err '_1' 10 ValueError "invalid literal for int() with base 10: '_1'"
+err '1_' 10 ValueError "invalid literal for int() with base 10: '1_'"
+err '1__0' 10 ValueError "invalid literal for int() with base 10: '1__0'"
+err '+' 10 ValueError "invalid literal for int() with base 10: '+'"
+err '-' 0 ValueError "invalid literal for int() with base 0: '-'"
+err '0x-1' 16 ValueError "invalid literal for int() with base 16: '0x-1'"
+err '1e3' 10 ValueError "invalid literal for int() with base 10: '1e3'"
+err '1.0' 10 ValueError "invalid literal for int() with base 10: '1.0'"
+ok  '\u0661\u0662\u0663' 10 123
+ok  '\uff11\uff12' 0 12
+ok  '\u0661\u0662\u0663' 16 291
+err '\xb2' 10 ValueError "invalid literal for int() with base 10: '\xb2'"
+err '\x1c12' 10 ValueError "invalid literal for int() with base 10: '\\x1c12'"
+ok  '\x8512\xa0' 10 12
+err '\ufeff12' 10 ValueError "invalid literal for int() with base 10: '\\ufeff12'"
+ok  '12\u3000' 10 12
+ok  '\u0661_\u0662' 10 12
+err '0\u0661' 0 ValueError "invalid literal for int() with base 0: '0\u0661'"
+ok  '\U0001d7d9\U0001d7ce' 10 10
+err 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' 10 ValueError "invalid literal for int() with base 10: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ok  4300 10 969188
+err 4301 7 Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() t
+err 8601 0 Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() t
+ok  5000 16 959843
+ok  b'0x1f' 16 31
+ok  b'0b11' 0 3
+ok  bytearray(b' 12 ') 10 12
+err b'\xa012' 10 invalid literal for int() with base 10: b'\xa012'
+ok  b'1_0' 0 10
+16 7 -1
+err ' 0xD00001DFh002jx1112022031' 3 ValueError "invalid literal for int() with base 3: ' 0xD00001DFh002jx1112022031'"
+err '+0x000000000i000u ' 2 ValueError "invalid literal for int() with base 2: '+0x000000000i000u '"
+err ' 00_r739f5jl793Of5b17' 16 ValueError "invalid literal for int() with base 16: ' 00_r739f5jl793Of5b17'"
+ok  '+00susi0akB0 ' 36 81404041121100
+err ' 0_33779_17331' 8 ValueError "invalid literal for int() with base 8: ' 0_33779_17331'"
+err '0oa2345 ' 7 ValueError "invalid literal for int() with base 7: '0oa2345 '"
+err ' -_9F35f1b1753Ot5b17x3_h5b' 16 ValueError "invalid literal for int() with base 16: ' -_9F35f1b1753Ot5b17x3_h5b'"
+err '+0bo0C0000000u4200 ' 2 ValueError "invalid literal for int() with base 2: '+0bo0C0000000u4200 '"
+err ' 0X_53175317O3vn539t5317n31' 8 ValueError "invalid literal for int() with base 8: ' 0X_53175317O3vn539t5317n31'"
+err '-0511A60g62c0a2384510g640eE ' 7 ValueError "invalid literal for int() with base 7: '-0511A60g62c0a2384510g640eE '"
+err ' _fffp7Bh9' 16 ValueError "invalid literal for int() with base 16: ' _fffp7Bh9'"
+err '+0X211424X2s3m66oo20s32s5203 ' 7 ValueError "invalid literal for int() with base 7: '+0X211424X2s3m66oo20s32s5203 '"
+ok  ' +0f5b1' 16 62897
+err '+0o4C602w564g6E05g56 ' 7 ValueError "invalid literal for int() with base 7: '+0o4C602w564g6E05g56 '"
+err ' 0o_7O9pf5bp7d39F5b1Od3' 16 ValueError "invalid literal for int() with base 16: ' 0o_7O9pf5bp7d39F5b1Od3'"
+err '-0o0 ' 2 ValueError "invalid literal for int() with base 2: '-0o0 '"
+err ' -0b21F1021x1h212fD00' 3 ValueError "invalid literal for int() with base 3: ' -0b21F1021x1h212fD00'"
+err '+0xm6224eCk5XyB5A1E5q66652 ' 7 ValueError "invalid literal for int() with base 7: '+0xm6224eCk5XyB5A1E5q66652 '"
+err ' _33971_9939155191n' 0 ValueError "invalid literal for int() with base 0: ' _33971_9939155191n'"
+err '+000000e00y000 ' 2 ValueError "invalid literal for int() with base 2: '+000000e00y000 '"
+err ' -0od' 8 ValueError "invalid literal for int() with base 8: ' -0od'"
+err '06wX6480a6A8228260 ' 10 ValueError "invalid literal for int() with base 10: '06wX6480a6A8228260 '"
+ok  ' +0X57B35' 0 359221
+err '-0o000u0i00s60B00000 ' 2 ValueError "invalid literal for int() with base 2: '-0o000u0i00s60B00000 '"
+err ' 000027110j122l11111' 3 ValueError "invalid literal for int() with base 3: ' 000027110j122l11111'"
+err '+05421156316g54X ' 7 ValueError "invalid literal for int() with base 7: '+05421156316g54X '"
+err ' +0b5z9753775' 8 ValueError "invalid literal for int() with base 8: ' +0b5z9753775'"
+err '+0x220E626i0o882u6880m2 ' 10 ValueError "invalid literal for int() with base 10: '+0x220E626i0o882u6880m2 '"
+err ' 005lj7531z' 8 ValueError "invalid literal for int() with base 8: ' 005lj7531z'"
+ok  '-0X4B8e864B4kwB4uk ' 36 -7321919298277379474316620
+err ' 0bB01020D530022012r2501f2O' 3 ValueError "invalid literal for int() with base 3: ' 0bB01020D530022012r2501f2O'"
+err '-0bw0A0A0aC0E ' 2 ValueError "invalid literal for int() with base 2: '-0bw0A0A0aC0E '"
+ok  ' 0Xf5D179' 16 16109945
+err '0Bw ' 10 ValueError "invalid literal for int() with base 10: '0Bw '"
+err ' +0x_11211x_2d1h' 3 ValueError "invalid literal for int() with base 3: ' +0x_11211x_2d1h'"
+err '-0b04 ' 10 ValueError "invalid literal for int() with base 10: '-0b04 '"
+err ' 0jv102217nrD12' 3 ValueError "invalid literal for int() with base 3: ' 0jv102217nrD12'"
+err '+0X6iw ' 7 ValueError "invalid literal for int() with base 7: '+0X6iw '"
+err ' 0095v9197dx351597' 0 ValueError "invalid literal for int() with base 0: ' 0095v9197dx351597'"
+ok  '0xcaa2o ' 36 2016018816
+err ' 0b531f5337b31753d75' 8 ValueError "invalid literal for int() with base 8: ' 0b531f5337b31753d75'"
+err '+0260A664g802m4624468cm8g0s ' 10 ValueError "invalid literal for int() with base 10: '+0260A664g802m4624468cm8g0s '"
+err ' -0b5xvF91537px37' 0 ValueError "invalid literal for int() with base 0: ' -0b5xvF91537px37'"
+err '-0x0BX0800002 ' 2 ValueError "invalid literal for int() with base 2: '-0x0BX0800002 '"
+err ' +0x_7r99fhb3j' 16 ValueError "invalid literal for int() with base 16: ' +0x_7r99fhb3j'"
+ok  '-00CAo62A4eoecq6 ' 36 -58265156696039688174
+err ' +0X511753175317' 8 ValueError "invalid literal for int() with base 8: ' +0X511753175317'"
+ok  '+0x040msmcwwy4us ' 36 5629725831803697310996
+err ' +0Xn39753d75' 8 ValueError "invalid literal for int() with base 8: ' +0Xn39753d75'"
+err '0o0gk26eAw060242o6ieqX0 ' 10 ValueError "invalid literal for int() with base 10: '0o0gk26eAw060242o6ieqX0 '"
+ok  ' +0x_95' 0 149
+err '+0oC8m556353026015o02664244o ' 7 ValueError "invalid literal for int() with base 7: '+0oC8m556353026015o02664244o '"
+err ' -0Xhdb57d3955B1td39l5b17d39f' 16 ValueError "invalid literal for int() with base 16: ' -0Xhdb57d3955B1td39l5b17d39f'"
+ok  '-0ke4mgmsBoAcyu ' 36 -96627236496456991782
+err ' 0b_t9175317fl1v5517x3j75' 8 ValueError "invalid literal for int() with base 8: ' 0b_t9175317fl1v5517x3j75'"
+err '-s8C0 ' 10 ValueError "invalid literal for int() with base 10: '-s8C0 '"
+err ' -b317531lbjD75l1r5' 8 ValueError "invalid literal for int() with base 8: ' -b317531lbjD75l1r5'"
+err '-ce284c626482806X0i0 ' 10 ValueError "invalid literal for int() with base 10: '-ce284c626482806X0i0 '"
+err ' -0odFb17d39f' 16 ValueError "invalid literal for int() with base 16: ' -0odFb17d39f'"
+ok  '-os8ugq42o00a0ksoo6c ' 36 -255638929778574899861919005796
+err ' +00_z0111D111B' 3 ValueError "invalid literal for int() with base 3: ' +00_z0111D111B'"
+ok  '+00kcc28qg ' 36 44281500856
+err ' 0001020pO010tz' 3 ValueError "invalid literal for int() with base 3: ' 0001020pO010tz'"
+err '+0x000cE00E2000A0000q00y0000 ' 2 ValueError "invalid literal for int() with base 2: '+0x000cE00E2000A0000q00y0000 '"
+err ' _10f2211123101' 3 ValueError "invalid literal for int() with base 3: ' _10f2211123101'"
+err '-0X13540642ee5m5 ' 7 ValueError "invalid literal for int() with base 7: '-0X13540642ee5m5 '"
+err ' +00_f5O1_rO9f5b15d3_' 16 ValueError "invalid literal for int() with base 16: ' +00_f5O1_rO9f5b15d3_'"
+err '-0oB0402w54231320i2041k346i6 ' 7 ValueError "invalid literal for int() with base 7: '-0oB0402w54231320i2041k346i6 '"
+err ' +0xD5b17vr9f5b17' 16 ValueError "invalid literal for int() with base 16: ' +0xD5b17vr9f5b17'"
+ok  '+0bc6qCAmgacigu ' 36 53726267362993328766
+err ' -00f5br7d3__5b17d39' 16 ValueError "invalid literal for int() with base 16: ' -00f5br7d3__5b17d39'"
+err '+0xa406658qc604uok2421 ' 7 ValueError "invalid literal for int() with base 7: '+0xa406658qc604uok2421 '"
+err ' 0f79r1n793' 0 ValueError "invalid literal for int() with base 0: ' 0f79r1n793'"
+err '0x0se ' 2 ValueError "invalid literal for int() with base 2: '0x0se '"
+err ' -0oh317531753h7' 8 ValueError "invalid literal for int() with base 8: ' -0oh317531753h7'"
+ok  '-08ukX0usAcak0mmAm ' 36 -1956387737905173941488222
+err ' +0of5b37539f5t1rdv9' 16 ValueError "invalid literal for int() with base 16: ' +0of5b37539f5t1rdv9'"
+err '+0o133agi536152q6 ' 7 ValueError "invalid literal for int() with base 7: '+0o133agi536152q6 '"
+err ' 0b577x53O75' 8 ValueError "invalid literal for int() with base 8: ' 0b577x53O75'"
+err '0Ximo0408k6w060066 ' 10 ValueError "invalid literal for int() with base 10: '0Ximo0408k6w060066 '"
+err ' 0X_5t1753175313' 8 ValueError "invalid literal for int() with base 8: ' 0X_5t1753175313'"
+ok  '0b4asigmkX4q ' 36 40654428150504122
+err ' -0oh95977h' 0 ValueError "invalid literal for int() with base 0: ' -0oh95977h'"
+ok  '+00m4ysq8q0iee02s2kmsmi ' 36 8220252184795116375059541808746
+err ' -0b_5v1j53l75' 8 ValueError "invalid literal for int() with base 8: ' -0b_5v1j53l75'"
+err '0X4X804406884q6248680u ' 10 ValueError "invalid literal for int() with base 10: '0X4X804406884q6248680u '"
+err ' +0x531759b75' 8 ValueError "invalid literal for int() with base 8: ' +0x531759b75'"
+ok  '+64 ' 10 64
+err ' +0x_121101121200d0n2222202102' 3 ValueError "invalid literal for int() with base 3: ' +0x_121101121200d0n2222202102'"
+err '-006365E5535g3Cg536 ' 7 ValueError "invalid literal for int() with base 7: '-006365E5535g3Cg536 '"
+err ' 00_2z0h20_210000rdb10B1' 3 ValueError "invalid literal for int() with base 3: ' 00_2z0h20_210000rdb10B1'"
+err '-0oc ' 2 ValueError "invalid literal for int() with base 2: '-0oc '"
+err ' -0bv111022' 3 ValueError "invalid literal for int() with base 3: ' -0bv111022'"
+err '+0bs868k2840A68042 ' 10 ValueError "invalid literal for int() with base 10: '+0bs868k2840A68042 '"
+err ' +0x_7rv9FOb17d39jbb' 16 ValueError "invalid literal for int() with base 16: ' +0x_7rv9FOb17d39jbb'"
+err '+0o0000000000B000C00s0000 ' 2 ValueError "invalid literal for int() with base 2: '+0o0000000000B000C00s0000 '"
+err ' 0b__5b17d39f5b1jd' 16 ValueError "invalid literal for int() with base 16: ' 0b__5b17d39f5b1jd'"
+err '+0x442g08682g64X80ic22460 ' 10 ValueError "invalid literal for int() with base 10: '+0x442g08682g64X80ic22460 '"
+err ' -00101201121F2b02201x' 3 ValueError "invalid literal for int() with base 3: ' -00101201121F2b02201x'"
+err '-0x22Ci8q6602 ' 10 ValueError "invalid literal for int() with base 10: '-0x22Ci8q6602 '"
+err ' +0b02f50112jpr' 3 ValueError "invalid literal for int() with base 3: ' +0b02f50112jpr'"
+err '+0X48m8082 ' 10 ValueError "invalid literal for int() with base 10: '+0X48m8082 '"
+err ' +0o_fhFj7b39f5b17d39f5b17d3Bf' 16 ValueError "invalid literal for int() with base 16: ' +0o_fhFj7b39f5b17d39f5b17d3Bf'"
+ok  '0oii8m ' 36 41174230
+err ' +0x7d19z5FD7' 16 ValueError "invalid literal for int() with base 16: ' +0x7d19z5FD7'"
+ok  '+0Xo28i8a6esmcawk8m0ygXg ' 36 16202233758194281667928311736574516
+err ' -0b_531jv317l31753f7z317jO1' 8 ValueError "invalid literal for int() with base 8: ' -0b_531jv317l31753f7z317jO1'"
+err '+0xc400u40o14m2s6 ' 7 ValueError "invalid literal for int() with base 7: '+0xc400u40o14m2s6 '"
+err ' 0X_531z5b' 8 ValueError "invalid literal for int() with base 8: ' 0X_531z5b'"
+err '+0000000oqw00000040000 ' 2 ValueError "invalid literal for int() with base 2: '+0000000oqw00000040000 '"
+err ' +00_l' 0 ValueError "invalid literal for int() with base 0: ' +00_l'"
+err '+000BB000a20000 ' 2 ValueError "invalid literal for int() with base 2: '+000BB000a20000 '"
+err ' -0p1201002p' 3 ValueError "invalid literal for int() with base 3: ' -0p1201002p'"
+err '0b2c6 ' 7 ValueError "invalid literal for int() with base 7: '0b2c6 '"
+err ' 0b_717r9113917t5l1155' 0 ValueError "invalid literal for int() with base 0: ' 0b_717r9113917t5l1155'"
+err '-0o5161A4302466E2wCs64g22 ' 7 ValueError "invalid literal for int() with base 7: '-0o5161A4302466E2wCs64g22 '"
+ok  ' +00_5' 8 5
+err '00X42e884w220qo6640 ' 10 ValueError "invalid literal for int() with base 10: '00X42e884w220qo6640 '"
+err ' 0od5399799' 0 ValueError "invalid literal for int() with base 0: ' 0od5399799'"
+err '+0Xmg604eyB644442 ' 10 ValueError "invalid literal for int() with base 10: '+0Xmg604eyB644442 '"
+err ' 0_3220z207B1h0x110bj22r2D3' 3 ValueError "invalid literal for int() with base 3: ' 0_3220z207B1h0x110bj22r2D3'"
+err '+422a000000uw0i0A0020 ' 2 ValueError "invalid literal for int() with base 2: '+422a000000uw0i0A0020 '"
+ok  ' +0x1' 0 1
+err '+0x00BX0q000w0000w0q00 ' 2 ValueError "invalid literal for int() with base 2: '+0x00BX0q000w0000w0q00 '"
+err ' 0b_5317531nD31' 8 ValueError "invalid literal for int() with base 8: ' 0b_5317531nD31'"
+ok  '+225220616 ' 7 13803656
+err ' -0bOjt9fbt17d' 16 ValueError "invalid literal for int() with base 16: ' -0bOjt9fbt17d'"
+err '0b428a68 ' 10 ValueError "invalid literal for int() with base 10: '0b428a68 '"
+err ' 0b101_0011_l0' 3 ValueError "invalid literal for int() with base 3: ' 0b101_0011_l0'"
+err '-00E224B6220q ' 10 ValueError "invalid literal for int() with base 10: '-00E224B6220q '"
+err ' -h00p1f0v2220121f1' 3 ValueError "invalid literal for int() with base 3: ' -h00p1f0v2220121f1'"
+err '+0X2031mm650555 ' 7 ValueError "invalid literal for int() with base 7: '+0X2031mm650555 '"
+err ' +0o_12x1212tn01301p2hD1B11722' 3 ValueError "invalid literal for int() with base 3: ' +0o_12x1212tn01301p2hD1B11722'"
+err '+00a0X5301440m0i14521 ' 7 ValueError "invalid literal for int() with base 7: '+00a0X5301440m0i14521 '"
+err ' -_13x75317j31b5pn7' 8 ValueError "invalid literal for int() with base 8: ' -_13x75317j31b5pn7'"
+ok  'o2o24esis ' 36 67915737224164
+err ' -_53h' 8 ValueError "invalid literal for int() with base 8: ' -_53h'"
+err '14354305060840104 ' 7 ValueError "invalid literal for int() with base 7: '14354305060840104 '"
+ok  ' 00f' 16 15
+ok  '0bcu8ws ' 36 686694556
+err ' +0x93' 8 ValueError "invalid literal for int() with base 8: ' +0x93'"
+err '0b000ewiBcu400cE00000Ai00g0 ' 2 ValueError "invalid literal for int() with base 2: '0b000ewiBcu400cE00000Ai00g0 '"
+err ' +0o122' 3 ValueError "invalid literal for int() with base 3: ' +0o122'"
+err '+0o844i82BB2488s6C0i022X828k ' 10 ValueError "invalid literal for int() with base 10: '+0o844i82BB2488s6C0i022X828k '"
+err ' 00355fxfn3r57' 0 ValueError "invalid literal for int() with base 0: ' 00355fxfn3r57'"
+ok  '+0xkqwaXmoyAu0u4egicasa42gu ' 36 753863957459024547898870787562469900158
+err ' -0Xhd39f5bxFd39fpb' 16 ValueError "invalid literal for int() with base 16: ' -0Xhd39f5bxFd39fpb'"
+err '0o000C00000oA0000X00 ' 2 ValueError "invalid literal for int() with base 2: '0o000C00000oA0000X00 '"
+ok  ' 00_7bd' 16 1981
+err '+0be0000Boi00E ' 2 ValueError "invalid literal for int() with base 2: '+0be0000Boi00E '"
+err ' +0x53jd5317531' 8 ValueError "invalid literal for int() with base 8: ' +0x53jd5317531'"
+err '0X1u3 ' 7 ValueError "invalid literal for int() with base 7: '0X1u3 '"
+err ' +0X39779v5p19jn557' 0 ValueError "invalid literal for int() with base 0: ' +0X39779v5p19jn557'"
+ok  '+0X08gqwac2wu4mwq4us282kqoe4 ' 36 26678561678878119798164308169364526455292
+err ' -0x531Bn31753175t3' 8 ValueError "invalid literal for int() with base 8: ' -0x531Bn31753175t3'"
+err '+y5g5kqe366 ' 7 ValueError "invalid literal for int() with base 7: '+y5g5kqe366 '"
+err ' 053x7931' 8 ValueError "invalid literal for int() with base 8: ' 053x7931'"
+err '-0X5440q3a46661e535g3225 ' 7 ValueError "invalid literal for int() with base 7: '-0X5440q3a46661e535g3225 '"
+err ' +0xx5b17d39ff71733Bflb' 16 ValueError "invalid literal for int() with base 16: ' +0xx5b17d39ff71733Bflb'"
+err '0x400Ak0m00B000a0000k00 ' 2 ValueError "invalid literal for int() with base 2: '0x400Ak0m00B000a0000k00 '"
+err ' +0b_2jF222121h1011v0xt0b011F' 3 ValueError "invalid literal for int() with base 3: ' +0b_2jF222121h1011v0xt0b011F'"
+err '+0b0w0000000o0000eA0000gA ' 2 ValueError "invalid literal for int() with base 2: '+0b0w0000000o0000eA0000gA '"
+err ' 0b7d39ftb17d39f5z17d3l' 16 ValueError "invalid literal for int() with base 16: ' 0b7d39ftb17d39f5z17d3l'"
+ok  '1565141 ' 7 217883
+err ' +97bh5395931zt5775v' 0 ValueError "invalid literal for int() with base 0: ' +97bh5395931zt5775v'"
+err '03X042a4 ' 7 ValueError "invalid literal for int() with base 7: '03X042a4 '"
+err ' -00z9ln7333O995p99' 0 ValueError "invalid literal for int() with base 0: ' -00z9ln7333O995p99'"
+ok  '-0xAyBu428 ' 36 -2609860969232
+err ' -0X000x1n1z20259j222p070F002' 3 ValueError "invalid literal for int() with base 3: ' -0X000x1n1z20259j222p070F002'"
+err '0x14130 ' 7 ValueError "invalid literal for int() with base 7: '0x14130 '"
+err ' +0bfbn17d3' 16 ValueError "invalid literal for int() with base 16: ' +0bfbn17d3'"
+err '+0xmq00eey00o ' 2 ValueError "invalid literal for int() with base 2: '+0xmq00eey00o '"
+err ' 00f5bD7d39f5b5jb3' 16 ValueError "invalid literal for int() with base 16: ' 00f5bD7d39f5b5jb3'"
+err '0oC0ca00g00o00scX000 ' 2 ValueError "invalid literal for int() with base 2: '0oC0ca00g00o00scX000 '"
+err ' +0O1B3zz751335973D_1' 0 ValueError "invalid literal for int() with base 0: ' +0O1B3zz751335973D_1'"
+ok  '-00444 ' 7 -228
+ok  ' -5' 0 -5
+err '-0x0X000002000cXm0wi8000C0 ' 2 ValueError "invalid literal for int() with base 2: '-0x0X000002000cXm0wi8000C0 '"
+err ' _537rr3179117531D5317531' 8 ValueError "invalid literal for int() with base 8: ' _537rr3179117531D5317531'"
+err '-0x2831C2003 ' 7 ValueError "invalid literal for int() with base 7: '-0x2831C2003 '"
+ok  ' 00_7d39f5913' 16 33615206675
+ok  '-0x2Bkqy6ssweoaAegmw28y ' 36 -441989361759578111109504497109346
+err ' -0f5z1xd99f5' 16 ValueError "invalid literal for int() with base 16: ' -0f5z1xd99f5'"
+err '0ow28404688c248622 ' 10 ValueError "invalid literal for int() with base 10: '0ow28404688c248622 '"
+err ' -0b53175Bl713hf' 8 ValueError "invalid literal for int() with base 8: ' -0b53175Bl713hf'"
+ok  '0x8i4u0cke0aky8ykw062 ' 36 12341247740399549332079825790170
+err ' +f0911' 3 ValueError "invalid literal for int() with base 3: ' +f0911'"
+err '0X4203014m5Xo612 ' 7 ValueError "invalid literal for int() with base 7: '0X4203014m5Xo612 '"
+err ' +0XO31l5' 8 ValueError "invalid literal for int() with base 8: ' +0XO31l5'"
+err 's608286466A4u888662 ' 10 ValueError "invalid literal for int() with base 10: 's608286466A4u888662 '"
+ok  ' -0f9b17d197_b_7d3' 16 -4392651253594067
+err '-0x000000i0k ' 2 ValueError "invalid literal for int() with base 2: '-0x000000i0k '"
+err ' +0b010l0lF71l000d1x210220' 3 ValueError "invalid literal for int() with base 3: ' +0b010l0lF71l000d1x210220'"
+ok  '0xseouBqB2gyc2 ' 36 160105701081886408658
+ok  ' -f5b17d39' 16 -4122049849
+err '+0b626ma314A440a8c116o88356 ' 7 ValueError "invalid literal for int() with base 7: '+0b626ma314A440a8c116o88356 '"
+err ' -0bx1p11t1f2' 3 ValueError "invalid literal for int() with base 3: ' -0bx1p11t1f2'"
+err '-0o3444003s64 ' 7 ValueError "invalid literal for int() with base 7: '-0o3444003s64 '"
+err ' +0x_xd19531t53175lf7D31r53_75' 8 ValueError "invalid literal for int() with base 8: ' +0x_xd19531t53175lf7D31r53_75'"
+err '-a ' 10 ValueError "invalid literal for int() with base 10: '-a '"
+err ' +0973v1Oj7D57Bhdf73373' 0 ValueError "invalid literal for int() with base 0: ' +0973v1Oj7D57Bhdf73373'"
+err '-0064g ' 10 ValueError "invalid literal for int() with base 10: '-0064g '"
+err ' +_tvb1zd39F5bh7dp9f' 16 ValueError "invalid literal for int() with base 16: ' +_tvb1zd39F5bh7dp9f'"
+ok  '+0okq0a06EmqacikiguB6wisaoiC ' 36 19864016147433604384693687988591512206996
+err ' +05v1z5v17Dd1FO3175317531' 8 ValueError "invalid literal for int() with base 8: ' +05v1z5v17Dd1FO3175317531'"
+err '-0Xq5k02 ' 7 ValueError "invalid literal for int() with base 7: '-0Xq5k02 '"
+err ' 7Br9f5b17d' 16 ValueError "invalid literal for int() with base 16: ' 7Br9f5b17d'"
+err '-0x28488E0C46q64062822640648 ' 10 ValueError "invalid literal for int() with base 10: '-0x28488E0C46q64062822640648 '"
+err ' -0o_r51n_5971z95' 0 ValueError "invalid literal for int() with base 0: ' -0o_r51n_5971z95'"
+err '+0b88c66248A0 ' 10 ValueError "invalid literal for int() with base 10: '+0b88c66248A0 '"
+err ' 0b012122F1' 3 ValueError "invalid literal for int() with base 3: ' 0b012122F1'"
+ok  '+00000 ' 2 0
+err ' -0_2202_F1' 3 ValueError "invalid literal for int() with base 3: ' -0_2202_F1'"
+err '+q0084086 ' 10 ValueError "invalid literal for int() with base 10: '+q0084086 '"
+err ' +0b_53h75v17533751175dn7' 8 ValueError "invalid literal for int() with base 8: ' +0b_53h75v17533751175dn7'"
+ok  '-BC0ys60acqoawywm ' 36 -2505669235841015416603318
+err ' -_f5b17d39j5b17' 16 ValueError "invalid literal for int() with base 16: ' -_f5b17d39j5b17'"
+ok  '0o8ukqoyga4uscye4B46CB8i ' 36 420041115110924582899821387160078818
+err ' hD' 0 ValueError "invalid literal for int() with base 0: ' hD'"
+err '+0b3a6 ' 7 ValueError "invalid literal for int() with base 7: '+0b3a6 '"
+err ' +0b7l571t7' 0 ValueError "invalid literal for int() with base 0: ' +0b7l571t7'"
+ok  '+0xBq0asqwE ' 36 94015247229230
+ok  ' 7d39f591' 16 2100950417
+err 'c403Es52222eck4664B6 ' 7 ValueError "invalid literal for int() with base 7: 'c403Es52222eck4664B6 '"
+err ' -0o00t2t1f02202112' 3 ValueError "invalid literal for int() with base 3: ' -0o00t2t1f02202112'"
+err '-0b4402624404 ' 10 ValueError "invalid literal for int() with base 10: '-0b4402624404 '"
+err ' -0j2023115201_x2b200' 3 ValueError "invalid literal for int() with base 3: ' -0j2023115201_x2b200'"
+ok  '0iqgqceku4Eguoimykeoawmg ' 36 324572549654832503163806572252205992
+err ' -0_0nv11202x' 3 ValueError "invalid literal for int() with base 3: ' -0_0nv11202x'"
+ok  '+4 ' 7 4
+err ' 0f5b17d39f5917v39fOb1ld3' 16 ValueError "invalid literal for int() with base 16: ' 0f5b17d39f5917v39fOb1ld3'"
+err '0x00a0kc0CC006a00000006w ' 2 ValueError "invalid literal for int() with base 2: '0x00a0kc0CC006a00000006w '"
+ok  ' -0X_7d' 16 -125
+err '0X88w8 ' 10 ValueError "invalid literal for int() with base 10: '0X88w8 '"
+err ' 0571f5317531753O753175x17' 8 ValueError "invalid literal for int() with base 8: ' 0571f5317531753O753175x17'"
+ok  '0o4mggkeXi4kwmouwykk4awugeq ' 36 19502565675075792536269790606573221541522
+ok  ' 00531' 8 345
+err '-0006g6auy02436a4304qC2 ' 7 ValueError "invalid literal for int() with base 7: '-0006g6auy02436a4304qC2 '"
+err ' +0Xp1j2O1plj211D' 3 ValueError "invalid literal for int() with base 3: ' +0Xp1j2O1plj211D'"
+err '01s42261ic13363 ' 7 ValueError "invalid literal for int() with base 7: '01s42261ic13363 '"
+err ' +_9557F7b775D79n19Bb' 0 ValueError "invalid literal for int() with base 0: ' +_9557F7b775D79n19Bb'"
+err '+02654004s21k ' 7 ValueError "invalid literal for int() with base 7: '+02654004s21k '"
+err ' _313bv3513vh' 0 ValueError "invalid literal for int() with base 0: ' _313bv3513vh'"
+ok  '+0bg2kug ' 36 692122120
+err ' -0o531p531x53975vB755_h5O1' 8 ValueError "invalid literal for int() with base 8: ' -0o531p531x53975vB755_h5O1'"
+err '-5040312623a51i05 ' 7 ValueError "invalid literal for int() with base 7: '-5040312623a51i05 '"
+err ' -0x002b_032v2' 3 ValueError "invalid literal for int() with base 3: ' -0x002b_032v2'"
+ok  '+0Xw20B0 ' 36 2049225228
+err ' +0o_f' 8 ValueError "invalid literal for int() with base 8: ' +0o_f'"
+err '-0o800A22g64m ' 10 ValueError "invalid literal for int() with base 10: '-0o800A22g64m '"
+err ' +0o_015_211b10Oj1d13220' 3 ValueError "invalid literal for int() with base 3: ' +0o_015_211b10Oj1d13220'"
+err '+0x84m48cC248 ' 10 ValueError "invalid literal for int() with base 10: '+0x84m48cC248 '"
+err ' -0b000001jt39' 3 ValueError "invalid literal for int() with base 3: ' -0b000001jt39'"
+ok  '+0okmsuym2m4yg68m ' 36 150902290707958858995094
+err ' 0X_F9577xbj9_3' 0 ValueError "invalid literal for int() with base 0: ' 0X_F9577xbj9_3'"
+ok  '-0biykXseoq4qke ' 36 -54617821299587676542
+ok  ' 0b7d39f5' 16 192756213
+err '+0oq ' 10 ValueError "invalid literal for int() with base 10: '+0oq '"
+err ' +0_v11377' 0 ValueError "invalid literal for int() with base 0: ' +0_v11377'"
+err '+0021432X1m5542165 ' 7 ValueError "invalid literal for int() with base 7: '+0021432X1m5542165 '"
+err ' 0x211p102050220' 3 ValueError "invalid literal for int() with base 3: ' 0x211p102050220'"
+err '0xs5E ' 7 ValueError "invalid literal for int() with base 7: '0xs5E '"
+err ' +0o_99571915551175Bf3955191' 0 ValueError "invalid literal for int() with base 0: ' +0o_99571915551175Bf3955191'"
+ok  '+0og6B2i6sy4goas246ousi4 ' 36 11765737286395454053845939535846348
+err ' 01317l3133Fp' 8 ValueError "invalid literal for int() with base 8: ' 01317l3133Fp'"
+err '0b16455o6a6864025y6022i ' 7 ValueError "invalid literal for int() with base 7: '0b16455o6a6864025y6022i '"
+err ' -0n5b17d39fvbO7v71f5b1td' 16 ValueError "invalid literal for int() with base 16: ' -0n5b17d39fvbO7v71f5b1td'"
+err '0b04y628888208C688 ' 10 ValueError "invalid literal for int() with base 10: '0b04y628888208C688 '"
+err ' 0_5x' 8 ValueError "invalid literal for int() with base 8: ' 0_5x'"
+err '0b04C000k000000000y006B ' 2 ValueError "invalid literal for int() with base 2: '0b04C000k000000000y006B '"
+err ' +0x22212b' 3 ValueError "invalid literal for int() with base 3: ' +0x22212b'"
+ok  '+0bgqsi8uqiwauy4m8E86wkgawE ' 36 257417765417133343554865213988312649518
+err ' -0xf5l_7t39n5' 16 ValueError "invalid literal for int() with base 16: ' -0xf5l_7t39n5'"
+err '-0be6 ' 10 ValueError "invalid literal for int() with base 10: '-0be6 '"
+err ' 0X0j201x2_00_' 3 ValueError "invalid literal for int() with base 3: ' 0X0j201x2_00_'"
+err '+0x80E2s4088X40XC0 ' 10 ValueError "invalid literal for int() with base 10: '+0x80E2s4088X40XC0 '"
+ok  ' -7d39d5b17' 16 -33615076119
+ok  '-Cuo66ysss6Aicc ' 36 -2192313743681768780124
+err ' -0_r19hn593dO7l5' 0 ValueError "invalid literal for int() with base 0: ' -0_r19hn593dO7l5'"
+err '0000000e000C ' 2 ValueError "invalid literal for int() with base 2: '0000000e000C '"
+err ' -0xf7f17d39f5b17r39f5p1xp' 16 ValueError "invalid literal for int() with base 16: ' -0xf7f17d39f5b17r39f5p1xp'"
+err '-0000E200 ' 10 ValueError "invalid literal for int() with base 10: '-0000E200 '"
+err ' -00p_105x11D3O011112O22' 3 ValueError "invalid literal for int() with base 3: ' -00p_105x11D3O011112O22'"
+err '+0sq6532C ' 7 ValueError "invalid literal for int() with base 7: '+0sq6532C '"
+err ' -0093prp95zld7317979395z7b5' 0 ValueError "invalid literal for int() with base 0: ' -0093prp95zld7317979395z7b5'"
+err '+0x004E4B208642680o666y240 ' 10 ValueError "invalid literal for int() with base 10: '+0x004E4B208642680o666y240 '"
+err ' -007d3jt5b1bdl9f' 16 ValueError "invalid literal for int() with base 16: ' -007d3jt5b1bdl9f'"
+ok  '-00ycu0 ' 36 -1602936
+err ' +_53p7531pd7pl5v1' 8 ValueError "invalid literal for int() with base 8: ' +_53p7531pd7pl5v1'"
+err '003564o66362i50 ' 7 ValueError "invalid literal for int() with base 7: '003564o66362i50 '"
+err ' 0xf5b1bF39f5bFhd' 16 ValueError "invalid literal for int() with base 16: ' 0xf5b1bF39f5bFhd'"
+err '+0x00e68y4440k62CiE04BB ' 10 ValueError "invalid literal for int() with base 10: '+0x00e68y4440k62CiE04BB '"
+err ' +0b5n1_b31' 8 ValueError "invalid literal for int() with base 8: ' +0b5n1_b31'"
+err '0545ai225554 ' 7 ValueError "invalid literal for int() with base 7: '0545ai225554 '"
+err ' +0bD31b175959993p59335_' 0 ValueError "invalid literal for int() with base 0: ' +0bD31b175959993p59335_'"
+err '-0b22a04e2w2 ' 10 ValueError "invalid literal for int() with base 10: '-0b22a04e2w2 '"
+err ' 0_711O95p7z95959' 0 ValueError "invalid literal for int() with base 0: ' 0_711O95p7z95959'"
+err '-0X3u100m1c3331 ' 7 ValueError "invalid literal for int() with base 7: '-0X3u100m1c3331 '"
+err ' -0_2003701111' 3 ValueError "invalid literal for int() with base 3: ' -0_2003701111'"
+ok  '+0xuuAegao24usyyq0ewm0ksq ' 36 586542787639354293566840982881541962
+err ' -0ovt1337f1' 0 ValueError "invalid literal for int() with base 0: ' -0ovt1337f1'"
+err '-0oE0060 ' 10 ValueError "invalid literal for int() with base 10: '-0oE0060 '"
+err ' +0o1F73b3b197D37f913513175' 0 ValueError "invalid literal for int() with base 0: ' +0o1F73b3b197D37f913513175'"
+ok  '-0b6wcygewgCi4 ' 36 -1473062164948728652
+err ' 0o_0zO12d02d0v2011_2113n01O' 3 ValueError "invalid literal for int() with base 3: ' 0o_0zO12d02d0v2011_2113n01O'"
+err '0X0000X ' 2 ValueError "invalid literal for int() with base 2: '0X0000X '"
+err ' 0o_t202112110F7' 3 ValueError "invalid literal for int() with base 3: ' 0o_t202112110F7'"
+err '-00000mc00c0Ae000X00 ' 2 ValueError "invalid literal for int() with base 2: '-00000mc00c0Ae000X00 '"
+ok  ' +1' 3 1
+err '0XAq003 ' 7 ValueError "invalid literal for int() with base 7: '0XAq003 '"
+ok  ' -0f' 16 -15
+ok  '+0ooqaXck8B4 ' 36 2507206850393872
+err ' +_53175b17531713f1r' 8 ValueError "invalid literal for int() with base 8: ' +_53175b17531713f1r'"
+err '-0b8642280B24ge ' 10 ValueError "invalid literal for int() with base 10: '-0b8642280B24ge '"
+err ' -5z17531bz3z7n3975317133' 8 ValueError "invalid literal for int() with base 8: ' -5z17531bz3z7n3975317133'"
+err '-0b103sA ' 7 ValueError "invalid literal for int() with base 7: '-0b103sA '"
+err ' +0x_xDb1hD39' 16 ValueError "invalid literal for int() with base 16: ' +0x_xDb1hD39'"
+ok  '142 ' 7 79
+err ' +0b_z5313Od' 0 ValueError "invalid literal for int() with base 0: ' +0b_z5313Od'"
+ok  '-0xEqcq06e2 ' 36 -94251090856538
+ok  ' -0bf' 16 -191
+ok  '+oi2y4ko6wC02gew ' 36 150467052879075359125400
+err ' 01x2292Ft021' 3 ValueError "invalid literal for int() with base 3: ' 01x2292Ft021'"
+err '0b88 ' 10 ValueError "invalid literal for int() with base 10: '0b88 '"
+err ' -_p0102' 3 ValueError "invalid literal for int() with base 3: ' -_p0102'"
+err '-0X6 ' 7 ValueError "invalid literal for int() with base 7: '-0X6 '"
+err ' 0of5b17hB9f5n17d3df5b17d' 16 ValueError "invalid literal for int() with base 16: ' 0of5b17hB9f5n17d3df5b17d'"
+ok  '+0002 ' 10 2
+err ' 0xz7x2xlx12019921' 3 ValueError "invalid literal for int() with base 3: ' 0xz7x2xlx12019921'"
+err '0b28oE ' 10 ValueError "invalid literal for int() with base 10: '0b28oE '"
+err ' -0bt31jB3d7p3ff531x5f1' 8 ValueError "invalid literal for int() with base 8: ' -0bt31jB3d7p3ff531x5f1'"
+err '0X4Bq00052A4E ' 7 ValueError "invalid literal for int() with base 7: '0X4Bq00052A4E '"
+err ' +0o93Dzt7p17f19711' 0 ValueError "invalid literal for int() with base 0: ' +0o93Dzt7p17f19711'"
+ok  '+0Xomogy ' 36 2036752738
+err ' -00_v37Bv135' 8 ValueError "invalid literal for int() with base 8: ' -00_v37Bv135'"
+err '4020686o48028 ' 10 ValueError "invalid literal for int() with base 10: '4020686o48028 '"
+err ' 0x91n15DOD7l91' 0 ValueError "invalid literal for int() with base 0: ' 0x91n15DOD7l91'"
+ok  '48 ' 10 48
+err ' -2D91212Bz111fn1190D01' 3 ValueError "invalid literal for int() with base 3: ' -2D91212Bz111fn1190D01'"
+err '+0o1205XB4g2650066 ' 7 ValueError "invalid literal for int() with base 7: '+0o1205XB4g2650066 '"
+err ' -0x5_3h53r93779D335' 0 ValueError "invalid literal for int() with base 0: ' -0x5_3h53r93779D335'"
+err '0x68446Cc2mu46686Cs6g026 ' 10 ValueError "invalid literal for int() with base 10: '0x68446Cc2mu46686Cs6g026 '"
+err ' -0x0022' 3 ValueError "invalid literal for int() with base 3: ' -0x0022'"
+err '-00y00y0Xi0000 ' 2 ValueError "invalid literal for int() with base 2: '-00y00y0Xi0000 '"
+ok  ' 0x57B5' 0 22453
+err '8s4086840664022424c000 ' 10 ValueError "invalid literal for int() with base 10: '8s4086840664022424c000 '"
+err ' -0bd2p010p11ht0' 3 ValueError "invalid literal for int() with base 3: ' -0bd2p010p11ht0'"
+err '-0Xqqm0000 ' 2 ValueError "invalid literal for int() with base 2: '-0Xqqm0000 '"
+err ' +0b5D17' 8 ValueError "invalid literal for int() with base 8: ' +0b5D17'"
+ok  '0omim2wy42aaweki2mw246w ' 36 11850511661272759498673166909856184
+err ' -53F75fv7531' 8 ValueError "invalid literal for int() with base 8: ' -53F75fv7531'"
+err '-0x552asc060oq6522a8631325C3 ' 7 ValueError "invalid literal for int() with base 7: '-0x552asc060oq6522a8631325C3 '"
+err ' _B5b1' 16 ValueError "invalid literal for int() with base 16: ' _B5b1'"
+err '+3y2i40386181 ' 7 ValueError "invalid literal for int() with base 7: '+3y2i40386181 '"
+err ' -0x_O00202zr112110f21O122nB' 3 ValueError "invalid literal for int() with base 3: ' -0x_O00202zr112110f21O122nB'"
+err '0b0i0 ' 10 ValueError "invalid literal for int() with base 10: '0b0i0 '"
+err ' -0xf1b17d3rB5b17dp5Bl' 16 ValueError "invalid literal for int() with base 16: ' -0xf1b17d3rB5b17dp5Bl'"
+err '-0b42448 ' 10 ValueError "invalid literal for int() with base 10: '-0b42448 '"
+err ' +03' 0 ValueError "invalid literal for int() with base 0: ' +03'"
+err '00B00q0 ' 2 ValueError "invalid literal for int() with base 2: '00B00q0 '"
+err ' +0o7d39O5b3Fd3zvFb77' 16 ValueError "invalid literal for int() with base 16: ' +0o7d39O5b3Fd3zvFb77'"
+ok  '0XXekyomougmcikqgeg6gk4yw6 ' 36 761758368631936224192723517548976061862
+err ' 0b7hf9zzbr7d37f5b17d' 16 ValueError "invalid literal for int() with base 16: ' 0b7hf9zzbr7d37f5b17d'"
+err '+0xaCa2404028404288 ' 10 ValueError "invalid literal for int() with base 10: '+0xaCa2404028404288 '"
+err ' -0o5z1t531753r753175' 8 ValueError "invalid literal for int() with base 8: ' -0o5z1t531753r753175'"
+err '+0o4i422A8204000A660m66408 ' 10 ValueError "invalid literal for int() with base 10: '+0o4i422A8204000A660m66408 '"
+err ' -_7dD9t5F37z39' 16 ValueError "invalid literal for int() with base 16: ' -_7dD9t5F37z39'"
+err '0b4e134103 ' 7 ValueError "invalid literal for int() with base 7: '0b4e134103 '"
+err ' 0o_2011112d101022' 3 ValueError "invalid literal for int() with base 3: ' 0o_2011112d101022'"
+ok  '-0xc6cqXuoC06aa ' 36 -157969276282490792914
+err ' 0bfjb17v39f5z17d3Bf9btxB1' 16 ValueError "invalid literal for int() with base 16: ' 0bfjb17v39f5z17d3Bf9btxB1'"
+err '+0b000i20c0002gB00EB0000u00w ' 2 ValueError "invalid literal for int() with base 2: '+0b000i20c0002gB00EB0000u00w '"
+err ' 0opf0' 3 ValueError "invalid literal for int() with base 3: ' 0opf0'"
+err '0xg8440044 ' 10 ValueError "invalid literal for int() with base 10: '0xg8440044 '"
+err ' +00_531753p7531h5' 8 ValueError "invalid literal for int() with base 8: ' +00_531753p7531h5'"
+err '+0X822A4 ' 10 ValueError "invalid literal for int() with base 10: '+0X822A4 '"
+err ' -00_79759' 0 ValueError "invalid literal for int() with base 0: ' -00_79759'"
+err '+0byk ' 2 ValueError "invalid literal for int() with base 2: '+0byk '"
+err ' 0Xf5bp7r31f5b17D39f5v1' 16 ValueError "invalid literal for int() with base 16: ' 0Xf5bp7r31f5b17D39f5v1'"
+err '+1052C ' 7 ValueError "invalid literal for int() with base 7: '+1052C '"
+err ' +0x_f5b17jO9f59F7h3Df5b19' 16 ValueError "invalid literal for int() with base 16: ' +0x_f5b17jO9f59F7h3Df5b19'"
+ok  '-00c8kuwaey8qi20Buek ' 36 -97400613972341128185206444
+err ' -0o5377535Olb1r53' 8 ValueError "invalid literal for int() with base 8: ' -0o5377535Olb1r53'"
+err '+000000C0000 ' 2 ValueError "invalid literal for int() with base 2: '+000000C0000 '"
+err ' +0_0011d00d5202n11202' 3 ValueError "invalid literal for int() with base 3: ' +0_0011d00d5202n11202'"
+ok  '-0xcu0agm8 ' 36 -2613953276576
+err ' 0x1020121F02151d2' 3 ValueError "invalid literal for int() with base 3: ' 0x1020121F02151d2'"
+err '86iu20 ' 10 ValueError "invalid literal for int() with base 10: '86iu20 '"
+err ' +00_12t11B211O21222112l2222' 3 ValueError "invalid literal for int() with base 3: ' +00_12t11B211O21222112l2222'"
+err '+0b02046c0yAE88802000o040A4 ' 10 ValueError "invalid literal for int() with base 10: '+0b02046c0yAE88802000o040A4 '"
+err ' -0of317931j53D75r' 8 ValueError "invalid literal for int() with base 8: ' -0of317931j53D75r'"
+err 'X00020me00A0B000 ' 2 ValueError "invalid literal for int() with base 2: 'X00020me00A0B000 '"
+err ' +0933155939O71b353179' 0 ValueError "invalid literal for int() with base 0: ' +0933155939O71b353179'"
+ok  '00gAoy42y68q46cw ' 36 2779975109095660409648
+err ' -1x5d151579539l' 0 ValueError "invalid literal for int() with base 0: ' -1x5d151579539l'"
+err '-0x63C45 ' 7 ValueError "invalid literal for int() with base 7: '-0x63C45 '"
+err ' -07d39v5bvxd' 16 ValueError "invalid literal for int() with base 16: ' -07d39v5bvxd'"
+err '-00640464i46o40u ' 10 ValueError "invalid literal for int() with base 10: '-00640464i46o40u '"
+err ' 0b1h57l5d593' 0 ValueError "invalid literal for int() with base 0: ' 0b1h57l5d593'"
+err '0b5605215keBa21 ' 7 ValueError "invalid literal for int() with base 7: '0b5605215keBa21 '"

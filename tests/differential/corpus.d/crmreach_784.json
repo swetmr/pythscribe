@@ -1,0 +1,282 @@
+[
+ {
+  "id": "crm784_spell_def",
+  "expr": "(f(5, 3), A.__name__)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_assign",
+  "expr": "(f(5, 3), A.__name__)",
+  "_setup": "class A:\n    __pow__ = lambda self, o: ('pow', o)\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_none",
+  "expr": "(f(5, 3), A.__name__)",
+  "_setup": "class A:\n    __pow__ = None\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_nested",
+  "expr": "(f(5, 3), A().__class__.__name__)",
+  "_setup": "def mk():\n    class A:\n        def __pow__(self, o):\n            return 7\n    return A\nA = mk()\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_function",
+  "expr": "(f(5, 3), __pow__(4))",
+  "_setup": "def __pow__(a):\n    return a\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_variable",
+  "expr": "(f(5, 3), __pow__)",
+  "_setup": "__pow__ = 3\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_parameter",
+  "expr": "(f(5, 3), g(1))",
+  "_setup": "def g(__pow__):\n    return __pow__\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_keyword",
+  "expr": "(f(5, 3), g(__pow__=1))",
+  "_setup": "def g(**k):\n    return sorted(k)\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_spell_classpattern",
+  "expr": "(f(5, 3), g(A()))",
+  "_setup": "class A:\n    x = 1\ndef g(v):\n    match v:\n        case A(__pow__=q):\n            return q\n        case _:\n            return 'no'\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_op_add",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a + b"
+ },
+ {
+  "id": "crm784_iop_add",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a += b\n    return a"
+ },
+ {
+  "id": "crm784_op_sub",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_iop_sub",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a -= b\n    return a"
+ },
+ {
+  "id": "crm784_op_mul",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a * b"
+ },
+ {
+  "id": "crm784_iop_mul",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a *= b\n    return a"
+ },
+ {
+  "id": "crm784_op_truediv",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a / b"
+ },
+ {
+  "id": "crm784_iop_truediv",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a /= b\n    return a"
+ },
+ {
+  "id": "crm784_op_floordiv",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a // b"
+ },
+ {
+  "id": "crm784_iop_floordiv",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a //= b\n    return a"
+ },
+ {
+  "id": "crm784_op_mod",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a % b"
+ },
+ {
+  "id": "crm784_iop_mod",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a %= b\n    return a"
+ },
+ {
+  "id": "crm784_op_and_",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a & b"
+ },
+ {
+  "id": "crm784_iop_and_",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a &= b\n    return a"
+ },
+ {
+  "id": "crm784_op_or_",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a | b"
+ },
+ {
+  "id": "crm784_iop_or_",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a |= b\n    return a"
+ },
+ {
+  "id": "crm784_op_xor",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a ^ b"
+ },
+ {
+  "id": "crm784_iop_xor",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a ^= b\n    return a"
+ },
+ {
+  "id": "crm784_op_lshift",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a << b"
+ },
+ {
+  "id": "crm784_iop_lshift",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a <<= b\n    return a"
+ },
+ {
+  "id": "crm784_op_rshift",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    return a >> b"
+ },
+ {
+  "id": "crm784_iop_rshift",
+  "expr": "(f(7, 2), f(True, 3))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\ndef f(a, b):\n    a >>= b\n    return a"
+ },
+ {
+  "id": "crm784_divmod",
+  "expr": "divmod(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)"
+ },
+ {
+  "id": "crm784_sum",
+  "expr": "sum([1, 2.5])",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)"
+ },
+ {
+  "id": "crm784_box",
+  "expr": "(f(I(7), 2), f(I(7), 2.5), f(2.5, I(7)))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nclass I(int):\n    pass\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_operator_add",
+  "expr": "add(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import add"
+ },
+ {
+  "id": "crm784_operator_sub",
+  "expr": "sub(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import sub"
+ },
+ {
+  "id": "crm784_operator_mul",
+  "expr": "mul(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import mul"
+ },
+ {
+  "id": "crm784_operator_truediv",
+  "expr": "truediv(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import truediv"
+ },
+ {
+  "id": "crm784_operator_floordiv",
+  "expr": "floordiv(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import floordiv"
+ },
+ {
+  "id": "crm784_operator_mod",
+  "expr": "mod(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import mod"
+ },
+ {
+  "id": "crm784_math_comb",
+  "expr": "comb(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom math import comb"
+ },
+ {
+  "id": "crm784_math_lcm",
+  "expr": "lcm(7, 2)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom math import lcm"
+ },
+ {
+  "id": "crm784_operator_concat",
+  "expr": "concat([7], [2])",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom operator import concat"
+ },
+ {
+  "id": "crm784_math_prod",
+  "expr": "prod([7, 2])",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom math import prod"
+ },
+ {
+  "id": "crm784_itertools_accumulate",
+  "expr": "list(accumulate([7, 2, 0.5]))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom itertools import accumulate"
+ },
+ {
+  "id": "crm784_itertools_count",
+  "expr": "(next(c), next(c))",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom itertools import count\nc = count(7, 2)"
+ },
+ {
+  "id": "crm784_collections_counter",
+  "expr": "sorted((Counter('aab') - Counter('a')).items())",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom collections import Counter"
+ },
+ {
+  "id": "crm784_fraction_round",
+  "expr": "(Fraction(1, 2) + 1, Fraction(5, 2).__round__())",
+  "_setup": "from fractions import Fraction\nclass A:\n    def __round__(self):\n        return 7"
+ },
+ {
+  "id": "crm784_fraction_rpow",
+  "expr": "(Fraction(1, 2) + 1, Fraction(5, 2).__round__())",
+  "_setup": "from fractions import Fraction\nclass A:\n    def __rpow__(self, o):\n        return 7"
+ },
+ {
+  "id": "crm784_fraction_pow",
+  "expr": "Fraction(1, 2) + 1",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom fractions import Fraction"
+ },
+ {
+  "id": "crm784_used",
+  "expr": "(f(5, 3), A() ** 2, I(7) ** 0.5, 2.0 ** I(3), Fraction(1, 4) ** 0.5)",
+  "_setup": "class A:\n    def __pow__(self, o):\n        return ('pow', o)\nfrom fractions import Fraction\nclass I(int):\n    pass\ndef f(a, b):\n    return a - b"
+ },
+ {
+  "id": "crm784_name_attr",
+  "expr": "a.__crm",
+  "_setup": "class A:\n    pass\na = A()\na.__crm = 3"
+ },
+ {
+  "id": "crm784_name_attr_call",
+  "expr": "(a.__crm('tan'), a.__crm('nosuch'), a.__crm(1))",
+  "_setup": "class A:\n    pass\na = A()\na.__crm = lambda x: x"
+ },
+ {
+  "id": "crm784_name_attr_del",
+  "expr": "hasattr(a, '__crm')",
+  "_setup": "class A:\n    pass\na = A()\na.__crm = 3\ndel a.__crm"
+ },
+ {
+  "id": "crm784_name_keyword",
+  "expr": "g(__crm=1)",
+  "_setup": "def g(**k):\n    return sorted(k)"
+ },
+ {
+  "id": "crm784_name_parameter",
+  "expr": "(g(1), g(__crm=2))",
+  "_setup": "def g(__crm):\n    return __crm"
+ }
+]

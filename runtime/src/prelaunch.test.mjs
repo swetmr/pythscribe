@@ -2,6 +2,7 @@
 // Mirrors the differential corpus but exercises the runtime/src helpers
 // directly (the differential suite goes through `pyths compile`).
 import { test } from "node:test";
+import { __pyMarkKw as __mk } from "./runtime.js";
 import assert from "node:assert/strict";
 import {
     pyLen, pyGetItem, pySlice, pyContains, pyNext, pyIter,
@@ -67,7 +68,7 @@ test("pyDictGet reads through the Proxy get trap (present AND absent keys)", () 
 // Semantics preserved alongside the WB-20 fix.
 test("pyDictGet preserves dict semantics (missing/inherited/own-undefined)", () => {
     assert.equal(pyDictGet({ a: 1 }, "b", "def"), "def");   // missing → default
-    assert.equal(pyDictGet({ a: 1 }, "b"), undefined);       // missing, no default
+    assert.equal(pyDictGet({ a: 1 }, "b"), null);            // missing, no default → None (#490s r1)
     assert.equal(pyDictGet({}, "toString", "def"), "def");   // inherited → default
     assert.equal(pyDictGet({}, "hasOwnProperty", 7), 7);     // inherited → default
     // Own key holding a genuine `undefined` returns undefined, not the default
@@ -166,11 +167,14 @@ test("#229 heapq: tuple-priority heap + heapify/nlargest/nsmallest", () => {
 
 test("#234 heapq.merge merges sorted inputs (with key/reverse)", () => {
     assert.deepEqual([...heapq.merge([1, 4, 7], [2, 5, 8], [3, 6, 9])], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    assert.deepEqual([...heapq.merge([1, 2], [3], { reverse: false })], [1, 2, 3]);
+    assert.deepEqual([...heapq.merge([1, 2], [3], __mk({ reverse: false }))], [1, 2, 3]);
     assert.deepEqual(
-        [...heapq.merge(["bb", "cccc"], ["a", "ddd"], { key: (s) => s.length })],
+        [...heapq.merge(["bb", "cccc"], ["a", "ddd"], __mk({ key: (s) => s.length }))],
         ["a", "bb", "ddd", "cccc"],
     );
+    // #490 audit: keywords are recognized by MARK only — an EMPTY marked
+    // carrier (`merge(a, b, **{})`) is keywords, never an iterable.
+    assert.deepEqual([...heapq.merge([1, 2], [3], __mk({}))], [1, 2, 3]);
 });
 
 test("#229 bisect: left/right search + insort", () => {
@@ -238,9 +242,9 @@ test("#219 pySetSlice: simple slice splices (resizes), extended slice element-wi
 });
 
 test("#213 str.split honors sep=/maxsplit kwargs and positional maxsplit", () => {
-    assert.deepEqual(pyStrSplit("a.b.c", { sep: "." }), ["a", "b", "c"]);
+    assert.deepEqual(pyStrSplit("a.b.c", __mk({ sep: "." })), ["a", "b", "c"]);
     assert.deepEqual(pyStrSplit("a.b.c", ".", 1), ["a", "b.c"]);
-    assert.deepEqual(pyStrSplit("x.y.z", ".", { maxsplit: 1 }), ["x", "y.z"]);
+    assert.deepEqual(pyStrSplit("x.y.z", ".", __mk({ maxsplit: 1 })), ["x", "y.z"]);
     assert.deepEqual(pyStrSplit("a b  c d", undefined, 2), ["a", "b", "c d"]);
     assert.deepEqual(pyStrSplit("  lots  of space "), ["lots", "of", "space"]);
     assert.deepEqual(pyStrSplit("", ","), [""]);
@@ -267,7 +271,7 @@ test("#247 sorted/list.sort reverse=True is stable on ties", () => {
     assert.deepEqual(pySorted(data, { key: (x)=>x[1], reverse: true }),
         [["e",9],["a",6],["r",6],["p",3]]);   // ties a,r keep input order
     const xs = [["a",6],["r",6],["e",9]];
-    pyListSort(xs, { key: (x)=>x[1], reverse: true });
+    pyListSort(xs, __mk({ key: (x)=>x[1], reverse: true })); // keyword-only (#490s r1)
     assert.deepEqual(xs, [["e",9],["a",6],["r",6]]);
 });
 
@@ -337,8 +341,8 @@ test("#206 pyBin/pyHex/pyOct match CPython incl. sign + zero", () => {
     assert.equal(pyOct(-8), "-0o10");
     // bigint domain (ids past 2^53) round-trips exactly
     assert.equal(pyHex(0x1fffffffffffffn + 1n), "0x20000000000000");
-    // non-integers are rejected like CPython
-    assert.throws(() => pyHex(1.5), /can't be interpreted as an integer/);
+    // non-integers are rejected like CPython (#530 r3: CPython's PyNumber_Index message)
+    assert.throws(() => pyHex(1.5), /'float' object cannot be interpreted as an integer/);
 });
 
 test("#90 pyDivmod floor semantics + errors", () => {
@@ -351,7 +355,7 @@ test("#90 pyDivmod floor semantics + errors", () => {
 test("#94 pySum honors positional and keyword start", () => {
     assert.equal(pySum([1, 2, 3]), 6);
     assert.equal(pySum([1, 2, 3], 10), 16);
-    assert.equal(pySum([1, 2, 3], { start: 10 }), 16);
+    assert.equal(pySum([1, 2, 3], __mk({ start: 10 })), 16); // #483: keywords arrive MARKED
     assert.deepEqual(pySum([[1], [2]], []), [1, 2]);
 });
 
@@ -379,7 +383,7 @@ test("G runtime extras: title/split/chr/ord/min/max/fixed/delitem", () => {
     assert.equal(pyStrTitle("it's"), "It'S");
     assert.throws(() => pyStrSplit("ab", ""), VE);
     assert.equal(pyOrd(pyChr(955)), 955);
-    assert.equal(pyMin(["aaa", "b"], { key: (s) => s.length }), "b");
+    assert.equal(pyMin(["aaa", "b"], __mk({ key: (s) => s.length })), "b");
     assert.equal(pyMax([3, 1]), 3);
     assert.equal(pyFixed(1.625, 2), "1.62");
     const xs = [1, 2, 3];

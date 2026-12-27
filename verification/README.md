@@ -604,6 +604,48 @@ Two CI gates keep these proofs live instead of a one-time artifact:
    property test (the model's assumed-correct partition, checked against
    the real classifier with sigils embedded in every protected-zone kind).
 
+## Lean RAM budget (added 2026-10-30)
+
+The owner's rule: the Lean gate fits a 16 GB CI runner and never takes more than twice the RAM of the v0.2.9 run. One
+`decide +kernel` over the 915 reserved names broke it without failing anything (`PythExpandVerify.lean` 14.6 GB,
+`axiomgate` 16 GB): kernel evaluation of `String.toList` runs the UTF-8 encoder and decoder per character and shares no
+terms between characters.
+
+Lean enforces the budget itself, during `lake build`, before the RAM is spent. Heartbeats count allocations
+deterministically on every OS, and the kernel honours them too:
+
+| Tier | Where | Limit | Bounds |
+|---|---|---|---|
+| Package | `leanOptions` in `lakefile.toml` | 60000 | Every declaration, by any route, as a backstop against an unbounded blow-up. It has to admit the largest `simp` proofs (`pyEqV_trans'`), so it does not itself hold the RAM rule: 300 strings in a kernel evaluation fit inside it at 4.7 GB |
+| Kernel evaluation, on a declaration | `set_option maxHeartbeats <n> in` | ≤ 10000 | Each `decide +kernel`, whose allocations are retained in the kernel's caches |
+| Kernel evaluation, on a target | `leanOptions` on its `[[lean_lib]]` or `[[lean_exe]]` | ≤ 20000 | `ExcPropagation` only: `spec_lock_exc.py` admits no option line in that file, and the limit also has to admit its `simp` proofs |
+
+`lean_ram_gate.py` guards the tiers. `check` (seconds) fails on a missing or raised budget, a kernel evaluation
+(`+kernel` in any flag order, or `kernel := true`) with no limit on its own declaration, or a source that raises a limit.
+`selftest` (about a minute) is the paired control: a planted evaluation over 150 strings must fail `lake build` with a
+heartbeat timeout on both the kernel and elaborator routes, the same entries as `List Char` must pass under the same
+limit, and the planted kernel evaluation must pass at twice the limit, which shows that the limit is what stopped it.
+Both run in `scripts/lean_gate.sh`. `measure` (minutes) is what holds the RAM rule: it compares a fresh build and
+`axiomgate` with the peak budgets, since a per-declaration budget cannot see many small declarations adding up and the
+package budget is only a backstop. It costs one more full build, so it runs at release, in `scripts/release.sh` after the
+Lean gate, not per merge. If a proof hits a limit, change its form; do not raise the limit:
+
+- Evaluate over `Char` or `Nat` literals, not strings. A `Char` literal is one shared term.
+- Cross from strings to characters with a lemma (`isPyIdent_ofList` uses `String.toList_ofList`).
+- Prefer `decide +kernel` to `decide` on a table: the elaborator's `whnf` route allocates far more on the same evaluation.
+- Split a large generated literal across declarations (`gen-reserved-data.py`'s `CHUNK`): elaboration counts too.
+
+Measured on `lean.exe` / `axiomgate.exe`, largest process, peak working set (2026-10-30). `measure` reads peak commit,
+which runs higher (2133 MB for the build, 4608 MB for `axiomgate`, 2026-10-30), so against these 2× budgets it errs on
+the strict side:
+
+| Step | v0.2.9 | Before this fix | After | 2 × v0.2.9 |
+|---|---|---|---|---|
+| Largest `lean` (`PythExpandVerify.lean`) | 1900 MB | 14.6 GB | 1925 MB | 3800 MB |
+| `axiomgate` | 2831 MB | 16 GB | 3845 MB | 5662 MB |
+
+The `axiomgate` rise over v0.2.9 is the tree's growth (21 modules against 18; 11974 declarations against 9995).
+
 ## Bound to the shipping compiler (added 2026-07-10 — §7.8)
 
 The abstract-dictionary hypotheses are now discharged on the real table,
@@ -619,6 +661,7 @@ and the model is executable and differentially bound to the compiler:
 | `expandDictStr` + `lake exe expanddiff` | Executable char-level port of `strings.rs::substitute_with_dict` (zone classifier + `$NAME` lookup), with `#guard` smoke checks |
 | `diff_harness.py` | Model-vs-implementation differential: 418 generated cases (every alias × every zone kind, escapes, unknown aliases, edge sigils), byte-compared against real `pyths expand` in CI. Mutation-verified: dropping single-string escape handling in the model is caught with line-level diffs |
 | `MessageData.lean` (generated) + `message-table.json` + `message_shipped_binding.py` | **E7 message-layer binding (2026-08-27).** The C1C3C4 exception-message literals are externalized to `message-table.json`; `gen-message-data.py` generates `MessageData.lean` from it (CI `--check` drift gate, the DictData pattern), and `C1C3C4Outcome.lean`'s LIVE model messages are built from `MessageData` (false-world 3.12 wordings stay inline — they encode refuted worlds). `message_shipped_binding.py` (CI) runs all 45 table witnesses through the REAL `pyths` binary AND the pinned CPython oracle and asserts both terminal `Kind: message` lines equal the table — so a runtime message change turns the differential red, and the forced table update re-evaluates the Lean `#guard` pins. Root-fixes the 3.14 oracle-bump transcribed-literal drift (the Lean gate stayed green asserting an obsolete 3.12 message) |
+| `ReservedData.lean` (generated) + `reserved-names.txt` + `gen-reserved-data.py` | **#jsrt compiler-reserved user-identifier set (2026-10-28).** The JS backend's `sanitize_ident` (`crates/pyths_codegen_js/src/reserved.rs`) escapes a user name that spells a runtime helper (`pyLen`, `__pyF`, `PyDict`, `__UNBOUND`, an inline-prelude helper) as `<name>$`, the rule JS reserved words already had. The set is DERIVED by the shipped compiler (`compiler_reserved_names`: the runtime import manifest + the inline prelude's top-level declarations, minus the Python builtins), committed as `reserved-names.txt` by its cargo in-sync test (`reserved_names_table_is_in_sync`, RED on a dropped / added / reordered name), and generated into `ReservedData.lean` by `gen-reserved-data.py` (`lean_gate.sh --check` drift gate, the DictData pattern). `PythExpandVerify.lean`'s `sanitizeIdent` model is `if isJsReserved s \|\| isCompilerReserved s then s ++ "$" else s` over that generated list; `compilerReserved_all_pyident` (`decide +kernel` over the generated character lists, from which `compilerReservedNames` is derived with `String.ofList`; see "Lean RAM budget") checks every entry is a `$`-free identifier, and the headline `sanitize_no_helper_collision` proves no sanitized user name is ever a helper's (the silent-wrong-value class: a function-local `pyLen = …` shadowed the `pyLen(xs)` the emitted `len` call resolves to). The `#guard` pins carry the three witnesses plus the pre-fix model refuted on them. |
 
 Epistemic note: `expandDictStr` is deliberately NOT proof-covered — the
 byte-level classifier is the model's stated trust boundary (our x18).
@@ -687,6 +730,21 @@ does the compiler ever admit to WASM a function it cannot actually lower?
   absent). `--target js+wasm --emit-cert` writes `<out>.js.wasm.cert.json`
   and rejects the compilation on any violation. Whole-`examples/` corpus:
   `tests/admission_cert.rs`.
+- **Capability certificate** (v0.2.10 §A.3, review A9; point 4 of the same
+  checker). The emitted module's IMPORT section must be empty, or list only
+  entries on the ONE published allowlist `cert.rs::KERNEL_IMPORT_ALLOWLIST`
+  (`pure-math-f64.v1`: the 16 `math.*` functions, each of exact signature
+  `f64^n -> f64`). Such a kernel cannot reach the network, the file system,
+  the clock, randomness or a secret.
+  - `pyths compile` runs this on EVERY emitted module (`certify_kernel_imports`,
+    before anything is written), not only under `--emit-cert`. An unexpected
+    import is a build error naming the import and the kernel.
+  - `--emit-cert` records the certified import section in the certificate's
+    `"capability"` key.
+  - It is a TESTED binding, not a theorem. The controls are in
+    `crates/pyths_codegen_wasm/tests/capability_cert.rs`: every corpus kernel
+    certifies; each one with an injected WASI import is RED; dropping any
+    allowlist entry turns exactly its users RED.
 - **Binding**: `verification/wasm-admission-table.txt` (232 boundary shapes ×
   `is_wasm_eligible`/`to_wasm_type` bits) is checked from BOTH sides — Lean
   via `lake exe expanddiff --check-wasm-admission-table`, Rust via

@@ -1,0 +1,1222 @@
+{
+ "mutants": [
+  {
+   "id": "r3_from_no_suppress",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __pyExcSlot(value, __PY_EXC_SUPP, true);\n",
+   "replacement": "\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_from_class_uncalled",
+   "file": "runtime/src/runtime.js",
+   "anchor": "cause.prototype instanceof Error)) fixed = new cause();",
+   "replacement": "cause.prototype instanceof Error)) fixed = null;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_from_any_cause",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        else throw new TypeError_(\"exception causes must derive from BaseException\");",
+   "replacement": "        else fixed = null;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_from_native_cause_refused",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        else if (cause instanceof Error) fixed = cause;",
+   "replacement": "        else if (cause instanceof BaseException) fixed = cause;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_reraise_no_stack",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return cur !== null ? cur : new RuntimeError(\"No active exception to reraise\");",
+   "replacement": "    return new RuntimeError(\"No active exception to reraise\");",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported); re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r3_leave_identity",
+   "file": "runtime/src/runtime.js",
+   "anchor": "export function __pyExcLeave(e, xs) {\n    return __pyExcEnter(e, xs);",
+   "replacement": "export function __pyExcLeave(e, xs) {\n    return e;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported); re-anchored on the round-3 code"
+  },
+  {
+   "id": "r3_pop_never",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (n >= 0 && (e === undefined || __pyExcStk[n] === e)) { __pyExcStk.pop(); return; }",
+   "replacement": "    if (n >= 0 && (e === undefined || __pyExcStk[n] === e)) { return; }",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_push_never",
+   "file": "runtime/src/runtime.js",
+   "anchor": "export function __pyExcPush(e) { __pyExcStk.push(e); }",
+   "replacement": "export function __pyExcPush(e) { }",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_gen_no_swap",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (own !== undefined) { __pyExcStk.push(...own); g.__pyexcstate__ = undefined; }",
+   "replacement": "        if (own !== undefined) { g.__pyexcstate__ = undefined; }",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_gen_no_save",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (__pyExcStk.length > base) g.__pyexcstate__ = __pyExcStk.splice(base);",
+   "replacement": "            /* mutant: suspended entries stay on the realm stack */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_mro_c3_raw",
+   "file": "runtime/src/classes.js",
+   "anchor": "        const m = __pyTypeMro(b);\n",
+   "replacement": "        const m = b && b.__mro__;\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_mro_typemro_raw",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (C === TypeError || __pyIsExcClass(C)) return __pyExcTypeAttr(C, \"__mro__\");\n    return C.__mro__;",
+   "replacement": "    return C.__mro__;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_mro_except_leg_off",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (exc instanceof BaseException) return __pyMroHas(exc.constructor, cls);",
+   "replacement": "    if (exc instanceof BaseException) return false;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_base_first_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__pyIsSubtypeMro(cand, winner)) { winner = cand; base = b; continue; }",
+   "replacement": "        if (__pyIsSubtypeMro(cand, winner)) { continue; }",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_base_no_layout",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__pyIsExcClass(C) && C === __pyExcByName(C.__name__) && __PY_EXC_LAYOUT.has(C.__name__)) return C;",
+   "replacement": "    if (C === BaseException) return C;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_base_arm_off",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            return __pyTypeBase(obj);\n",
+   "replacement": "            return undefined;\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_module_setter_inherited",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    static set __module__(v) { Object.defineProperty(this, Symbol.for(\"pyths.type.module\"), { value: v, writable: true, configurable: true }); }",
+   "replacement": "    static set __module__(v) { Object.defineProperty(this, \"__module__\", { value: v, writable: true, configurable: true }); }",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_suppress_coerce",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (typeof v !== \"boolean\") throw new TypeError_(\"attribute value type must be bool\");\n",
+   "replacement": "        v = pyBool(v);\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_native_isinstance_any",
+   "file": "runtime/src/classes.js",
+   "anchor": "&& (cls === T || (typeof cls === \"function\" && T.prototype instanceof cls))) return true;",
+   "replacement": ") return true;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_no_exc_mro",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            && !Object.prototype.hasOwnProperty.call(obj, \"__mro__\") && __pyIsExcClass(obj)) {",
+   "replacement": "            && false) {",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3_native_type_fresh",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const known = __pyExcByName(n || \"Exception\");\n        if (known !== undefined) return known;",
+   "replacement": "        /* mutant */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_count_no_ssize",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (n > __PY_SSIZE_MAX || n < -__PY_SSIZE_MAX - 1n) throw new OverflowError(`cannot fit '${__pyTypeName(v)}' into an index-sized integer`);",
+   "replacement": "/* mutant: no ssize bound */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_count_no_memerr",
+   "file": "runtime/src/operators.js",
+   "anchor": "// PyErr_NoMemory\n        if (e instanceof RangeError) throw new MemoryError();",
+   "replacement": "// PyErr_NoMemory\n        if (false) throw new MemoryError();",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_bytes_bound_off_by_one",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (kind === \"bytes\" && n > __PY_SSIZE_MAX - 33n)",
+   "replacement": "if (kind === \"bytes\" && n > __PY_SSIZE_MAX - 34n)",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_bytearray_bytes_texts",
+   "file": "runtime/src/operators.js",
+   "anchor": "const range = kind === \"bytes\" ? \"bytes must be in range(0, 256)\" : \"byte must be in range(0, 256)\";",
+   "replacement": "const range = \"bytes must be in range(0, 256)\";",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_cannot_convert_kind",
+   "file": "runtime/src/operators.js",
+   "anchor": "object to ${kind}`);",
+   "replacement": "object to bytes`);",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_bytes_no_dunder_bytes",
+   "file": "runtime/src/operators.js",
+   "anchor": "const m = __pyTypeMeth(src, \"__bytes__\") ?? (__pyBytesKind(src) === \"bytes\" ? __pyBytesDunderBytes : undefined);",
+   "replacement": "const m = undefined;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_extend_no_snapshot",
+   "file": "runtime/src/operators.js",
+   "anchor": "src = iter.buffer === this.buffer ? Uint8Array.prototype.slice.call(iter) : iter;",
+   "replacement": "src = iter;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_no_bytes_arm",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (a instanceof Uint8Array) return pyBytesMod(a, b);",
+   "replacement": "/* mutant */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_s_as_str",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (bk !== undefined && \"sbrac\".includes(conv))",
+   "replacement": "if (bk !== undefined && \"bc\".includes(conv))",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_c_unicode_range",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (n < 0 || n > 255) throw new OverflowError(\"%c arg not in range(256)\");",
+   "replacement": "if (n < 0 || n > 0x10ffff) throw new OverflowError(\"%c arg not in range(256)\");",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_float_msg",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (bk !== undefined && e instanceof BaseException) throw new TypeError_(`float argument required",
+   "replacement": "if (false && e instanceof BaseException) throw new TypeError_(`float argument required",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_star_any",
+   "file": "runtime/src/runtime.js",
+   "anchor": "if (!isInt) throw new TypeError_(\"* wants int\");",
+   "replacement": "/* mutant */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_mod_map_dict_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "const isMap = isDict || (",
+   "replacement": "const isMap = isDict && (",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_str_kw_positional",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (__pyIsKw(arguments[arguments.length - 1]) || arguments.length > 3) return __pyStrBound(__pyArgBind(\"str\", arguments));",
+   "replacement": "/* mutant */",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_str_kw_default_encoding",
+   "file": "runtime/src/operators.js",
+   "anchor": "if (!(1 in b) && !(2 in b)) return",
+   "replacement": "if (!(1 in b)) return",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_decode_empty_lookup",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (b.length === 0) return \"\";\n    const enc",
+   "replacement": "    const enc",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_gen_reentry_raw",
+   "file": "runtime/src/runtime.js",
+   "anchor": "? new ValueError(\"generator already executing\") : e;",
+   "replacement": "? e : e;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_iter_result_any",
+   "file": "runtime/src/classes.js",
+   "anchor": "value() { return __pySubIterResult(this.__iter__()); },",
+   "replacement": "value() { const it = this.__iter__(); if (it != null && typeof it.next === \"function\") return it; return it[Symbol.iterator](); },",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_stopiter_by_name",
+   "file": "runtime/src/classes.js",
+   "anchor": "if (__pyIsStopIter(e)) return { value: undefined, done: true }; // (jsc1 R4 M4e: a subclass too)",
+   "replacement": "if (e && e.name === \"StopIteration\") return { value: undefined, done: true };",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_in_iter_text",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            it = container[Symbol.iterator]();\n        } catch (e) {\n            if (e instanceof TypeError || e instanceof TypeError_) {",
+   "replacement": "            it = container[Symbol.iterator]();\n        } catch (e) {\n            if (false) {",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_flag_off_and_text",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (g.__pygenrun__ === true) throw new ValueError(\"generator already executing\");\n",
+   "replacement": "        if (g.__pygenrun__ === true) throw new TypeError(\"Generator is executing!\");\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_flag_never_cleared",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            g.__pygenrun__ = false;\n",
+   "replacement": "\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_dunder_bytes_copy",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (Object.getPrototypeOf(this) === PyBytes.prototype) return this;",
+   "replacement": "",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_dunder_bytes_sub_self",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (Object.getPrototypeOf(this) === PyBytes.prototype) return this;",
+   "replacement": "    return this;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_dunder_bytes_no_slot",
+   "file": "runtime/src/operators.js",
+   "anchor": "?? (__pyBytesKind(src) === \"bytes\" ? __pyBytesDunderBytes : undefined);",
+   "replacement": ";",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_clinic_str_exact",
+   "file": "runtime/src/operators.js",
+   "anchor": "    const d = __pyStrData(v);\n    if (d === undefined)",
+   "replacement": "    const d = typeof v === \"string\" ? v : undefined;\n    if (d === undefined)",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_clinic_raw_value",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (d === undefined) throw new TypeError_(`${fname}() argument '${argname}' must be str, not ${shown}`);\n    return d;",
+   "replacement": "    if (d === undefined) throw new TypeError_(`${fname}() argument '${argname}' must be str, not ${shown}`);\n    return v;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_errors_dropped_bytes",
+   "file": "runtime/src/operators.js",
+   "anchor": "            return pyStrEncode(sd, encoding, errors === undefined ? \"strict\" : errors);",
+   "replacement": "            return pyStrEncode(sd, encoding, \"strict\");",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_errors_dropped_bytearray",
+   "file": "runtime/src/operators.js",
+   "anchor": "            const enc = pyStrEncode(sd, encoding, errors === undefined ? \"strict\" : errors);",
+   "replacement": "            const enc = pyStrEncode(sd, encoding, \"strict\");",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_args_positional_count",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (out.length + keys.length > 3) throw",
+   "replacement": "    if (out.length > 3) throw",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_args_no_dup",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (i < out.length) throw new TypeError_(`argument for ${kind}() given by name ('${k}') and position (${i + 1})`);\n",
+   "replacement": "\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_args_unknown_kw_ignored",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (i < 0) throw new TypeError_(`${kind}() got an unexpected keyword argument '${k}'`);\n        if (i < out.length)",
+   "replacement": "        if (i < 0) continue;\n        if (i < out.length)",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_init_no_clinic",
+   "file": "runtime/src/operators.js",
+   "anchor": "    const data = __pyBytesNew(\"bytearray\", ...__pyBytesArgs(\"bytearray\", args));",
+   "replacement": "    const data = __pyBytesNew(\"bytearray\", ...Array.from(args).filter((a) => !__pyIsKw(a)).slice(0, 3));",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_iter_no_seqproto",
+   "file": "runtime/src/operators.js",
+   "anchor": "        it = __pyIterNext(src);\n",
+   "replacement": "        if (typeof src[Symbol.iterator] !== \"function\") throw new TypeError_(\"x\");\n        it = __pyIterNext(src);\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported); re-anchored on the round-3 code"
+  },
+  {
+   "id": "r4_iter_swallow_any",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (e instanceof TypeError_ || e instanceof TypeError) throw cannot();\n        throw e;\n    }\n    // _PyBytes_FromIterator",
+   "replacement": "        throw cannot();\n    }\n    // _PyBytes_FromIterator",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported); re-anchored on the round-3 code"
+  },
+  {
+   "id": "r4_count_native_te_raw",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (e instanceof TypeError_ || e instanceof TypeError) return undefined;",
+   "replacement": "        if (e instanceof TypeError_) return undefined;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_count_swallow_any",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (e instanceof TypeError_ || e instanceof TypeError) return undefined;",
+   "replacement": "        return undefined;",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_getnextarg_late_lookup",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            values = [mapGet(key)];\n            vi = 0;\n",
+   "replacement": "            vi = values.length; const __late = key;\n",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r4_in_swallow_any",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            it = container[Symbol.iterator]();\n        } catch (e) {\n            if (e instanceof TypeError || e instanceof TypeError_) {",
+   "replacement": "            it = container[Symbol.iterator]();\n        } catch (e) {\n            if (true) {",
+   "reason": "round 1-2 mutant of a changed line (jsc1_controls.mjs, ported)"
+  },
+  {
+   "id": "r3c_relink_stale_base",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.z = false;\n    xs.b = __pyExcStk.length;",
+   "replacement": "    xs.z = false;",
+   "reason": "round 3: the base is not re-read on resume (a later suspension splices at a stale depth)"
+  },
+  {
+   "id": "r3c_relink_reversed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "for (let i = 0; i < s.length; i++) __pyExcStk.push(s[i]);",
+   "replacement": "for (let i = s.length - 1; i >= 0; i--) __pyExcStk.push(s[i]);",
+   "reason": "round 3: the entries relinked in reverse (the inner handler under the outer)"
+  },
+  {
+   "id": "r3c_relink_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs === null || !xs.z) return;",
+   "replacement": "    if (xs === null) return;",
+   "reason": "round 3: relink also when not suspended (a catch entry re-reads the base mid-activation)"
+  },
+  {
+   "id": "r3c_resume_no_relink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __pyExcRelink(xs);\n    return v;",
+   "replacement": "    return v;",
+   "reason": "round 3: a normal completion does not relink"
+  },
+  {
+   "id": "r3c_enter_no_relink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs !== undefined) __pyExcRelink(xs); // a throw completion",
+   "replacement": "    if (false) __pyExcRelink(xs); // a throw completion",
+   "reason": "round 3: a throw completion is not relinked at the catch entry"
+  },
+  {
+   "id": "r3c_mro_no_splice",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (c !== C && Object.prototype.hasOwnProperty.call(c, \"__mro__\")) {",
+   "replacement": "            if (false) {",
+   "reason": "round 3: the own-MRO splice removed (round 2: the mixin lost through an alias)"
+  },
+  {
+   "id": "r3c_mro_splice_self",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (c !== C && Object.prototype.hasOwnProperty.call(c, \"__mro__\")) {\n                for (const k of c.__mro__) chain.push(k);",
+   "replacement": "            if (c !== C && Object.prototype.hasOwnProperty.call(c, \"__mro__\")) {\n                for (const k of c.__mro__) if (k !== c) chain.push(k);",
+   "reason": "round 3: the spliced class itself dropped"
+  },
+  {
+   "id": "r3c_typeobj_no_module",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (name === \"__module__\") return \"builtins\";\n",
+   "replacement": "",
+   "reason": "round 3: a builtin type object has no __module__"
+  },
+  {
+   "id": "r3c_typeobj_qualname_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (name === \"__qualname__\") return obj.__name__;\n",
+   "replacement": "",
+   "reason": "round 3: a builtin type object has no __qualname__"
+  },
+  {
+   "id": "r4c_star_prec_ssize",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (isPrec ? (b > 2147483647n || b < -2147483648n) : (b > 9223372036854775807n || b < -9223372036854775808n)) {",
+   "replacement": "    if (!isPrec ? (b > 2147483647n || b < -2147483648n) : (b > 9223372036854775807n || b < -9223372036854775808n)) {",
+   "reason": "round 3: the width / precision C ranges swapped"
+  },
+  {
+   "id": "r4c_star_no_bound",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        throw new OverflowError(`Python int too large to convert to C ${isPrec ? \"int\" : \"ssize_t\"}`);",
+   "replacement": "        b = 0n;",
+   "reason": "round 3: an out-of-range * operand accepted"
+  },
+  {
+   "id": "r4c_star_msg",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        throw new OverflowError(`Python int too large to convert to C ${isPrec ? \"int\" : \"ssize_t\"}`);",
+   "replacement": "        throw new OverflowError(`Python int too large to convert to C ${isPrec ? \"ssize_t\" : \"int\"}`);",
+   "reason": "round 3: the C type in the message swapped"
+  },
+  {
+   "id": "r4c_lit_prec_ssize",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (p.length >= 10 && BigInt(p) > 2147483647n) {",
+   "replacement": "                if (p.length >= 19 && BigInt(p) > 9223372036854775807n) {",
+   "reason": "round 3: a literal precision bounded by PY_SSIZE_T_MAX (the round-2 bound)"
+  },
+  {
+   "id": "r4c_lit_prec_bytes_text",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                    throw new ValueError(\"prec too big\");",
+   "replacement": "                    throw new ValueError(\"precision too big\");",
+   "reason": "round 3: the bytes text spelled as the str one"
+  },
+  {
+   "id": "r4c_alloc_rangeerror",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (e instanceof RangeError && !(e instanceof BaseException)) throw new MemoryError();\n",
+   "replacement": "",
+   "reason": "round 3: an engine-refused allocation surfaces as the host RangeError"
+  },
+  {
+   "id": "r4c_no_length_hint",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (kind === \"bytes\") __pyLengthHint(src);",
+   "replacement": "",
+   "reason": "round 3: no length hint (bytes)"
+  },
+  {
+   "id": "r4c_length_hint_bytearray",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (kind === \"bytes\") __pyLengthHint(src);",
+   "replacement": "    __pyLengthHint(src);",
+   "reason": "round 3: the length hint for bytearray too"
+  },
+  {
+   "id": "r4c_materialise_first",
+   "file": "runtime/src/operators.js",
+   "anchor": "        it = __pyIterNext(src);\n",
+   "replacement": "        it = __pyIterNext(pySeq(src));\n",
+   "reason": "round 3: every item pulled before any conversion (the round-2 order) inside the acquisition try"
+  },
+  {
+   "id": "r4c_range_256",
+   "file": "runtime/src/operators.js",
+   "anchor": "        if (n < 0 || n > 255) throw new ValueError(range);\n        acc.push(n);",
+   "replacement": "        if (n < 0 || n > 256) throw new ValueError(range);\n        acc.push(n);",
+   "reason": "round 3: the range check off by one"
+  },
+  {
+   "id": "r4c_hint_len_swallow",
+   "file": "runtime/src/operators.js",
+   "anchor": "            if (!(e instanceof TypeError_ || e instanceof TypeError)) throw e;\n        }\n    }\n    const hint",
+   "replacement": "        }\n    }\n    const hint",
+   "reason": "round 3: a `__len__` error of any kind is cleared"
+  },
+  {
+   "id": "r4c_hint_ni",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (r === __pyNotImplemented) return;",
+   "replacement": "    if (false) return;",
+   "reason": "round 3: NotImplemented not the default"
+  },
+  {
+   "id": "r4c_hint_neg_ok",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (n < 0n) throw new ValueError(\"__length_hint__() should return >= 0\");",
+   "replacement": "",
+   "reason": "round 3: a negative hint accepted"
+  },
+  {
+   "id": "r4c_hint_no_ssize",
+   "file": "runtime/src/operators.js",
+   "anchor": "    if (n > 9223372036854775807n || n < -9223372036854775808n) throw new OverflowError(\"Python int too large to convert to C ssize_t\");",
+   "replacement": "",
+   "reason": "round 3: a hint past ssize_t accepted"
+  },
+  {
+   "id": "r4c_hint_typeerror_propagates",
+   "file": "runtime/src/operators.js",
+   "anchor": "        r = hint.call(o);\n    } catch (e) {\n        if (e instanceof TypeError_ || e instanceof TypeError) return;",
+   "replacement": "        r = hint.call(o);\n    } catch (e) {",
+   "reason": "round 3: a TypeError from `__length_hint__` propagates"
+  },
+  {
+   "id": "r3_c3_msg_no_bases",
+   "file": "runtime/src/classes.js",
+   "anchor": "            const e = new Error(`Cannot create a consistent method resolution order (MRO) for bases ${names.join(\", \")}`);",
+   "replacement": "            const e = new Error(\"Cannot create a consistent method resolution order (MRO)\");",
+   "reason": "round 3: the MRO error without set_mro_error's base list"
+  },
+  {
+   "id": "r4d_yield_no_unlink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const k = __pyExcStk.splice(xs.b);\n            if (k.length > xs.cl)",
+   "replacement": "            const k = __pyExcStk.slice(xs.b);\n            if (k.length > xs.cl)",
+   "reason": "round 4: a suspended activation's entries stay on the realm stack (another task sees them)"
+  },
+  {
+   "id": "r4d_yield_sender_entries_kept_as_own",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (k.length > xs.cl) xs.s = xs.cl > 0 ? k.slice(xs.cl) : k;",
+   "replacement": "            xs.s = k;",
+   "reason": "round 4: the sender entries a resume linked are saved as the activation's own"
+  },
+  {
+   "id": "r4d_relink_no_sender_entries",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            for (let m = 0; m < e.length; m++) __pyExcStk.push(e[m]);\n            cl = e.length;",
+   "replacement": "            cl = 0;",
+   "reason": "round 4: the sender's handled exceptions are not linked"
+  },
+  {
+   "id": "r4d_relink_own_not_restored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (s !== null) { xs.s = null; for (let i = 0; i < s.length; i++) __pyExcStk.push(s[i]); }\n}\n/** The activation's completion",
+   "replacement": "    if (s !== null) { xs.s = null; }\n}\n/** The activation's completion",
+   "reason": "round 4: the activation's own entries are not linked back"
+  },
+  {
+   "id": "r4d_done_keeps_the_linked_chain",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__pyExcStk.length > xs.b) __pyExcStk.length = xs.b;\n}",
+   "replacement": "}",
+   "reason": "round 4: a completed activation leaves what its last resume linked on the realm stack"
+  },
+  {
+   "id": "r4d_done_stays_suspended",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs.z) { xs.z = false; xs.s = null; return; }",
+   "replacement": "    if (xs.z) { return; }",
+   "reason": "round 4: an activation that completed on a throw still reads as a suspended sender"
+  },
+  {
+   "id": "r4d_resume_no_relink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "export function __pyExcResume(xs, v) {\n    __pyExcRelink(xs);",
+   "replacement": "export function __pyExcResume(xs, v) {",
+   "reason": "round 4: the normal completion of a suspension point relinks nothing"
+  },
+  {
+   "id": "r4d_asynciter_step_not_a_suspension",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const stepped = (f) => function (v) { return __pyExcSuspend(xs, f.call(a, v)); };",
+   "replacement": "            const stepped = (f) => function (v) { return f.call(a, v); };",
+   "reason": "round 4: an `async for` step does not unlink the activation"
+  },
+  {
+   "id": "r4d_asynciter_suspend_before_step",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            const stepped = (f) => function (v) { return __pyExcSuspend(xs, f.call(a, v)); };",
+   "replacement": "            const stepped = (f) => function (v) { __pyExcSuspend(xs, undefined); return f.call(a, v); };",
+   "reason": "round 4: the activation unlinks BEFORE the step runs (the generator's synchronous segment loses its sender's chain)"
+  },
+  {
+   "id": "r4d_asynciter_no_return",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                ? { next: stepped(a.next), return: stepped(a.return) }",
+   "replacement": "                ? { next: stepped(a.next) }",
+   "reason": "round 4: an `async for` left early does not close its generator"
+  },
+  {
+   "id": "r4d_bestbase_no_conflict",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        throw new TypeError_(\"multiple bases have instance lay-out conflict\");\n    }\n    return base;",
+   "replacement": "        continue;\n    }\n    return base;",
+   "reason": "round 4: two incompatible layouts create a class"
+  },
+  {
+   "id": "r4d_bestbase_first_wins",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (__pyIsSubtypeMro(cand, winner)) { winner = cand; base = b; continue; }\n        throw new TypeError_(\"multiple bases have instance lay-out conflict\");\n    }\n    return base;",
+   "replacement": "        throw new TypeError_(\"multiple bases have instance lay-out conflict\");\n    }\n    return base;",
+   "reason": "round 4: a later base with a more derived layout is a conflict instead of the winner"
+  },
+  {
+   "id": "r4d_bestbase_subtype_not_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (winner === null) { winner = cand; base = b; continue; }\n        if (__pyIsSubtypeMro(winner, cand)) continue;\n        if (__pyIsSubtypeMro(cand, winner)) { winner = cand; base = b; continue; }\n        throw new TypeError_(\"multiple bases have instance lay-out conflict\");\n    }\n    return base;",
+   "replacement": "        if (winner === null) { winner = cand; base = b; continue; }\n        if (__pyIsSubtypeMro(cand, winner)) { winner = cand; base = b; continue; }\n        throw new TypeError_(\"multiple bases have instance lay-out conflict\");\n    }\n    return base;",
+   "reason": "round 4: a base whose layout the winner already extends is a conflict"
+  },
+  {
+   "id": "r4d_solidbase_no_exception_layouts",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (__pyIsExcClass(C) && C === __pyExcByName(C.__name__) && __PY_EXC_LAYOUT.has(C.__name__)) return C;",
+   "replacement": "    /* mutant: no exception class has a layout */",
+   "reason": "round 4: no builtin exception class owns a layout"
+  },
+  {
+   "id": "r4d_excbase_first_base",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    try { b = __pyBestBase(bases); } catch (e) { b = undefined; }",
+   "replacement": "    b = undefined;",
+   "reason": "round 4: the `extends` slot is the first exception base, not best_base's"
+  },
+  {
+   "id": "r4d_excbyname_no_unicodeencodeerror",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            EncodingWarning, UnicodeEncodeError]) {",
+   "replacement": "            EncodingWarning]) {",
+   "reason": "round 4: UnicodeEncodeError is missing from the runtime's exception table (no layout of its own)"
+  },
+  {
+   "id": "r4d_typenew_no_layout_check",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (bases.length > 1) __pyBestBase(bases);\n    const base = bases.find(",
+   "replacement": "    const base = bases.find(",
+   "reason": "round 4: 3-argument type() skips best_base"
+  },
+  {
+   "id": "r4d_solidwrap_first_base",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (solid === null) return bases.length > 1 ? __pyExcBase(...bases) : bases[0];",
+   "replacement": "    if (solid === null) return bases[0];",
+   "reason": "round 4: a class with dynamic bases extends its first base, not best_base's"
+  },
+  {
+   "id": "r4d_keyerror_str_plain",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        return a.length === 1 ? pyRepr(a[0]) : __excStr(a);",
+   "replacement": "        return __excStr(a);",
+   "reason": "round 4: KeyError.__str__ does not repr its single argument"
+  },
+  {
+   "id": "r4d_importerror_no_str_slot",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __str__() { return __pyExcText(this); } // ImportError_str: an own slot (see BaseException)",
+   "replacement": "    // (mutant: no own slot)",
+   "reason": "round 4: ImportError has no `__str__` slot of its own (a later base's wins)"
+  },
+  {
+   "id": "r4d_close_no_layout_check",
+   "file": "runtime/src/classes.js",
+   "anchor": "    if (bs.length > 1) __pyBestBase(bs);",
+   "replacement": "",
+   "reason": "round 4: class creation skips best_base"
+  },
+  {
+   "id": "r4d_close_mro_error_dropped",
+   "file": "runtime/src/classes.js",
+   "anchor": "    if (Object.prototype.hasOwnProperty.call(cls, __PY_MRO_ERROR)) throw cls[__PY_MRO_ERROR];",
+   "replacement": "",
+   "reason": "round 4: an inconsistent MRO creates the class"
+  },
+  {
+   "id": "r4d_open_mro_error_before_body",
+   "file": "runtime/src/classes.js",
+   "anchor": "        Object.defineProperty(cls, __PY_MRO_ERROR, { value: e, configurable: true });\n        mro = [cls];",
+   "replacement": "        throw e;",
+   "reason": "round 4: the MRO error is raised before the class body runs"
+  },
+  {
+   "id": "r4d_shim_gather_no_task",
+   "file": "runtime/asyncio.js",
+   "anchor": "export function gather(...awaitables) {\n  __pyExcTasks(awaitables);",
+   "replacement": "export function gather(...awaitables) {",
+   "reason": "round 4: gather's coroutines keep their creator as sender"
+  },
+  {
+   "id": "r4d_shim_ensure_future_no_task",
+   "file": "runtime/asyncio.js",
+   "anchor": "export function ensure_future(value) {\n  __pyExcTask(value);",
+   "replacement": "export function ensure_future(value) {",
+   "reason": "round 4: ensure_future's coroutine keeps its creator as sender and is linked when awaited"
+  },
+  {
+   "id": "r4d_shim_task_keeps_sender",
+   "file": "runtime/asyncio.js",
+   "anchor": "    if (f !== undefined) { f.t = true; f.aw = null; }",
+   "replacement": "    if (f !== undefined) { f.t = true; }",
+   "reason": "round 4: a task's coroutine keeps the sender of its eager start"
+  },
+  {
+   "id": "r4d_shim_task_not_marked",
+   "file": "runtime/asyncio.js",
+   "anchor": "    if (f !== undefined) { f.t = true; f.aw = null; }",
+   "replacement": "    if (f !== undefined) { f.aw = null; }",
+   "reason": "round 4: a task's coroutine is linked to whoever awaits the task"
+  },
+  {
+   "id": "r4d_baseexception_no_str_slot",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    __str__() { return __pyExcText(this); }\n    // jsc1 R3 (#545): CPython's exception chaining attributes.",
+   "replacement": "    // jsc1 R3 (#545): CPython's exception chaining attributes.",
+   "reason": "round 4: BaseException has no `__str__` slot (a mixin after an exception base shadows the exception's text)"
+  },
+  {
+   "id": "r4d_excbase_js_typeerror_unmapped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return b === TypeError ? TypeError_ : b;\n}",
+   "replacement": "    return b;\n}",
+   "reason": "round 4: a class whose layout base is the JS-global TypeError extends the JS global, not the runtime's TypeError class"
+  },
+  {
+   "id": "r3_enter_no_norm",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return __pyNormExc(e);\n}\n/** An exceptional exit",
+   "replacement": "    return e;\n}\n/** An exceptional exit",
+   "reason": "round 1-2 mutant, re-anchored (round 5); re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_chaintop_ignores_floor",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (n <= S.nc) return null;\n",
+   "replacement": "",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_chaintop_host_frame_chains_to_its_sender",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return c !== null && c.h && n <= c.b + c.cl ? null : __pyExcStk[n - 1];",
+   "replacement": "    return __pyExcStk[n - 1];",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_chaintop_host_frame_chains_nothing",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    return c !== null && c.h && n <= c.b + c.cl ? null : __pyExcStk[n - 1];",
+   "replacement": "    return c !== null && c.h ? null : __pyExcStk[n - 1];",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_take_no_creator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "replacement": "        xs.h = true;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_take_not_host_facing",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "replacement": "        xs.aw = S.cur;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_take_caller_not_restored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "replacement": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_take_caller_lost",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.fs = true;\n        xs.pc = S.cur;\n        S.cur = xs;\n        return xs;",
+   "replacement": "        xs.aw = S.cur;\n        xs.h = true;\n        xs.fs = true;\n        S.cur = xs;\n        return xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_take_ignores_the_made_frame",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    let xs = S.nw;\n    if (xs === null) {",
+   "replacement": "    let xs = null;\n    if (xs === null) {",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_run_no_creator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const cur = S.cur, nc = S.nc;\n    xs.aw = cur;",
+   "replacement": "    const cur = S.cur, nc = S.nc;",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_run_cur_not_set",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    S.cur = xs;\n    try {\n        const p = body(xs);",
+   "replacement": "    try {\n        const p = body(xs);",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_run_cur_not_restored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        S.cur = cur;\n        S.nc = nc;\n    }\n}\n// (A task takes",
+   "replacement": "        S.nc = nc;\n    }\n}\n// (A task takes",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_run_floor_not_restored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        S.cur = cur;\n        S.nc = nc;\n    }\n}\n// (A task takes",
+   "replacement": "        S.cur = cur;\n    }\n}\n// (A task takes",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_run_bind_nothing",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (!xs.d) p[__PY_EXC_FRAME] = xs;",
+   "replacement": "        /* mutant: the Promise names no frame */",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_yield_cur_kept",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (xs.fs) {\n            // (a host-facing activation's first segment ends inside its caller's call: the caller runs on, with its\n            // own floor)\n            xs.fs = false;\n            S.cur = xs.pc;\n            xs.pc = null;\n        } else {\n            S.cur = null;\n            S.nc = 0;\n        }",
+   "replacement": "        if (xs.fs) {\n            // (a host-facing activation's first segment ends inside its caller's call: the caller runs on, with its\n            // own floor)\n            xs.fs = false;\n            S.cur = xs.pc;\n            xs.pc = null;\n        } else {\n            S.nc = 0;\n        }",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_yield_host_first_segment_as_any",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (xs.fs) {\n            // (a host-facing activation's first segment ends inside its caller's call: the caller runs on, with its\n            // own floor)\n            xs.fs = false;\n            S.cur = xs.pc;\n            xs.pc = null;\n        } else {\n            S.cur = null;\n            S.nc = 0;\n        }",
+   "replacement": "        S.cur = null;\n        S.nc = 0;\n        S.nf = null;",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_yield_not_marked",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        xs.cl = 0;\n        xs.z = true;\n        const S = __pyExcS;",
+   "replacement": "        xs.cl = 0;\n        const S = __pyExcS;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_done_floor_kept",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs.fs) {\n        xs.fs = false;\n        S.cur = xs.pc;\n        xs.pc = null;\n    } else if (S.cur === xs) { S.cur = null; S.nc = 0; }",
+   "replacement": "    if (xs.fs) {\n        xs.fs = false;\n        S.cur = xs.pc;\n        xs.pc = null;\n    } else if (S.cur === xs) { S.cur = null; }",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_done_host_first_segment_as_any",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (xs.fs) {\n        xs.fs = false;\n        S.cur = xs.pc;\n        xs.pc = null;\n    } else if (S.cur === xs) { S.cur = null; S.nc = 0; }",
+   "replacement": "    if (S.cur === xs) { S.cur = null; S.nc = 0; }",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_suspend_no_link",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        f.aw = xs;\n        f.u = false;\n    }\n    __pyExcYield(xs, x);",
+   "replacement": "        f.u = false;\n    }\n    __pyExcYield(xs, x);",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_suspend_stays_unsent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        f.aw = xs;\n        f.u = false;\n    }\n    __pyExcYield(xs, x);",
+   "replacement": "        f.aw = xs;\n    }\n    __pyExcYield(xs, x);",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_suspend_no_unlink",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        f.aw = xs;\n        f.u = false;\n    }\n    __pyExcYield(xs, x);",
+   "replacement": "        f.aw = xs;\n        f.u = false;\n    }",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_suspend_links_a_task",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    if (f !== undefined && !f.t) {\n        f.aw = xs;",
+   "replacement": "    if (f !== undefined) {\n        f.aw = xs;",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_relink_base_stale",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.z = false;\n    xs.b = __pyExcStk.length;\n    S.cur = xs;",
+   "replacement": "    xs.z = false;\n    S.cur = xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_cur_not_set",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.z = false;\n    xs.b = __pyExcStk.length;\n    S.cur = xs;",
+   "replacement": "    xs.z = false;\n    xs.b = __pyExcStk.length;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_host_frame_as_sent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    let cl = 0, unsent = xs.u || xs.h;",
+   "replacement": "    let cl = 0, unsent = xs.u;",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_relink_walk_stops_at_a_completed_creator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (unsent && a.d) continue;\n",
+   "replacement": "",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_walk_through_a_running_sender",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (unsent && a.d) continue;\n            break;",
+   "replacement": "            continue;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_first_sender_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            cl = e.length;\n            break;\n        }\n        if (a.u && !unsent)",
+   "replacement": "            cl = e.length;\n        }\n        if (a.u && !unsent)",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_no_sender_entries",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            for (let m = 0; m < e.length; m++) __pyExcStk.push(e[m]);\n            cl = e.length;",
+   "replacement": "            cl = e.length;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_count_lost",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.cl = cl;\n    S.nc = unsent ? xs.b + cl : 0;",
+   "replacement": "    xs.cl = 0;\n    S.nc = unsent ? xs.b + cl : 0;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_floor_not_set",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    S.nc = unsent ? xs.b + cl : 0;",
+   "replacement": "    S.nc = 0;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_floor_below_the_linked_entries",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    S.nc = unsent ? xs.b + cl : 0;",
+   "replacement": "    S.nc = unsent ? xs.b : 0;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_floor_always",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    S.nc = unsent ? xs.b + cl : 0;",
+   "replacement": "    S.nc = xs.b + cl;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_relink_unsent_ancestor_ignored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (a.u && !unsent) unsent = true;",
+   "replacement": "",
+   "reason": "round 5 mutant of a changed line; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "r5_genresume_no_sender",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            xs.aw = prevCur;\n            // (from here on it chains like",
+   "replacement": "            // (from here on it chains like",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_genresume_frame_not_handed",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (first) S.nw = xs;\n            S.cur = xs;\n        } else if (closing) {",
+   "replacement": "            S.cur = xs;\n        } else if (closing) {",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_genresume_cur_not_set",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (first) S.nw = xs;\n            S.cur = xs;",
+   "replacement": "            if (first) S.nw = xs;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "r5_yf_publication_lost",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (S.yf !== null) { g.__pyyf__ = S.yf; S.yf = null; }",
+   "replacement": "            S.yf = null;",
+   "reason": "round 5 mutant of a changed line"
+  },
+  {
+   "id": "s_run_sent_by_creator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.u = true;\n    S.nc = xs.b;\n",
+   "replacement": "",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_run_floor_not_set",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.u = true;\n    S.nc = xs.b;\n",
+   "replacement": "    xs.u = true;\n",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_run_not_marked_unsent",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    xs.u = true;\n    S.nc = xs.b;\n",
+   "replacement": "    S.nc = xs.b;\n",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_reraise_reads_creator",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const cur = __pyExcChainTop();\n    return cur !== null ? cur : new RuntimeError(\"No active exception to reraise\");",
+   "replacement": "    const cur = __pyExcCurrent();\n    return cur !== null ? cur : new RuntimeError(\"No active exception to reraise\");",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_reraise_never_reraises",
+   "file": "runtime/src/runtime.js",
+   "anchor": "    const cur = __pyExcChainTop();\n    return cur !== null ? cur : new RuntimeError(\"No active exception to reraise\");",
+   "replacement": "    const cur = null;\n    return cur !== null ? cur : new RuntimeError(\"No active exception to reraise\");",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_close_sync_not_floored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            S.nc = __pyExcStk.length; // (above the entries",
+   "replacement": "            S.nc = prevNc; // (above the entries",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_sync_floor_at_base",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            S.nc = __pyExcStk.length; // (above the entries",
+   "replacement": "            S.nc = base; // (above the entries",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_sync_floor_not_restored",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (closing && !isAsyncGen) S.nc = prevNc;\n",
+   "replacement": "",
+   "reason": "a mutant of a line changed in the salvage round; re-anchored (round 6: the chaining-only state removed)"
+  },
+  {
+   "id": "s_close_every_resume",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const closing = native === nativeReturn;",
+   "replacement": "        const closing = true;",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_never",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        const closing = native === nativeReturn;",
+   "replacement": "        const closing = false;",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_class_module_raises",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (name === \"__module__\" && !__pyIsExcClass(obj)) return \"__main__\";\n",
+   "replacement": "",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_class_module_none",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                if (name === \"__module__\" && !__pyIsExcClass(obj)) return \"__main__\";",
+   "replacement": "                if (name === \"__module__\" && !__pyIsExcClass(obj)) return null;",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_inst_module_inherits_assigned",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                return Object.prototype.hasOwnProperty.call(t, \"__module__\") && typeof t.__module__ === \"string\"\n                    ? t.__module__ : \"__main__\";",
+   "replacement": "                return typeof t.__module__ === \"string\" ? t.__module__ : \"__main__\";",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_inst_module_ignores_assigned",
+   "file": "runtime/src/runtime.js",
+   "anchor": "                return Object.prototype.hasOwnProperty.call(t, \"__module__\") && typeof t.__module__ === \"string\"\n                    ? t.__module__ : \"__main__\";",
+   "replacement": "                return \"__main__\";",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_inst_module_builtin_instance_too",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (typeof t === \"function\" && t.__pytype__ !== true && Object.prototype.hasOwnProperty.call(t, \"__mro__\")) {\n                // (every class has its OWN",
+   "replacement": "            if (typeof t === \"function\") {\n                // (every class has its OWN",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_inst_module_skipped",
+   "file": "runtime/src/runtime.js",
+   "anchor": "        if (name === \"__module__\" && typeof obj !== \"function\" && !(obj instanceof Error)) {",
+   "replacement": "        if (false) {",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_typeerror_slots_not_delegated",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            || name === \"__bases__\" || name === \"__base__\" || !(name in TypeError))) obj = TypeError_;",
+   "replacement": "            || name === \"__bases__\" || name === \"__base__\")) obj = TypeError_;",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_typeerror_always_delegated",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            || name === \"__bases__\" || name === \"__base__\" || !(name in TypeError))) obj = TypeError_;",
+   "replacement": "            || name === \"__bases__\" || name === \"__base__\" || true)) obj = TypeError_;",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_async_not_marked",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (closing && !xs.h) { xs.h = true; xs.s = null; }",
+   "replacement": "            /* mutant: an async close is sent by the iterating frame */",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_async_keeps_own_entries",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (closing && !xs.h) { xs.h = true; xs.s = null; }",
+   "replacement": "            if (closing && !xs.h) { xs.h = true; }",
+   "reason": "a mutant of a line changed in the salvage round"
+  },
+  {
+   "id": "s_close_async_drops_only",
+   "file": "runtime/src/runtime.js",
+   "anchor": "            if (closing && !xs.h) { xs.h = true; xs.s = null; }",
+   "replacement": "            if (closing && !xs.h) { xs.s = null; }",
+   "reason": "a mutant of a line changed in the salvage round"
+  }
+ ]
+}

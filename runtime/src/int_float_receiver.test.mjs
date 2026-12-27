@@ -26,7 +26,11 @@ import {
     pyInt, pyFloat, pyBytesOf, pyBytearrayOf, pyTuple, __pyF,
 } from "./operators.js";
 import { Decimal } from "./stdlib/decimal.js";
+import { __pyMarkKw as __mk } from "./runtime.js";
 import { Fraction } from "./stdlib/fractions.js";
+// A.11 R2 (#541): special methods are looked up on the TYPE (CPython), so a protocol
+// object is an instance of a class carrying them -- a plain object literal is a dict.
+const inst = (m) => { class P {} Object.assign(P.prototype, m); return new P(); };
 
 const B = (s) => pyBytesOf([...s].map((c) => c.charCodeAt(0)));
 const BA = (s) => pyBytearrayOf([...s].map((c) => c.charCodeAt(0)));
@@ -137,36 +141,36 @@ test("Decimal/Fraction still convert through int()/float()", () => {
 // ── F3-r2 matrix: the Python numeric protocol, per arm ───────────────────
 test("pyInt dispatches __int__ (validated) then __index__ like CPython", () => {
     // __int__ returning a non-int → CPython's exact TypeError
-    raises(() => pyInt({ __int__: () => 1.5 }), "TypeError",
+    raises(() => pyInt(inst({ __int__: () => 1.5 })), "TypeError",
         "__int__ returned non-int (type float)");
-    raises(() => pyInt({ __int__: () => "7" }), "TypeError",
+    raises(() => pyInt(inst({ __int__: () => "7" })), "TypeError",
         "__int__ returned non-int (type str)");
-    raises(() => pyInt({ __int__: () => __pyF(2.0) }), "TypeError",
+    raises(() => pyInt(inst({ __int__: () => __pyF(2.0) })), "TypeError",
         "__int__ returned non-int (type float)");
     // valid __int__ results: int, bool (bool ⊂ int), huge int
-    assert.equal(pyInt({ __int__: () => 7 }), 7);
-    assert.equal(pyInt({ __int__: () => true }), 1);
-    assert.equal(pyInt({ __int__: () => 2n ** 60n }), 2n ** 60n);
+    assert.equal(pyInt(inst({ __int__: () => 7 })), 7);
+    assert.equal(pyInt(inst({ __int__: () => true })), 1);
+    assert.equal(pyInt(inst({ __int__: () => 2n ** 60n })), 2n ** 60n);
     // __int__ WINS over __index__ (PyNumber_Long order — CPython golden 7)
-    assert.equal(pyInt({ __int__: () => 7, __index__: () => 3 }), 7);
+    assert.equal(pyInt(inst({ __int__: () => 7, __index__: () => 3 })), 7);
     // __index__-only receiver converts (CPython golden 5)
-    assert.equal(pyInt({ __index__: () => 5 }), 5);
-    assert.equal(pyInt({ __index__: () => true }), 1); // 3.12: bool accepted
-    raises(() => pyInt({ __index__: () => "x" }), "TypeError",
+    assert.equal(pyInt(inst({ __index__: () => 5 })), 5);
+    assert.equal(pyInt(inst({ __index__: () => true })), 1); // 3.12: bool accepted
+    raises(() => pyInt(inst({ __index__: () => "x" })), "TypeError",
         "__index__ returned non-int (type str)");
 });
 
 test("pyFloat dispatches __float__ (validated) then __index__ like CPython", () => {
-    assert.equal(pyFloat({ __float__: () => 2.5 }).valueOf(), 2.5);
-    assert.equal(pyFloat({ __float__: () => __pyF(3.0) }).valueOf(), 3);
+    assert.equal(pyFloat(inst({ __float__: () => 2.5 })).valueOf(), 2.5);
+    assert.equal(pyFloat(inst({ __float__: () => __pyF(3.0) })).valueOf(), 3);
     // __float__ returning a non-float → CPython's exact TypeError (the
     // receiver's type name prefixes the message)
-    raises(() => pyFloat({ __float__: () => 3 }), "TypeError",
-        "dict.__float__ returned non-float (type int)");
-    raises(() => pyFloat({ __float__: () => true }), "TypeError",
-        "dict.__float__ returned non-float (type bool)");
+    raises(() => pyFloat(inst({ __float__: () => 3 })), "TypeError",
+        "P.__float__ returned non-float (type int)");
+    raises(() => pyFloat(inst({ __float__: () => true })), "TypeError",
+        "P.__float__ returned non-float (type bool)");
     // __index__-only receiver converts to the float value (CPython 5.0)
-    assert.equal(pyFloat({ __index__: () => 5 }).valueOf(), 5);
+    assert.equal(pyFloat(inst({ __index__: () => 5 })).valueOf(), 5);
 });
 
 test("bare-valueOf objects are rejected (JS-coercion heuristic closed)", () => {
@@ -203,8 +207,8 @@ test("int() explicit base: receiver + base validated like CPython", () => {
     raises(() => pyInt("101", 1), "ValueError",
         "int() base must be >= 2 and <= 36, or 0");
     // base through __index__ (CPython golden 5); kwargs form preserved
-    assert.equal(pyInt("101", { __index__: () => 2 }), 5);
-    assert.equal(pyInt("101", { base: 2 }), 5);
+    assert.equal(pyInt("101", inst({ __index__: () => 2 })), 5);
+    assert.equal(pyInt("101", __mk({ base: 2 })), 5);
     assert.equal(pyInt("ff", 16), 255);
     assert.equal(pyInt(B("101"), 2), 5);
 });

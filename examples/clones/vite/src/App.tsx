@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import Home from './pages/Home'
 import Hello from './pages/Hello'
 import HelloReference from './pages/HelloReference'
+import ModuleNames from './pages/ModuleNames'
 import YouTube from './pages/clones/YouTube'
 import YouTubeReference from './pages/clones/YouTubeReference'
 import YouTubePsc from './pages/clones/YouTubePsc'
@@ -53,6 +54,7 @@ export default function App() {
       <Route path="/tetris-psc" element={<TetrisPsc />} />
       <Route path="/twitter-psc" element={<TwitterPsc />} />
       <Route path="/hello-psc" element={<HelloPsc />} />
+      <Route path="/module-names" element={<ModuleNames />} />
       <Route path="/react-reference/youtube" element={<YouTubeReference />} />
       <Route path="/react-reference/netflix" element={<NetflixReference />} />
       <Route path="/react-reference/coursera" element={<CourseraReference />} />

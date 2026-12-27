@@ -1,0 +1,17 @@
+caught ValueError
+['try', 'finally']
+['try', 'except', 'finally']
+caught converted error
+caught at top level
+['V', 'T', 'R']
+3
+[0, 2, -1, 6, 8]
+from try
+from except
+no error
+caught
+caught deep
+-1
+10
+-2
+exception_patterns tests done

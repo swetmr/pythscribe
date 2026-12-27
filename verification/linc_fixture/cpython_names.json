@@ -1,0 +1,95 @@
+{
+ "_note": "FIXTURE for scripts/gen_linc_lean.py until the real file exists (schema: plans/LINC_LEAN_status.md). It holds every decision kind on every lane.",
+ "names": [
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "math"
+  },
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "re"
+  },
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "pprint"
+  },
+  {
+   "axis": "M",
+   "owner": "-",
+   "name": "sys"
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "sqrt"
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "pi"
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "floor"
+  },
+  {
+   "axis": "A",
+   "owner": "math",
+   "name": "fsum"
+  },
+  {
+   "axis": "A",
+   "owner": "re",
+   "name": "compile"
+  },
+  {
+   "axis": "A",
+   "owner": "sys",
+   "name": "getsizeof"
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "len"
+  },
+  {
+   "axis": "B",
+   "owner": "builtins",
+   "name": "vars"
+  },
+  {
+   "axis": "T",
+   "owner": "list",
+   "name": "append"
+  },
+  {
+   "axis": "T",
+   "owner": "list",
+   "name": "__class_getitem__"
+  },
+  {
+   "axis": "K",
+   "owner": "-",
+   "name": "object"
+  },
+  {
+   "axis": "K",
+   "owner": "-",
+   "name": "Counter"
+  },
+  {
+   "axis": "D",
+   "owner": "-",
+   "name": "__init__"
+  },
+  {
+   "axis": "D",
+   "owner": "-",
+   "name": "__prepare__"
+  }
+ ]
+}

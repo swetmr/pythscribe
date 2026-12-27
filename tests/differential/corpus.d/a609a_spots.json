@@ -1,0 +1,182 @@
+[
+ {
+  "id": "b1_split_family",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nb = b'  a,b  c,,d '\nba = bytearray(b)\n",
+  "expr": "(b.split(), b.split(b','), b.split(b',', 1), b.rsplit(None, 1), b.rsplit(b',', 2), ba.split(), b.split(maxsplit=0), _k(lambda: b.split(b'')), _k(lambda: b.split('a')), b'a\\nb\\r\\nc\\rd'.splitlines(True))"
+ },
+ {
+  "id": "b1_strip_partition",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nb = b'xxhixx'\n",
+  "expr": "(b.strip(b'x'), b.lstrip(b'x'), b.rstrip(b'x'), b'  t \\t'.strip(), b.partition(b'h'), b.rpartition(b'x'), b.partition(b'zz'), _k(lambda: b.partition(b'')), _k(lambda: b.strip('x')), bytearray(b).partition(b'i'))"
+ },
+ {
+  "id": "b1_pad_case",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nb = b'Hello wORLD 3x'\n",
+  "expr": "(b.center(20, b'*'), b.ljust(16), b.rjust(16, bytearray(b'.')), b'-42'.zfill(6), b.upper(), b.lower(), b.swapcase(), b.title(), b.capitalize(), _k(lambda: b.center(9, b'ab')), _k(lambda: b.center(9, 'a')))"
+ },
+ {
+  "id": "b1_predicates",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(b'abc'.isalpha(), b'a1'.isalnum(), b'12'.isdigit(), b' \\t\\x0b'.isspace(), b'\\x1c'.isspace(), b'ab'.islower(), b'AB1'.isupper(), b'Ab Cd'.istitle(), b'\\x80'.isascii(), b''.isalpha(), b'\\x80cat'.islower())"
+ },
+ {
+  "id": "b1_replace_translate",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nt = bytes.maketrans(b'ab', b'xy')\n",
+  "expr": "(b'aaa'.replace(b'a', b'bb', 2), b'AB'.replace(b'', b'-'), b'AB'.replace(b'', b'-', 2), b'ab'.translate(t), b'abc'.translate(None, b'b'), b'abc'.translate(t, delete=b'c'), _k(lambda: b'a'.translate(b'x')), _k(lambda: bytes.maketrans(b'a', b'')), len(t), type(bytearray.maketrans(b'', b'')).__name__)"
+ },
+ {
+  "id": "b1_join_affix",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(b','.join([b'a', bytearray(b'b'), b'c']), bytearray(b'-').join((b'x',)), b''.join(iter([b'p', b'q'])), _k(lambda: b','.join([b'a', 'b'])), _k(lambda: b','.join(5)), b'abc'.removeprefix(b'ab'), b'abc'.removesuffix(b'z'))"
+ },
+ {
+  "id": "b1_hex_fromhex",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nb = b'\\x00\\x7f\\xff\\x10\\xab'\n",
+  "expr": "(b.hex(), b.hex(':'), b.hex('-', 2), b.hex(b'_', -2), b.hex(sep=' ', bytes_per_sep=3), bytes.fromhex(' 61 62\\t63 '), bytearray.fromhex('ff00'), bytes.fromhex(b'4142'), _k(lambda: bytes.fromhex('6')), _k(lambda: bytes.fromhex('6g')), _k(lambda: b.hex('::')), _k(lambda: bytes.fromhex(5)))"
+ },
+ {
+  "id": "b1_expandtabs_decode",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(b'a\\tb\\r\\tc'.expandtabs(), b'01\\t012'.expandtabs(4), b'a\\tb'.expandtabs(0), b'\\xe9'.decode('latin-1'), b'\\xc3\\xa9'.decode(errors='strict'), b'\\xff'.decode('ascii', errors='replace'), _k(lambda: b'\\xff'.decode()))"
+ },
+ {
+  "id": "b1_identity_results",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nb = b'abc'\n",
+  "expr": "(b.strip() is b, b.center(1) is b, b.replace(b'z', b'y') is b, b.translate(None) is b, b.split()[0] is b, b.partition(b'z')[0] is b, b.zfill(2) is b, b.upper() is b, bytearray(b).strip() is bytearray(b))"
+ },
+ {
+  "id": "b1_bytearray_kind",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nba = bytearray(b'a b')\n",
+  "expr": "(ba.upper(), ba.split(), ba.center(5), ba.replace(b' ', b'_'), type(ba.title()).__name__, (ba.resize(5), ba)[1], _k(lambda: ba.resize(-1)))"
+ },
+ {
+  "id": "b1_repr_quotes",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(b\"'\", b'\\'\"', bytearray(b\"'\"), b'\\\\\\'', repr(b'a\\'b'), str(bytearray(b'x\"y')))"
+ },
+ {
+  "id": "b1_ord_bytes",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(ord(b'a'), ord(bytearray(b'\\xff')), _k(lambda: ord(b'ab')), _k(lambda: ord(5)))"
+ },
+ {
+  "id": "b1_shadowed_bytes",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef bytes(x):\n    return 'q' * x\n",
+  "expr": "(bytes(3).center(5), bytes(1).upper())"
+ },
+ {
+  "id": "b5_type_identity",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(type(enumerate([])) == enumerate, type(map(str, [])) is map, type(filter(None, [])) is filter, type(zip()) is zip, type(reversed((1,))) is reversed, isinstance(map(str, []), map), isinstance(iter([]), map), isinstance(zip(), (map, zip)), issubclass(enumerate, object), repr(map), map.__name__)"
+ },
+ {
+  "id": "b5_unnamed_types",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(type(iter([])).__name__, type(iter(())).__name__, type(iter('a')).__name__, type(iter('\\xe9')).__name__, type(iter(b'')).__name__, type(iter({})).__name__, type(iter({1})).__name__, type(iter(range(3))).__name__, type(reversed([])).__name__, type(reversed(range(2))).__name__, type(reversed({})).__name__, type(iter({}.values())).__name__, isinstance(iter([]), type(iter([]))))"
+ },
+ {
+  "id": "b5_repr",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(repr(iter([]))[:22], repr(map(str, []))[:15], repr(enumerate(''))[:21], str(zip())[:15])"
+ },
+ {
+  "id": "b5_lazy_one_shot",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nlog = []\ndef f(x):\n    log.append(x)\n    return x * 2\nm = map(f, [1, 2, 3])\n",
+  "expr": "(len(log), next(m), len(log), list(m), list(m), next(m, 'done'), iter(m) is m)"
+ },
+ {
+  "id": "b5_infinite_inputs",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Counter:\n    def __init__(self):\n        self.c = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        self.c += 1\n        return self.c\n",
+  "expr": "(next(enumerate(Counter())), next(map(lambda v: -v, Counter())), next(filter(lambda v: v > 3, Counter())), next(zip(Counter(), 'ab')))"
+ },
+ {
+  "id": "b5_stopiteration_from_fn",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef stop_at(v):\n    def f(x):\n        if x == v:\n            raise StopIteration\n        return x\n    return f\n",
+  "expr": "(list(map(stop_at(3), [1, 2, 3, 4])), list(filter(stop_at(2), [1, 2, 3])))"
+ },
+ {
+  "id": "b5_consumers",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(sorted(map(abs, [-3, 1, -2])), min(iter([4, 2])), max(filter(None, [0, 5, 3])), sum(map(int, '123')), '|'.join(map(str, reversed(range(3)))), dict(zip('ab', range(2))), list(enumerate('ab', 1)), 2 in map(int, '123'), any(map(bool, [0, 1])), tuple(zip('ab', 'cd')), set(map(len, ['a', 'bb'])) == {1, 2})"
+ },
+ {
+  "id": "b5_unpack_and_star",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\na, b = map(int, '4 5'.split())\nc, *d = iter([1, 2, 3])\n",
+  "expr": "(a, b, c, d, [*map(str, (1, 2))], (*zip([1], [2]),))"
+ },
+ {
+  "id": "b5_errors",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "(_k(lambda: next([1])), _k(lambda: len(map(str, []))), _k(lambda: map(str, [])[0]), _k(lambda: map(len)), _k(lambda: reversed({1})), _k(lambda: reversed(iter([]))), _k(lambda: iter(5)), _k(lambda: iter(5, 1)), _k(lambda: list(zip([1], [], strict=True))), _k(lambda: list(map(len, ['a'], ['b', 'c'], strict=True))), _k(lambda: filter(None)), _k(lambda: next()))"
+ },
+ {
+  "id": "b5_callable_and_getitem",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nclass Seq:\n    def __getitem__(self, i):\n        if i > 2:\n            raise IndexError(i)\n        return i * 10\nit = iter([5, 6, 0, 7]).__next__\n",
+  "expr": "(list(iter(it, 0)), list(iter(Seq())), type(iter(Seq())).__name__, list(Seq()), [x for x in Seq()])"
+ },
+ {
+  "id": "b5_live_list_iterators",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nxs = [1, 2]\nit = iter(xs)\nxs.append(3)\nys = [1, 2, 3]\nr = reversed(ys)\nys.pop()\n",
+  "expr": "(list(it), list(r), iter([]).__length_hint__())"
+ },
+ {
+  "id": "b5_shadowed_names",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\ndef iter(x):\n    return 'mine'\nmap = 7\n",
+  "expr": "(iter([1]), map, type(enumerate([])) == enumerate)"
+ },
+ {
+  "id": "b5_comprehension_over_iterators",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\n",
+  "expr": "([i * x for i, x in enumerate([3, 4])], [c for c in reversed('abc')], {k: v for k, v in zip('ab', 'cd')})"
+ },
+ {
+  "id": "r24_module_seed",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nrandom.seed(1234)\n",
+  "expr": "(random.random(), random.randint(1, 11), random.getrandbits(70), random.randrange(10, 100, 7), random.choice('abcdef'), random.uniform(1, 3))"
+ },
+ {
+  "id": "r24_shuffle_sample",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nrandom.seed(1234)\nxs = list(range(10))\nrandom.shuffle(xs)\n",
+  "expr": "(xs, random.choice(xs), random.choices(['red', 'black', 'green'], [18, 18, 2], k=6), random.sample(range(3), 3), random.sample(['x', 'y'], k=3, counts=[2, 1]))"
+ },
+ {
+  "id": "r24_instance_forms",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nfrom random import Random as R\nr = random.Random(42)\nq = R(42)\n",
+  "expr": "(r.random() == q.random(), r.randint(1, 100), [r.randrange(5) for _ in range(5)], r.randbytes(4))"
+ },
+ {
+  "id": "r24_seed_types",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\n",
+  "expr": "[random.Random(s).random() for s in (0, -5, 2**64 + 1, True, 3.0, -2.75, 'hello', b'hello', bytearray(b'q'))]"
+ },
+ {
+  "id": "r24_seed_v1_and_state",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nrandom.seed('abc', version=1)\nv1 = random.random()\nst = random.getstate()\nx = random.random()\nrandom.setstate(st)\n",
+  "expr": "(v1, x == random.random(), st[0], len(st[1]))"
+ },
+ {
+  "id": "r24_star_import",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nfrom random import *\nseed(7)\n",
+  "expr": "(randint(1, 1000), random(), choice([1, 2, 3]))"
+ },
+ {
+  "id": "r24_alias_and_reseed",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\ns = random.seed\ns(42)\na = random.randint(1, 100)\nr = random.Random()\nr.seed(42)\n",
+  "expr": "(a, r.randint(1, 100), random.Random(42).randint(1, 100))"
+ },
+ {
+  "id": "r24_errors",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nr = random.Random(1)\n",
+  "expr": "(_k(lambda: r.randrange(0)), _k(lambda: r.randint(5, 1)), _k(lambda: r.choice([])), _k(lambda: r.getrandbits(-1)), _k(lambda: r.sample(range(3), 4)), _k(lambda: r.sample({1, 2}, 1)), _k(lambda: random.Random([1])), _k(lambda: r.choices('ab', 3)), _k(lambda: r.shuffle((1, 2))), r.shuffle([1]))"
+ },
+ {
+  "id": "r24_unseeded_admitted",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nimport random\nrandom.seed()\nr = random.Random()\n",
+  "expr": "(0 <= random.random() < 1, r.randint(3, 3), type(r.random()).__name__)"
+ },
+ {
+  "id": "r24_shadowed_random",
+  "_setup": "def _k(f):\n    try:\n        return repr(f())\n    except BaseException as e:\n        return type(e).__name__ + ': ' + str(e)\nrandom = 5\n",
+  "expr": "(random + 1,)"
+ }
+]

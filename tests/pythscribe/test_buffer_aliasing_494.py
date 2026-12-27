@@ -35,10 +35,23 @@ REFUSAL control (the aliased call goes RED), plus MUTATION-VERIFY witnesses prov
 is genuine: with the authority stubbed to a no-op, the aliased call returns a value that
 DIVERGES from the CPython-aliased reference -- i.e. the row that now RAISES would otherwise
 silently miscompute. (feedback_anti_vacuity_paired_control: an unpaired gate is a blocker.)
+
+#493b Mb1a (user decision 2026-10-30, `plan/v0.2.10_plan.md` §9 -- OD1(a) for the list params of
+array kernels): the frozen marshaller is deleted, so a `list[...]` param of an ARRAY kernel (`rev_f`)
+now runs the #493a A4 exact-type pass FIRST, like every other kernel. A non-exact container (an
+ndarray / view, a `pandas.Series`, a list/tuple/ctypes subclass, an `__array__` or Sequence wrapper,
+a `__buffer__` hijack) is no longer refused loudly: `ServerKernel.call` raises `ReprMismatch` (naming
+the container type and the descriptor) BEFORE anything crosses -- the caller's buffer is untouched --
+and the `@wasm` decorator runs the CPython body on the caller's OWN arguments (`python_calls` +1,
+`server_calls` +0, lane `python-fallback`), so the value IS the CPython-aliased one. The anti-aliasing
+intent is kept as LAYERED mutation witnesses: exact-type pass OFF (`_non_exact -> False`) -> the #494
+authority still refuses loudly (defense in depth); both OFF -> the silent independent-buffer value that
+DIVERGES from CPython. Every flipped row has its twin: an exact `list` still takes the WASM lane.
 """
 from __future__ import annotations
 
 import ctypes
+import logging
 import subprocess
 import sys
 
@@ -54,6 +67,7 @@ wasmtime = gate_import("wasmtime")
 import pythscribe.runtime as rt  # noqa: E402
 from pythscribe.build import find_pyths  # noqa: E402
 from pythscribe.runtime import (  # noqa: E402
+    ReprMismatch,
     PythscribeAliasingError,
     ServerFfiError,
     ServerKernel,
@@ -230,7 +244,7 @@ def reverse_into(src: Array[int32], out: Array[int32], n: int) -> None:
     for i in range(n):
         out[i] = src[n - 1 - i]
 
-def add_pair(a: Array[int32], b: Array[int32]) -> int:
+def add_pair(a: Array[int64], b: Array[int64]) -> int:
     s = 0
     for i in range(len(a)):
         s = s + a[i] + b[i]
@@ -315,8 +329,9 @@ def wasm_module(tmp_path_factory):
     sys.modules["kmod494"] = mod
     try:
         spec.loader.exec_module(mod)
-        # warm compile-on-first-call with SAFE (non-aliased) args so the server path binds.
-        mod.rev_f(np.arange(8, dtype=np.float64)[::2].copy(), np.zeros(4, dtype=np.float64), 4)
+        # warm compile-on-first-call with SAFE (non-aliased) args so the server path binds -- an EXACT
+        # `list` src (#493b Mb1a: an ndarray src would take OD1(a) and never reach the kernel).
+        mod.rev_f([0.0, 2.0, 4.0, 6.0], np.zeros(4, dtype=np.float64), 4)
         from pythscribe import binding_of
         b = binding_of(mod.rev_f)
         assert b.mode == "server", f"rev_f must bind the server path (got mode={b.mode}: {b.mode_reason})"
@@ -488,8 +503,11 @@ def test_positive_equal_valued_distinct_buffers_with_mutated_out(kernel):
 def test_positive_readonly_inputs_may_share_buffer(kernel):
     # add_pair(a, a): the SAME buffer to two READ-ONLY inputs (no mutated out-param) is correct
     # and must NOT be refused.
-    a = np.array([1, 2, 3, 4, 5], dtype=np.int32)
-    r = kernel.call("add_pair", ["Array[int32]", "Array[int32]"], [a, a], read_back=[], return_type="int")
+    # (#493b Mb1a: the accumulator `s = 0; s = s + a[i]` is the int64 AGREEMENT join -- on an int32
+    # array the slot would hold two kinds (Int, then a wrapping np.int32) and B.15 refuses it, so the
+    # read-only pair is int64 here; the aliasing contract under test is dtype-independent)
+    a = np.array([1, 2, 3, 4, 5], dtype=np.int64)
+    r = kernel.call("add_pair", ["Array[int64]", "Array[int64]"], [a, a], read_back=[], return_type="int")
     assert r.value == int((2 * a).sum())
 
 
@@ -522,7 +540,7 @@ def test_refusal_array_identity_alias(kernel):
     x = np.array([1, 2, 3, 4], dtype=np.int32)
     with pytest.raises(PythscribeAliasingError) as ei:
         kernel.call("shift_arr", ["Array[int32]", "Array[int32]"], [x, x], read_back=[1], return_type="None")
-    assert "494" in str(ei.value) and "out-param" in str(ei.value)
+    assert "out-param" in str(ei.value) and "never silently" in str(ei.value) and "out-param" in str(ei.value)
 
 
 def test_refusal_array_view_alias(kernel):
@@ -615,7 +633,7 @@ def test_list_sink_admission_domain():
         with pytest.raises(ServerFfiError) as ei:
             call(s, [1])
         assert not isinstance(ei.value, PythscribeAliasingError)
-        assert ".to_numpy()" in str(ei.value) and "Series" in str(ei.value) and "494" in str(ei.value)
+        assert ".to_numpy()" in str(ei.value) and "Series" in str(ei.value) and "never silently" in str(ei.value)
     # an unintrospectable Sequence wrapper -> refused the same way.
     with pytest.raises(ServerFfiError) as ei:
         call(_SeqWrap(x), [1])
@@ -723,8 +741,14 @@ def test_mutation_verify_guard_toggle_two_out(kernel, monkeypatch):
 
 def test_e2e_numpy_absent_readonly_vs_writable_refused_and_diverges(kernel, monkeypatch):
     # The Fable BLOCKER, end-to-end through ServerKernel.call with NumPy ABSENT: a read-only
-    # exporter (src) and a DIFFERENT writable exporter (out) over the SAME bytearray. Guard on
-    # -> refused; guard off -> the aliased call silently miscomputes (diverges from CPython).
+    # exporter (src) and a DIFFERENT writable exporter (out) over the SAME bytearray.
+    # #493b Mb1a r1 B4 (user decision 2026-10-30): an Array kernel admits `numpy.ndarray` ONLY, so with
+    # NumPy absent EVERY Array argument is a non-ndarray kind and the call takes the OD1(a) fallback
+    # (`ReprMismatch`, the exact-container authority) BEFORE the aliasing authority -- nothing crosses,
+    # and CPython's own aliased semantics are the answer. The aliasing guard stays load-bearing for the
+    # admitted kind (the ndarray rows below) and, as this control shows, for the pre-r1 admission: with
+    # memoryview / ctypes re-admitted (the shipped state before r1) the guard refuses, and with the guard
+    # ALSO off the aliased call silently miscomputes (diverges from CPython).
     monkeypatch.setitem(sys.modules, "numpy", None)
 
     def rev_py(src, out, n):
@@ -737,6 +761,13 @@ def test_e2e_numpy_absent_readonly_vs_writable_refused_and_diverges(kernel, monk
     ba = bytearray([10, 20, 30, 40])
     ro = memoryview(ba).toreadonly()
     wr = (ctypes.c_ubyte * 4).from_buffer(ba)
+    with pytest.raises(rt.ReprMismatch, match="numpy.ndarray"):
+        kernel.call("reverse_u8", ["Array[uint8]", "Array[uint8]", "int"], [ro, wr, 4],
+                    read_back=[1], return_type="None")
+    assert list(ba) == [10, 20, 30, 40], "nothing crossed, nothing was written"
+
+    # the pre-r1 admission (memoryview / ctypes admitted): the aliasing authority is reached and refuses
+    monkeypatch.setattr(rt, "KINDS_1D", frozenset({"ndarray", "memoryview", "ctypes"}))
     with pytest.raises(PythscribeAliasingError):
         kernel.call("reverse_u8", ["Array[uint8]", "Array[uint8]", "int"], [ro, wr, 4],
                     read_back=[1], return_type="None")
@@ -752,6 +783,52 @@ def test_e2e_numpy_absent_readonly_vs_writable_refused_and_diverges(kernel, monk
     assert list(ba2) != list(ref), "guard-off value must diverge from CPython (the silent bug)"
 
 
+# --- #493b Mb1a OD1(a) helpers for the `list[float]` param of the array kernel `rev_f` -------------
+
+def _neutralize_repr_pass(monkeypatch):
+    """MUTATION (layer 1): the #493a A4 exact-type pass OFF -- a non-exact `list[...]` argument is
+    marshalled through its own iteration slots and reaches the #494 authority (still live)."""
+    monkeypatch.setattr(rt, "_non_exact", lambda t, v: False)
+
+
+def _assert_repr_mismatch(ei, got_type: str):
+    """The `ServerKernel.call` lane of OD1(a): the cause names the container type and the descriptor."""
+    msg = str(ei.value)
+    assert not isinstance(ei.value, ServerFfiError), "a routing signal, never a refusal"
+    assert "rev_f param 0" in msg and f"a {got_type} is not exactly `list[float]`" in msg and "the CPython body runs instead" in msg, msg
+
+
+def _decorated_od1a(fn, caplog, *args):
+    """Call the PUBLIC @wasm binding; return (value, (python delta, server delta), lane, logged cause).
+    The one-shot INFO line is re-armed so THIS call's cause (the ReprMismatch text) is captured."""
+    from pythscribe import binding_of
+    from pythscribe import decorators as dec
+    b = binding_of(fn)
+    b._repr_fallback_logged = False
+    py0, sv0 = b.python_calls, b.server_calls
+    with caplog.at_level(logging.INFO, logger="pythscribe"):
+        caplog.clear()
+        r = fn(*args)
+    cause = [m for m in caplog.messages if "not exactly the annotated types" in m]
+    rec = dec.last_record()
+    return r, (b.python_calls - py0, b.server_calls - sv0), (rec or {}).get("lane"), cause
+
+
+def _assert_od1a(delta, lane, cause, got_type: str):
+    assert delta == (1, 0), f"OD1(a): the CPython body runs, the kernel does not (python, server) = {delta}"
+    assert lane == "python-fallback", lane
+    assert len(cause) == 1 and f"a {got_type} is not exactly `list[float]`" in cause[0], cause
+
+
+def _assert_wasm_lane(fn, *args):
+    """The TWIN: an EXACT `list` src still takes the WASM lane (python_calls unchanged)."""
+    from pythscribe import binding_of
+    b = binding_of(fn)
+    py0, sv0 = b.python_calls, b.server_calls
+    fn(*args)
+    assert (b.python_calls - py0, b.server_calls - sv0) == (0, 1), "an exact list must cross to the kernel"
+
+
 def _rev_view_ref(seed_len=8, n=4):
     # CPython aliased semantics of `out[i] = src[n-1-i]` where src is a strided VIEW of out.
     a = np.arange(seed_len, dtype=np.float64)
@@ -765,15 +842,29 @@ def test_e2e_strided_list_input_vs_array_out_refused_and_diverges(kernel, monkey
     # Repro A through ServerKernel.call: a STRIDED view passed as a read-only `list[float]` input
     # (the LIST sink iterates it) that aliases the mutated `Array[float64]` out-buffer. This is
     # the exact regression the PyBUF_INDIRECT footprint closes.
+    # #493b Mb1a: the ndarray view is not an exact `list` -> OD1(a) (`ReprMismatch`), before the #494 arm.
     aliased = _rev_view_ref()
     assert aliased[:4].tolist() == [6, 4, 2, 6]  # CPython aliased (view src over out)
 
     x = np.arange(8, dtype=np.float64)
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x[::2], x, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "ndarray")
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched: nothing crossed
+    # TWIN: the exact `list` of the same values crosses and computes (no alias: a copy)
+    xt = np.arange(8, dtype=np.float64)
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [xt[::2].tolist(), xt, 4],
+                read_back=[1], return_type="None")
+    assert xt[:4].tolist() == [6, 4, 2, 0]
+
+    # MUTATION layer 1: exact-type pass OFF -> the #494 footprint authority still refuses (defense in depth)
+    _neutralize_repr_pass(monkeypatch)
     with pytest.raises(PythscribeAliasingError):
         kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x[::2], x, 4],
                     read_back=[1], return_type="None")
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
-
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
+    # MUTATION layer 2: both OFF -> the silent independent-buffer value
     monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)
     x2 = np.arange(8, dtype=np.float64)
     kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x2[::2], x2, 4],
@@ -787,14 +878,21 @@ def test_e2e_strided_memoryview_list_twin_refused(kernel):
     # input aliasing the (buffer) out -- refused. (`run_server` additionally requires a real list
     # for a mutated list param, so the pure list-twin is reachable here at the ServerKernel.call
     # level; the production-reachable form is repro A above.)
+    # #493a M2 (A4 r15, the container arm): on the NON-frozen arm a `list[...]` param admits
+    # exactly `list`; the `_non_exact` pass runs BEFORE `check_buffer_aliasing`, so a memoryview
+    # takes OD1(a) (`ReprMismatch` -> the CPython body at `run_server`) and nothing crosses. #493b
+    # Mb1a deleted the frozen arm: the array kernel `rev_f` follows the same rule (rows below); the
+    # #494 authority stays live behind the exact-type pass (the layer-1 mutation witnesses).
     ba = bytearray([10, 20, 30, 40, 50, 60, 70, 80])
-    with pytest.raises(PythscribeAliasingError):
+    with pytest.raises(ReprMismatch):
         kernel.call("reverse_list", ["list[int]", "list[int]", "int"], [memoryview(ba)[::2], ba, 4],
                     read_back=[1], return_type="None")
+    assert ba == bytearray([10, 20, 30, 40, 50, 60, 70, 80])  # untouched
 
 
-def test_e2e_decorator_strided_view_aliasing_refused_and_diverges(wasm_module, monkeypatch):
+def test_e2e_decorator_strided_view_aliasing_refused_and_diverges(wasm_module, monkeypatch, caplog):
     # Repro A through the PUBLIC @wasm decorator (run_server -> ServerKernel.call): rev_f(x[::2], x).
+    # #493b Mb1a OD1(a): the CPython body runs on the caller's own (aliased) arguments -> CPython's value.
     from pythscribe import binding_of
     b = binding_of(wasm_module.rev_f)
     assert b.mode == "server"
@@ -802,11 +900,19 @@ def test_e2e_decorator_strided_view_aliasing_refused_and_diverges(wasm_module, m
     assert aliased[:4].tolist() == [6, 4, 2, 6]
 
     x = np.arange(8, dtype=np.float64)
-    with pytest.raises(PythscribeAliasingError):
-        wasm_module.rev_f(x[::2], x, 4)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, x[::2], x, 4)
+    _assert_od1a(delta, lane, cause, "ndarray")
+    np.testing.assert_array_equal(x, aliased)          # == CPython-aliased, never the independent-buffer value
+    xt = np.arange(8, dtype=np.float64)                # TWIN: an exact list takes the WASM lane
+    _assert_wasm_lane(wasm_module.rev_f, xt[::2].tolist(), xt, 4)
+    assert xt[:4].tolist() == [6, 4, 2, 0]
 
-    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)
+    _neutralize_repr_pass(monkeypatch)                 # MUTATION layer 1: #494 refuses loudly
+    x1 = np.arange(8, dtype=np.float64)
+    with pytest.raises(PythscribeAliasingError):
+        wasm_module.rev_f(x1[::2], x1, 4)
+    np.testing.assert_array_equal(x1, np.arange(8, dtype=np.float64))
+    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)   # layer 2: silent divergence
     x2 = np.arange(8, dtype=np.float64)
     wasm_module.rev_f(x2[::2], x2, 4)
     assert x2[:4].tolist() == [6, 4, 2, 0]
@@ -828,17 +934,28 @@ def test_e2e_series_wrapper_aliasing_refused_and_diverges(kernel, monkeypatch):
     # plain ServerFfiError -- the wrapper never reaches the overlap arm).
     pd = gate_import("pandas")
     import pandas as pd  # noqa: F811
+    # #493b Mb1a: a Series is not an exact `list` -> OD1(a) (`ReprMismatch`), before the #494 admission arm.
     ref = _rev_full_ref()
     assert ref[:4].tolist() == [3, 2, 2, 3]  # CPython aliased (Series wraps out)
 
     x = np.arange(8, dtype=np.float64)
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [pd.Series(x, copy=False), x, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "Series")
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched: nothing crossed
+    xt = np.arange(8, dtype=np.float64)                                # TWIN: the exact list crosses
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [pd.Series(xt, copy=True).tolist(), xt, 4],
+                read_back=[1], return_type="None")
+    assert xt[:4].tolist() == [3, 2, 1, 0]
+
+    _neutralize_repr_pass(monkeypatch)   # MUTATION layer 1: the #494 ADMISSION arm still refuses (plain ServerFfiError)
     with pytest.raises(ServerFfiError) as ei:
         kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [pd.Series(x, copy=False), x, 4],
                     read_back=[1], return_type="None")
     assert not isinstance(ei.value, PythscribeAliasingError) and ".to_numpy()" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
-
-    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
+    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)   # layer 2: silent divergence
     x2 = np.arange(8, dtype=np.float64)
     kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [pd.Series(x2, copy=False), x2, 4],
                 read_back=[1], return_type="None")
@@ -846,51 +963,80 @@ def test_e2e_series_wrapper_aliasing_refused_and_diverges(kernel, monkeypatch):
     assert x2[:4].tolist() != ref[:4].tolist(), "guard-off wrapper value must diverge (silent bug)"
 
 
-def test_e2e_series_wrapper_decorator_refused_and_diverges(wasm_module, monkeypatch):
-    # Same repro through the PUBLIC @wasm decorator.
+def test_e2e_series_wrapper_decorator_refused_and_diverges(wasm_module, monkeypatch, caplog):
+    # Same repro through the PUBLIC @wasm decorator. #493b Mb1a OD1(a): the CPython body runs on the
+    # caller's own Series -> CPython's value (the oracle is the plain body on identically-built args).
     pd = gate_import("pandas")
     import pandas as pd  # noqa: F811
     ref = _rev_full_ref()
+    xo = np.arange(8, dtype=np.float64)
+    _rev_py(pd.Series(xo, copy=False), xo, 4)          # CPython + pandas, the oracle
     x = np.arange(8, dtype=np.float64)
-    with pytest.raises(ServerFfiError) as ei:
-        wasm_module.rev_f(pd.Series(x, copy=False), x, 4)
-    assert not isinstance(ei.value, PythscribeAliasingError) and ".to_numpy()" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, pd.Series(x, copy=False), x, 4)
+    _assert_od1a(delta, lane, cause, "Series")
+    np.testing.assert_array_equal(x, xo)
+    xt = np.arange(8, dtype=np.float64)                # TWIN: an exact list takes the WASM lane
+    _assert_wasm_lane(wasm_module.rev_f, pd.Series(xt, copy=True).tolist(), xt, 4)
+    assert xt[:4].tolist() == [3, 2, 1, 0]
 
-    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)
+    _neutralize_repr_pass(monkeypatch)                 # MUTATION layer 1: the #494 admission arm refuses
+    x1 = np.arange(8, dtype=np.float64)
+    with pytest.raises(ServerFfiError) as ei:
+        wasm_module.rev_f(pd.Series(x1, copy=False), x1, 4)
+    assert not isinstance(ei.value, PythscribeAliasingError) and ".to_numpy()" in str(ei.value)
+    np.testing.assert_array_equal(x1, np.arange(8, dtype=np.float64))
+    monkeypatch.setattr(rt, "check_buffer_aliasing", lambda *a, **k: None)   # layer 2: silent divergence
     x2 = np.arange(8, dtype=np.float64)
     wasm_module.rev_f(pd.Series(x2, copy=False), x2, 4)
     assert x2[:4].tolist() == [3, 2, 1, 0]
     assert x2[:4].tolist() != ref[:4].tolist(), "guard-off decorator wrapper value must diverge (silent bug)"
 
 
-def test_e2e_unintrospectable_wrapper_refused_both_sinks(kernel, wasm_module):
-    # A generic Sequence wrapper (no buffer, no __array__) over the out-buffer is refused LOUDLY
-    # by the admission gate -- through BOTH ServerKernel.call and the @wasm decorator -- never
-    # marshalled to a silent independent copy. (A ServerFfiError, not the aliasing subclass.)
+def test_e2e_unintrospectable_wrapper_refused_both_sinks(kernel, wasm_module, monkeypatch, caplog):
+    # A generic Sequence wrapper (no buffer, no __array__) over the out-buffer is never marshalled to a
+    # silent independent copy. #493b Mb1a OD1(a): `ServerKernel.call` -> `ReprMismatch` (nothing crosses);
+    # the @wasm decorator -> the CPython body on the caller's own wrapper (CPython's aliased value).
     x = np.arange(8, dtype=np.float64)
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [_SeqWrap(x), x, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "_SeqWrap")
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
+
+    xo = np.arange(8, dtype=np.float64)
+    _rev_py(_SeqWrap(xo), xo, 4)                       # the CPython oracle (aliased: [3, 2, 2, 3])
+    x2 = np.arange(8, dtype=np.float64)
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, _SeqWrap(x2), x2, 4)
+    _assert_od1a(delta, lane, cause, "_SeqWrap")
+    np.testing.assert_array_equal(x2, xo)
+    assert x2[:4].tolist() == [3, 2, 2, 3]
+    xt = np.arange(8, dtype=np.float64)                # TWIN: an exact list takes the WASM lane
+    _assert_wasm_lane(wasm_module.rev_f, [float(v) for v in xt[:4]], xt, 4)
+    assert xt[:4].tolist() == [3, 2, 1, 0]
+
+    _neutralize_repr_pass(monkeypatch)                 # MUTATION layer 1: the #494 admission arm refuses
     with pytest.raises(ServerFfiError) as ei:
         kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [_SeqWrap(x), x, 4],
                     read_back=[1], return_type="None")
     assert not isinstance(ei.value, PythscribeAliasingError)
     np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
 
-    x2 = np.arange(8, dtype=np.float64)
-    with pytest.raises(ServerFfiError):
-        wasm_module.rev_f(_SeqWrap(x2), x2, 4)
-    np.testing.assert_array_equal(x2, np.arange(8, dtype=np.float64))
-
 
 def test_e2e_admitted_list_inputs_still_pass(kernel):
-    # OVER-REFUSAL control (E2E): admitted, non-aliasing list-sink inputs still compute correctly
-    # -- a plain list AND an independent ndarray as the list[float] src.
+    # OVER-REFUSAL control (E2E): a plain list src still computes on the kernel; #493b Mb1a OD1(a): an
+    # independent ndarray as the list[float] src is a repr mismatch (`ReprMismatch`, out untouched).
     out = np.zeros(8, dtype=np.float64)
     kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [[10.0, 20.0, 30.0, 40.0], out, 4],
                 read_back=[1], return_type="None")
     assert out[:4].tolist() == [40.0, 30.0, 20.0, 10.0]
     src = np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float64)  # independent ndarray as list input
     out2 = np.zeros(4, dtype=np.float64)
-    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [src, out2, 4],
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [src, out2, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "ndarray")
+    assert out2.tolist() == [0.0, 0.0, 0.0, 0.0]
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [src.tolist(), out2, 4],  # TWIN
                 read_back=[1], return_type="None")
     assert out2.tolist() == [4.0, 3.0, 2.0, 1.0]
 
@@ -1018,38 +1164,56 @@ def test_admission_binds_the_buffer_protocol_channel():
         assert _admit_list_arg(v) is None, type(v)
 
 
-def test_e2e_buffer_protocol_hijack_refused_and_diverges_both_sinks(kernel, wasm_module, monkeypatch):
-    # SF-1 end-to-end. (1) The literal `_EvilBA` repro through BOTH sinks: refused LOUDLY by the
-    # admission arm (a plain ServerFfiError naming `__buffer__`), never marshalled. (2) The
-    # ALIASING witness `x.view(_EvilNd)` over the mutated out: CPython aliases to [3,2,2,3]; the
-    # footprint arm sees a disjoint decoy; refused through ServerKernel.call AND the @wasm
-    # decorator. (3) MUTATION: admission arm OFF (overlap arm LIVE) -> silent [3,2,1,0].
+def test_e2e_buffer_protocol_hijack_refused_and_diverges_both_sinks(kernel, wasm_module, monkeypatch, caplog):
+    # SF-1 end-to-end. (1) The literal `_EvilBA` repro through BOTH sinks. (2) The ALIASING witness
+    # `x.view(_EvilNd)` over the mutated out: CPython aliases to [3,2,2,3]; the footprint arm sees a
+    # disjoint decoy. #493b Mb1a OD1(a): neither is an exact `list`, so `ServerKernel.call` raises
+    # `ReprMismatch` (nothing crosses) and the @wasm decorator runs the CPython body (CPython's value).
+    # (3) MUTATIONS: exact-type pass OFF -> the #494 admission arm still refuses naming `__buffer__`;
+    # exact-type pass AND admission OFF (overlap arm LIVE) -> silent [3,2,1,0].
     gate(sys.version_info >= (3, 12), "PEP 688 __buffer__ needs CPython 3.12+")
-    with pytest.raises(ServerFfiError) as ei:
+    with pytest.raises(ReprMismatch):
         kernel.call("reverse_list", ["list[int]", "list[int]", "int"],
                     [_EvilBA(b"\x01\x02\x03\x04"), [0, 0, 0, 0], 4], read_back=[1], return_type="None")
-    assert not isinstance(ei.value, PythscribeAliasingError) and "__buffer__" in str(ei.value)
+    xo = np.arange(8, dtype=np.float64)
+    _rev_py(_EvilBA(b"\x01\x02\x03\x04"), xo, 4)       # the CPython oracle: [4, 3, 2, 1, 4, ...]
+    x = np.arange(8, dtype=np.float64)
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, _EvilBA(b"\x01\x02\x03\x04"), x, 4)
+    _assert_od1a(delta, lane, cause, "_EvilBA")
+    np.testing.assert_array_equal(x, xo)
+
+    ref = _rev_full_ref()
+    assert ref[:4].tolist() == [3, 2, 2, 3]
+    x = np.arange(8, dtype=np.float64)
+    w = x.view(_EvilNd)
+    assert np.shares_memory(w, x) and _buffers_overlap(w, x) is False   # blind to the footprint arm
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [w, x, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "_EvilNd")
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))    # untouched
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, x.view(_EvilNd), x, 4)
+    _assert_od1a(delta, lane, cause, "_EvilNd")
+    np.testing.assert_array_equal(x, ref)                               # == CPython-aliased
+    xt = np.arange(8, dtype=np.float64)                                 # TWIN: an exact list -> WASM lane
+    _assert_wasm_lane(wasm_module.rev_f, xt[:4].tolist(), xt, 4)
+    assert xt[:4].tolist() == [3, 2, 1, 0]
+
+    _neutralize_repr_pass(monkeypatch)                                   # MUTATION layer 1
     x = np.arange(8, dtype=np.float64)
     with pytest.raises(ServerFfiError) as ei:
         wasm_module.rev_f(_EvilBA(b"\x01\x02\x03\x04"), x, 4)
     assert not isinstance(ei.value, PythscribeAliasingError) and "__buffer__" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
-
-    ref = _rev_full_ref()
-    assert ref[:4].tolist() == [3, 2, 2, 3]
-    w = x.view(_EvilNd)
-    assert np.shares_memory(w, x) and _buffers_overlap(w, x) is False   # blind to the footprint arm
     with pytest.raises(ServerFfiError) as ei:
-        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [w, x, 4],
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x.view(_EvilNd), x, 4],
                     read_back=[1], return_type="None")
     assert not isinstance(ei.value, PythscribeAliasingError) and "__buffer__" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))    # untouched
     with pytest.raises(ServerFfiError) as ei:
         wasm_module.rev_f(x.view(_EvilNd), x, 4)
     assert not isinstance(ei.value, PythscribeAliasingError) and "__buffer__" in str(ei.value)
     np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
 
-    _neutralize_admission(monkeypatch)
+    _neutralize_admission(monkeypatch)                                   # MUTATION layer 2 (overlap LIVE)
     x2 = np.arange(8, dtype=np.float64)
     kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x2.view(_EvilNd), x2, 4],
                 read_back=[1], return_type="None")
@@ -1068,17 +1232,30 @@ def test_e2e_live_wrapper_refused_and_diverges_kernel_call(kernel, monkeypatch, 
     ref = _rev_full_ref()
     assert ref[:4].tolist() == [3, 2, 2, 3]
 
+    # #493b Mb1a OD1(a): no wrapper is an exact `list` -> `ReprMismatch`, nothing crosses.
     x = np.arange(8, dtype=np.float64)
     w = dict(_live_wrappers(x))[label]
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [w, x, 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, type(w).__name__)
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
+    xt = np.arange(8, dtype=np.float64)                                # TWIN: the exact list crosses
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [xt[:4].tolist(), xt, 4],
+                read_back=[1], return_type="None")
+    assert xt[:4].tolist() == [3, 2, 1, 0]
+
+    # MUTATION layer 1: exact-type pass OFF -> the #494 ADMISSION arm (not the overlap arm) refuses.
+    _neutralize_repr_pass(monkeypatch)
     with pytest.raises(ServerFfiError) as ei:
         kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [w, x, 4],
                     read_back=[1], return_type="None")
-    assert not isinstance(ei.value, PythscribeAliasingError)   # ADMISSION, not the overlap arm
-    assert "494" in str(ei.value) and ".to_numpy()" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
+    assert not isinstance(ei.value, PythscribeAliasingError)
+    assert "never silently" in str(ei.value) and ".to_numpy()" in str(ei.value)
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
 
-    # MUTATION: admission arm OFF (overlap arm still live) -> marshals the live-read values into an
-    # INDEPENDENT buffer -> clean reverse [3, 2, 1, 0] != CPython's [3, 2, 2, 3]. Silent wrong.
+    # MUTATION layer 2: admission arm OFF too (overlap arm still live) -> marshals the live-read values into
+    # an INDEPENDENT buffer -> clean reverse [3, 2, 1, 0] != CPython's [3, 2, 2, 3]. Silent wrong.
     _neutralize_admission(monkeypatch)
     x2 = np.arange(8, dtype=np.float64)
     w2 = dict(_live_wrappers(x2))[label]
@@ -1090,42 +1267,69 @@ def test_e2e_live_wrapper_refused_and_diverges_kernel_call(kernel, monkeypatch, 
 
 @pytest.mark.parametrize("label", ["list subclass", "tuple subclass", "ctypes-array subclass",
                                    "__array__-copy wrapper"])
-def test_e2e_live_wrapper_refused_and_diverges_decorator(wasm_module, monkeypatch, label):
+def test_e2e_live_wrapper_refused_and_diverges_decorator(wasm_module, monkeypatch, caplog, label):
     # The same four shapes through the PUBLIC @wasm decorator (run_server -> ServerKernel.call).
+    # #493b Mb1a OD1(a): the CPython body runs on the caller's own live wrapper -> CPython's [3, 2, 2, 3].
     ref = _rev_full_ref()
     x = np.arange(8, dtype=np.float64)
     w = dict(_live_wrappers(x))[label]
-    with pytest.raises(ServerFfiError) as ei:
-        wasm_module.rev_f(w, x, 4)
-    assert not isinstance(ei.value, PythscribeAliasingError)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, w, x, 4)
+    _assert_od1a(delta, lane, cause, type(w).__name__)
+    np.testing.assert_array_equal(x, ref)              # == CPython-aliased, never the independent-buffer value
+    xt = np.arange(8, dtype=np.float64)                # TWIN: an exact list takes the WASM lane
+    _assert_wasm_lane(wasm_module.rev_f, xt[:4].tolist(), xt, 4)
+    assert xt[:4].tolist() == [3, 2, 1, 0]
 
-    _neutralize_admission(monkeypatch)
+    _neutralize_repr_pass(monkeypatch)                 # MUTATION layer 1: the #494 admission arm refuses
+    x1 = np.arange(8, dtype=np.float64)
+    with pytest.raises(ServerFfiError) as ei:
+        wasm_module.rev_f(dict(_live_wrappers(x1))[label], x1, 4)
+    assert not isinstance(ei.value, PythscribeAliasingError)
+    np.testing.assert_array_equal(x1, np.arange(8, dtype=np.float64))
+
+    _neutralize_admission(monkeypatch)                 # MUTATION layer 2: silent divergence
     x2 = np.arange(8, dtype=np.float64)
     wasm_module.rev_f(dict(_live_wrappers(x2))[label], x2, 4)
     assert x2[:4].tolist() == [3, 2, 1, 0]
     assert x2[:4].tolist() != ref[:4].tolist(), f"{label}: admission-off decorator value must diverge"
 
 
-def test_e2e_pandas_series_refused_loudly_both_sinks(kernel, wasm_module):
-    # The VALUE-DOMAIN CONTRACT: every pandas.Series -- copy=True, the pandas-3 CoW default (a
-    # copy), and copy=False -- is refused LOUDLY with the `.to_numpy()` hint, through both sinks.
-    # Not silent, not an aliasing error: a wrapper is outside the list sink's admitted domain.
+def test_e2e_pandas_series_refused_loudly_both_sinks(kernel, wasm_module, monkeypatch, caplog):
+    # The VALUE-DOMAIN CONTRACT, #493b Mb1a OD1(a): every pandas.Series -- copy=True, the pandas-3 CoW
+    # default (a copy), and copy=False -- is a repr mismatch for a `list[float]` param: `ServerKernel.call`
+    # raises `ReprMismatch` (nothing crosses), the @wasm decorator runs the CPython body on the caller's own
+    # Series (CPython + pandas's value). Never silent-wrong, never the independent-buffer value.
     pd = gate_import("pandas")
     import pandas as pd  # noqa: F811
+    for mk in (lambda a: pd.Series(a, copy=True), lambda a: pd.Series(a), lambda a: pd.Series(a, copy=False)):
+        x = np.arange(8, dtype=np.float64)
+        with pytest.raises(ReprMismatch) as ei:
+            kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [mk(x), x, 4],
+                        read_back=[1], return_type="None")
+        _assert_repr_mismatch(ei, "Series")
+        np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched
+        xo = np.arange(8, dtype=np.float64)
+        _rev_py(mk(xo), xo, 4)                         # the CPython + pandas oracle
+        _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, mk(x), x, 4)
+        _assert_od1a(delta, lane, cause, "Series")
+        np.testing.assert_array_equal(x, xo)
+    # the `.to_numpy()` hint (an ndarray) is a repr mismatch too -> the CPython body, CPython's value ...
+    x = np.arange(8, dtype=np.float64)
+    _, delta, lane, cause = _decorated_od1a(wasm_module.rev_f, caplog, pd.Series(x, copy=True).to_numpy(), x, 4)
+    _assert_od1a(delta, lane, cause, "ndarray")
+    assert x[:4].tolist() == [3, 2, 1, 0]
+    # ... and the TWIN: `.tolist()` (an exact list) takes the WASM lane
+    x = np.arange(8, dtype=np.float64)
+    _assert_wasm_lane(wasm_module.rev_f, pd.Series(x, copy=True).tolist(), x, 4)
+    assert x[:4].tolist() == [3, 2, 1, 0]
+    # MUTATION layer 1: exact-type pass OFF -> every Series is refused LOUDLY by the #494 admission arm
+    _neutralize_repr_pass(monkeypatch)
     x = np.arange(8, dtype=np.float64)
     for s in (pd.Series(x, copy=True), pd.Series(x), pd.Series(x, copy=False)):
         with pytest.raises(ServerFfiError) as ei:
-            kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [s, x, 4],
-                        read_back=[1], return_type="None")
-        assert not isinstance(ei.value, PythscribeAliasingError) and ".to_numpy()" in str(ei.value)
-        with pytest.raises(ServerFfiError) as ei:
             wasm_module.rev_f(s, x, 4)
         assert not isinstance(ei.value, PythscribeAliasingError) and ".to_numpy()" in str(ei.value)
-    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))  # untouched throughout
-    # ...and the hinted form WORKS: an independent `.to_numpy()` copy is admitted and computes.
-    wasm_module.rev_f(pd.Series(x, copy=True).to_numpy(), x, 4)
-    assert x[:4].tolist() == [3, 2, 1, 0]
+    np.testing.assert_array_equal(x, np.arange(8, dtype=np.float64))
 
 
 def test_e2e_admitted_forms_still_pass_over_refusal_controls(kernel):
@@ -1137,19 +1341,42 @@ def test_e2e_admitted_forms_still_pass_over_refusal_controls(kernel):
     for src in ([1, 2, 3, 4], (1, 2, 3, 4), range(1, 5), b"\x01\x02\x03\x04", bytearray([1, 2, 3, 4]),
                 memoryview(bytearray([1, 2, 3, 4])), _arr.array("q", [1, 2, 3, 4]),
                 (ctypes.c_int64 * 4)(1, 2, 3, 4)):
-        r = kernel.call("reverse_list", ["list[int]", "list[int]", "int"], [src, [0, 0, 0, 0], 4],
-                        read_back=[1], return_type="None")
-        assert r.outs[1] == want, type(src)
+        # #493a M2 (A4 r15): only an exact `list` crosses; every other container takes OD1(a)
+        # (`ReprMismatch`, the CPython body at `run_server`). #493b Mb1a deleted the frozen arm, so
+        # the array kernel `rev_f` below follows the same rule.
+        if type(src) is list:
+            r = kernel.call("reverse_list", ["list[int]", "list[int]", "int"], [src, [0, 0, 0, 0], 4],
+                            read_back=[1], return_type="None")
+            assert r.outs[1] == want, type(src)
+        else:
+            with pytest.raises(ReprMismatch):
+                kernel.call("reverse_list", ["list[int]", "list[int]", "int"], [src, [0, 0, 0, 0], 4],
+                            read_back=[1], return_type="None")
+    # #493b Mb1a OD1(a): the array kernel's `list[float]` param is now the same exact-`list` boundary --
+    # an ndarray / empty ndarray / disjoint memoryview src is a `ReprMismatch` (out untouched), and its
+    # TWIN (the exact list of the same values) crosses and computes.
     out = np.zeros(4, dtype=np.float64)
-    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [np.array([1.0, 2.0, 3.0, 4.0]), out, 4],
+    for src, got_type in ((np.array([1.0, 2.0, 3.0, 4.0]), "ndarray"), (np.zeros(0), "ndarray")):
+        o = np.array([9.0, 9.0, 9.0, 9.0], dtype=np.float64)
+        with pytest.raises(ReprMismatch) as ei:
+            kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [src, o, len(src)],
+                        read_back=[1], return_type="None")
+        _assert_repr_mismatch(ei, got_type)
+        assert o.tolist() == [9.0, 9.0, 9.0, 9.0]
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [[1.0, 2.0, 3.0, 4.0], out, 4],
                 read_back=[1], return_type="None")
     assert out.tolist() == [4.0, 3.0, 2.0, 1.0]
-    out0 = np.array([9.0, 9.0], dtype=np.float64)  # EMPTY src with n=0: admitted, out untouched
-    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [np.zeros(0), out0, 0],
+    out0 = np.array([9.0, 9.0], dtype=np.float64)  # EMPTY exact list with n=0: crosses, out untouched
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [[], out0, 0],
                 read_back=[1], return_type="None")
     assert out0.tolist() == [9.0, 9.0]
     x = np.arange(8, dtype=np.float64)  # a DISJOINT memoryview over the SAME array as the out
-    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [memoryview(x)[4:8], x[0:4], 4],
+    with pytest.raises(ReprMismatch) as ei:
+        kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [memoryview(x)[4:8], x[0:4], 4],
+                    read_back=[1], return_type="None")
+    _assert_repr_mismatch(ei, "memoryview")
+    assert x.tolist() == [0, 1, 2, 3, 4, 5, 6, 7]
+    kernel.call("rev_f", ["list[float]", "Array[float64]", "int"], [x[4:8].tolist(), x[0:4], 4],  # TWIN
                 read_back=[1], return_type="None")
     assert x.tolist() == [7, 6, 5, 4, 4, 5, 6, 7]
 

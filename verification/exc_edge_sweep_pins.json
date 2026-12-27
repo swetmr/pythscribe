@@ -1,0 +1,197 @@
+{
+ "scalar/func/AssertionError/empty@glue": {
+  "msg": "AssertionError: ",
+  "name": "AssertionError",
+  "ok": false
+ },
+ "scalar/func/Exception/empty@glue": {
+  "msg": "Exception: ",
+  "name": "Exception",
+  "ok": false
+ },
+ "scalar/func/IndexError/empty@glue": {
+  "msg": "IndexError: ",
+  "name": "IndexError",
+  "ok": false
+ },
+ "scalar/func/KeyError/combining@glue": {
+  "msg": "KeyError: e\u0301",
+  "name": "KeyError",
+  "ok": false
+ },
+ "scalar/func/KeyError/empty@glue": {
+  "msg": "KeyError: ",
+  "name": "KeyError",
+  "ok": false
+ },
+ "scalar/func/KeyError/m@glue": {
+  "msg": "KeyError: m",
+  "name": "KeyError",
+  "ok": false
+ },
+ "scalar/func/KeyError/nonbmp@glue": {
+  "msg": "KeyError: \ud835\udd38",
+  "name": "KeyError",
+  "ok": false
+ },
+ "scalar/func/KeyError/nul@glue": {
+  "msg": "KeyError: a\u0000b",
+  "name": "KeyError",
+  "ok": false
+ },
+ "scalar/func/OverflowError/empty@glue": {
+  "msg": "OverflowError: ",
+  "name": "OverflowError",
+  "ok": false
+ },
+ "scalar/func/RuntimeError/empty@glue": {
+  "msg": "RuntimeError: ",
+  "name": "RuntimeError",
+  "ok": false
+ },
+ "scalar/func/TypeError/empty@glue": {
+  "msg": "TypeError: ",
+  "name": "TypeError",
+  "ok": false
+ },
+ "scalar/func/ValueError/empty@glue": {
+  "msg": "ValueError: ",
+  "name": "ValueError",
+  "ok": false
+ },
+ "scalar/func/ZeroDivisionError/empty@glue": {
+  "msg": "ZeroDivisionError: ",
+  "name": "ZeroDivisionError",
+  "ok": false
+ },
+ "str/func/AssertionError/empty@glue": {
+  "msg": "AssertionError: ",
+  "name": "AssertionError",
+  "ok": false
+ },
+ "str/func/Exception/empty@glue": {
+  "msg": "Exception: ",
+  "name": "Exception",
+  "ok": false
+ },
+ "str/func/IndexError/empty@glue": {
+  "msg": "IndexError: ",
+  "name": "IndexError",
+  "ok": false
+ },
+ "str/func/KeyError/combining@glue": {
+  "msg": "KeyError: e\u0301",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/func/KeyError/empty@glue": {
+  "msg": "KeyError: ",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/func/KeyError/m@glue": {
+  "msg": "KeyError: m",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/func/KeyError/nonbmp@glue": {
+  "msg": "KeyError: \ud835\udd38",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/func/KeyError/nul@glue": {
+  "msg": "KeyError: a\u0000b",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/func/OverflowError/empty@glue": {
+  "msg": "OverflowError: ",
+  "name": "OverflowError",
+  "ok": false
+ },
+ "str/func/RuntimeError/empty@glue": {
+  "msg": "RuntimeError: ",
+  "name": "RuntimeError",
+  "ok": false
+ },
+ "str/func/TypeError/empty@glue": {
+  "msg": "TypeError: ",
+  "name": "TypeError",
+  "ok": false
+ },
+ "str/func/ValueError/empty@glue": {
+  "msg": "ValueError: ",
+  "name": "ValueError",
+  "ok": false
+ },
+ "str/func/ZeroDivisionError/empty@glue": {
+  "msg": "ZeroDivisionError: ",
+  "name": "ZeroDivisionError",
+  "ok": false
+ },
+ "str/nested/AssertionError/empty@glue": {
+  "msg": "AssertionError: ",
+  "name": "AssertionError",
+  "ok": false
+ },
+ "str/nested/Exception/empty@glue": {
+  "msg": "Exception: ",
+  "name": "Exception",
+  "ok": false
+ },
+ "str/nested/IndexError/empty@glue": {
+  "msg": "IndexError: ",
+  "name": "IndexError",
+  "ok": false
+ },
+ "str/nested/KeyError/combining@glue": {
+  "msg": "KeyError: e\u0301",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/nested/KeyError/empty@glue": {
+  "msg": "KeyError: ",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/nested/KeyError/m@glue": {
+  "msg": "KeyError: m",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/nested/KeyError/nonbmp@glue": {
+  "msg": "KeyError: \ud835\udd38",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/nested/KeyError/nul@glue": {
+  "msg": "KeyError: a\u0000b",
+  "name": "KeyError",
+  "ok": false
+ },
+ "str/nested/OverflowError/empty@glue": {
+  "msg": "OverflowError: ",
+  "name": "OverflowError",
+  "ok": false
+ },
+ "str/nested/RuntimeError/empty@glue": {
+  "msg": "RuntimeError: ",
+  "name": "RuntimeError",
+  "ok": false
+ },
+ "str/nested/TypeError/empty@glue": {
+  "msg": "TypeError: ",
+  "name": "TypeError",
+  "ok": false
+ },
+ "str/nested/ValueError/empty@glue": {
+  "msg": "ValueError: ",
+  "name": "ValueError",
+  "ok": false
+ },
+ "str/nested/ZeroDivisionError/empty@glue": {
+  "msg": "ZeroDivisionError: ",
+  "name": "ZeroDivisionError",
+  "ok": false
+ }
+}

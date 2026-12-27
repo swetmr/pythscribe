@@ -1,0 +1,14 @@
+{
+ "seed": 2624,
+ "rows_per_kernel": 10,
+ "rows": 1392,
+ "kernels": 249,
+ "family_rows": {
+  "inspection": 178,
+  "search": 382,
+  "compare": 63,
+  "build": 378,
+  "convert": 149,
+  "other": 242
+ }
+}

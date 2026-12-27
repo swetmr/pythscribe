@@ -2,6 +2,10 @@
 
 A Cloudflare Worker exposing three compute functions written in PythScribe and compiled to WASM.
 
+> **v0.2.10: this Worker does not start on Cloudflare Workers (#571).** The `wasm-edge` loader compiles its embedded
+> WASM from bytes at module load, which Workers forbid; the Worker fails loudly at startup. See
+> `docs/known-limitations.md` D-B8-ci.
+
 ## Build
 
 From this directory:

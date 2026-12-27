@@ -1,0 +1,18 @@
+# imports.txt -- the EXACT undefined-symbol list of the pyths_sre wasm32 blob (requirements 4.4 "The SRE -> UCD link",
+# 4.2.5; gate V-S7 (1); R2 links with `wasm-ld --allow-undefined-file=crates/pyths_sre/imports.txt`). Module and name,
+# sorted. pyths_ucd.* = the REAL export names of crates/pyths_ucd/wasm/abi.rs (the `ucd_` prefix; XS-5 "by name" up
+# to that prefix); sre_host.* = the host allocator hook (requirements 4.7.2 item 3; sre_arena_begin(end_of_inrec) is the
+# engine's first action in a call, requirements 4.3: a no-op for the kernel's stateless binding).
+pyths_ucd.ucd_casefix
+pyths_ucd.ucd_is_alnum
+pyths_ucd.ucd_is_cased
+pyths_ucd.ucd_is_decimal
+pyths_ucd.ucd_is_linebreak
+pyths_ucd.ucd_is_space
+pyths_ucd.ucd_lower_first
+pyths_ucd.ucd_props
+pyths_ucd.ucd_upper_first
+sre_host.sre_alloc
+sre_host.sre_arena_begin
+sre_host.sre_free
+sre_host.sre_grow

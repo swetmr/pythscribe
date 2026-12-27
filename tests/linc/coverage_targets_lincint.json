@@ -1,0 +1,256 @@
+{
+ "targets": [
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "_flagBits"
+  },
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "_engineFlags"
+  },
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "_toRegex"
+  },
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "_toPattern"
+  },
+  {
+   "script": "runtime/src/stdlib/re.js",
+   "function": "__repr__"
+  },
+  {
+   "script": "runtime/src/stdlib/functools.js",
+   "function": "partial"
+  },
+  {
+   "script": "runtime/src/stdlib/functools.js",
+   "function": "__lruWrap"
+  },
+  {
+   "script": "runtime/src/stdlib/functools.js",
+   "function": "cache"
+  },
+  {
+   "script": "runtime/src/stdlib/functools.js",
+   "function": "wraps"
+  },
+  {
+   "script": "runtime/src/stdlib/functools.js",
+   "function": "cmp_to_key"
+  },
+  {
+   "script": "runtime/src/stdlib/operator.js",
+   "function": "pos"
+  },
+  {
+   "script": "runtime/src/stdlib/operator.js",
+   "function": "itemgetter"
+  },
+  {
+   "script": "runtime/src/stdlib/operator.js",
+   "function": "attrgetter"
+  },
+  {
+   "script": "runtime/src/stdlib/itertools.js",
+   "function": "count"
+  },
+  {
+   "script": "runtime/src/stdlib/itertools.js",
+   "function": "__isInt"
+  },
+  {
+   "script": "runtime/src/stdlib/itertools.js",
+   "function": "__isNumber"
+  },
+  {
+   "script": "runtime/src/stdlib/heapq.js",
+   "function": "merge"
+  },
+  {
+   "script": "runtime/src/stdlib/heapq.js",
+   "function": "_siftup_max"
+  },
+  {
+   "script": "runtime/src/stdlib/heapq.js",
+   "function": "_siftdown_max"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "gcd"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "lcm"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "__gcd2"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "hypot"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "__vectorNorm"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "__dlMulLo"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "__frexpE"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "__hypot2"
+  },
+  {
+   "script": "runtime/src/stdlib/math.js",
+   "function": "atanh"
+  },
+  {
+   "script": "runtime/src/stdlib/types.js",
+   "function": "coroutine"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "special_type"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_sqrt"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_log"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_log10"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_cosh"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_sinh"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_tan"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_tanh"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_quot"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "c_abs"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "math_error"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "log"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "polar"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "isclose"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "isinf"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "isnan"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "isfinite"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "phase"
+  },
+  {
+   "script": "runtime/src/stdlib/cmath.js",
+   "function": "copysign"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__cmIsDict"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__cmHas"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__cmKeys"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__getitem__"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "get"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__contains__"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__bool__"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__iter__"
+  },
+  {
+   "script": "runtime/src/stdlib/collections.js",
+   "function": "__keyDict"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyBoundMethod"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyFnType"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "__pyIsTypeValue"
+  },
+  {
+   "script": "runtime/src/runtime.js",
+   "function": "pyCallable"
+  },
+  {
+   "script": "runtime/src/classes.js",
+   "function": "__pyIsInstance"
+  },
+  {
+   "script": "runtime/src/linc_table.js",
+   "function": "__lincRegisterResult"
+  }
+ ]
+}

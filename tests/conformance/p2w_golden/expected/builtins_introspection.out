@@ -1,0 +1,43 @@
+ascii basic strings:
+'hello'
+'world'
+''
+ascii numbers and bool:
+42
+3.14
+True
+ascii lists and dicts:
+[1, 2, 3]
+{'a': 1}
+getattr on instance:
+10
+20
+shared
+getattr with default:
+0
+default
+10
+setattr on instance:
+1
+100
+setattr new attribute:
+300
+300
+delattr on instance:
+True
+999
+False
+gone
+id basic:
+True
+True
+True
+id for singletons:
+True
+True
+True
+combined getattr/setattr:
+False
+False
+True
+builtins_introspection tests done

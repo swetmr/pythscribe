@@ -8,7 +8,13 @@
 
 fn compile_map(src: &str) -> (String, serde_json::Value) {
     let module = pyths_parser::parse(src).expect("fixture parses");
-    let out = pyths_codegen_js::codegen_inline_with_sourcemap(&module, src, "test.ps", "test.js");
+    let out = pyths_codegen_js::codegen_inline_with_sourcemap(
+        &module,
+        src,
+        "test.ps",
+        "test.js",
+        &Default::default(),
+    );
     let map: serde_json::Value =
         serde_json::from_str(out.source_map.as_deref().expect("map emitted")).unwrap();
     (out.js, map)

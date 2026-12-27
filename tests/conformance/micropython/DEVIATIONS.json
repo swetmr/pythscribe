@@ -1,0 +1,14 @@
+{
+  "about": "A.11 K2: documented by-design differences, scored `deviation` by tests/conformance/harness.py ONLY for the exact (program, 1-based stdout line, CPython text, subject text) triples below; any other difference stays `diverge`. Each entry cites a `### D<n>` entry of docs/known-limitations.md.",
+  "programs": {
+    "basics/sys1": [
+      {
+        "line": 6,
+        "cpython": "True",
+        "subject": "False",
+        "deviation": "D8",
+        "why": "`sys.implementation.name in ('cpython', 'micropython')` -- the name is 'pythscribe' (D8)"
+      }
+    ]
+  }
+}

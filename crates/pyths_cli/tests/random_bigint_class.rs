@@ -97,30 +97,70 @@ print("choices", len(c) == 3, all(e in [1, 2] for e in c))
 /// existed). If any of these move, the small path stopped being the
 /// original `Math.floor(_next() * n)` algorithm — a hard regression for
 /// seeded reproducibility.
+///
+/// RELPREP2 (re-anchored): main's 609a ported CPython's MT19937, so `random.Random(42)` is no longer a
+/// `boundary:unseedable-random` refusal and the old mulberry32 pin no longer describes the runtime. The property
+/// this test exists for -- the BigInt fix leaves the seeded Number-path values right -- is now pinned to CPython
+/// 3.14.7's own stream (`random.Random(42)`: randint(1, 6) x5 = 6 1 1 6 3, randrange(0, 100, 7) = 70), through
+/// BOTH the compiled `.ps` form (`pyths run`) and the SHIPPED runtime package under node, in one test.
 #[test]
 fn seeded_number_path_values_unchanged() {
-    let out = run_ps(
-        "pinned",
-        r#"
-import random
+    const CPYTHON: &str = "6\n1\n1\n6\n3\n70\n"; // python3.14: random.Random(42), as below
+    let dir = std::env::temp_dir().join("pyths_randbig_pinned");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
 
-r = random.Random(42)
-print(r.randint(1, 6))
-print(r.randint(1, 6))
-print(r.randint(1, 6))
-print(r.randint(1, 6))
-print(r.randint(1, 6))
-
-r2 = random.Random(42)
-print(r2.randrange(0, 100, 7))
-"#,
+    // (1) the compiled seeded form, through `pyths run`
+    let ps = dir.join("pinned.ps");
+    std::fs::write(
+        &ps,
+        "import random\nr = random.Random(42)\nfor i in range(5):\n    print(r.randint(1, 6))\n\
+         r2 = random.Random(42)\nprint(r2.randrange(0, 100, 7))\n",
+    )
+    .unwrap();
+    let run = pyths_bin()
+        .args(["run", ps.to_str().unwrap()])
+        .output()
+        .expect("pyths run failed to spawn");
+    assert!(
+        run.status.success(),
+        "pyths run: stderr={}",
+        String::from_utf8_lossy(&run.stderr)
     );
-    // Pre-fix pinned values (mulberry32, seed 42): randint(1,6) x5 then
-    // randrange(0,100,7).
     assert_eq!(
-        out, "3\n6\n5\n4\n5\n49\n",
-        "seeded Number-path sequences must be bit-for-bit unchanged by the \
-         BigInt fix"
+        String::from_utf8_lossy(&run.stdout).replace("\r\n", "\n"),
+        CPYTHON,
+        "the compiled seeded stream must be CPython's"
+    );
+
+    // (2) the same pin, through the shipped runtime package under node
+    pyths_runtime::materialize_runtime_package(&dir).expect("materialize pyths-runtime");
+    let mjs = dir.join("pinned.mjs");
+    std::fs::write(
+        &mjs,
+        r#"import { Random } from "pyths-runtime/stdlib/random";
+const r = new Random(42);
+for (let i = 0; i < 5; i++) console.log(String(r.randint(1, 6)));
+const r2 = new Random(42);
+console.log(String(r2.randrange(0, 100, 7)));
+"#,
+    )
+    .unwrap();
+    let out = std::process::Command::new("node")
+        .arg(&mjs)
+        .current_dir(&dir)
+        .output()
+        .expect("node failed to spawn");
+    let stdout = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
+    assert!(
+        out.status.success(),
+        "node should exit 0; stderr={}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        stdout, CPYTHON,
+        "the runtime package's seeded stream must be CPython's"
     );
 }
 

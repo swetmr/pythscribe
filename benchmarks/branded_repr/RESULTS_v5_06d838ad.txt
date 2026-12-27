@@ -1,0 +1,188 @@
+cell                                 main ms   cand ms   ratio    A/A
+interop.keys                           61.74     94.16   1.525  0.917  RED
+list.remove                            28.62     41.45   1.449  0.826  RED
+user.reverse                           96.46    139.75   1.449  1.016  RED
+interop.get                            26.52     38.22   1.441  0.910  RED
+interop.values                         60.78     83.53   1.374  0.905  RED
+interop.sort                           23.54     31.39   1.334  0.783  RED
+jsonobj.copy                           18.84     25.06   1.330  0.835  RED
+dict.copy                              21.65     28.14   1.300  0.816  RED
+jsonobj.keys                           39.54     51.04   1.291  0.921  RED
+create.copy                            23.53     29.84   1.268  0.789
+pydict.values                          22.47     27.94   1.244  0.927  RED
+user.rindex                           122.83    151.71   1.235  0.937  RED
+pydict.keys                            86.70    106.72   1.231  0.932  RED
+str.rindex                             30.32     37.24   1.228  0.953  RED
+dict.keys                              41.24     49.83   1.208  0.902  RED
+list.reverse                           12.69     15.14   1.193  0.887
+user.copy                             114.51    135.03   1.179  0.912
+str.rsplit                             31.25     36.68   1.174  1.064  RED
+jsonobj.values                         47.49     55.19   1.162  0.926
+tuple.index                            24.51     27.97   1.142  0.870
+user.get                              120.73    137.45   1.138  0.923
+str.lower                              12.19     13.74   1.128  0.966
+str.removeprefix                       17.01     19.20   1.128  0.790
+user.add                              115.87    130.65   1.128  0.817
+user.items                            131.79    148.39   1.126  0.900
+str.rjust                              34.29     38.50   1.123  0.968
+user.isupper                          120.32    133.75   1.112  0.852
+user.format                           119.58    132.50   1.108  0.881
+dict.popitem                          265.07    291.60   1.100  0.879
+str.rfind                              32.60     35.87   1.100  1.000  RED
+user.isalpha                          119.61    130.95   1.095  0.930
+create.deepcopy                        84.56     91.96   1.088  0.868
+str.partition                         107.23    116.69   1.088  0.923
+pydict.get                             23.58     25.50   1.081  1.093
+str.isalpha                            19.63     21.09   1.075  0.871
+user.removesuffix                     124.60    133.48   1.071  0.832
+user.sort                             112.84    120.82   1.071  0.772
+dict.clear                            130.17    139.01   1.068  1.089
+user.replace                          118.05    126.06   1.068  0.907
+user.join                             127.93    135.80   1.061  0.898
+user.index                            126.71    134.27   1.060  0.867
+jsonobj.popitem                       278.61    293.10   1.052  0.857
+jsonobj.clear                         127.69    134.14   1.050  1.002
+user.pop                              142.66    149.85   1.050  0.926
+user.lstrip                           125.55    131.55   1.048  0.994
+user.istitle                          119.62    125.17   1.046  0.874
+user.partition                        120.79    126.30   1.046  0.887
+jsonobj.items                         225.59    235.46   1.044  0.968
+user.rpartition                       121.77    126.63   1.040  1.058
+set.pop                                94.79     98.31   1.037  0.860
+pydict.clear                           50.38     52.16   1.035  0.935
+user.ljust                            120.30    124.54   1.035  0.938
+user.swapcase                         120.91    124.98   1.034  0.843
+dict.items                            237.01    244.83   1.033  0.909
+str.lstrip                             64.28     65.95   1.026  0.955
+jsonobj.update                         62.47     63.93   1.023  0.838
+user.append                           124.42    127.23   1.023  0.807
+user.rstrip                           139.16    141.60   1.018  0.853
+user.isalnum                          119.08    121.11   1.017  0.860
+str.replace                            61.82     62.84   1.016  0.882
+user.format_map                       120.57    122.50   1.016  1.034
+list.copy                              14.39     14.60   1.015  0.945
+user.removeprefix                     131.72    133.68   1.015  0.846
+pydict.update                         106.31    107.77   1.014  0.847
+user.insert                           126.54    128.19   1.013  0.824
+str.isalnum                            54.04     54.56   1.010  0.863
+str.isupper                            17.23     17.31   1.005  0.869
+user.expandtabs                       119.86    119.82   1.000  0.880
+jsonobj.get                            19.66     19.57   0.996  1.021
+user.rfind                            134.40    132.81   0.988  0.970
+str.ljust                              34.69     34.21   0.986  1.185
+str.rpartition                        116.35    114.66   0.985  0.997
+str.join                               47.83     46.88   0.980  0.881
+str.isascii                            25.55     25.01   0.979  0.891
+pydict.items                          308.77    302.03   0.978  0.891
+user.popitem                          124.92    122.06   0.977  0.856
+str.istitle                            27.52     26.84   0.975  0.867
+user.remove                           137.74    134.09   0.974  0.800
+user.clear                            127.60    124.05   0.972  0.937
+str.center                             42.14     40.94   0.971  0.978
+list.clear                             33.09     32.09   0.970  0.981
+list.index                             24.00     23.26   0.969  0.894
+dict.pop                               76.75     74.20   0.967  0.890
+dict.values                            52.57     50.82   0.967  0.870
+str.capitalize                         97.19     93.93   0.966  0.830
+interop.append                         31.62     30.49   0.964  0.941
+user.title                            117.25    113.07   0.964  0.960
+pydict.popitem                        229.92    220.72   0.960  0.869
+user.rjust                            139.25    133.60   0.959  0.882
+user.zfill                            122.33    117.30   0.959  0.908
+str.index                              28.32     27.10   0.957  0.947
+jsonobj.pop                            70.64     67.40   0.954  0.932
+str.format                             30.48     29.07   0.954  0.868
+user.casefold                         128.03    121.42   0.948  0.907
+str.isnumeric                          16.00     15.12   0.945  0.896
+set.update                            101.27     95.56   0.944  0.868
+user.center                           118.44    111.43   0.941  1.028
+dict.get                               20.71     19.47   0.940  0.984
+str.islower                            25.59     23.99   0.938  0.876
+list.pop                               29.19     27.35   0.937  0.892
+user.endswith                         130.10    121.75   0.936  0.830
+user.extend                           128.90    120.56   0.935  0.860
+user.islower                          126.68    118.17   0.933  0.873
+str.encode                            265.62    247.06   0.930  0.821
+create.json_loads                     183.12    170.15   0.929  0.822
+str.removesuffix                       17.37     16.14   0.929  0.851
+pydict.copy                           104.24     96.73   0.928  0.936
+user.isidentifier                     139.43    129.16   0.926  0.836
+str.isidentifier                       20.80     19.20   0.923  0.822
+user.rsplit                           140.42    129.55   0.923  0.984
+set.difference_update                 116.60    107.53   0.922  0.763
+dict.update                            72.96     67.17   0.921  0.826
+str.casefold                           52.71     48.52   0.920  0.890
+str.endswith                           82.91     75.95   0.916  0.878
+str.upper                              21.53     19.72   0.916  0.991
+tuple.count                            34.60     31.71   0.916  0.877
+user.isspace                          132.60    121.41   0.916  0.783
+str.title                              81.91     74.80   0.913  1.042
+user.capitalize                       120.64    110.10   0.913  0.905
+str.isdigit                            17.00     15.49   0.911  0.823
+set.add                                23.70     21.51   0.907  0.873
+set.clear                              37.25     33.76   0.906  1.087
+str.count                              38.40     34.73   0.905  0.859
+frozenset.issuperset                   93.97     84.95   0.904  0.835
+str.rstrip                             76.25     68.92   0.904  0.831
+user.isascii                          141.60    127.53   0.901  0.773
+jsonobj.setdefault                     26.99     24.27   0.899  0.786
+str.swapcase                          111.03     99.49   0.896  0.789
+user.isdecimal                        129.79    116.28   0.896  0.897
+user.find                             125.98    112.18   0.890  0.832
+str.zfill                              32.41     28.71   0.886  0.917
+str.split                              33.99     30.08   0.885  0.938
+user.startswith                       138.75    122.46   0.883  0.752
+str.isspace                           112.49     99.22   0.882  0.797
+str.find                               31.58     27.69   0.877  0.828
+user.isprintable                      141.17    123.74   0.877  0.745
+list.sort                             112.88     98.92   0.876  0.873
+str.expandtabs                         39.24     34.36   0.875  0.723
+str.isprintable                        47.68     41.74   0.875  0.885
+create.dict_literal                    11.97     10.46   0.874  0.847
+set.copy                              131.78    114.48   0.869  1.051
+frozenset.intersection                177.93    152.59   0.858  0.808
+list.insert                            43.60     37.42   0.858  0.851
+user.isnumeric                        126.12    108.03   0.857  0.862
+list.extend                            37.89     32.43   0.856  0.853
+str.strip                             137.39    116.56   0.848  0.757
+set.issuperset                         94.39     79.75   0.845  0.843
+user.isdigit                          136.76    114.80   0.839  0.854
+list.count                             37.49     31.40   0.838  0.863
+set.symmetric_difference              279.50    234.10   0.838  0.882
+user.splitlines                       154.39    129.25   0.837  0.680
+set.intersection                      176.23    146.71   0.832  0.796
+user.count                            154.01    128.00   0.831  0.919
+str.splitlines                         33.40     27.68   0.829  0.880
+user.strip                            149.01    123.58   0.829  0.800
+dict.setdefault                        25.45     21.08   0.828  0.755
+user.discard                          147.38    122.04   0.828  0.866
+user.encode                           137.00    113.09   0.825  0.881
+user.setdefault                       158.13    129.33   0.818  0.764
+str.isdecimal                          17.41     14.23   0.817  0.825
+pydict.pop                             73.11     58.69   0.803  0.891
+frozenset.symmetric_difference        292.67    233.65   0.798  1.054
+set.symmetric_difference_update       410.07    326.43   0.796  1.003
+create.dict_comp                      155.24    123.17   0.793  0.990
+str.startswith                        101.59     79.55   0.783  0.746
+list.append                            34.10     26.62   0.781  0.763
+user.translate                        162.25    125.69   0.775  0.900
+set.union                             218.80    168.53   0.770  1.036
+frozenset.union                       227.24    172.75   0.760  0.941
+pydict.setdefault                      31.79     24.15   0.760  0.771
+user.split                            154.31    116.56   0.755  0.744
+frozenset.issubset                    205.03    154.34   0.753  0.810
+set.difference                        268.62    200.15   0.745  0.811
+set.intersection_update               291.33    215.10   0.738  0.834
+frozenset.isdisjoint                  172.65    126.65   0.734  0.805
+set.remove                             52.54     38.08   0.725  0.853
+frozenset.difference                  268.19    188.92   0.704  0.758
+set.issubset                          198.44    137.68   0.694  0.806
+user.update                           159.90    110.69   0.692  0.878
+set.discard                            26.26     17.24   0.657  0.731
+set.isdisjoint                        190.26    121.34   0.638  0.743
+str.translate                         163.19    103.99   0.637  0.905
+kw.sort_key                           207.27    108.95   0.526  0.844
+kw.split_maxsplit                     279.51     43.66   0.156  0.744
+frozenset.copy                        133.05     17.38   0.131  0.938
+cells excluded (raised on a build, not timed): ['user.difference', 'user.difference_update', 'user.intersection', 'user.intersection_update', 'user.isdisjoint', 'user.issubset', 'user.issuperset', 'user.keys', 'user.lower', 'user.symmetric_difference', 'user.symmetric_difference_update', 'user.union', 'user.upper', 'user.values']
+cells=185 red=16 A/A band=±0.320 worst=interop.keys 1.525x

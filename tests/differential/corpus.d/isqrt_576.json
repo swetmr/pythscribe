@@ -1,0 +1,112 @@
+[
+ {
+  "id": "isq576_zero",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(0)"
+ },
+ {
+  "id": "isq576_one",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(1)"
+ },
+ {
+  "id": "isq576_fifteen",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(15)"
+ },
+ {
+  "id": "isq576_sixteen",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(16)"
+ },
+ {
+  "id": "isq576_p53_plus1",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(2**53+1)"
+ },
+ {
+  "id": "isq576_p53_minus1",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(2**53-1)"
+ },
+ {
+  "id": "isq576_ten40",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(10**40)"
+ },
+ {
+  "id": "isq576_sq_minus1_big",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq((10**20+1)**2 - 1)"
+ },
+ {
+  "id": "isq576_sq_big",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq((10**20+1)**2)"
+ },
+ {
+  "id": "isq576_p106",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(2**106)"
+ },
+ {
+  "id": "isq576_roundtrip_big",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "math.isqrt(10**40) ** 2 == 10**40"
+ },
+ {
+  "id": "isq576_neg",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(-1)"
+ },
+ {
+  "id": "isq576_neg_big",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(-10**40)"
+ },
+ {
+  "id": "isq576_float",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(2.0)"
+ },
+ {
+  "id": "isq576_float_zero",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(0.0)"
+ },
+ {
+  "id": "isq576_float_frac",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(1.5)"
+ },
+ {
+  "id": "isq576_bool_true",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(True)"
+ },
+ {
+  "id": "isq576_bool_false",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(False)"
+ },
+ {
+  "id": "isq576_str",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(\"4\")"
+ },
+ {
+  "id": "isq576_none",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(None)"
+ },
+ {
+  "id": "isq576_index_obj",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "isq(Idx())"
+ },
+ {
+  "id": "isq576_returns_int",
+  "_setup": "import math\nclass Idx:\n    def __index__(self):\n        return 17\ndef isq(a):\n    try:\n        return math.isqrt(a)\n    except (ValueError, TypeError) as e:\n        return (type(e).__name__, str(e))",
+  "expr": "type(math.isqrt(16)).__name__"
+ }
+]

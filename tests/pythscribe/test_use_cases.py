@@ -137,9 +137,20 @@ def test_u3b_red_control_mutant_wasm_in_the_tab_is_caught(K, browser_stack, tmp_
     (mdir / "kernels.py").write_text(mutated, encoding="utf-8")
     [art] = [a for a in build_module(mdir / "kernels.py", quiet=True) if a.function == "dtw_distance"]
     target = app_dir / "__pythscribe__" / "dtw_distance"
+    # n634 (sweep18b A56): the module records its binding inventory WITH the exact source (`pyths.bindings`), and the
+    # binding proof refuses a module whose recorded source is not the kernel's -- the tab would fall back to Python and
+    # the control would test the fallback. The mutant keeps the ORIGINAL record (same inventory: the mutation only
+    # drops a negation), so only its CODE differs (test_image_app's A4 does the same)
+    from test_image_app import _bindings_of
+    from pythscribe.artifacts import sha256_file
+    orig_wasm = (target / "dtw_distance.wasm").read_bytes()
     shutil.rmtree(target)
     shutil.copytree(art.dir, target)
+    mw = target / "dtw_distance.wasm"
+    mw.write_bytes(_bindings_of(mw.read_bytes(), replace=_bindings_of(orig_wasm)))
     m = json.loads((target / MANIFEST_NAME).read_text(encoding="utf-8"))
+    for rel in m["files"]:
+        m["files"][rel] = sha256_file(target / rel)
     m["source_sha256"] = binding_of(K.dtw_distance).source_sha256  # re-sign as if built from the UNmutated source
     m["manifest_sha256"] = manifest_self_hash(m)
     (target / MANIFEST_NAME).write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

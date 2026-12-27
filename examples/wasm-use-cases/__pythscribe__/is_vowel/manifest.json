@@ -1,26 +1,37 @@
 {
   "compiler": {
-    "commit": "e1b3b94baf49c110292ca259b6e9778ac288cb0b",
+    "commit": "a650711c40760e9e70c3c096a0e1c76f7667de79",
+    "crm_blob": "ad02695355913fb2a7b501cf1d69ac3ff8ae13723f68d7ed45f78256418b6567",
     "name": "pyths",
-    "version": "0.2.9"
+    "version": "0.2.10"
   },
   "entry": "is_vowel.js",
   "files": {
-    "is_vowel.glue.js": "51ccd26cf12b4baf7ab4ec0e3e8ba473f7460fb8115e0637a171b74410c96102",
-    "is_vowel.js": "abb5a9ee7de52a0bfa8ac9877221a9dcd9ff46aa592691ef2811f7ed02fdf773",
+    "is_vowel.glue.js": "7ca6b670ee92f31f68a4e32e852417abea226a655f4508ffcaff876991a41739",
+    "is_vowel.js": "cf1339899517fb72c23a2e59b4f2414d4a0c924ba6f5bfb302f474c9047a8f6a",
     "is_vowel.ps": "3bee9c5bb9472ec52b93d4fb38cbddec31f00a5b849d39b3ce39c2c296e4cb4c",
-    "is_vowel.wasm": "cf05d49128694cce4ff222bf91d1d4a1476fab22bcd4698d745f61b6b3fe8ee7"
+    "is_vowel.wasm": "cba755d50d2f35e21a381a31c3d80c33db9e1d3a7509733572d134f63a8002f8",
+    "pyths-runtime/classes.js": "528f39599e0646f6566eb36ae083f2126327493c2156bf57118b6f8b09bbf2c8",
+    "pyths-runtime/crm_link.js": "a72775689cc103d3a942e3fdfa0e3f434910c46c7c97789d97933b134d6b3531",
+    "pyths-runtime/index.js": "edb69930116d6587730b7938272ab4c3a49da409d85c42ed8b961bb1603a49da",
+    "pyths-runtime/linc_table.js": "c82c615e57ca7dc123eba7f37532b18fc8b14c91a91b05341a63232dd5bb491a",
+    "pyths-runtime/operators.js": "c89f116187d703f27ea802e2eeabf9930e4c5a419cec9659a9d2051475b1ad27",
+    "pyths-runtime/react.js": "393f85300a2895a27c58b8c0d11612e07e06e203bc783cc1ae8cc37921180e05",
+    "pyths-runtime/refused.js": "e129e18d00d67ed3041c8e39a2ecba9ac484a43df1d5c44de5549663d5a96cfc",
+    "pyths-runtime/runtime.js": "a9e28910c58b6407b53827974ddbd655c7454dd60259276c43f146654f92948b",
+    "pyths-runtime/types.js": "d49c960c6f4cee21e1ba2c0c11822c868f98973bd95bd0f003cb804f094bbd55",
+    "pyths-runtime/ucd.js": "035103f49ebc14125360f0923669bc3deed08065c5e6b65506011deaf871d178"
   },
   "function": "is_vowel",
   "glue": "is_vowel.glue.js",
-  "manifest_sha256": "0b489c7a10abbdd33d57b3b091cf283e470bed0cc3edcdac27b65e9742e330f4",
+  "manifest_sha256": "474175f0cfa4c77a013aacbec9c2de5e8767bd652a32ebe198965b020b91a317",
   "optimizer": {
     "applied": false,
     "error": null,
     "id": "none",
     "path_sha256": null
   },
-  "runtime_dir": null,
+  "runtime_dir": "pyths-runtime",
   "schema": 1,
   "source_file": "kernels.py",
   "source_sha256": "3bee9c5bb9472ec52b93d4fb38cbddec31f00a5b849d39b3ce39c2c296e4cb4c",

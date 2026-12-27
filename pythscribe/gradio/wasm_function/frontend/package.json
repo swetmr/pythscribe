@@ -31,7 +31,8 @@
     "svelte": "^5.48.0"
   },
   "devDependencies": {
-    "@gradio/preview": "0.17.0"
+    "@gradio/preview": "0.17.0",
+    "rolldown": "1.2.6"
   },
   "peerDependencies": {
     "svelte": "^5.48.0"

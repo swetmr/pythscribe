@@ -1,0 +1,509 @@
+{
+ "about": "#534 C6 gate crm-js-host-math (scripts/crm_js_lint.mjs): the EXACT allowlist of host-transcendental and Number ** sites in the JS runtime and the codegen's inline JS blocks (requirements 4.10 X1-X8). A count change, an unlisted site or a stale entry is RED.",
+ "entries": [
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__LOG10_2",
+   "kind": "Math.log10",
+   "count": 1,
+   "category": "internal-estimate",
+   "reason": "a digit / bit-length ESTIMATE (corrected exactly afterwards), never a Python value",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__bigBitLenEst",
+   "kind": "Math.log2",
+   "count": 1,
+   "category": "internal-estimate",
+   "reason": "a digit / bit-length ESTIMATE (corrected exactly afterwards), never a Python value",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__ldexpExact",
+   "kind": "**",
+   "count": 3,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside the normal range: an exactly representable power of two",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__intTrueDiv",
+   "kind": "**",
+   "count": 1,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside the normal range: an exactly representable power of two",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "pyPow",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/runtime.js",
+   "function": "__roundBigNeg",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/runtime.js",
+   "function": "__pyRoundDecimal",
+   "kind": "**",
+   "count": 2,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/runtime.js",
+   "function": "__fixedHalfEven",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/runtime.js",
+   "function": "__pyFloatFromhex",
+   "kind": "**",
+   "count": 1,
+   "category": "pow2-exact",
+   "reason": "the literal 2 ** 53 (an exactly representable power of two; float.fromhex's overflow test after rounding)",
+   "issue": "RELPREP2 A4 (J2a r2 9db8d7c7)"
+  },
+  {
+   "file": "runtime/src/runtime.js",
+   "function": "__pyLdexpExact",
+   "kind": "**",
+   "count": 3,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside the normal range: an exactly representable power of two (2 ** 1000, 2 ** -1000, and 2 ** e with |e| <= 1000 after the two scaling loops); the twin of operators.js __ldexpExact, backlog: fold into it",
+   "issue": "RELPREP2 A4 (J2a r2 9db8d7c7)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "phase",
+   "kind": "Math.atan2",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath's algorithms differ from CPython's (special-value tables, branch cuts); CR components would not give CPython parity",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "rect",
+   "kind": "Math.cos",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath's algorithms differ from CPython's (special-value tables, branch cuts); CR components would not give CPython parity",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "rect",
+   "kind": "Math.sin",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath's algorithms differ from CPython's (special-value tables, branch cuts); CR components would not give CPython parity",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/datetime.js",
+   "function": "_isoHms",
+   "kind": "**",
+   "count": 1,
+   "category": "small-int-exact",
+   "reason": "10 ** (6 - n) for n in 1..6: an exact small integer",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "Decimal",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/fractions.js",
+   "function": "_fractionFromString",
+   "kind": "**",
+   "count": 3,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/fractions.js",
+   "function": "Fraction",
+   "kind": "**",
+   "count": 7,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/stdlib/random.js",
+   "function": "Random",
+   "kind": "**",
+   "count": 1,
+   "category": "exact",
+   "reason": "X3 (corrected, #534 C6 review r1 S1): `Random.sample`'s set size `4 ** ceil(log(3k, 4))` (random.py `_ceil(_log(k * 3, 4))`): an integer power of 4 = 2**(2n), exactly representable, so the JS `**` is exact; its `log` is the correctly rounded routine. random.js is CPython's MT19937 + random.py port and every libm call goes through `__crm`",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/utils/tenacity.js",
+   "function": "retry",
+   "kind": "Math.pow",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X4: a retry-delay computation in a library shim, not a Python numeric result",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "crates/pyths_codegen_js/src/emit.rs",
+   "function": "__fixedHalfEven",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "#549 X1-X8"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__cTwo600",
+   "kind": "**",
+   "count": 4,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside [-1074, 1023]: an exactly representable power of two (the literals 2 ** 600, 2 ** -600, 2 ** 500, 2 ** -400: complexobject.c's scaling constants)",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__mAtan2",
+   "kind": "Math.atan2",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__mPow",
+   "kind": "Math.pow",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__cPow",
+   "kind": "Math.log",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__cPow",
+   "kind": "Math.exp",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__cPow",
+   "kind": "Math.cos",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/operators.js",
+   "function": "__cPow",
+   "kind": "Math.sin",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X1: complex ** (Objects/complexobject.c:_Py_c_pow: `pow(vabs, b.real)`, `atan2`, `exp`, `log`, `cos`, `sin`) and its phase helper (cmath.phase / polar: `atan2`); CPython's own result is libm-based",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__ldexp",
+   "kind": "**",
+   "count": 1,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside [-1074, 1023]: an exactly representable power of two (cmathmodule.c's ldexp; n is DBL_MANT_DIG 53, CM_SCALE_UP 53 or CM_SCALE_DOWN -27)",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__acos",
+   "kind": "Math.atan2",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__acos",
+   "kind": "Math.log",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__acosh",
+   "kind": "Math.log",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__acosh",
+   "kind": "Math.atan2",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__asinh",
+   "kind": "Math.log",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__asinh",
+   "kind": "Math.atan2",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__atanh",
+   "kind": "Math.log",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__atanh",
+   "kind": "Math.atan2",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__cosh",
+   "kind": "Math.cos",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__cosh",
+   "kind": "Math.sin",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__exp",
+   "kind": "Math.cos",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__exp",
+   "kind": "Math.sin",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__exp",
+   "kind": "Math.exp",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__clog",
+   "kind": "Math.log",
+   "count": 3,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__clog",
+   "kind": "Math.atan2",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__sinh",
+   "kind": "Math.cos",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__sinh",
+   "kind": "Math.sin",
+   "count": 4,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__tanh",
+   "kind": "Math.sin",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__tanh",
+   "kind": "Math.cos",
+   "count": 2,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__tanh",
+   "kind": "Math.exp",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/cmath.js",
+   "function": "__tanh",
+   "kind": "Math.tan",
+   "count": 1,
+   "category": "out-of-scope",
+   "reason": "X2: cmath is a port of Modules/cmathmodule.c, whose own results come from the platform libm (log, atan2, exp, cos, sin, tan); no CR reference is defined for complex, so a CR component would not give CPython parity",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "_Ctx",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "_P10_NUM",
+   "kind": "**",
+   "count": 1,
+   "category": "small-int-exact",
+   "reason": "10 ** i for i in 0..15: an exact integer below 2 ** 53",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "_P10_BIG",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "_pow10",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/decimal.js",
+   "function": "_fromFloatTriple",
+   "kind": "**",
+   "count": 1,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/fractions.js",
+   "function": "_roundToExponent",
+   "kind": "**",
+   "count": 2,
+   "category": "bigint-exact",
+   "reason": "X8: ** on BigInt operands, exact by ECMA-262",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  },
+  {
+   "file": "runtime/src/stdlib/math.js",
+   "function": "__vectorNorm",
+   "kind": "Math.pow",
+   "count": 1,
+   "category": "pow2-exact",
+   "reason": "2 ** k for an integer k inside [-1074, 1023]: an exactly representable power of two (mathmodule.c vector_norm's ldexp(1.0, -max_e); max_e in [-1023, 1024] after the subnormal guard)",
+   "issue": "sweep18b A21 (n639 / n639e / n639h / decport6 / lincint, on main 6d8fff4a3)"
+  }
+ ]
+}

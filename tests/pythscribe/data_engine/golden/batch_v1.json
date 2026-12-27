@@ -1,0 +1,12 @@
+{
+  "layout": "pyths-0.2.10-arrow-batch-v1",
+  "in_ptr": 64,
+  "columns": [
+    {"name": "i", "type_tag": "INT8", "missing_kind": 0, "values": [1, -2, 127, -128], "valid": null},
+    {"name": "f", "type_tag": "FLOAT64", "missing_kind": 2, "values": [1.5, 0.0, -0.0, 2.5], "valid": [true, false, true, true]},
+    {"name": "b", "type_tag": "BOOL", "missing_kind": 3, "values": [true, false, true, true], "valid": [true, true, false, true]},
+    {"name": "s", "type_tag": "UTF8", "missing_kind": 1, "values": ["a", "é", "", "😀 long string past 12 bytes"], "valid": [true, true, false, true]}
+  ],
+  "args": [{"type_tag": "INT64", "value": -4}, {"type_tag": "FLOAT64", "value": 0.25}, {"type_tag": "UTF8", "value": "x"}],
+  "out_record": {"status": 1, "row": 3, "code": 5, "msg": 0, "msg_len": 0, "exc_obj": 0, "kind": 131077, "ctx_str": 4096, "a": -4, "b": 4294967298}
+}

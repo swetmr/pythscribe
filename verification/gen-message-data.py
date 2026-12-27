@@ -88,9 +88,48 @@ def generate() -> str:
         lines.append(f"/-- `{name}`: {json.dumps(template)} -/")
         lines.append(template_def(name, template))
         lines.append("")
+    lines.extend(generated_raise_lines(table))
     lines.append("end MessageData")
     lines.append("")
     return "\n".join(lines)
+
+
+def generated_raise_lines(table: dict) -> list[str]:
+    """#565: the generated-raise table (`generated_raises`): code -> (CPython class, CPython `str(e)`), the message
+    built from the SAME template defs above (an `errno` entry is `BaseException_str` of `(errno, msg)`: the
+    `repr` of the 2-tuple), `none` for a value-dependent message. Each row is `#guard`-pinned to the literal the
+    lane copies carry (scripts/gen_generated_raises.py generates those from the same section), and the class codes
+    1..10 / the custom range are pinned OUTSIDE the table (a user `raise X` keeps its own message)."""
+    rows = table.get("generated_raises", [])
+    if not rows:
+        return []
+    templates = table["templates"]
+    out = ["/-- #565: the generated-raise table -- code → (CPython class, CPython `str(e)`); `none` = the message is",
+           "    value-dependent (the operand is formatted into it). -/",
+           "def generatedRaise : Nat → Option (String × Option String)"]
+    guards = []
+    for r in rows:
+        tk = r["template"]
+        if tk is None:
+            msg, lit = "none", "none"
+        else:
+            ref = camel(tk)
+            text = templates[tk]
+            if "errno" in r:
+                msg = f"some (\"({r['errno']}, '\" ++ {ref} ++ \"')\")"
+                lit = "some " + lean_str(f"({r['errno']}, '{text}')")
+            else:
+                msg, lit = f"some {ref}", "some " + lean_str(text)
+        out.append(f"  | {r['code']} => some ({lean_str(r['class'])}, {msg})")
+        guards.append(f"#guard generatedRaise {r['code']} = some ({lean_str(r['class'])}, {lit})")
+    out.append("  | _ => none")
+    out.append("")
+    out.extend(guards)
+    out.append("-- the class codes (1..10) and the custom-class range are never generated codes")
+    out.append("#guard (List.range 11).all (fun c => (generatedRaise c).isNone)")
+    out.append("#guard (List.range 50).all (fun c => (generatedRaise (100 + c)).isNone)")
+    out.append("")
+    return out
 
 
 def main() -> int:

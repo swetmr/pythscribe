@@ -61,12 +61,6 @@ from pythscribe import wasm as w
 def f(x: float) -> float:
     return x
 """,
-    "dynamic_application": """
-from pythscribe import wasm
-def f(x: float) -> float:
-    return x
-f = wasm(f)
-""",
     "conditional": """
 from pythscribe import wasm
 if True:
@@ -262,10 +256,30 @@ def test_u2_negative_control_exec_source_is_rejected():
 
 
 def test_u2_negative_control_lambda_and_non_function_rejected():
-    with pytest.raises(StaticDecorationError):
-        wasm(lambda x: x)
+    # spine M3 (N-3, I-8): a lambda is the WRAPPER role now (a `WasmUdf`); a non-function still raises
+    from pythscribe.data.engine import WasmUdf
+
+    assert isinstance(wasm(lambda x: x), WasmUdf)
     with pytest.raises(StaticDecorationError):
         wasm(42)  # type: ignore[arg-type]
+
+
+# Spine M3 (N-3, I-8; validation V-A1-3): `f = wasm(f)` on an UNDECORATED def is the wrapper role -- it returns a
+# `WasmUdf` (it used to raise: the `dynamic_application` NEGATIVE case, the one expectation that flips). Every other
+# NEGATIVE form above still raises at import, case by case.
+DYNAMIC_APPLICATION = """
+from pythscribe import wasm
+def f(x: float) -> float:
+    return x
+f = wasm(f)
+"""
+
+
+def test_m3_dynamic_application_is_the_wrapper_role(import_source):
+    from pythscribe.data.engine import WasmUdf
+
+    mod = import_source(DYNAMIC_APPLICATION, stem="dynamic_application_m3")
+    assert isinstance(mod.f, WasmUdf) and mod.f.python_fn(2.5) == 2.5
 
 
 def test_sourceless_deployment_falls_back_instead_of_raising(tmp_path):

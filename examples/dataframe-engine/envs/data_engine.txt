@@ -1,0 +1,10 @@
+# data_engine.ipynb (pandas + polars). From the repository root, in a new venv (Python 3.11 to 3.14; run on 3.14.7):
+# the install line and the Jupyter kernel are in examples/dataframe-engine/README.md (demo_deps.NOTEBOOKS).
+pandas>=3.0.0,<3.1
+polars>=1.20.0
+pyarrow>=16
+numpy
+matplotlib
+ipykernel
+nbclient
+nbconvert

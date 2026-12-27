@@ -186,8 +186,8 @@ fn twin_overflow_fallback_returns_the_user_shadow_result() {
     );
 }
 
-/// The math-import twin: `floor` is a canonical `from math import`; `f` overflows
-/// i64 for 2**62, so the twin runs and must resolve `floor` through the import the
+/// The math-import twin: `sqrt` (#493a M1: `floor` is refused until its exact int lowering, M3) is a canonical `from math import`; `f` overflows
+/// i64 for 2**62, so the twin runs and must resolve `sqrt` through the import the
 /// twin module carries (the old defs-only twin construction dropped every import →
 /// `floor is not defined` at fallback time).
 #[test]
@@ -197,8 +197,8 @@ fn twin_math_import_resolves_at_fallback() {
     }
     let r = run_js_wasm(
         "twin_math",
-        "from math import floor\n\n\
-         def f(x: int) -> int:\n    return int(floor(x * 1.0)) * 7\n\n\
+        "from math import sqrt\n\n\
+         def f(x: int) -> int:\n    return int(sqrt(x * 1.0)) * x\n\n\
          print(f(3))\nprint(f(2 ** 62))\n",
     );
     assert!(r.ok, "node failed: {}", r.stderr);
@@ -207,7 +207,7 @@ fn twin_math_import_resolves_at_fallback() {
         vec!["f".to_string()],
         "f must be WASM for the twin to matter"
     );
-    assert_eq!(r.stdout, "21\n32281802128991715328\n");
+    assert_eq!(r.stdout, "3\n9903520314283042199192993792\n");
     assert!(
         r.glue.contains("stdlib/math"),
         "the glue carries the twin module's math import:\n{}",
@@ -242,8 +242,8 @@ fn early_module_call_sees_builtin_then_user_and_caller_is_demoted() {
     // The JS module: a builtin-initialized cell, rebound at the def's position to
     // the hidden glue import (no `Identifier already declared`).
     assert!(r.js.contains("export let abs = pyAbs;"), "{}", r.js);
-    assert!(r.js.contains("abs = __wasm$abs;"), "{}", r.js);
-    assert!(r.js.contains("as __wasm$abs }"), "{}", r.js);
+    assert!(r.js.contains("abs = $wasm_abs;"), "{}", r.js);
+    assert!(r.js.contains("as $wasm_abs }"), "{}", r.js);
 }
 
 /// S3: import → def → import and def → import → def of one name LOAD (no
