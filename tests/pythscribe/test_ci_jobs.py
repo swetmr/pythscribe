@@ -72,6 +72,8 @@ IDS = {"node-and-e2e": {"build": "cargo build --release --bin pyths", "numpy": '
        "test": {"build": "cargo build --workspace", "release": "cargo build --release --bin pyths"}}
 LHCI = "examples/clones/lighthouserc.json"
 LHCI_RUN = "lhci autorun ${{ github.event_name == 'push' && '--upload.target=temporary-public-storage' || '' }}"
+# What a push to main may change without starting a run: documents, notebooks and images, nothing a test reads as code.
+DOCUMENTS = ("**.md", "**.ipynb", "**.png", "**.jpg", "**.svg", "**.gif")
 
 # (job, the command, what an EARLIER step of the job must have done, the source that shows the need)
 _RUST = [("bash scripts/ci_test_tools.sh", "crates/pyths_ucd/tests/oracle/wasm_run.py", "import wasmtime"),
@@ -161,7 +163,10 @@ def ci_problems(ci: dict, read=_source) -> list[str]:
         if set(axes) != set(MATRIX.get(name, {})) or not all(use in text for use in MATRIX.get(name, {}).values()):
             p.append(f"{name}: an axis of its matrix is not read where MATRIX says ({sorted(axes)})")
     upload = json.loads(read(LHCI))["ci"]
-    if "upload" in upload or "assert" not in upload or (ci.get(True) or {}).get("push") != {"branches": ["main"]} \
+    push = (ci.get(True) or {}).get("push") or {}
+    if set(push) - {"branches", "paths-ignore"} or not set(push.get("paths-ignore", [])) <= set(DOCUMENTS):
+        p.append("a push to main that changes more than documents, notebooks or images can start no run (DOCUMENTS)")
+    if "upload" in upload or "assert" not in upload or push.get("branches") != ["main"] \
             or [ln for s in jobs.get("lighthouse", {"steps": []})["steps"] for ln in str(s.get("run", "")).splitlines() if "lhci " in ln] != [LHCI_RUN]:
         p.append("lighthouse: publishes its reports on another run than a push to main, or asserts nothing")
     for name, command, need, source, shows in NEEDS:
@@ -251,6 +256,9 @@ FAULTS = {
     "lighthouse-always-uploads": (lambda ci: _step(ci, "lighthouse", "lhci ").update(run="lhci autorun --upload.target=temporary-public-storage"),
                                   "publishes its reports"),
     "push-from-any-branch": (lambda ci: ci[True].update(push=None), "publishes its reports"),
+    # a push that changes code and starts no run
+    "a-code-push-starts-no-run": (lambda ci: ci[True]["push"]["paths-ignore"].append("**.rs"), "can start no run"),
+    "only-some-paths-start-a-run": (lambda ci: ci[True]["push"].update(paths=["crates/**"]), "can start no run"),
     "lean-with-the-image's-python": (_without("verification", "python-version"), "spec_validate_strmethods"),
     "lean-with-the-image's-node": (_without("verification", "node-version"), "node-version"),
     "oracle-looked-up": (lambda ci: _step(ci, "test", RUST_TESTS).pop("env"), "a CPython of their own"),

@@ -3,6 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    # A push that changes only documents, notebooks or images starts no run: the badge keeps the result of
+    # the last run that tested code. Pull requests and manual runs are not filtered by path.
+    paths-ignore:
+      - "**.md"
+      - "**.ipynb"
+      - "**.png"
+      - "**.jpg"
+      - "**.svg"
+      - "**.gif"
   pull_request:
     branches: [main]
   workflow_dispatch:
