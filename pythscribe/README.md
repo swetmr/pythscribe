@@ -39,12 +39,114 @@ the compiled kernel, and the decorator tells you which path ran:
 'server'
 ```
 
+## The data engine: `engine=wasm` on pandas and polars
+
+The per-row function you already pass to `Series.map` or `DataFrame.apply` is compiled to WebAssembly and run over
+the whole column in one call. The function stays plain Python and the result equals `engine="python"` on every row.
+
+It is part of the base install: `pip install pythscribe`, with the pandas (2.2.x or 3.0.x) or polars (1.20 or later)
+you already have. On another pandas version the function runs as plain Python, with a warning. For text columns
+also `pip install pyarrow`: without it a text function runs slower under the engine than as plain Python.
+
+```python
+import pandas as pd
+from pythscribe import wasm
+
+def tip_pct(row) -> float:                  # a row function
+    fare = row["fare_amount"]
+    if fare > 0.0:
+        return row["tip_amount"] / fare * 100.0
+    return 0.0
+
+def fare_months(fare: float) -> float:      # an element function with a loop
+    months = 0
+    b = fare * 40.0
+    while b > 0.0 and months < 120:
+        b = b * 1.015 - 25.0
+        months += 1
+    return float(months)
+
+df["tip_pct"] = df.apply(tip_pct, axis=1, engine=wasm)             # pandas 3.0
+df["months"] = df["fare_amount"].map(fare_months, engine=wasm)     # pandas 3.0
+df["months"] = wasm(fare_months)(df["fare_amount"])                # pandas 2.2 and 3.0
+out = pl_df.select(pl.col("fare_amount").map_batches(wasm(fare_months), return_dtype=pl.Float64))   # polars
+```
+
+![Speed-up over plain Python, by kind of function](https://raw.githubusercontent.com/swetmr/pythscribe/main/demos/assets/speedup_wasm.png)
+
+*Speed-up over plain Python, log scale; the function is unchanged for PythScribe, while NumPy and Numba need it rewritten.
+Measured with the published 0.2.10 package on one Google Compute Engine c3-highmem-8 VM (8 vCPUs), Python 3.12; † marks 1M NYC taxi trips. Documentation, notebooks and the
+chart's code: [repository](https://github.com/swetmr/pythscribe#the-data-engine).*
+
+A function the engine cannot compile runs on CPython and returns exactly `engine="python"`'s result, with one
+`WasmEngineFallbackWarning`; `engine=wasm(fallback="raise")` refuses instead.
+
+Measured on 10 million rows with the published 0.2.10 package (median of 5 runs, on the same VM and Python 3.12 as
+the chart; pandas 3.0.6, polars 2.2.0, a seeded synthetic stand-in for the NYC taxi trips; records in
+[`examples/dataframe-engine/records/published_0.2.10/`](https://github.com/swetmr/pythscribe/tree/main/examples/dataframe-engine/records/published_0.2.10)):
+
+| function | what it does | pandas, plain Python | pandas, `engine=wasm` | polars, plain Python | polars, `engine=wasm` |
+|---|---|---|---|---|---|
+| `tip_pct` | arithmetic on two columns of a row | 40.7 s | 0.27 s | 3.2 s | 0.35 s |
+| `trip_minutes` | arithmetic on two columns of a row | 57.1 s | 0.30 s | 3.8 s | 0.41 s |
+| `fare_months` | a loop of up to 120 steps per value | 17.1 s | 1.35 s | 16.8 s | 1.40 s |
+| `clean_phone_s` | text cleaning with `str` methods | 18.8 s | 9.1 s | 17.6 s | 9.5 s |
+
+The same run on Python 3.14 is recorded beside it; its timings are within 12% of these. Where vectorised NumPy can
+express a function, NumPy is faster, and on a small table of cheap functions the engine's fixed cost per call shows.
+
+<details>
+<summary><b>Spark (preview)</b></summary>
+
+```python
+from pythscribe.data import spark as ps
+
+df.select("id", ps.pandas_udf(fare_months)("fare_amount").alias("months"))        # a scalar pandas UDF
+ps.map_in_arrow(df, fare_months, "fare_amount", keep=["id"], alias="months")      # mapInArrow
+```
+
+Tested in Spark local mode on PySpark 4.0.5 and 4.3.0:
+[`docs/spark.md`](https://github.com/swetmr/pythscribe/blob/main/docs/spark.md).
+
+</details>
+
+<details>
+<summary><b>Flink</b></summary>
+
+```python
+from pyflink.table import DataTypes
+from pyflink.table.expressions import col as column
+from pythscribe.data import flink
+
+@flink.udf(result_type=DataTypes.DOUBLE(), func_type="pandas")   # one kernel call per Arrow batch
+def payoff(x: float) -> float:
+    t = x
+    for i in range(64):
+        t = t * 0.5 - i if t > 100.0 else t * 1.01 + 0.25
+    return t
+
+table.select(payoff(column("price")))
+```
+
+A drop-in for `pyflink.table.udf.udf`:
+[`docs/flink.md`](https://github.com/swetmr/pythscribe/blob/main/docs/flink.md).
+
+</details>
+
+The reference sections below give the exact rules. The demos and their measured timings are in
+[`examples/dataframe-engine/`](https://github.com/swetmr/pythscribe/tree/main/examples/dataframe-engine); the
+timing table is in the [project README](https://github.com/swetmr/pythscribe#the-data-engine).
+
 ## Documentation & demos
 
 - **Installation, supported platforms, and the full guide** — see the
   [project README](https://github.com/swetmr/pythscribe#readme) (Installation section).
 - **Runnable demos** (Gradio and Streamlit, browser + server) —
   [`demos/`](https://github.com/swetmr/pythscribe/tree/main/demos).
+- **The data engine** on pandas, polars, Spark and Flink —
+  [`examples/dataframe-engine/`](https://github.com/swetmr/pythscribe/tree/main/examples/dataframe-engine),
+  [`docs/spark.md`](https://github.com/swetmr/pythscribe/blob/main/docs/spark.md),
+  [`docs/flink.md`](https://github.com/swetmr/pythscribe/blob/main/docs/flink.md).
 - **Worked examples** (`@wasm` kernels, image preprocessing, typed arrays) —
   [`examples/`](https://github.com/swetmr/pythscribe/tree/main/examples).
 
@@ -56,7 +158,12 @@ The pip package is **MIT** (`pythscribe/LICENSE`). The wheel bundles the `pyths`
 notice, a per-installed-path map, and the third-party notices of the crates linked into the binary.
 Compiled output of your own code is yours.
 
-### `math` results in a `@wasm` kernel
+## Reference
+
+The exact rules, one section each.
+
+<details>
+<summary><b><code>math</code> results in a <code>@wasm</code> kernel</b></summary>
 
 `exp`, `log`, `log2`, `log10`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `math.pow` and float `**`
 run as the correctly rounded CORE-MATH routines compiled into the module, so a kernel can differ from your
@@ -66,7 +173,10 @@ NaN `0x7ff8000000000000`:** CPython on Windows keeps a NaN input's sign and payl
 `struct.pack("<d", r)` on a NaN result are the one observable that differs by design (`==`, `repr` and
 `math.isnan` agree). See TRUST.md, "The CORE-MATH value contract".
 
-### What the Gradio and Streamlit adapters return
+</details>
+
+<details>
+<summary><b>What the Gradio and Streamlit adapters return</b></summary>
 
 `pythscribe.gradio.dispatch` / `result_of` / `deadline_result` and `pythscribe.streamlit.dispatch` / `result_of` /
 `deadline_result` cross these return types. On every path (the kernel in the browser tab, or the Python fallback on
@@ -116,7 +226,10 @@ the tab; an input the tab cannot take exactly (an `int` past 2\*\*53-1 given as 
 non-number for a `float`, a lone surrogate str) and a result outside the i64 range are reported as an `error (in-tab @wasm, NO fallback): ...` string, never a
 different value.
 
-### When `@wasm` falls back to plain Python (and how to make that fatal)
+</details>
+
+<details>
+<summary><b>When <code>@wasm</code> falls back to plain Python (and how to make that fatal)</b></summary>
 
 If a `@wasm` kernel cannot run as WebAssembly in this process (no usable artifact and no compiler, a kernel the
 compiler refuses, unreadable source, a toolchain failure, wasmtime missing), the Python body runs and pythscribe logs
@@ -138,7 +251,10 @@ warned at decoration; it now logs `INFO` at decoration and the coded `WARNING` a
 when wasmtime is missing, the once-per-process "wasmtime is not available" warning fires at decoration and is that
 kernel's coded warning (`[reason=no-wasmtime]`); its first call adds no second one.
 
-### Which calls ran compiled: `run_records()`
+</details>
+
+<details>
+<summary><b>Which calls ran compiled: <code>run_records()</code></b></summary>
 
 `pythscribe.data.run_records()` lists how every call of this process ended, for `@wasm` functions and `engine=wasm`
 alike, one row per (`function`, `entry`, `ended`, `key`) with its number of `calls`:
@@ -169,7 +285,10 @@ These calls leave no record:
 
 `examples/checks/strict_demo.py` shows one call of each kind.
 
-### `engine=wasm`: compiled where admitted, otherwise on CPython with a warning
+</details>
+
+<details>
+<summary><b><code>engine=wasm</code>: compiled where admitted, otherwise on CPython with a warning</b></summary>
 
 On the data engine (`s.map(f, engine=wasm)`, `wasm(f)(s)` / `s.pipe(wasm(f))`, `df.apply(g, engine=wasm)`,
 `pl.col(c).map_batches(wasm(f))`, `wasm(f)(pl.Series)`), a kernel the engine cannot **compile** runs on CPython by
@@ -221,7 +340,10 @@ pyarrow-backed column through `ChunkedArray.__arrow_c_stream__`, which pyarrow h
 installed every pandas entry is routed the same way (reason `unsupported-pyarrow-version`). Bound by
 `tests/pythscribe/data_engine/test_relprep1_version_route.py`.
 
-### Module bindings the compiled kernel cannot see (the `binding-check` value-domain contract)
+</details>
+
+<details>
+<summary><b>Module bindings the compiled kernel cannot see (the <code>binding-check</code> value-domain contract)</b></summary>
 
 pip compiles a `@wasm` kernel from the function's **own source**, so the compiler cannot see a module-level
 binding of a name whose meaning the lowering fixes (`def abs`, `from math import pow`, `math = numpy`,
@@ -279,3 +401,5 @@ What this check cannot honour (the contract, stated so nothing is silent by surp
 - **The dispatch-to-run window of any shipped-bytes lane.** A per-dispatch adapter checks at dispatch; a rebinding
   that races one dispatch (between the check and the tab running the bytes) is seen by the next dispatch, not that
   one, exactly as a CPython call that already loaded the global does not see a later rebinding.
+
+</details>
