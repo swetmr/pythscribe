@@ -7,7 +7,7 @@
 [![PyPI](https://img.shields.io/pypi/v/pythscribe.svg)](https://pypi.org/project/pythscribe/)
 [![npm](https://img.shields.io/npm/v/pythscribe.svg)](https://www.npmjs.com/package/pythscribe)
 [![CI](https://github.com/swetmr/pythscribe/actions/workflows/ci.yml/badge.svg)](https://github.com/swetmr/pythscribe/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21875694.svg)](https://doi.org/10.5281/zenodo.21875694)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21875694-blue.svg)](https://doi.org/10.5281/zenodo.21875694)
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-blue.svg)](./LICENSE.md)
 
 [Install](#installation) · [Data engine](#the-data-engine) · [npm](#npm-install--the-same-compiler-for-the-javascript-ecosystem) · [Demos](#demos) · [Features](#features) · [Assurance](#assurance-scope--whats-proved-tested-and-trusted) · [vs TypeScript](#pythscribe-vs-typescript) · [Quick start](#quick-start) · [CLI](#cli-reference)
